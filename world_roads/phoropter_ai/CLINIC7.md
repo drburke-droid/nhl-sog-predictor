@@ -62,3 +62,14 @@ OUT=runs/p ./run_train7.sh >> runs_p.log 2>&1 &
   container is reclaimed when the session is idle, so a background watch is kept running while it trains, and an
   hourly check restarts the run if the container was reclaimed anyway. The first run lost an hour that way,
   stopped at update 55 and resumed from update 41.)
+
+## 3. Progress (`runs/p`)
+
+`python habits7.py [ckpt] [n]` runs a checkpoint on new patients (typical reliability, sampling) and counts the
+buttons.
+
+* **Update 670, 377,000 practice patients, 62 min.** Held-out −46 glasses points, 2.8 minutes, 18% happy. It
+  skips the one-eye steps (three "Next eye" presses to both eyes open), then −0.25 on both eyes and the final
+  check, again and again (7 final checks an exam), until neither eye is "still blurry"; astigmatism ignored in
+  80% of exams. The v3 AI went through the same phase at 300,000 patients (CLINIC5, runs/h) and grew out of it,
+  and stricter complaint rules were tried then and made learning worse, so the rule stays.
