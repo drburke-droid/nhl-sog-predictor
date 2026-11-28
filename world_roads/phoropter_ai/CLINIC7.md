@@ -73,3 +73,6 @@ buttons.
   check, again and again (7 final checks an exam), until neither eye is "still blurry"; astigmatism ignored in
   80% of exams. The v3 AI went through the same phase at 300,000 patients (CLINIC5, runs/h) and grew out of it,
   and stricter complaint rules were tried then and made learning worse, so the rule stays.
+* **Update 1,320, 874,000 patients, 2 h 08 min.** Held-out −38.5 glasses points (flat near −45 from 300,000 to
+  800,000, then moving), 2.3 minutes. Still mostly both eyes and the final check, but fewer final checks (5.2 an
+  exam, from 7.2); a quarter of exams now do one-eye work, with long axis searches (26 axis clicks in those).
