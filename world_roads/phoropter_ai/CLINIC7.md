@@ -58,4 +58,7 @@ OUT=runs/p ./run_train7.sh >> runs_p.log 2>&1 &
   about 1.4 MB each; disk use stays small.
 * 2 billion buttons is about 20 million patients once exams settle near 100 buttons; at roughly 10,000 buttons a
   second that is 2–3 days. It can be stopped earlier (`touch runs/p/STOP`) once the scores level off.
-* A machine restart stops everything; the run is restarted from `latest.pt` with the same command.
+* A machine restart stops everything; the run is restarted from `latest.pt` with the same command. (The cloud
+  container is reclaimed when the session is idle, so a background watch is kept running while it trains, and an
+  hourly check restarts the run if the container was reclaimed anyway. The first run lost an hour that way,
+  stopped at update 55 and resumed from update 41.)
