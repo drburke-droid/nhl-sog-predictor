@@ -76,3 +76,8 @@ buttons.
 * **Update 1,320, 874,000 patients, 2 h 08 min.** Held-out −38.5 glasses points (flat near −45 from 300,000 to
   800,000, then moving), 2.3 minutes. Still mostly both eyes and the final check, but fewer final checks (5.2 an
   exam, from 7.2); a quarter of exams now do one-eye work, with long axis searches (26 axis clicks in those).
+* **Update 1,880, 1.41 million patients, 3 h 04 min.** Held-out −35 glasses points, 2.1 minutes; walkouts 4%
+  (from 15% at 377,000). "Read the smallest line you can" is now one of its most-used buttons (4.2 an exam), and
+  the cross-cylinder check at 180/90 appears in 37% of exams. A third of exams now work on each eye alone; the
+  rest still lean on both eyes and the final check (4.2 an exam). Accuracy is still poor: 12% of eyes within
+  0.25 D.
