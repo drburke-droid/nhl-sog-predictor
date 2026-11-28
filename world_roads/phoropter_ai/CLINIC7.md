@@ -95,3 +95,6 @@ buttons.
 * **Update 4,760, 3.12 million patients, 7 h 21 min.** Held-out +12.4 glasses points in 3.7 minutes (net about
   −2), 40% happy, 24% of eyes within 0.25 D, 1% walkouts. Exams are getting shorter again (124 buttons, from 155)
   with the same habits; it now also takes whole-dioptre sphere steps (+1.00 nearly 7 times an exam).
+* **Update 5,480, 3.49 million patients, 8 h 23 min.** Held-out +15 glasses points in 3.6 minutes: net about
+  break-even (±1) for the first time. 40% happy, 24–25% of eyes within 0.25 D. Habits unchanged; gains are
+  slowing.
