@@ -89,3 +89,6 @@ buttons.
   from −30 at 2 million), 32% happy, 19% of eyes within 0.25 D, 3% walkouts. "Read the smallest line you can" is
   now its second most-used button (13 an exam), between sphere quarter-steps; 70% of exams work on each eye
   alone and use the 180/90 cross-cylinder check. Exams have grown to 4.3 minutes.
+* **Update 3,920, 2.71 million patients, 6 h 09 min.** Held-out +7.8 glasses points (net after chair time about
+  −9), 37% happy, 21% of eyes within 0.25 D, 2% walkouts. Same habits, more of them; it now also sizes the chart
+  ("Line larger" 9 an exam).
