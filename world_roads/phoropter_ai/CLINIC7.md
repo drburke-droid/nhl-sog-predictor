@@ -81,3 +81,7 @@ buttons.
   the cross-cylinder check at 180/90 appears in 37% of exams. A third of exams now work on each eye alone; the
   rest still lean on both eyes and the final check (4.2 an exam). Accuracy is still poor: 12% of eyes within
   0.25 D.
+* **Update 2,600, 2.02 million patients, 4 h 10 min.** Held-out −18 glasses points (−35 an hour earlier), 25–27%
+  happy, 16% of eyes within 0.25 D. More than half of exams (56%) now work on each eye alone, with "Read the
+  smallest line you can" 8 times an exam, sphere quarter-steps, the 180/90 cross-cylinder check and axis turns in
+  5° steps. Exams are longer again (2.9 minutes held-out, 108 buttons): it is spending time to get it right.
