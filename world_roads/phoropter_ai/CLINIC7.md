@@ -171,9 +171,16 @@ counters, optimizer and log: nothing is forced after the nudge, so practice deci
   net +35.7, glasses +54.7, 4.7 minutes, 152 buttons; the chart is read less often (17.5 an exam, from 22–24),
   cross-cylinder 9, "1 or 2?" 2.3. Opening unchanged.
 
-**When to stop.** Decided: stop at 10 million patients unless it is still improving. The test (`compare7.py`):
-the 10M checkpoint against a 9M one (`exams_9080950.pt`) on the same 3,000 held-out patients, greedy and sampling,
-paired differences. Over the million patients before, 7M → 8M on 2,000 patients: greedy +2.9 ± 0.9 glasses points
-(net +3.5 ± 0.9), sampling +2.0 ± 0.9 (net +2.4 ± 0.9). If 10M beats 9M on net points by more than twice the
-paired standard error (about +1.5) in both, practice continues to 12M and the same test is run there; otherwise
-the run stops at 10M (`runs/q/STOP`, then end train.py; latest.pt is saved atomically).
+**When to stop.** Decided: stop at 10 million patients unless it is still improving, and keep going for as long
+as it is. The test (`compare7.py`): each checkpoint against the one before on the same 3,000 held-out patients,
+greedy and sampling, paired differences (10M against a 9M snapshot, `exams_9080950.pt`; then 12M against 10M; then
+the end of the planned run against 12M). Over the million patients before, 7M → 8M on 2,000 patients: greedy
++2.9 ± 0.9 glasses points (net +3.5 ± 0.9), sampling +2.0 ± 0.9 (net +2.4 ± 0.9).
+* Continue if net points rose by more than twice the paired standard error (about +1.5) in either mode.
+* If neither clears that but either rose by more than one standard error, run again on 6,000 patients before
+  deciding.
+* Otherwise stop: `runs/q/STOP`, then end train.py (latest.pt is saved atomically).
+
+The planned run ends at 2 billion steps, about 14.6 million patients (the learning rate falls linearly to 10% of
+3e-4 by then). If it is still improving there, the run is extended (learning rate kept at its final value) and the
+same test is applied at 15M and 20M.
