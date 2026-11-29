@@ -129,8 +129,8 @@ def compose2():
     p = os.path.join(OUT, "plates", "race", "00868.png")
     if os.path.exists(p):
         im = base(p, 1.12)
-        shadow_text(im, (960, 120), "ONE BY ONE THEY CAM OUT", anton(130), CREAM, anchor="mm")
-        shadow_text(im, (960, 960), "6 screw heads · twisted until they fail", anton(64), ORANGE, anchor="mm")
+        shadow_text(im, (960, 120), "WHICH ONE LETS GO FIRST?", anton(130), CREAM, anchor="mm")
+        shadow_text(im, (960, 960), "6 screw heads · twisted harder and harder", anton(64), ORANGE, anchor="mm")
         im.convert("RGB").save(os.path.join(OUT, "camout_thumb_E.png")); made.append("E")
     # F: Robertson, for Canada
     p = os.path.join(OUT, "stills", "robertson.png")
@@ -139,6 +139,10 @@ def compose2():
         shadow_text(im, (70, 80), "WHY CANADA", anton(160), CREAM)
         shadow_text(im, (70, 270), "USES THIS", anton(160), RED)
         shadow_text(im, (80, 900), "(the US barely does)", marker(60), ORANGE)
+        d = ImageDraw.Draw(im)
+        d.line([(1600, 740), (1446, 548)], fill=ORANGE, width=12)
+        d.polygon([(1428, 522), (1478, 540), (1440, 572)], fill=ORANGE)
+        shadow_text(im, (1860, 760), "a square hole", marker(56), ORANGE, anchor="ra")
         im.convert("RGB").save(os.path.join(OUT, "camout_thumb_F.png")); made.append("F")
     print("made", made)
 

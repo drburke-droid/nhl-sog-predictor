@@ -8,8 +8,8 @@ screen and no narration. It replaces the first cut (`camout_which_screw_head_is_
 | | Thumbnail | Title |
 |---|---|---|
 | A | `camout_thumb_D.png`: a Phillips screw cut in half mid cam-out, the contact glowing; text "CUT IN HALF / MID CAM-OUT" | Screw Heads Cut in Half: Why Bits Cam Out (Physics Simulation) |
-| B | `camout_thumb_E.png`: the race, six bits in a plank after they let go; text "ONE BY ONE THEY CAM OUT" | 6 Screw Heads Twisted Until They Cam Out: Phillips vs Torx vs Robertson vs Hex |
-| C | `camout_thumb_F.png`: a Robertson bit and screws; text "WHY CANADA USES THIS" | Torx Wins. So Why Does Canada Use Robertson? (Screw Head Physics) |
+| B | `camout_thumb_E.png`: the race, six bits in a plank after they let go; text "WHICH ONE LETS GO FIRST?" | 6 Screw Heads Twisted Until They Cam Out: Phillips vs Torx vs Robertson vs Hex |
+| C | `camout_thumb_F.png`: a Robertson screwdriver and screws; text "WHY CANADA USES THIS", arrow to "a square hole" | Torx Wins. So Why Does Canada Use Robertson? (Screw Head Physics) |
 
 **Description**
 

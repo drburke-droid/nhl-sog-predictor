@@ -126,9 +126,13 @@ def tilts():
     for key, name in (("x_tilt8", "tilt8"), ("tilt10_torx", "tilt10")):
         js, run = V.run(key)
         t = t_at(run, 4.0) if js["outcome"] == "held" else float(run["t"][-1])
-        # the sim tilts about the axis at 45 degrees in x-y; cut through the plane that contains the tilt
-        a = math.radians(45.0)
-        n = (math.cos(a), math.sin(a), 0.0)                 # the tilt axis: the cut plane's normal (display)
+        # cut through the plane that contains the lean, so the tilt shows at its true angle: the plane's normal
+        # is horizontal and square to the direction the bit's axis leans (taken from the pose, display frame)
+        from shots import pose_at
+        R, _ = pose_at(run, t)
+        lx, ly = R[0, 2], R[1, 2]
+        a = math.atan2(lx, -ly)
+        n = (math.cos(a), math.sin(a), 0.0)
         sc = cutaway.Cutaway("torx", run, t, w=1920, h=1080, spp=32, plane=(n, 0.0))
         loc = tuple(np.array([math.cos(a), math.sin(a), 0.0]) * 60 + np.array([0, 0, 12]))
         stage.area_light("camfill", tuple(np.array(loc) * 3), (0, 0, -2), 160, 5.0e3, (1, 1, 1))
