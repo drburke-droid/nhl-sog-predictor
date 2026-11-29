@@ -170,3 +170,10 @@ counters, optimizer and log: nothing is forced after the nudge, so practice deci
   minutes, 61–62% happy, mean error 0.26–0.27 D, 42–45% of eyes within 0.25 D. Sampling habits (exams_8000369.pt):
   net +35.7, glasses +54.7, 4.7 minutes, 152 buttons; the chart is read less often (17.5 an exam, from 22–24),
   cross-cylinder 9, "1 or 2?" 2.3. Opening unchanged.
+
+**When to stop.** Decided: stop at 10 million patients unless it is still improving. The test (`compare7.py`):
+the 10M checkpoint against a 9M one (`exams_9080950.pt`) on the same 3,000 held-out patients, greedy and sampling,
+paired differences. Over the million patients before, 7M → 8M on 2,000 patients: greedy +2.9 ± 0.9 glasses points
+(net +3.5 ± 0.9), sampling +2.0 ± 0.9 (net +2.4 ± 0.9). If 10M beats 9M on net points by more than twice the
+paired standard error (about +1.5) in both, practice continues to 12M and the same test is run there; otherwise
+the run stops at 10M (`runs/q/STOP`, then end train.py; latest.pt is saved atomically).
