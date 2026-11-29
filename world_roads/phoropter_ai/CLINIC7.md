@@ -184,3 +184,18 @@ the end of the planned run against 12M). Over the million patients before, 7M �
 The planned run ends at 2 billion steps, about 14.6 million patients (the learning rate falls linearly to 10% of
 3e-4 by then). If it is still improving there, the run is extended (learning rate kept at its final value) and the
 same test is applied at 15M and 20M.
+
+**Decision at 10M: continue.** `exams_10000280.pt` against `exams_9080950.pt` (B − A, paired):
+
+| Patients | Mode | Glasses points | Net points | Minutes (A → B) |
+|---|---|---|---|---|
+| 3,000 | greedy | +0.10 ± 0.64 | +1.21 ± 0.66 (1.8 SE) | 4.57 → 4.30 |
+| 3,000 | sampling | −0.69 ± 0.65 | +0.77 ± 0.68 (1.1 SE) | 4.81 → 4.45 |
+| 6,000 | greedy | −0.22 ± 0.47 | +1.05 ± 0.49 (2.1 SE) | 4.60 → 4.28 |
+| 6,000 | sampling | −0.13 ± 0.46 | +1.20 ± 0.48 (2.5 SE) | 4.79 → 4.46 |
+
+On 3,000 patients both modes fell between one and two standard errors, so the test was run again on 6,000 (the
+6,000 include the first 3,000, so the two runs are not independent). On 6,000 both modes clear two standard errors,
+so training continues to the 12M test. The whole gain is speed: exams are about 0.3 minutes shorter (worth about
+1.3 points of chair time), and the glasses are no better (points, error 0.26 D and 43–44% within 0.25 D unchanged).
+Between 7M and 8M the glasses were still improving; between 9M and 10M only the pace improved.
