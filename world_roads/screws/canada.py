@@ -2,6 +2,7 @@
 with PIL in a Lambert conformal conic projection (Statistics Canada's parallels, 49 and 77 N).
 
     img = draw(view, a_canada, a_us, pins)   # view = (lon_c, lat_c, km_across)
+    python canada.py                          # fetch the map data into out/data
 """
 import os, json, math, functools
 import numpy as np
@@ -22,6 +23,21 @@ def _lcc_setup(lat1=49.0, lat2=77.0, lat0=63.390675, lon0=-91.866667):
 
 
 N, FK, RHO0, LON0 = _lcc_setup()
+
+NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
+FILES = {"ne_50m_admin_0_countries.geojson": "ne_50m_admin_0_countries.geojson",
+         "ne_50m_admin_1.geojson": "ne_50m_admin_1_states_provinces.geojson",
+         "ne_50m_lakes.geojson": "ne_50m_lakes.geojson"}
+
+
+def fetch():
+    """download the Natural Earth layers into out/data (once)"""
+    import urllib.request
+    os.makedirs(DATA, exist_ok=True)
+    for local, remote in FILES.items():
+        p = os.path.join(DATA, local)
+        if not os.path.exists(p):
+            urllib.request.urlretrieve(NE + remote, p)
 
 
 def proj(lon, lat):
@@ -115,3 +131,7 @@ def draw(view, a_ca=1.0, a_us=1.0, pins=(), prov=0.6, size=(W, H), bg=(17, 18, 2
                 if len(pts) > 2:
                     d.line(pts + [pts[0]], fill=(255, 255, 255, int(70 * prov)), width=1)
     return im, (lambda lon, lat: scr([proj(lon, lat)])[0])
+
+
+if __name__ == "__main__":
+    fetch()
