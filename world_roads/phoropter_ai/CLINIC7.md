@@ -122,3 +122,9 @@ Next eye at the third button) and trains the network to keep every other choice 
 same top choice on 99.5% of other states). Tried on a copy of update 7,000 (not trained further): net +11.5 against
 +5.9 (1,500 held-out patients), 46% happy, reviews 8% from 10%. A branch from it (`runs/q`, `run_fork7.sh`) would let
 practice decide which opening to keep.
+* **Update 8,120, 4.97 million patients, 12 h 29 min.** Held-out +21 to +22 glasses points in 3.5 minutes (net
+  about +8), 45% happy, 30% of eyes within 0.25 D; slow gains. Opening still Next, Next, Prescribe at 100%.
+  Time is not what holds it back: 0.50 → 0.25 D of patient error is worth +70 points (17 minutes of chair time),
+  and among exams over 30 seconds the worse results come from the longer exams (median 4.4 minutes for patients
+  left within 0.25 D, 5.7 for 0.5–1.0 D, 8.0 above 1.0 D). It reads the chart about 11 times an exam but asks
+  "1 or 2?" about twice; near the end point a quarter dioptre moves acuity less than a line.
