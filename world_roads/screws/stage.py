@@ -156,7 +156,9 @@ def reset(w=1920, h=1080, samples=64):
     sc.cycles.diffuse_bounces = 2
     sc.cycles.use_adaptive_sampling = True
     sc.cycles.adaptive_threshold = 0.02
-    sc.render.use_persistent_data = True
+    # persistent data saves rebuilding the scene each frame, but a long run once rendered the bits black part way
+    # through (lights lost); STAGE_PERSIST=0 turns it off
+    sc.render.use_persistent_data = os.environ.get("STAGE_PERSIST", "1") == "1"
     sc.cycles.transmission_bounces = 0
     sc.cycles.caustics_reflective = False
     sc.cycles.caustics_refractive = False
