@@ -146,3 +146,7 @@ counters, optimizer and log: nothing is forced after the nudge, so practice deci
 
 * **20 updates after the nudge (about 9,000 patients, 2 minutes):** Next eye at the third button 52% → 63%; practice
   is keeping the new opening. After Next eye the AI reads the chart first (66%).
+* **43 minutes after the nudge (update 8,920, 5.36 million patients):** Next eye at the third button 100%, then
+  "Read the smallest line you can" 100%: the new opening has taken over. Held-out +50 to +52 glasses points in 4.6
+  minutes (net about +32, from about +8 before the branch), 55–56% happy, mean error 0.32 D (from 0.54), 37% of eyes
+  within 0.25 D (from 28%). Exams under 30 seconds: 1% (from 24%).
