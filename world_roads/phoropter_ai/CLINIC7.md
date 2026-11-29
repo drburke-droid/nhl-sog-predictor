@@ -128,3 +128,18 @@ practice decide which opening to keep.
   and among exams over 30 seconds the worse results come from the longer exams (median 4.4 minutes for patients
   left within 0.25 D, 5.7 for 0.5–1.0 D, 8.0 above 1.0 D). It reads the chart about 11 times an exam but asks
   "1 or 2?" about twice; near the end point a quarter dioptre moves acuity less than a line.
+
+## 4. The branch with the opening nudged (`runs/q`)
+
+`runs/p` paused at update 8,400 (5,130,379 practice patients, 12 h 54 min; `runs/p/STOP`, resumable by deleting it
+and restarting `run_train7.sh`). The branch:
+
+```bash
+python nudge7.py runs/p/ckpt/latest.pt runs/q --at 2 --to "Next eye" --share 0.5
+OUT=runs/q FROM=runs/p ./run_fork7.sh >> runs_q.log 2>&1 &
+```
+
+The one change: at the third button of an exam (both eyes open, nothing measured, Prescribe at 100%), half of the
+choice moved to Next eye (back to the right eye). Every other choice kept (KL 0.00013 to the old network, same top
+choice on 99.5% of other states). Then ordinary practice, same rules, scoring and settings, continuing the same
+counters, optimizer and log: nothing is forced after the nudge, so practice decides which opening survives.
