@@ -1,6 +1,6 @@
 # Videos for social media
 
-Every eye video and every speed-of-light video we finished, renamed so the file says what it is.
+Every eye video, every speed-of-light video and the screw film we finished, renamed so the file says what it is.
 SHORT in a name means vertical 1080x1920 (Shorts, Reels, TikTok); everything else is 16:9 for YouTube.
 Thumbnails are in each folder's `thumbnails/`; titles, descriptions and tags already written are in `copy/`.
 
@@ -37,3 +37,10 @@ no-voice versions plus Shorts, made with the neurogaze project) and the video of
 
 Left out as superseded or drafts: the first hyperacuity video, the first cut of the world short, the world-roads
 preview, the daytime-only half of the flights film, and the signal-fires film (not speed of light).
+
+## screws/
+
+| File | Format | Length | What it is |
+|---|---|---|---|
+| camout_which_screw_head_is_best_6m21s.mp4 | 16:9 | 6:21 | Cam-out: six screw heads (slotted, Phillips, Pozidriv, Robertson, hex, Torx) built to their standards and tested in a physics simulation, then the winner (Torx) pushed to failure. Copy: `copy/camout_YOUTUBE.md`, thumbnails camout_thumb_A/B/C. Built by `world_roads/screws/` (method and limits in its ACCURACY.md) |
+| camout_phillips_vs_torx_SHORT.mp4 | vertical | 0:52 | Short cut: why Phillips bits climb out and Torx bits don't |
