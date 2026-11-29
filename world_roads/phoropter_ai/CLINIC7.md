@@ -143,3 +143,6 @@ The one change: at the third button of an exam (both eyes open, nothing measured
 choice moved to Next eye (back to the right eye). Every other choice kept (KL 0.00013 to the old network, same top
 choice on 99.5% of other states). Then ordinary practice, same rules, scoring and settings, continuing the same
 counters, optimizer and log: nothing is forced after the nudge, so practice decides which opening survives.
+
+* **20 updates after the nudge (about 9,000 patients, 2 minutes):** Next eye at the third button 52% → 63%; practice
+  is keeping the new opening. After Next eye the AI reads the chart first (66%).
