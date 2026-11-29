@@ -650,16 +650,20 @@ def _tick(c, xy, ok, a, size=34):
 class Score(Section):
     """every drive, every round"""
     name, dur = "score", 20.0
+    H1, H2, SUB = "ROUND 1: CAM-OUT WHEN SLIPPERY", "ROUNDS 2-3: METAL MOVED BY 6.3 N·m", None
+    Y0, TITLE_Y = 210, 70
 
     def frame(self, t):
         import analysis as A
         c = Canvas()
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
-        c.text((W / 2, 70), "The scoreboard", 48, L.INK, a, "SemiBold", anchor="mm")
+        c.text((W / 2, self.TITLE_Y), "The scoreboard", 48, L.INK, a, "SemiBold", anchor="mm")
         cols = [("μ 0.10", 560), ("μ 0.06", 700), ("μ 0.03", 840), ("straight", 1120), ("6° off", 1460)]
-        y0 = 210
-        c.text((700, y0 - 82), "ROUND 1: CAM-OUT WHEN SLIPPERY", 20, L.INK_SOFT, a, "SemiBold", anchor="ma", spacing=2)
-        c.text((1290, y0 - 82), "ROUNDS 2-3: METAL MOVED BY 6.3 N·m", 20, L.INK_SOFT, a, "SemiBold", anchor="ma", spacing=2)
+        y0 = self.Y0
+        c.text((700, y0 - 82), self.H1, 20, L.INK_SOFT, a, "SemiBold", anchor="ma", spacing=2)
+        if self.SUB:
+            c.text((W / 2, self.TITLE_Y + 50), self.SUB, 26, L.INK_SOFT, a, "Regular", anchor="mm")
+        c.text((1290, y0 - 82), self.H2, 20, L.INK_SOFT, a, "SemiBold", anchor="ma", spacing=2)
         for s, x in cols:
             c.text((x, y0 - 40), s, 26, L.INK_SOFT, a, "Medium", anchor="ma")
         for k, d in enumerate(ORDER):
@@ -687,7 +691,7 @@ class Score(Section):
                 else:
                     c.text((x, y + 30), "gave way", 30, L.FAIL, ak, "SemiBold", anchor="mm")
                     c.text((x, y + 66), f"at {r_['T_fail']:.1f} N·m", 20, L.FAIL, ak, "Regular", anchor="ma")
-        c.text((1770, 960), "metal moved in thousandths of a mm³", 22, L.INK_SOFT, a, "Regular", anchor="ra")
+        c.text((1770, y0 + 750), "metal moved in thousandths of a mm³", 22, L.INK_SOFT, a, "Regular", anchor="ra")
         return c.frame()
 
 

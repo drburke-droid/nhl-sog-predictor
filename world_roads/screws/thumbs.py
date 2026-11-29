@@ -82,8 +82,71 @@ def compose():
     im.convert("RGB").save(os.path.join(OUT, "camout_thumb_C.png"))
 
 
+def compose2():
+    """second cut: from the Blender cutaways, the race, and the Robertson still"""
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    anton = lambda s: ImageFont.truetype(os.path.join(TF, "Anton-Regular.ttf"), s)
+    marker = lambda s: ImageFont.truetype(os.path.join(TF, "PermanentMarker-Regular.ttf"), s)
+
+    def shadow_text(im, xy, s, f, fill, anchor="la"):
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).text((xy[0] + 6, xy[1] + 8), s, font=f, fill=(0, 0, 0, 220), anchor=anchor)
+        sh = sh.filter(ImageFilter.GaussianBlur(9))
+        im.alpha_composite(sh)
+        ImageDraw.Draw(im).text(xy, s, font=f, fill=fill, anchor=anchor)
+
+    def base(path, k=1.0, crop=None):
+        im = Image.open(path).convert("RGB")
+        if crop:
+            w, h = im.size
+            im = im.crop((int(crop[0] * w), int(crop[1] * h), int(crop[2] * w), int(crop[3] * h)))
+        im = im.resize((1920, 1080), Image.LANCZOS)
+        a = np.asarray(im).astype(np.float32) * k
+        return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+
+    def darken_left(im, w=0.55, k=0.6):
+        g = np.ones((1080, 1920, 1), np.float32)
+        x = np.linspace(0, 1, 1920)[None, :, None]
+        g = 1 - k * np.clip((w - x) / w, 0, 1) ** 0.8 * g
+        a = np.asarray(im.convert("RGB")).astype(np.float32) * g
+        return Image.fromarray(a.astype(np.uint8)).convert("RGBA")
+
+    RED, CREAM, ORANGE = (238, 72, 72), (240, 236, 228), (255, 150, 40)
+    made = []
+    # D: the cutaway, contact glowing, the bit about to climb
+    p = os.path.join(OUT, "stills", "why_phillips.png")
+    if os.path.exists(p):
+        im = darken_left(base(p, 1.08, (0.08, 0.0, 0.92, 0.84)), 0.5, 0.55)
+        shadow_text(im, (70, 70), "CUT IN HALF", anton(150), CREAM)
+        shadow_text(im, (70, 250), "MID CAM-OUT", anton(150), RED)
+        d = ImageDraw.Draw(im)
+        d.line([(1440, 720), (1150, 500)], fill=ORANGE, width=14)
+        d.polygon([(1118, 476), (1178, 486), (1140, 534)], fill=ORANGE)
+        shadow_text(im, (1380, 740), "where it", marker(64), ORANGE)
+        shadow_text(im, (1380, 820), "pushes", marker(64), ORANGE)
+        im.convert("RGB").save(os.path.join(OUT, "camout_thumb_D.png")); made.append("D")
+    # E: the race, the moment they've let go
+    p = os.path.join(OUT, "plates", "race", "00868.png")
+    if os.path.exists(p):
+        im = base(p, 1.12)
+        shadow_text(im, (960, 120), "ONE BY ONE THEY CAM OUT", anton(130), CREAM, anchor="mm")
+        shadow_text(im, (960, 960), "6 screw heads · twisted until they fail", anton(64), ORANGE, anchor="mm")
+        im.convert("RGB").save(os.path.join(OUT, "camout_thumb_E.png")); made.append("E")
+    # F: Robertson, for Canada
+    p = os.path.join(OUT, "stills", "robertson.png")
+    if os.path.exists(p):
+        im = darken_left(base(p, 1.05), 0.6, 0.6)
+        shadow_text(im, (70, 80), "WHY CANADA", anton(160), CREAM)
+        shadow_text(im, (70, 270), "USES THIS", anton(160), RED)
+        shadow_text(im, (80, 900), "(the US barely does)", marker(60), ORANGE)
+        im.convert("RGB").save(os.path.join(OUT, "camout_thumb_F.png")); made.append("F")
+    print("made", made)
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "render":
         render_plates()
+    elif len(sys.argv) > 1 and sys.argv[1] == "v2":
+        compose2()
     else:
         compose()

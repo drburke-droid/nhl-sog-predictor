@@ -144,3 +144,56 @@ it is roughly where the screw itself may snap.
 * 3D shots are Blender Cycles renders (`stage.py`, `shots.py`, `film_shots.py`) of meshes taken from the
   same fields, with the bit posed from the simulation every frame. The simulation turns the bit
   counter-clockwise; every recess is mirror-symmetric, so the 3D scenes are mirrored to show tightening.
+
+## 6. The second cut: what's new and how it was made
+
+* **Whole screws.** The 3D screws are complete #10 wood screws (`assets.py`).
+  * A countersunk head (90°) carries the simulator's own recess.
+  * Below it: a smooth shank, a 12-per-inch wood-screw thread (root 3.3 mm, crest 4.9 mm) and a gimlet
+    point.
+  * The thread is a scaled distance field, accurate enough to mesh but not to simulate. Only the head
+    takes part in the physics.
+  * The oak block is meshed from the same kind of field, with the screw's exact outline subtracted, so
+    the wood meets the thread in the cutaways.
+* **3D cutaways** (`cutaway.py`, `stills.py`). Each is a Cycles render of the screw, bit and wood, all
+  cut by one plane.
+  * The bit is posed from a simulated run at the moment shown.
+  * Cut faces are drawn in flat colours: grey for the screw, blue for the bit.
+  * The screw glows orange where the bit's surface is within about 0.03 mm of it, i.e. where they press.
+  * The "real walls" views are cut square to a driving wall, so its lean shows at its true angle.
+* **The corners and edges** (`forces.py`). The force data is taken at the moment the twist first reached
+  5 N·m in the dry, rigid round (mu = 0.10).
+  * For each bit point pressed into the head, the normal force on the head is split into its turning part
+    (around the axis), its outward part and its axial part. Friction is left out of this split.
+  * "Places it pushes" are separate runs of contact around the axis, in 3° steps.
+  * "Contact area" is the summed area of the pressed points.
+  * "Share that turns" is total turning force over total sideways force.
+
+| | patches | contact area | share that turns | outward push at 5 N·m |
+|---|---|---|---|---|
+| Slotted | 2 | 1.1 mm² | 91% | 0.75 kN |
+| Phillips | 4 | 1.0 mm² | 93% | 1.0 kN |
+| Pozidriv | 4 | 2.0 mm² | 86% | 1.6 kN |
+| Robertson | 4 | 4.7 mm² | 57% | 3.5 kN |
+| Hex | 6 | 2.7 mm² | 38% | 4.5 kN |
+| Torx | 6 | 1.65 mm² | 86% | 1.4 kN |
+
+* The force-weighted drive angles that come out are about 20° for Phillips and slotted, 30° for Torx and
+  Pozidriv, 55° for Robertson and 68° for hex. They are higher than the nominal 15° (Torx) and 60° (hex)
+  because the clearance puts the contact near the lobe tips and corners.
+* **The race** (`race_*` runs). All six were run under the same conditions:
+  * greased (mu 0.03), bit 6° off axis, 100 N push, 4.8 steel;
+  * the driver wound at 40 N·m per simulated second up to 15 N·m;
+  * each run continued 50 ms after it failed, so the bit can be seen leaving.
+* **Order of failure.** In time order the bits let go Phillips, slotted, Robertson, Pozidriv, then hex.
+  Torx held.
+  * The twist each screw carried at the moment it let go was: Phillips 2.6, Robertson 3.3, slotted 4.5,
+    Pozidriv 5.7, hex 6.5 N·m.
+  * The two orders differ because a bit that starts to slip carries less twist than the driver is winding.
+  * The film shows each screw's own twist and ranks them by it.
+* **The punch** (`film_shots.PunchShot`) is simplified. The punch is the recess's shape, and the head is
+  the blank minus the punch. In a real header the displaced metal flows into the head; here it is shown
+  removed.
+* **The 3D renders.** They are Cycles at 1280x720 (scaled to 1080p), 4 to 8 samples, denoised.
+  * Moving shots were rendered on every second frame and blended between frames.
+  * Stills were rendered at 1080p or more, 24 to 48 samples, and moved with slow digital push-ins.

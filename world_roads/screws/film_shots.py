@@ -92,17 +92,30 @@ class RunShot(Shot):
     def __init__(self, name, key, n, times, cam, cut=False, plate=True):
         self.name, self.key, self.n, self.times, self.camf, self.cut, self.has_plate = name, key, n, times, cam, cut, plate
 
+    wood = False
+
     def setup(self):
         js, run = load_run(self.key)
         self.js, self.run = js, run
         D = drives.DRIVES[js["drive"]]
         plane = ((0.0, -1.0, 0.0), 0.0) if self.cut else None      # cut away the half nearer the camera (y < 0)
-        hv, hf, hn = head_mesh(D, plane=plane, step=self.step)
+        if self.wood:
+            import assets
+            g = assets.screw_grid(D)
+            hv, hf, hn = assets.mesh(g, cut=((0.0, 0.0, -1.0), 3.0))
+            hv, hf, hn = hv @ MIRROR, hf[:, ::-1], hn @ MIRROR
+        else:
+            hv, hf, hn = head_mesh(D, plane=plane, step=self.step)
         self.head = stage.mesh_obj("head", hv, hf, hn, mat=stage.zinc())
         bv, bf, bn = bit_mesh(D, step=self.step)
+        bv, bf, bn = bv @ MIRROR, bf[:, ::-1], bn @ MIRROR
         self.bit = stage.mesh_obj("bit", bv, bf, bn, mat=stage.bit_steel())
         stage.shank_prism(self.bit)
-        if self.has_plate:
+        if self.wood:
+            import assets
+            assets.bit_holder(self.bit)
+            assets.plank(width=90, depth=60, thick=19, holes=[(0.0, 0.0)])
+        elif self.has_plate:
             stage.fixture()
         stage.studio()
         loc, tgt, lens = self.camf(0)
@@ -151,19 +164,204 @@ def _macro_cam(i, n, start=(19, -36, 26), end=(14, -27, 19), tgt=(0, 0, 1.2), le
 
 
 class OpenShot(RunShot):
-    def __init__(self):
+    wood = True
+    every = 2
+
+    def __init__(self, name="open2"):
         n = 300
-        super().__init__("open", "open_phillips", n, _open_times("open_phillips"), lambda i: _macro_cam(i, 300))
+        super().__init__(name, "open_phillips", n, _open_times("open_phillips"),
+                         lambda i: _macro_cam(i, 300, start=(24, -46, 30), end=(16, -32, 20), tgt=(0, 0, 2.0)))
 
 
 class WinnerShot(RunShot):
+    wood = True
+    every = 2
+
     def __init__(self):
         js, run = load_run("crush_torx")
         t_end = float(run["f_t"][-1])
         n = 180
         times = lambda i: 0.045 + (t_end - 0.045) * min(1.0, max(0.0, (i - 20) / 140))
-        cam = lambda i: _macro_cam(i, n, start=(-20, -34, 25), end=(-15, -27, 19), lens=(85, 95))
-        super().__init__("winner", "crush_torx", n, times, cam)
+        cam = lambda i: _macro_cam(i, n, start=(-26, -46, 30), end=(-18, -34, 22), tgt=(0, 0, 2.0), lens=(85, 95))
+        super().__init__("winner2", "crush_torx", n, times, cam)
 
 
-SHOTS.update({"open": OpenShot, "winner": WinnerShot})
+SHOTS.update({"open2": OpenShot, "winner2": WinnerShot})
+
+
+# ------------------------------------------------------------------ the race: six screws in a plank, twisted together
+RACE_GAP = 14.0
+RACE_TS = lambda u: 0.042 + u * (15.0 / 40.0 + 0.003)       # simulated time for race progress u (0..1)
+
+
+def race_times(n_pre=60, n_run=720, n_post=90):
+    """frame -> simulated time: a short still, then the twist climbing from 0 to 15 N m, then a hold"""
+    def f(i):
+        if i < n_pre:
+            return RACE_TS(0.0)
+        if i < n_pre + n_run:
+            return RACE_TS((i - n_pre) / n_run)
+        return RACE_TS(1.0)
+    return f, n_pre + n_run + n_post
+
+
+class RaceShot(Shot):
+    name = "race"
+    every = 2
+
+    def __init__(self, name="race", cam=None, n=None, times=None):
+        f, nn = race_times()
+        self.name = name
+        self.times = times or f
+        self.n = n or nn
+        self.camf = cam or self.default_cam
+
+    def default_cam(self, i):
+        u = ease(i / max(self.n - 1, 1))
+        return (-20 + 20 * u, -104 + 8 * u, 84 - 6 * u), (-3 + 3 * u, 3.0, 3.0), 52
+
+    def setup(self):
+        import assets
+        xs = [(k - 2.5) * RACE_GAP for k in range(6)]
+        assets.plank(width=110, depth=44, thick=19, holes=[(x, 0.0) for x in xs])
+        zinc, bitm = stage.zinc(), stage.bit_steel()
+        self.bits, self.runs = [], []
+        for k, d in enumerate(ORDER):
+            D = drives.DRIVES[d]
+            g = assets.screw_grid(D)
+            v, f, n = assets.mesh(g, cut=((0.0, 0.0, -1.0), 3.0), step=1)
+            v, f, n = v @ MIRROR, f[:, ::-1], n @ MIRROR
+            ob = stage.mesh_obj(f"screw_{d}", v, f, n, mat=zinc)
+            ob.location = (xs[k], 0, 0)
+            bv, bf, bn = bit_mesh(D, step=1)
+            bv, bf, bn = bv @ MIRROR, bf[:, ::-1], bn @ MIRROR
+            b = stage.mesh_obj(f"bit_{d}", bv, bf, bn, mat=bitm)
+            stage.shank_prism(b)
+            self.bits.append(b)
+            self.runs.append(load_run(f"race_{d}")[1])
+        self.xs = xs
+        stage.studio(scale=1.8)
+        loc, tgt, lens = self.camf(0)
+        self.cam = stage.camera(loc, tgt, lens=lens, fstop=11)
+        self.meta = Meta(self.name)
+
+    def frame(self, i):
+        ts = self.times(i)
+        for k, b in enumerate(self.bits):
+            R, c = pose_at(self.runs[k], ts)
+            c = np.array(c) + np.array([self.xs[k], 0.0, 0.0])
+            stage.place(b, R, c)
+        loc, tgt, lens = self.camf(i)
+        stage.aim(self.cam, loc, tgt)
+        self.cam.data.lens = lens
+        info = {}
+        for k, d in enumerate(ORDER):
+            run = self.runs[k]
+            info[d] = dict(T=series_at(run, "T", ts) / 1e3, lift=series_at(run, "lift", ts),
+                           head=screen(self.cam, (self.xs[k], -5.6, 0.0)), top=screen(self.cam, (self.xs[k], 0.0, 34.0)))
+        self.meta.put(i, ts=ts, drives=info)
+
+
+SHOTS.update({"race": RaceShot})
+
+
+# ------------------------------------------------------------------ how a recess is made: the punch
+class PunchShot(Shot):
+    """a cold-heading punch, shaped like the recess, coming down into a blank head and forming the recess.
+    Simplified: the metal the punch displaces is shown removed (in a real header it flows into the head)."""
+    every = 2
+
+    def __init__(self, drive="phillips", name=None, n=150):
+        self.drive, self.name, self.n = drive, name or f"punch_{drive}", n
+
+    def depth(self, i):
+        # hold, come down fast, dwell, lift away
+        t = i / FPS
+        if t < 1.0:
+            return 3.5
+        if t < 2.2:
+            return 3.5 * (1 - ease((t - 1.0) / 1.2))
+        if t < 3.0:
+            return 0.0
+        return 3.5 * ease((t - 3.0) / 1.2)
+
+    def setup(self):
+        import assets, grid as G
+        D = drives.DRIVES[self.drive]
+        h = 0.03
+        self.h = h
+        L_ = 4.9
+        xs = np.arange(-L_, L_ + h / 2, h)
+        zs = np.arange(-3.6, 0.6 + h / 2, h)
+        X, Y = np.meshgrid(xs, xs, indexing="ij")
+        r = np.hypot(X, Y)
+        # the blank head (no recess): face z = 0, rim and countersink
+        blank = np.empty((len(xs), len(xs), len(zs)), np.float32)
+        hole = np.empty_like(blank)
+        Xt, Yt = X.T, Y.T
+        for k, z in enumerate(zs):
+            zc = -assets.RIM
+            if z >= zc:
+                outline = r - assets.R_HEAD
+            else:
+                outline = (r - (assets.R_HEAD - (zc - z))) * 0.7071
+            blank[:, :, k] = np.maximum(np.maximum(outline, z), -3.5 - z)
+            hz = min(z, 0.0)
+            hole[:, :, k] = np.maximum(D.hole2(Xt, Yt, hz).T - 0.0, (D.floor(Xt, Yt).T - z))
+        self.xs, self.zs = xs, zs
+        self.blank, self.hole = blank, hole
+        self.o = (xs[0], xs[0], zs[0])
+        # the punch: the recess's shape as a solid, on a round shank; drawn as a mesh moved by z
+        pz = np.arange(-3.6, 6.0 + h / 2, h)
+        P = np.empty((len(xs), len(xs), len(pz)), np.float32)
+        for k, z in enumerate(pz):
+            tip = np.maximum(D.hole2(Xt, Yt, min(z, 0.0)).T, D.floor(Xt, Yt).T - z) if z < 0.25 else None
+            body = np.maximum(r - 3.4, 0.25 - z)
+            P[:, :, k] = body if tip is None else np.minimum(tip, body)
+        P = np.maximum(P, pz[None, None, :] - 5.8)
+        pg = G.Grid(P, (xs[0], xs[0], pz[0]), h)
+        v, f, n = stage.grid_mesh(pg)
+        v, f, n = v @ MIRROR, f[:, ::-1], n @ MIRROR
+        self.punch = stage.mesh_obj("punch", v, f, n, mat=stage._principled("punch", (0.55, 0.56, 0.6), rough=0.18))
+        self.head = None
+        self.zinc = stage._principled("wire", (0.62, 0.62, 0.64), rough=0.35, noise_bump=0.2)
+        # the die around the head
+        v_, f_ = stage.annulus(assets.R_HEAD + 0.05, 60.0, 0.0, n=192, nr=12)
+        stage.mesh_obj("die", v_, f_, mat=stage.plate_steel(), smooth=False)
+        stage.studio(scale=1.2)
+        self.cam = stage.camera((12, -26, 20), (0, 0, 0.6), lens=70, fstop=16)
+        self.meta = Meta(self.name)
+
+    def frame(self, i):
+        import grid as G
+        d = self.depth(i)
+        # head = blank minus the punch's tip at depth d (the tip's floor is at the recess floor when d = 0)
+        k = int(round(d / self.h))
+        hole = np.full_like(self.hole, 1.0)
+        nz = self.hole.shape[2]
+        if k < nz:
+            hole[:, :, k:] = self.hole[:, :, :nz - k]          # the recess's shape, raised by d
+        head = np.maximum(self.blank, -hole)
+        v, f, n = stage.grid_mesh(G.Grid(head, self.o, self.h))
+        v, f, n = v @ MIRROR, f[:, ::-1], n @ MIRROR
+        if self.head is None:
+            self.head = stage.mesh_obj("head", v, f, n, mat=self.zinc)
+        else:
+            stage.replace_mesh(self.head, v, f, n)
+        self.punch.location = (0, 0, d)
+        self.meta.put(i, depth=d)
+
+
+SHOTS.update({"punch_phillips": lambda: PunchShot("phillips"), "punch_torx": lambda: PunchShot("torx"),
+              "punch_square": lambda: PunchShot("square")})
+
+
+class LineupRace(RaceShot):
+    """the six in their plank before the race: a slow dolly along the row, bits seated"""
+    def __init__(self):
+        n = 14 * FPS
+        super().__init__(name="lineup2", n=n, times=lambda i: RACE_TS(0.0),
+                         cam=lambda i: ((-62 + 70 * ease(i / (n - 1)), -60, 30), (-24 + 48 * ease(i / (n - 1)), 0, 6.0), 50))
+
+
+SHOTS.update({"lineup2": LineupRace})

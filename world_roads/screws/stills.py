@@ -1,0 +1,276 @@
+"""High-quality still renders (Cycles) for the explainer sections, with the screen positions the overlays
+need saved beside each image in out/stills/NAME.json.
+
+    python stills.py corners      # six top-down sections under 5 N m, with contact patches and pushes
+    python stills.py why          # Phillips and Torx cut square to a driving wall, near the moment it slips
+    python stills.py hero         # a Torx screw in oak, cut through the axis, bit seated
+    python stills.py punches      # the six cold-heading punches, tips up
+    python stills.py robertson    # a red #2 Robertson screwdriver and square-drive screws on oak
+"""
+import os, sys, json, math
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import cutaway, stage, forces
+import views as V
+import bpy, mathutils
+from bpy_extras.object_utils import world_to_camera_view
+
+OUT = os.path.join(HERE, "out", "stills")
+M = cutaway.MIRROR
+
+
+def project(cam, p):
+    bpy.context.view_layer.update()
+    v = world_to_camera_view(bpy.context.scene, cam, mathutils.Vector(p))
+    return [float(v.x), float(1 - v.y), float(v.z)]
+
+
+def t_at(run, T):
+    k = np.nonzero(run["T"] / 1e3 >= T)[0]
+    return float(run["t"][k[0]]) if len(k) else float(run["t"][-1])
+
+
+def patches(key, t, z_show):
+    """contact patches (in display coordinates): centroid, turning and outward force (N)"""
+    s = forces.state(key, t)
+    x, y = s[:, 0], s[:, 1]
+    f = s[:, 3:6]
+    rad = np.hypot(x, y) + 1e-9
+    fh = np.hypot(f[:, 0], f[:, 1])
+    th = np.degrees(np.arctan2(y, x)) % 360
+    bins = np.floor(th / 3).astype(int)
+    hist = np.bincount(bins, weights=fh, minlength=120)
+    on = hist > 0.02 * hist.max()
+    labels = -np.ones(120, int)
+    lab = -1
+    for i in range(120):
+        if on[i]:
+            if i == 0 or not on[i - 1]:
+                lab += 1
+            labels[i] = lab
+    if on[0] and on[-1] and lab > 0:                  # a patch that wraps past 0 degrees
+        labels[labels == lab] = 0
+    out = []
+    pid = labels[bins]
+    for p in sorted(set(pid[pid >= 0])):
+        m = pid == p
+        w = fh[m] / fh[m].sum()
+        cx, cy = float(x[m] @ w), float(y[m] @ w)
+        r = math.hypot(cx, cy)
+        er, et = np.array([cx, cy]) / r, np.array([-cy, cx]) / r
+        F = f[m, :2].sum(0)
+        out.append(dict(c=(M @ np.array([cx, cy, z_show])).tolist(),
+                        er=(M @ np.array([er[0], er[1], 0.0])).tolist(),
+                        et=(M @ np.array([et[0], et[1], 0.0])).tolist(),
+                        turn=float(F @ et), out=float(F @ er), area=float(s[m, 7].sum())))
+    return out
+
+
+def corners():
+    os.makedirs(OUT, exist_ok=True)
+    for d in V.NAMES:
+        key = f"mu10_{d}"
+        js, run = V.run(key)
+        t = t_at(run, 5.0)
+        z = -0.9
+        sc = cutaway.Cutaway(d, run, t, w=1080, h=1080, spp=32, plane=((0.0, 0.0, 1.0), z), block=(30.0, 24.0, 30.0))
+        stage.area_light("above", (0, 0, 120), (0, 0, 0), 80, 2.0e3, (1, 1, 1))
+        cam = sc.camera((0.0, -0.001, 60), (0, 0, z), lens=135, fstop=22)
+        pts = patches(key, t, z)
+        for p in pts:
+            c = np.array(p["c"])
+            p["sc"] = project(cam, c)
+            p["sc_t"] = project(cam, c + np.array(p["et"]) * 1.0)
+            p["sc_r"] = project(cam, c + np.array(p["er"]) * 1.0)
+        meta = dict(drive=d, key=key, t=t, patches=pts, centre=project(cam, (0, 0, z)),
+                    mm=project(cam, (1.0, 0, z))[0] - project(cam, (0, 0, z))[0])
+        json.dump(meta, open(os.path.join(OUT, f"corner_{d}.json"), "w"), indent=1)
+        sc.render(os.path.join(OUT, f"corner_{d}.png"))
+
+
+def why():
+    os.makedirs(OUT, exist_ok=True)
+    jobs = [("phillips", "mu06_phillips", ((1.0, 0.0, 0.0), -1.7), (30, -6, 6.0), (-1.7, 0, -1.2), 150),
+            ("torx", "mu03_torx", ((1.0, 0.0, 0.0), -1.85), (30, -6, 6.0), (-1.85, 0, -1.0), 150)]
+    for d, key, plane, loc, tgt, lens in jobs:
+        js, run = V.run(key)
+        t = (js["t_fail"] - 0.006) if js["t_fail"] else t_at(run, 5.0)
+        sc = cutaway.Cutaway(d, run, t, w=1920, h=1080, spp=32, plane=plane)
+        stage.area_light("camfill", tuple(np.array(loc) * 4), tgt, 120, 4.0e3, (1, 1, 1))
+        cam = sc.camera(loc, tgt, lens=lens, fstop=22)
+        meta = dict(drive=d, key=key, t=t, plane=plane, origin=project(cam, (plane[1], 0, 0)),
+                    up=project(cam, (plane[1], 0, 1.0)), side=project(cam, (plane[1], 1.0, 0)))
+        json.dump(meta, open(os.path.join(OUT, f"why_{d}.json"), "w"), indent=1)
+        sc.render(os.path.join(OUT, f"why_{d}.png"))
+
+
+def hero():
+    os.makedirs(OUT, exist_ok=True)
+    js, run = V.run("crush_torx")
+    t = t_at(run, 3.0)
+    sc = cutaway.Cutaway("torx", run, t, w=1920, h=1080, spp=48)
+    stage.area_light("camfill", (40, -160, 60), (0, 0, -6), 160, 6.0e3, (1, 1, 1))
+    cam = sc.camera((14, -62, 22), (0, 0, -6.0), lens=50, fstop=16)
+    json.dump(dict(head=project(cam, (0, 0, 0)), tip=project(cam, (0, 0, -1.7)), thread=project(cam, (2.0, 0, -14))),
+              open(os.path.join(OUT, "hero.json"), "w"), indent=1)
+    sc.render(os.path.join(OUT, "hero.png"))
+
+
+
+
+def tilts():
+    """Torx tilted 8 degrees (still gripping) and 10 degrees (perched on the rim), cut through the tilt plane"""
+    os.makedirs(OUT, exist_ok=True)
+    for key, name in (("x_tilt8", "tilt8"), ("tilt10_torx", "tilt10")):
+        js, run = V.run(key)
+        t = t_at(run, 4.0) if js["outcome"] == "held" else float(run["t"][-1])
+        # the sim tilts about the axis at 45 degrees in x-y; cut through the plane that contains the tilt
+        a = math.radians(45.0)
+        n = (math.cos(a), math.sin(a), 0.0)                 # the tilt axis: the cut plane's normal (display)
+        sc = cutaway.Cutaway("torx", run, t, w=1920, h=1080, spp=32, plane=(n, 0.0))
+        loc = tuple(np.array([math.cos(a), math.sin(a), 0.0]) * 60 + np.array([0, 0, 12]))
+        stage.area_light("camfill", tuple(np.array(loc) * 3), (0, 0, -2), 160, 5.0e3, (1, 1, 1))
+        cam = sc.camera(loc, (0, 0, 0.5), lens=85, fstop=16)
+        json.dump(dict(key=key, t=t, head=project(cam, (0, 0, 0))), open(os.path.join(OUT, f"{name}.json"), "w"))
+        sc.render(os.path.join(OUT, f"{name}.png"))
+
+
+def punch_grid(D, h=0.03):
+    """the cold-heading punch for drive D: the recess's own shape as a solid tip on a round shank"""
+    import grid as G
+    xs = np.arange(-4.9, 4.9 + h / 2, h)
+    pz = np.arange(-3.6, 9.0 + h / 2, h)
+    X, Y = np.meshgrid(xs, xs)
+    r = np.hypot(X, Y)
+    P = np.empty((len(xs), len(xs), len(pz)), np.float32)
+    for k, z in enumerate(pz):
+        body = np.maximum(r - 3.4, 0.25 - z)
+        if z < 0.25:
+            tip = np.maximum(D.hole2(X, Y, min(z, 0.0)), D.floor(X, Y) - z)
+            P[:, :, k] = np.minimum(tip, body).T
+        else:
+            P[:, :, k] = body.T
+    P = np.maximum(P, pz[None, None, :] - 8.8)
+    return G.Grid(P, (xs[0], xs[0], pz[0]), h)
+
+
+def punches():
+    """the six punches standing on a steel table, tips up, like tooling laid out for inspection"""
+    import drives
+    os.makedirs(OUT, exist_ok=True)
+    stage.reset(1920, 1080, 48)
+    sc = bpy.context.scene
+    sc.cycles.denoising_prefilter = "ACCURATE"
+    order = ["slotted", "phillips", "pozidriv", "square", "hex", "torx"]
+    tool = stage._principled("tool", (0.66, 0.67, 0.70), rough=0.16, noise_bump=0.1)
+    v, f = stage.annulus(0.001, 500.0, -9.0, n=64, nr=12)
+    stage.mesh_obj("table", v, f, mat=stage._principled("table", (0.12, 0.12, 0.13), rough=0.35, aniso=0.5), smooth=False)
+    pos = {}
+    for k, d in enumerate(order):
+        g = punch_grid(drives.DRIVES[d])
+        v, f, n = stage.grid_mesh(g)
+        # stand it tip-up: flip z
+        v = v * np.array([1, 1, -1.0])
+        f = f[:, ::-1]
+        n = n * np.array([1, 1, -1.0])
+        ob = stage.mesh_obj(f"punch_{d}", v, f, n, mat=tool)
+        x = (k - 2.5) * 13.0
+        ob.location = (x, 0, 0)
+        pos[d] = (x, 0.0, 3.6)
+    stage.studio(scale=1.6)
+    cam = stage.camera((0, -78, 34), (0, 0, 1.5), lens=55, fstop=11)
+    meta = {d: project(cam, p) for d, p in pos.items()}
+    meta.update({f"{d}_base": project(cam, (p[0], -5.0, -9.0)) for d, p in pos.items()})
+    json.dump(meta, open(os.path.join(OUT, "punches.json"), "w"), indent=1)
+    stage.render(os.path.join(OUT, "punches.png"))
+
+
+def robertson():
+    """a red-handled #2 Robertson screwdriver and a few square-drive screws on an oak board"""
+    import drives, assets, shots
+    os.makedirs(OUT, exist_ok=True)
+    stage.reset(1920, 1080, 48)
+    sc = bpy.context.scene
+    sc.cycles.denoising_prefilter = "ACCURATE"
+    D = drives.DRIVES["square"]
+    # the board
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, -10))
+    board = bpy.context.active_object
+    board.scale = (400, 300, 20)
+    board.data.materials.append(assets.wood_material("oak", base=(0.70, 0.52, 0.32), dark=(0.42, 0.28, 0.15)))
+    # screws lying on their sides
+    g = assets.screw_grid(D)
+    v, f, n = stage.grid_mesh(g)
+    me_ob = stage.mesh_obj("screw0", v, f, n, mat=stage.zinc())
+    rng = np.random.default_rng(3)
+    spots = [(-34, 18, 30), (-12, 30, -50), (14, 22, 70), (38, 34, 15), (-46, -8, 110)]
+    for k, (x, y, rot) in enumerate(spots):
+        ob = me_ob if k == 0 else bpy.data.objects.new(f"screw{k}", me_ob.data)
+        if k:
+            bpy.context.scene.collection.objects.link(ob)
+        ob.rotation_mode = "XYZ"
+        tilt = math.atan((assets.R_HEAD - assets.R_CREST) / 20.0)
+        ob.rotation_euler = (math.pi / 2 + tilt, 0, math.radians(rot))
+        ob.location = (x, y, assets.R_CREST)
+    # the screwdriver: chrome shaft, square tip, red handle
+    tipg = shots.body_grid(D)
+    v, f, n = stage.grid_mesh(tipg)
+    keep = v[:, 2] < 3.4
+    tri = keep[f].all(1)
+    f2 = f[tri]
+    used = np.unique(f2)
+    remap = -np.ones(len(v), int)
+    remap[used] = np.arange(len(used))
+    tip = stage.mesh_obj("tip", v[used], remap[f2], n[used], mat=stage._principled("chrome", (0.85, 0.86, 0.88), rough=0.08))
+    bpy.ops.mesh.primitive_cone_add(vertices=96, radius1=1.7, radius2=3.0, depth=6.0, location=(0, 0, 6.2))
+    neck = bpy.context.active_object
+    bpy.ops.object.shade_smooth()
+    neck.data.materials.append(tip.data.materials[0])
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=3.0, depth=100.0, location=(0, 0, 59.0))
+    shaft = bpy.context.active_object
+    bpy.ops.object.shade_smooth()
+    shaft.data.materials.append(tip.data.materials[0])
+    # handle: a revolved profile
+    prof = [(0, 108), (9, 108), (12, 114), (13.5, 130), (14.5, 170), (14.0, 200), (11.5, 212), (0, 214)]
+    verts, faces = [], []
+    seg = 96
+    for j in range(seg):
+        a = 2 * math.pi * j / seg
+        flute = 1.0 - 0.06 * max(0.0, math.cos(6 * a)) ** 4
+        for (rr, zz) in prof:
+            rf = rr * (flute if 118 < zz < 205 else 1.0)
+            verts.append((rf * math.cos(a), rf * math.sin(a), zz))
+    m = len(prof)
+    for j in range(seg):
+        for i in range(m - 1):
+            a0, a1 = j * m + i, ((j + 1) % seg) * m + i
+            faces.append((a0, a1, a1 + 1, a0 + 1))
+    me = bpy.data.meshes.new("handle")
+    me.from_pydata(verts, [], faces)
+    me.update()
+    handle = bpy.data.objects.new("handle", me)
+    bpy.context.scene.collection.objects.link(handle)
+    handle.data.polygons.foreach_set("use_smooth", [True] * len(handle.data.polygons))
+    sub = handle.modifiers.new("sub", "SUBSURF")
+    sub.levels = 2
+    sub.render_levels = 2
+    red = stage._principled("red", (0.55, 0.03, 0.02), metallic=0.0, rough=0.22, coat=0.6)
+    handle.data.materials.append(red)
+    # put the whole driver on the board, lying down, tip near the screws
+    root = bpy.data.objects.new("driver", None)
+    bpy.context.scene.collection.objects.link(root)
+    for ob in (tip, neck, shaft, handle):
+        ob.parent = root
+    # lying on the board, pointing toward the camera: handle far back (rests on its 14.5 mm radius), tip near the screws
+    root.rotation_mode = "XYZ"
+    root.rotation_euler = (math.radians(-90.0 + 3.0), 0, math.radians(18))
+    root.location = (-20, -40, 3.2)
+    stage.studio(scale=2.4, k=0.9)
+    cam = stage.camera((-30, -150, 60), (0, 20, 4), lens=50, fstop=5.6)
+    stage.render(os.path.join(OUT, "robertson.png"))
+
+
+if __name__ == "__main__":
+    {"corners": corners, "why": why, "hero": hero, "punches": punches, "robertson": robertson, "tilts": tilts}[sys.argv[1]]()

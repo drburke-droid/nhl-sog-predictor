@@ -54,6 +54,10 @@ SPECS["x_destruct"] = spec(W, metal="steel_8.8", Tmax=20.0, stop_turn=20.0, note
 for d in ("phillips", "torx"):
     SPECS[f"worst_{d}"] = spec(d, mu=0.08, F=30.0, tilt=10.0, wear=0.06, metal="steel_4.8", Tmax=10.0, stop_turn=20.0,
                                note="worst day")
+# the race: all six side by side, the twist climbing until they let go one by one. Greased (mu 0.03), the
+# bit 6 degrees off, a firm 100 N push, 4.8 steel; each run keeps going after it fails, to film the bit popping out
+for d in ORDER:
+    SPECS[f"race_{d}"] = spec(d, mu=0.03, tilt=6.0, metal="steel_4.8", Tmax=15.0, hold=0.05, note="the race")
 # the cold open: a slippery Phillips, filmed past the moment it lets go
 SPECS["open_phillips"] = spec("phillips", F=60.0, mu=0.05, Tmax=6.0, hold=0.05, note="cold open")
 # probes (kept for the record)

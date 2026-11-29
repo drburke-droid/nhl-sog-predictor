@@ -55,3 +55,35 @@ inputs; "unverified" means we could not see the primary text.
 Phillips: Thompson US 1,908,080 (1933); Phillips US 2,046,343 / 837 / 839 / 840 (July 7, 1936).
 Robertson: Canadian patent 1907/1909 (sources differ). Torx: Reiland, Camcar, US 3,584,667 (filed 1967,
 granted 1971). Pozidriv: Muenchinger US 3,237,506 (1966); GKN GB 1,006,509 (priority 1961).
+
+## Making them: cold heading, punches, cost (second cut)
+
+| Claim on screen | Source |
+|---|---|
+| Heads are cold-headed; the second ("finishing") blow "puts the drive (such as a Hex, 6-lobe, Philips, etc.) in the fastener" | Design World, "What is cold form manufacturing?" (M. Froese, 2022): designworldonline.com/what-is-cold-form-manufacturing/ |
+| "a punch is used which is identical in shape with that of the recess and also with that of the driver" | Phillips & Fitzpatrick, US 2,046,839 (1936) |
+| Phillips header punches wear "rapidly" and are "subject to a high rate of breakage" | US 4,202,244 (1980) |
+| Torx punches "will have a long life ... with no thin radial fins, as in the case of punches used for forming conventional Phillips-type recesses" | Reiland (Textron), US 3,584,667 (1971); anticipated expiry 1988 (Google Patents) |
+| Slots usually cut with a milling cutter after heading; a slot punch "normally has a short life due to the relative thinness of the male portion" | O'Leary, US 2,182,092 (1939) |
+| Square sockets: metal tends "to fall away from the punch if the side walls ... are made parallel to the screw axis and accordingly the socket walls must be inclined" | Dreger (P. L. Robertson Mfg. Co.), US 3,972,083 (1976) |
+| "more than 160 domestic, and 80 foreign licensees" by the mid-1960s | W. Rybczynski, *One Good Turn* (Scribner, 2000), citing an unpublished Phillips Screw Co. paper |
+| American Screw spent $500,000 developing the process; GM used Phillips screws on the 1936 Cadillac | C. Wohleber, Invention & Technology (Fall 2001); Rybczynski |
+| 1949 consent judgment: Phillips licences cancelled, "non-exclusive licenses ... on a reasonable royalty basis" ordered | *U.S. v. Phillips Screw Co. et al.*, N.D. Ill., Civ. 47C147 (1949), justice.gov/atr/page/file/1149431/dl |
+| Camcar licenses its drives to "more than 180 companies" | camcar.com/about-us/ |
+| "Torx screws and bits may be a little more costly than Phillips screws and bits" | Assembly Magazine, "Fasteners for Automation" (J. Sprovieri, 2007) |
+| No published punch-life numbers (blows per punch) were found for any recess | (not on screen) |
+
+## Why Canada uses Robertson
+
+| Claim on screen | Source |
+|---|---|
+| Patent filed 24 Oct 1907, granted 2 Feb 1909 (CA 116,463); US 975,285 granted 1910 | Google Patents CA116463A, US975285A |
+| A slotted screwdriver slipped and cut his hand | The Globe and Mail, "You've got to use a Robertson" (C. Dawson March, 15 June 2002) |
+| "The first firm in the world to produce socket-head screws", formed in Hamilton 1907, moved to Milton 1908; last patents expired by 1930 | Ontario Heritage Trust plaque, Milton (ontarioplaques.com/Plaques/Plaque_Halton09.html) |
+| Fisher Body and Ford's Windsor plant took about a third of his output; Ford's Canadian plants "reputedly saving as much as $2.60 per car" | Rybczynski, *One Good Turn*, pp. 82-83 |
+| Ford "refused to commit to a new product line without having a big say in how and where the screws would be made" | I. Lamb, *P.L.: Inventor of the Robertson Screw* (Milton Historical Society, 1998) |
+| Robertson screwdrivers about 55% of screwdriver sales in Canada, under 5% in the US | Home Depot figures reported in The Globe and Mail (2002) |
+| Map outlines | Natural Earth 1:50m countries, provinces and lakes (public domain) |
+
+The Rybczynski and Lamb quotations were checked against full-text search snippets of the Internet Archive
+copies, not a print copy.
