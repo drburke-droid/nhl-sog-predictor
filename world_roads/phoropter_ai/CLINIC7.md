@@ -156,3 +156,7 @@ counters, optimizer and log: nothing is forced after the nudge, so practice deci
   of patients, is now **"Read the smallest line you can"** (100%, right eye, no lenses), then Next eye twice (both
   eyes) and minus on both eyes. With the empty final check gone, the AI now starts by measuring the vision, as
   the textbook does with entering acuities. "1 or 2?" still about 2 an exam.
+* **2 h 55 min after the nudge (update 10,440, 6.01 million patients):** level since the last line. Held-out +54 to
+  +56 glasses points in 4.5–4.7 minutes, 57–59% happy, mean error 0.29 D, 38–40% of eyes within 0.25 D. Sampling
+  habits (1,000 held-out patients): net +28.7, 150 buttons an exam, chart read 22 times, cross-cylinder 9, "1 or 2?"
+  2. Opening unchanged. Saved runs/q/ckpt/exams_6000084.pt.
