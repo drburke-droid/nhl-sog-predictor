@@ -98,3 +98,27 @@ buttons.
 * **Update 5,480, 3.49 million patients, 8 h 23 min.** Held-out +15 glasses points in 3.6 minutes: net about
   break-even (±1) for the first time. 40% happy, 24–25% of eyes within 0.25 D. Habits unchanged; gains are
   slowing.
+* **Update 6,920, 4.29 million patients, 10 h 26 min.** Held-out +21 glasses points in 3.6 minutes (net about
+  +6), 43% happy, 27% of eyes within 0.25 D.
+
+**A habit practice cannot break.** Every exam opens the same way: Next eye, Next eye (both eyes open), Prescribe
+(the final check with no lenses), certain since at least 1 million patients (100.0% at each of the three buttons,
+checkpoints 1M, 3M and latest). 74% of patients then say "still blurry" and get a full exam (+45 glasses points,
+5.5 minutes). The other 26%, mostly low hyperopes who focus through it (mean true SE +0.82 D), pass the empty check
+and go home after 6 seconds (−58 points). Forcing a different button at one point of the opening, on the same
+network (1,500 held-out patients, sampling):
+
+| Opening | Glasses points | Minutes | Net | Exams under 30 s | Mean error |
+|---|---|---|---|---|---|
+| As practised: Next, Next, Prescribe | +23.1 | 4.2 | +6.3 | 22% | 0.50 D |
+| Next, Next, **Next** (back to the right eye; then it reads the chart, 96%) | +38.9 to +40.2 | 4.8–4.9 | +19.7 to +20.4 | 4–5% | 0.37 D |
+| **Read the smallest line** first | +36.2 | 4.6 | +17.8 | 10% | 0.38 D |
+| Sphere +0.25 or −0.25 first | +19.0 to +22.6 | 4.1–4.3 | +2.5 to +5.6 | 21–23% | 0.48–0.53 D |
+
+So the network already knows how to examine these patients; it never tries, because a choice that certain gets
+no learning signal for the alternatives (the gradient of a softmax at 100% is zero, and an exploration floor such
+as `--eps` samples the alternative without moving it). `nudge7.py` makes that one choice 50/50 again (Prescribe or
+Next eye at the third button) and trains the network to keep every other choice (KL 0.0001 to the old network,
+same top choice on 99.5% of other states). Tried on a copy of update 7,000 (not trained further): net +11.5 against
++5.9 (1,500 held-out patients), 46% happy, reviews 8% from 10%. A branch from it (`runs/q`, `run_fork7.sh`) would let
+practice decide which opening to keep.
