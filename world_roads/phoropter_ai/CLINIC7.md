@@ -150,3 +150,9 @@ counters, optimizer and log: nothing is forced after the nudge, so practice deci
   "Read the smallest line you can" 100%: the new opening has taken over. Held-out +50 to +52 glasses points in 4.6
   minutes (net about +32, from about +8 before the branch), 55–56% happy, mean error 0.32 D (from 0.54), 37% of eyes
   within 0.25 D (from 28%). Exams under 30 seconds: 1% (from 24%).
+* **1 h 52 min after the nudge (update 9,720, 5.71 million patients):** held-out +52 to +56 glasses points in 4.8
+  minutes (net about +33), 56–58% happy, mean error 0.29–0.30 D, 37–41% of eyes within 0.25 D; bad reviews 2% (from
+  10% before the branch). The opening has changed again by itself: the first button, Next eye at 100% for millions
+  of patients, is now **"Read the smallest line you can"** (100%, right eye, no lenses), then Next eye twice (both
+  eyes) and minus on both eyes. With the empty final check gone, the AI now starts by measuring the vision, as
+  the textbook does with entering acuities. "1 or 2?" still about 2 an exam.
