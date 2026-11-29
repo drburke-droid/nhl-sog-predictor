@@ -33,6 +33,8 @@ def main():
     ap.add_argument("--gamma", type=float, default=0.995)
     ap.add_argument("--lam", type=float, default=0.95)
     ap.add_argument("--ent", type=float, default=0.01)
+    ap.add_argument("--eps", type=float, default=0.0,
+                    help="exploration floor: this share of each choice spread evenly over the working buttons")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--eval_every", type=int, default=10)
     ap.add_argument("--out", default=HERE)
@@ -133,6 +135,7 @@ def main():
     if not args.clinic:
         env.t_max = args.t_max
     agent = Agent(env.n_obs, env.n_act, args.flag, masked=args.clinic, kind="clinic" if args.clinic else None)
+    agent.eps = args.eps
     opt = torch.optim.Adam(agent.parameters(), lr=args.lr, eps=1e-5)
     E, T = args.envs, args.rollout
     n_up = int(args.steps // (E * T))

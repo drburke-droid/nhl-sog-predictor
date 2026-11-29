@@ -27,6 +27,7 @@ class Agent(nn.Module):
         self.flag = (n_obs == N_OBS + 1) if flag is None else flag   # sees "has an autorefractor reading"
         self.pi = mlp(n_obs, n_act, gain=0.01)
         self.v = mlp(n_obs, 1, gain=1.0)
+        self.eps = 0.0                                     # training only: this share of choices spread evenly
 
     def logits(self, obs):
         lg = self.pi(obs)
@@ -35,14 +36,21 @@ class Agent(nn.Module):
         return lg
 
     def dist(self, obs):
-        return torch.distributions.Categorical(logits=self.logits(obs))
+        lg = self.logits(obs)
+        if self.eps > 0:
+            # an exploration floor: every working button keeps at least eps / (number working) of the choices, so a
+            # habit can never become certain; on-policy (this mixture is the policy PPO trains)
+            p = torch.softmax(lg, -1)
+            ok = (obs[..., -self.n_act:] >= 0.5).float() if self.masked else torch.ones_like(p)
+            return torch.distributions.Categorical(probs=(1 - self.eps) * p + self.eps * ok / ok.sum(-1, keepdim=True))
+        return torch.distributions.Categorical(logits=lg)
 
     @torch.no_grad()
     def act(self, obs, greedy=False):
         logits = self.logits(torch.as_tensor(obs))
         if greedy:
             return logits.argmax(-1).numpy()
-        return torch.distributions.Categorical(logits=logits).sample().numpy()
+        return self.dist(torch.as_tensor(obs)).sample().numpy()
 
     @torch.no_grad()
     def probs(self, obs):
