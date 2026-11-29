@@ -160,3 +160,6 @@ counters, optimizer and log: nothing is forced after the nudge, so practice deci
   +56 glasses points in 4.5–4.7 minutes, 57–59% happy, mean error 0.29 D, 38–40% of eyes within 0.25 D. Sampling
   habits (1,000 held-out patients): net +28.7, 150 buttons an exam, chart read 22 times, cross-cylinder 9, "1 or 2?"
   2. Opening unchanged. Saved runs/q/ckpt/exams_6000084.pt.
+* **4 hours after the nudge (update 11,120, 6.30 million patients):** creeping up. Held-out +55 to +57 glasses
+  points in 4.5–4.8 minutes, 58–60% happy, mean error 0.29 D, 39–42% of eyes within 0.25 D; eyes left over-minused
+  20% (from 26% an hour earlier). Sampling habits: net +31.7, 159 buttons, "1 or 2?" 2.6 an exam.
