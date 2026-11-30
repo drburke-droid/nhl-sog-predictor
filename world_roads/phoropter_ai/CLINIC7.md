@@ -199,3 +199,13 @@ On 3,000 patients both modes fell between one and two standard errors, so the te
 so training continues to the 12M test. The whole gain is speed: exams are about 0.3 minutes shorter (worth about
 1.3 points of chair time), and the glasses are no better (points, error 0.26 D and 43–44% within 0.25 D unchanged).
 Between 7M and 8M the glasses were still improving; between 9M and 10M only the pace improved.
+
+**Extended to at least 20M (the user's decision, at 10.7M).** No stopping before 20 million patients. The planned
+schedule would have ended at 14.6M with the learning rate at its floor, so at 00:24 UTC on Nov 30 the run was
+restarted from latest.pt (update 21,501, 10,777,085 patients; nothing lost) with a longer schedule: `STEPS=4.2e9`
+(64,086 updates, about 30M patients) and `EXTRA="--lr 1.3339e-04 --ent 5.9095e-03"`, chosen so that both the
+learning rate (8.86e-5) and the entropy weight (0.0059) carry on from where they were. From there the learning rate
+falls linearly to 1.33e-5 at about 27M patients; the entropy weight stays at 0.0059 until about 15.5M, then falls to
+0.0006. (The `hours` column of the log restarts at 0 here: it counts the current process.) No tests at 12M or 15M,
+since they could not change anything. At 20M: `compare7.py` 15M against 20M with the same rule; continue to 25M if
+it is still improving, otherwise stop. The schedule ends at about 30M.
