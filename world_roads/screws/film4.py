@@ -568,8 +568,11 @@ class Race4(Section):
             if js["outcome"] != "held":
                 fi = 60 + (js["t_fail"] - 0.042) / span * 720
                 pan = (ORDER.index(d) - 2.5) / 3
-                out.append((fi / FPS, "pop", {"vel": 1.0, "pan": pan}))
-                out.append((fi / FPS + 0.05, "clack", {"vel": 0.6, "pan": pan}))
+                if js["outcome"] == "cam-out":
+                    out.append((fi / FPS, "pop", {"vel": 1.0, "pan": pan}))
+                    out.append((fi / FPS + 0.05, "clack", {"vel": 0.6, "pan": pan}))
+                else:                                  # stripped: the steel smears rather than the bit jumping
+                    out.append((fi / FPS - 0.6, "squeal", {"dur": 1.4, "vel": 0.7, "pan": pan}))
                 rest = (870 - fi) / FPS - 0.5
                 if rest > 0.5:
                     out.append((fi / FPS + 0.4, "chatter", {"dur": min(rest, 6.0), "rate": 9, "vel": 0.18, "pan": pan}))
