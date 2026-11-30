@@ -188,6 +188,16 @@ def compose4():
         d.polygon([tuple(tip), tuple(p1 + nrm * 26), tuple(p1 - nrm * 26)], fill=col)
 
     RED, CREAM, ORANGE, GREEN = (238, 52, 52), (244, 240, 232), (255, 150, 40), (90, 220, 140)
+
+    def boxed(im, xy, s, size, fill, anchor="la", pad=22):
+        f = anton(size)
+        d = ImageDraw.Draw(im)
+        x0, y0, x1, y1 = d.textbbox(xy, s, font=f, anchor=anchor)
+        box = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(box).rounded_rectangle((x0 - pad, y0 - pad, x1 + pad, y1 + pad), 18, fill=(12, 12, 14, 215))
+        im.alpha_composite(box)
+        ImageDraw.Draw(im).text(xy, s, font=f, fill=fill, anchor=anchor)
+
     made = []
     # G: Canada. The Robertson still, a huge 11x
     p = os.path.join(OUT, "stills", "robertson.png")
@@ -196,7 +206,7 @@ def compose4():
         shadow_text(im, (60, 10), "11×", anton(420), RED)
         shadow_text(im, (80, 560), "MORE POPULAR", anton(120), CREAM)
         shadow_text(im, (80, 700), "IN CANADA", anton(120), CREAM)
-        shadow_text(im, (90, 880), "than in the US. Is it better?", marker(58), ORANGE)
+        boxed(im, (100, 905), "THAN IN THE US", 84, ORANGE)
         im.convert("RGB").save(os.path.join(OUT, "camout_thumb_G.png")); made.append("G")
     # H: why screws strip. The real cutaway, mid climb
     p = os.path.join(OUT, "stills", "why_phillips.png")
@@ -204,7 +214,7 @@ def compose4():
         im = darken(base(p, 1.1, (0.12, 0.0, 0.88, 0.76)), "left", 0.5, 0.6)
         shadow_text(im, (70, 60), "WHY SCREWS", anton(170), CREAM)
         shadow_text(im, (70, 260), "STRIP", anton(230), RED)
-        shadow_text(im, (90, 900), "(we cut one in half)", marker(60), ORANGE)
+        boxed(im, (100, 890), "CUT IN HALF", 96, ORANGE)
         im.convert("RGB").save(os.path.join(OUT, "camout_thumb_H.png")); made.append("H")
     # I: the race, bits popping
     p = os.path.join(OUT, "plates", "race4", "00700.png")
@@ -225,7 +235,7 @@ def compose4():
             for key, lab, col in (("0.0", "new", GREEN), ("0.1", "worn out", ORANGE)):
                 if key in m:
                     x, y = m[key][0] * 1920, m[key][1] * 1080
-                    shadow_text(im, (x, 1000), lab, marker(80), col, anchor="mm")
+                    boxed(im, (x, 985), lab.upper(), 104, col, anchor="mm")
         im.convert("RGB").save(os.path.join(OUT, "camout_thumb_J.png")); made.append("J")
     print("made", made)
 
