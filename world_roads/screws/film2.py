@@ -102,8 +102,10 @@ class Race(Section):
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
         c.text((80, 58), "THE RACE", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
         c.text((80, 92), "All six, twisted together, harder and harder", 44, L.INK, a, "SemiBold")
-        c.text((W - 80, 100), f"greased (μ {RACE['mu']}) · bit {RACE['tilt']}° off · push {RACE['F']} N · 4.8 steel",
+        c.text((W - 80, 84), f"greased (μ {RACE['mu']}, the slipperiest published) · bit {RACE['tilt']}° off",
                24, L.INK_SOFT, a, "Regular", anchor="ra")
+        c.text((W - 80, 116), f"push {RACE['F']} N · 4.8 steel · the worst case, on purpose", 24, L.INK_SOFT, a, "Regular",
+               anchor="ra")
         if not m0:
             return c.frame()
         ts = m0["ts"] + (m1.get("ts", m0["ts"]) - m0["ts"]) * w
@@ -139,7 +141,7 @@ class Race(Section):
                 c.text((x, y + 58), f"holding {Tn:.1f} N·m", 24, L.HOLD, a * 0.9, "Medium", anchor="ma")
         # the standings, as they fall
         if out:
-            yy = 230
+            yy = 250
             c.rect((W - 560, yy - 76, W - 50, yy + 44 * len(out) + 6), (10, 11, 13), 0.72 * a, r=14)
             c.text((W - 80, yy - 50), "OUT, BY THE TWIST IT HELD", 22, L.INK_SOFT, a, "SemiBold", anchor="ra", spacing=3)
             for k, (tf, d, Tf) in enumerate(out):
@@ -270,17 +272,20 @@ class CutWalls(Section):
         c.rect((x0, y0, x0 + tw, y0 + th), None, u, outline=(70, 72, 76), width=2)
         c.text((x0, y0 - 64), title, 38, col, u, "SemiBold")
         c.text((x0 + tw, y0 - 58), f"walls lean {lean}", 30, L.INK, u, "SemiBold", anchor="ra")
-        c.text((x0, y0 + th + 18), sub, 26, L.INK_SOFT, u, "Regular")
+        c.text((x0, y0 + th + 14), sub, 24, L.INK_SOFT, u, "Regular")
 
     def frame(self, t):
         c = Canvas()
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
         c.text((W / 2, 80), "The real walls, cut square to where the bit pushes", 44, L.INK, a, "SemiBold", anchor="mm")
         js_p = res("mu06_phillips")
-        self.half(c, "why_phillips", t, 0.6, 80, "Phillips", f"oiled (μ 0.06), 6 ms before it climbed out at {js_p['T_fail']:.1f} N·m",
+        self.half(c, "why_phillips", t, 0.6, 80, "Phillips", f"oily (μ 0.06), 6 ms before it climbed out at {js_p['T_fail']:.1f} N·m",
                   L.DRIVE_COL["phillips"], "4.1°", a)
         self.half(c, "why_torx", t, 2.0, 1000, "Torx", "greased (μ 0.03), twisted to 5 N·m and holding",
                   L.DRIVE_COL["torx"], "0°", a)
+        u = a * smooth((t - 8.0) / 0.8)
+        c.text((80, 742), "climbs when μ < tan 4.1° = 0.072", 26, L.TWIST, u, "Regular", mono=True)
+        c.text((1000, 742), "tan 0° = 0: no friction needed, ever", 26, L.HOLD, u, "Regular", mono=True)
         c.caption(["Blue is the bit, grey the screw, orange where they press.",
                    "Phillips's wall is tilted just enough for an oiled bit to ride up it. Torx's stands straight."],
                   fade(t, 4.0, self.dur, 0.6, 0.8), size=36)
@@ -299,7 +304,7 @@ class Rig2(Section):
         fr, crop = kenburns(img, t, self.dur, 1.0, 1.15, (0.40, 0.46), (0.42, 0.42))
         c = Canvas(L.vignette(fr, 0.3))
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
-        lines = [(0.8, "The screw is driven home in oak and can't turn."),
+        lines = [(0.8, "The screw is driven home in a pine 2×4 and can't turn."),
                  (3.6, "The bit is pushed in with a steady 100 N,"),
                  (3.6, "about the weight of 10 kg."),
                  (7.0, "Then it's twisted, harder and harder."),
@@ -314,6 +319,14 @@ class Rig2(Section):
             soft = k == 2
             c.text((96, yy), s, 30 if not soft else 26, L.INK_SOFT if soft else L.INK, ak, "Regular" if soft else "Medium")
             yy += 52 if k not in (1, 6) else 38
+        eng(c, (1180, 70, 1860, 420), "THE RIG, FOR ENGINEERS",
+            ["rigid bit & head, ~2×10⁵ surface points",
+             "contact: p = k·δ, k = 5×10⁵ MPa/mm",
+             "friction: Coulomb, stick–slip, μ given",
+             "metal flows where p > H = 9.81·HV",
+             "  4.8 steel: H ≈ 1.7 GPa",
+             "push F = 100 N; twist ramps 40 N·m/s",
+             "hand: 10 N/mm sideways, 100 mm up"], a * smooth((t - 9.0) / 0.8))
         if t > 20.5:
             u = a * smooth((t - 20.5) / 0.8)
             c.rect((60, 600, 900, 1010), (10, 11, 13), 0.86 * u, r=16)
@@ -626,6 +639,328 @@ class Score2(F1.Score):
 SECTIONS = {"race": Race, "score2": Score2, "corners": Corners, "cutwalls": CutWalls, "rig2": Rig2, "breaking": Breaking,
             "open2": Open2, "lineup2": Lineup2, "winner2": Winner2, "why": F1.Why, "score": F1.Score,
             "verdict2": Verdict2, "cost": Cost, "canada": Canada}
+
+
+
+# ================================================================== v3: the math layer, the sideways test, the check
+FRICTION = [(0.03, "greased", "graphite oil on hard steel: the lowest published (0.029)"),
+            (0.06, "oily", "oiled steel: castor oil, lard (0.08); machine oil 0.15"),
+            (0.10, "lightly oiled", "as delivered (VDI 2230 class B: 0.08–0.16)"),
+            (0.17, "dry zinc plate", "zinc-plated steel, nothing added (MIL-HDBK-60)")]
+
+
+def eng(c, box, title, lines, a, size=24, col=None):
+    """the engineers' panel: a dark card, an orange rule, a small-caps title, monospaced lines"""
+    if a <= 0:
+        return
+    x0, y0, x1, y1 = box
+    c.rect(box, (10, 11, 13), 0.86 * a, r=14)
+    c.rect((x0, y0 + 14, x0 + 5, y1 - 14), L.TWIST, a)
+    c.text((x0 + 26, y0 + 22), title, 20, L.TWIST, a, "SemiBold", spacing=2)
+    yy = y0 + 62
+    for ln in lines:
+        if isinstance(ln, tuple):
+            ln, cl = ln
+        else:
+            cl = col or L.INK
+        c.text((x0 + 26, yy), ln, size, cl, a, "Regular", mono=True)
+        yy += int(size * 1.45)
+
+
+@functools.lru_cache(None)
+def law():
+    return json.load(open(os.path.join(HERE, "out", "law.json")))
+
+
+class WhyMath(F1.Why):
+    """the v1 incline explainer, with the law written out for engineers once friction has been introduced"""
+    name = "why3"
+
+    def frame(self, t):
+        fr = super().frame(t)
+        c = Canvas(fr)
+        a = fade(t, 23.5, self.dur, 0.8, 0.8)
+        eng(c, (60, 60, 690, 372), "THE LAW, FOR ENGINEERS",
+            ["lift = N sin θ    grip = μ N cos θ",
+             ("climbs when  tan θ > μ", L.TWIST),
+             "twist when it climbs:",
+             ("T = F · r · s / (sin θ − μ)", L.TWIST),
+             ("F push, r lever, s share that turns", L.INK_SOFT)], a, size=23)
+        return c.frame()
+
+
+class Law(Section):
+    """the law, checked: measure the real contact (its lean, lever and share that turns) and it gives the
+    simulation's cam-out twist"""
+    name, dur = "law", 32.0
+
+    def frame(self, t):
+        c = Canvas()
+        a = fade(t, 0.0, self.dur, 0.6, 0.8)
+        c.text((80, 58), "THE LAW, CHECKED", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
+        c.text((80, 92), "How hard can you twist before it climbs out?", 44, L.INK, a, "SemiBold")
+        u = a * smooth((t - 1.2) / 0.8)
+        c.text((W / 2, 230), "T = F · r · s / (sin θ − μ)", 64, L.TWIST, u, "Regular", anchor="mm", mono=True)
+        c.text((W / 2, 300), "twist  =  push × lever × share that turns  ÷  (wall lean − friction)", 30, L.INK, u,
+               "Medium", anchor="mm")
+        lw = law()
+        rows = [("phillips", "mu03"), ("square", "mu03"), ("slotted", "mu03"), ("pozidriv", "mu03"), ("hex", "mu03"),
+                ("torx", "mu03"), ("phillips", "mu06")]
+        cols = [(180, "drive"), (520, "lean θ"), (700, "lever r"), (880, "share s"), (1060, "μ"), (1300, "the law"),
+                (1600, "simulation")]
+        y0 = 390
+        ua = a * smooth((t - 4.0) / 0.8)
+        for x, h in cols:
+            c.text((x, y0), h, 24, L.INK_SOFT, ua, "SemiBold", anchor="la" if x == 180 else "ma")
+        for k, (d, m) in enumerate(rows):
+            r = lw[f"{m}_{d}"]
+            uk = a * smooth((t - 5.0 - 0.9 * k) / 0.6)
+            y = y0 + 52 + k * 58
+            c.text((180, y), V.NAMES[d], 32, L.DRIVE_COL[d], uk, "SemiBold")
+            c.text((520, y + 4), f"{r['theta']:.1f}°", 28, L.INK, uk, "Regular", anchor="ma", mono=True)
+            c.text((700, y + 4), f"{r['r']:.2f} mm", 28, L.INK, uk, "Regular", anchor="ma", mono=True)
+            c.text((880, y + 4), f"{r['s']:.2f}", 28, L.INK, uk, "Regular", anchor="ma", mono=True)
+            c.text((1060, y + 4), f"{r['mu']:.2f}", 28, L.INK, uk, "Regular", anchor="ma", mono=True)
+            if r["T_law"] is None:
+                c.text((1300, y + 4), "never (sin θ < μ)", 26, L.HOLD, uk, "Regular", anchor="ma", mono=True)
+            elif r["T_law"] > 9.6 and r["outcome"] == "held":
+                c.text((1300, y + 4), f"{r['T_law']:.1f} N·m", 28, L.HOLD, uk, "Regular", anchor="ma", mono=True)
+            else:
+                c.text((1300, y + 4), f"{r['T_law']:.2f} N·m", 28, L.TWIST, uk, "Regular", anchor="ma", mono=True)
+            if r["outcome"] == "held":
+                c.text((1600, y + 4), f"held to {r['T_end']:.1f}", 28, L.HOLD, uk, "Regular", anchor="ma", mono=True)
+            else:
+                c.text((1600, y + 4), f"{r['T_sim']:.2f} N·m", 28, L.FAIL, uk, "Regular", anchor="ma", mono=True)
+        c.caption(["Measure where the bit really touches, and the textbook law gives",
+                   "the simulation's answer to within 2%. The lean that matters is the one at the contact:"],
+                  fade(t, 12.0, 21.5, 0.5, 0.5), size=32, y=1000)
+        c.caption(["Phillips 5.2°, not its 4.1° flanks (the wing tips ride its 26.5° cones);",
+                   "slotted 3.6°, not its blade's 5° (it bears on the slot's rounded edge)."],
+                  fade(t, 21.5, self.dur, 0.5, 0.8), size=32, y=1000)
+        return c.frame()
+
+
+SIDE_N = 300
+
+
+class SideTest(Section):
+    """the sideways test: slotted and Torx pushed sideways along the slot (Blender), then what the slot's grip
+    depends on (chart), with the law for the sideways slip"""
+    name, dur = "side3", 34.0
+    TS = 10.0
+
+    def frame(self, t):
+        if t < self.TS:
+            return self.film(t)
+        return self.chart(t - self.TS, t)
+
+    def film(self, t):
+        fr, i0, i1, w = blended("side", t, SIDE_N)
+        c = Canvas(L.vignette(fr, 0.25))
+        m0, m1, w = lerp_meta("side", i0, i1, w)
+        a = fade(t, 0.0, self.dur, 0.6, 0.6)
+        c.text((80, 58), "THE SIDEWAYS TEST", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
+        c.text((80, 92), "Push sideways, along the slot", 44, L.INK, a, "SemiBold")
+        c.text((W - 80, 100), "light push (30 N) · oily (μ 0.06) · twist held at 0.5 N·m", 24, L.INK_SOFT, a, "Regular",
+               anchor="ra")
+        if not m0:
+            return c.frame()
+        F = m0["F"] + (m1.get("F", m0["F"]) - m0["F"]) * w
+        c.meter(80, 168, "SIDEWAYS PUSH", F, "N", F / 150.0, L.PUSH, a, w=460, fmt="{:.0f}")
+        js_s = res("side_light_oil_slotted")
+        for d in ("slotted", "torx"):
+            g0, g1 = m0["drives"][d], m1.get("drives", m0["drives"])[d]
+            hx = (g0["head"][0] + (g1["head"][0] - g0["head"][0]) * w) * W
+            hy = (g0["head"][1] + (g1["head"][1] - g0["head"][1]) * w) * H + 60
+            px = (g0["push"][0] + (g1["push"][0] - g0["push"][0]) * w) * W
+            py = (g0["push"][1] + (g1["push"][1] - g0["push"][1]) * w) * H
+            rx = (g0["push_r"][0] + (g1["push_r"][0] - g0["push_r"][0]) * w) * W
+            ry = (g0["push_r"][1] + (g1["push_r"][1] - g0["push_r"][1]) * w) * H
+            slid = d == "slotted" and F >= js_s["F_slip"]
+            if F > 0.5:
+                L_ = 40 + 90 * min(F, 150) / 150
+                ux, uy = (px - rx), (py - ry)
+                n_ = math.hypot(ux, uy) + 1e-9
+                c.arrow((px - ux / n_ * (L_ + 12), py - uy / n_ * (L_ + 12)), (px - ux / n_ * 12, py - uy / n_ * 12),
+                        L.PUSH, a, width=8, head=24)
+            c.label((hx, hy), V.NAMES[d], a, 32, L.FAIL if slid else L.DRIVE_COL[d], anchor="ma", weight="SemiBold", box=True)
+            if slid:
+                c.text((hx, hy + 56), f"SLID OUT at {js_s['F_slip']:.0f} N", 28, L.FAIL, a, "Bold", anchor="ma")
+            else:
+                c.text((hx, hy + 56), f"holding at {F:.0f} N", 26, L.HOLD, a, "Medium", anchor="ma")
+        c.caption(["A slot has walls on two sides only.", "Along its length, nothing but friction holds the blade."],
+                  fade(t, 1.0, self.TS + 0.4, 0.5, 0.5), size=36)
+        return c.frame()
+
+    def chart(self, tc, t):
+        c = Canvas()
+        a = fade(t, self.TS, self.dur, 0.5, 0.8)
+        c.text((80, 58), "THE SIDEWAYS TEST", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
+        c.text((80, 92), "How hard a sideways push it took to slide each bit out", 44, L.INK, a, "SemiBold")
+        rows = [("Slotted, firm push (100 N), lightly oiled", "side_firm_dry_slotted", 100.0, 0.10),
+                ("Slotted, firm push, oily", "side_firm_oil_slotted", 100.0, 0.06),
+                ("Slotted, light push (30 N), lightly oiled", "side_light_dry_slotted", 30.0, 0.10),
+                ("Slotted, light push, oily", "side_light_oil_slotted", 30.0, 0.06),
+                ("Slotted, light push, greased", "side_light_grease_slotted", 30.0, 0.03),
+                ("Phillips, Pozidriv, Robertson, hex, Torx: light push, oily", None, 30.0, 0.06)]
+        x0, x1, y0 = 900, 1700, 210
+        sc = (x1 - x0) / 150.0
+        for k, (lab, key, F, mu) in enumerate(rows):
+            uk = a * smooth((tc - 0.4 - 0.5 * k) / 0.5)
+            y = y0 + k * 92
+            c.text((x0 - 30, y + 10), lab, 28, L.INK, uk, "Medium", anchor="ra")
+            if key is None:
+                c.rect((x0, y, x1, y + 44), L.HOLD, 0.85 * uk, r=6)
+                c.text((x1 + 20, y + 6), "held 150 N", 28, L.HOLD, uk, "SemiBold")
+                continue
+            js = res(key)
+            Fs = js["F_slip"]
+            if Fs is None:
+                c.rect((x0, y, x1, y + 44), L.HOLD, 0.85 * uk, r=6)
+                c.text((x1 + 20, y + 6), "held 150 N", 28, L.HOLD, uk, "SemiBold")
+            else:
+                c.rect((x0, y, x0 + Fs * sc, y + 44), L.FAIL, 0.85 * uk, r=6)
+                c.text((x0 + Fs * sc + 16, y + 6), f"slid at {Fs:.0f} N", 28, L.FAIL, uk, "SemiBold")
+        c.text((x0, y0 + 6 * 92 + 4), "0", 22, L.INK_SOFT, a, "Regular", anchor="ma")
+        c.text((x1, y0 + 6 * 92 + 4), "150 N sideways", 22, L.INK_SOFT, a, "Regular", anchor="ma")
+        ue = a * smooth((tc - 5.0) / 0.8)
+        eng(c, (900, 800, 1860, 962), "SIDEWAYS SLIP, FOR ENGINEERS",
+            [("F_slip ≈ (μ / 0.75) · ( F / (sin α + μ cos α) + T / r )", L.TWIST),
+             "α = 5° blade wedge: a push F becomes ~6F of grip",
+             "light push: law 50 / 34 / 19 N   sim 53 / 34 / 16 N"], ue, size=23)
+        c.caption(["The blade's wedge tip turns your push into grip. Push firmly and it holds;",
+                   "push lightly, or oil it, and a small sideways nudge slides it out."],
+                  fade(tc, 1.0, 12.5, 0.5, 0.5), size=30, y=1050) if tc < 12.5 else None
+        c.caption(["Every other drive has walls all round. Industry testing found the same:",
+                   "\"the slotted drive cammed out laterally\" (Assembly magazine, 2011)."],
+                  fade(tc, 12.5, self.dur - self.TS, 0.5, 0.8), size=30, y=1050) if tc >= 12.5 else None
+        return c.frame()
+
+    def cues(self):
+        js = res("side_light_oil_slotted")
+        i = 45 + js["F_slip"] / 50.0 * 120.0
+        return [(1.5, "whir", {"ct": [0, 8.0], "cT": [0, 1.0], "Tfull": 3.0, "vel": 0.35}),
+                (i / FPS, "clack", {"vel": 0.9, "pan": 0.4}), (i / FPS + 0.08, "chatter", {"dur": 0.4, "rate": 14, "vel": 0.5})]
+
+
+class Published(Section):
+    """the simulation against every published test we could find"""
+    name, dur = "published", 32.0
+    ROWS = [("Stanley / Acument TORX PLUS brochure", "M6 screws, 35.6 N push, dry",
+             "Phillips cammed out ~32 N·m; hex rounded out ~33; Torx: the bit broke first",
+             "dry, nothing climbed out; hex slipped round; Torx held", "agree"),
+            ("Tool Test Raw (2026)", "PH2, Robertson #2, T25 on a drill press, dry",
+             "cam-out at Phillips 10.2 < Robertson 11.0 < Torx 18.3 N·m",
+             "the same order: Phillips 2.6 < Robertson 3.3 < Torx held", "agree"),
+            ("Hanlon, NZ Orthopaedic Assoc. (2024)", "3.5 mm screws, twisted to failure",
+             "Pozidriv strongest (8.0 N·m); Phillips 4.0",
+             "Pozidriv never climbed out straight; Phillips first out", "agree"),
+            ("Hanlon (2024), same test", "square against slotted",
+             "square 4.41 > slotted 3.70 N·m",
+             "slotted outlasts Robertson only greased and pushed straight", "partly"),
+            ("Assembly magazine (2011)", "drives tipped off the screw's axis",
+             "\"the slotted drive cammed out laterally\"",
+             "slotted slid out sideways at 16–53 N; the rest held 150 N", "agree"),
+            ("MIL-HDBK-60; VDI 2230", "friction of zinc-plated steel",
+             "dry μ ≈ 0.17; oiled or greased 0.08–0.16",
+             "nothing climbed out at μ 0.10; real dry joints grip harder", "agree")]
+
+    def frame(self, t):
+        c = Canvas()
+        a = fade(t, 0.0, self.dur, 0.6, 0.8)
+        c.text((80, 58), "CHECKED AGAINST PUBLISHED TESTS", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
+        c.text((80, 92), "Where people have measured it, does the simulation agree?", 44, L.INK, a, "SemiBold")
+        y0 = 176
+        c.text((80, y0), "PUBLISHED", 20, L.INK_SOFT, a, "SemiBold", spacing=2)
+        c.text((1120, y0), "THE SIMULATION", 20, L.INK_SOFT, a, "SemiBold", spacing=2)
+        for k, (src, cond, found, sim, verdict) in enumerate(self.ROWS):
+            uk = a * smooth((t - 1.0 - 1.2 * k) / 0.6)
+            y = y0 + 40 + k * 124
+            c.text((80, y), src, 28, L.INK, uk, "SemiBold")
+            c.text((80, y + 38), cond, 22, L.INK_SOFT, uk, "Regular")
+            c.text((80, y + 68), found, 22, L.INK, uk, "Regular")
+            col = L.HOLD if verdict == "agree" else L.TWIST
+            c.text((1120, y + 4), "✓ agrees" if verdict == "agree" else "~ partly", 26, col, uk, "SemiBold", mono=True)
+            c.text((1120, y + 42), sim, 22, L.INK_SOFT, uk, "Regular")
+        c.caption(["No one has published cam-out tests on greased or oiled screws:",
+                   "for those, the simulation's numbers are predictions."], fade(t, 9.5, self.dur, 0.6, 0.8),
+                  size=30, y=1040)
+        return c.frame()
+
+
+class Score3(Section):
+    """every drive, every test: climbing out (by friction), metal moved, sideways"""
+    name, dur = "score3", 22.0
+
+    def frame(self, t):
+        import analysis as A
+        c = Canvas()
+        a = fade(t, 0.0, self.dur, 0.6, 0.8)
+        c.text((W / 2, 56), "The scoreboard", 48, L.INK, a, "SemiBold", anchor="mm")
+        c.text((W / 2, 104), "Every test behind the race", 26, L.INK_SOFT, a, "Regular", anchor="mm")
+        cols = [("greased", 0.03, 520), ("oily", 0.06, 660), ("lightly oiled", 0.10, 800)]
+        y0 = 250
+        c.text((660, y0 - 104), "CLIMBS OUT? (STRAIGHT)", 20, L.INK_SOFT, a, "SemiBold", anchor="ma", spacing=2)
+        c.text((1170, y0 - 104), "METAL MOVED BY 6.3 N·m", 20, L.INK_SOFT, a, "SemiBold", anchor="ma", spacing=2)
+        c.text((1580, y0 - 104), "SIDEWAYS", 20, L.INK_SOFT, a, "SemiBold", anchor="ma", spacing=2)
+        for lab, mu, x in cols:
+            c.text((x, y0 - 70), lab, 22, L.INK_SOFT, a, "Medium", anchor="ma")
+            c.text((x, y0 - 42), f"μ {mu:.2f}", 20, L.INK_SOFT, a, "Regular", anchor="ma", mono=True)
+        c.text((1060, y0 - 56), "straight", 24, L.INK_SOFT, a, "Medium", anchor="ma")
+        c.text((1280, y0 - 56), "6° off", 24, L.INK_SOFT, a, "Medium", anchor="ma")
+        c.text((1580, y0 - 70), "light push, oily", 22, L.INK_SOFT, a, "Medium", anchor="ma")
+        for k, d in enumerate(ORDER):
+            ak = a * smooth((t - 0.8 - k * 0.35) / 0.5)
+            y = y0 + k * 118
+            c.rect((150, y - 12, 1770, y + 96), (24, 25, 28), 0.7 * ak, r=12)
+            c.text((190, y + 42), V.NAMES[d], 38, L.DRIVE_COL[d], ak, "SemiBold", anchor="lm")
+            for (lab, mu, x), mk in zip(cols, ("mu03", "mu06", "mu10")):
+                r_ = res(f"{mk}_{d}")
+                ok = r_["outcome"] == "held"
+                F1._tick(c, (x, y + 34), ok, ak)
+                if not ok:
+                    c.text((x, y + 62), f"{r_['T_fail']:.1f} N·m", 20, L.FAIL, ak, "Regular", anchor="ma")
+            for pre, x in (("crush", 1060), ("tilt6", 1280)):
+                r_ = res(f"{pre}_{d}")
+                mv = A.moved_volume(f"{pre}_{d}", A.SCREW_BREAKS) * 1e3
+                if r_["outcome"] == "held":
+                    c.text((x, y + 42), f"{mv:.1f}" if mv >= 1 else f"{mv:.2f}", 34, L.INK, ak, "SemiBold", anchor="mm")
+                else:
+                    c.text((x, y + 28), "gave way", 28, L.FAIL, ak, "SemiBold", anchor="mm")
+                    c.text((x, y + 62), f"at {r_['T_fail']:.1f} N·m", 20, L.FAIL, ak, "Regular", anchor="ma")
+            r_ = res(f"side_light_oil_{d}")
+            if r_["outcome"] == "slid":
+                c.text((1580, y + 28), "slid out", 28, L.FAIL, ak, "SemiBold", anchor="mm")
+                c.text((1580, y + 62), f"at {r_['F_slip']:.0f} N", 20, L.FAIL, ak, "Regular", anchor="ma")
+            else:
+                F1._tick(c, (1580, y + 30), True, ak)
+                c.text((1580, y + 62), "to 150 N", 20, L.HOLD, ak, "Regular", anchor="ma")
+        c.text((1170, y0 + 6 * 118 + 4), "thousandths of a mm³, dry 4.8 steel", 20, L.INK_SOFT, a, "Regular", anchor="ma")
+        return c.frame()
+
+    def cues(self):
+        return [(0.8 + k * 0.35, "tick", {"vel": 0.7}) for k in range(6)]
+
+
+class Verdict3(Verdict2):
+    name, dur = "verdict3", 28.0
+
+    def rows(self):
+        ft = force_table()
+        out_at = lambda d: res(f"race_{d}")["T_fail"]
+        side = res("side_light_oil_slotted")["F_slip"]
+        return [
+            ("torx", "Best overall", "Never climbed out, greased or pushed sideways. Only a 10° tilt beat it."),
+            ("square", "Best when straight", "Most contact, least metal moved. Only grease and a wobble got it out."),
+            ("pozidriv", "Phillips, fixed", f"Upright flanks: never climbed out straight. Out at {out_at('pozidriv'):.1f} N·m only when greased and wobbled."),
+            ("hex", "Strong, but pushes out", f"Its corners push outward {ft['hex']['outward_N'] / 1000:.1f} kN at 5 N·m: it slips round rather than climbing."),
+            ("slotted", "Fine pushed hard; slips sideways", f"Pushed lightly and oily, {side:.0f} N sideways slid it out of the slot."),
+            ("phillips", "First out", "Leans 4.1° (5.2° where it touches): it needs friction and a firm push. Not designed to cam out."),
+        ]
+
+
+SECTIONS.update({"why3": WhyMath, "law": Law, "side3": SideTest, "published": Published, "score3": Score3,
+                 "verdict3": Verdict3})
 
 
 if __name__ == "__main__":

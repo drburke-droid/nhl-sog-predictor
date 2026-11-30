@@ -121,7 +121,9 @@ def _principled(name, base, metallic=1.0, rough=0.3, aniso=0.0, coat=0.0, noise_
         mr.inputs["To Max"].default_value = rough * 1.3
         nt.links.new(nz.outputs["Fac"], mr.inputs["Value"])
         nt.links.new(mr.outputs["Result"], p.inputs["Roughness"])
-    return m
+    import blendmat
+    return blendmat.tag(m, f="principled", name=name, base=list(base), metallic=metallic, rough=rough, aniso=aniso,
+                        coat=coat, noise_bump=noise_bump, scratch=scratch)
 
 
 def _scans():

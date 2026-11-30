@@ -197,3 +197,75 @@ it is roughly where the screw itself may snap.
 * **The 3D renders.** They are Cycles at 1280x720 (scaled to 1080p), 4 to 8 samples, denoised.
   * Moving shots were rendered on every second frame and blended between frames.
   * Stills were rendered at 1080p or more, 24 to 48 samples, and moved with slow digital push-ins.
+
+## 7. The third cut: checked against published tests, and the sideways test
+
+* **Friction, relabelled.** Published values for zinc-plated steel (SOURCES.md) put the simulation's three
+  friction levels in their proper place:
+
+| μ | in the film | what it corresponds to |
+|---|---|---|
+| 0.03 | greased | graphite oil on hard steel, the lowest published (0.029); the worst case |
+| 0.06 | oily | castor oil or lard (~0.08); below typical machine oil (0.15) |
+| 0.10 | lightly oiled | as delivered (VDI 2230 class B, 0.08–0.16) |
+| 0.17–0.18 | dry | zinc-plated steel, nothing added (MIL-HDBK-60 0.17; VDI class C 0.14–0.24); used in the metal-moving rounds |
+
+  Earlier cuts called 0.10 "dry"; real dry plating grips harder, so "nothing climbed out at 0.10" holds a
+  fortiori when dry.
+* **The law, with the real contact.** At the moment each bit lets go, the simulation's contact forces give:
+  * the lean of the contact normals, θ = asin(−ΣN_z / Σ|N|);
+  * the torque-weighted lever r;
+  * the share of the push that turns, s = ΣN_t / Σ|N|.
+  
+  With these, T = F·r·s / (sin θ − μ) reproduces every cam-out within 2%. This is a consistency check of the
+  force balance, not an independent validation. The independent check is the incline test of section 3
+  (within 4%).
+
+| μ | drive | θ | r (mm) | s | law (N·m) | simulation (N·m) |
+|---|---|---|---|---|---|---|
+| 0.03 | Phillips | 5.2° | 1.80 | 0.96 | 2.83 | 2.84 |
+| 0.03 | Robertson | 3.1° | 1.85 | 0.59 | 4.63 | 4.71 |
+| 0.03 | slotted | 3.6° | 2.45 | 0.92 | 6.79 | 6.81 |
+| 0.03 | Pozidriv | 2.6° | 1.66 | 0.92 | 9.9 | held to 9.6 |
+| 0.03 | hex, Torx | 0.7°, 1.2° | | | never (sin θ < μ) | held |
+| 0.06 | Phillips | 5.4° | 1.78 | 0.96 | 5.09 | 5.10 |
+
+  The lean at the contact differs from the nominal wall:
+  * Phillips is 5.2° rather than 4.1°: its wing tips bear on the 26.5° cones.
+  * Slotted is 3.6° rather than the blade's 5°: the blade bears on the slot's rounded edge.
+* **The sideways test** (`side_*` runs).
+  * With the twist held at 0.5 N·m, a sideways push is applied 25 mm up the bit, along the slot, climbing
+    0 → 150 N over 0.15 s. The hand at the handle stays put.
+  * The bit counts as slipped when it has moved 0.2 mm across; the run stops at 1 mm.
+  * The slotted bit slid at:
+
+| push | lightly oiled (μ 0.10) | oily (μ 0.06) | greased (μ 0.03) |
+|---|---|---|---|
+| firm, 100 N | held 150 N | 101 N | |
+| light, 30 N | 53 N | 34 N | 16 N |
+
+  * Phillips, Pozidriv, Robertson, hex and Torx all held 150 N (light push, oily). Phillips rose 0.33 mm.
+  * The slip follows F_slip ≈ (μ/0.75)·(F/(sin α + μ cos α) + T/r):
+    * α = 5° is the blade's wedge, which multiplies the push about six times into grip on the slot's edges.
+    * T/r is the grip from the twist.
+    * 0.75 is the share of the sideways push the tip has to carry (the hand takes the rest).
+    * For the light push this gives 50/34/19 N against the simulation's 53/34/16 N. With a firm push the
+      blade also jams as it tips, so it holds longer than the formula says.
+  * The simulated head has no board around it. Once the slotted bit has slid about 8 mm it is held in place
+    in the film rather than shown falling.
+* **Agreement with published tests** (details in SOURCES.md):
+  * Torx > hex > Phillips, with hex rounding out rather than climbing (TORX PLUS brochure): agrees.
+  * Phillips < Robertson < Torx (Tool Test Raw): agrees.
+  * Pozidriv strongest, Phillips weak (Hanlon 2024): agrees.
+  * Slotted camming out sideways (Assembly 2011): agrees.
+  * Square > slotted in Hanlon's torque-to-failure test: agrees only partly. The simulation has slotted
+    outlasting Robertson when greased and pushed straight, which no published test covers.
+  * Dry: published Phillips cam-out needs about 0.5–0.9 N·m per newton of push, far beyond 10 N·m at 100 N,
+    which agrees with nothing climbing out in the simulation at μ ≥ 0.10.
+* **Look.**
+  * Wood, zinc, bit steel and the punch use CC0 scans from ambientCG: pine with knots, grey metal, brushed
+    steel, plus scratches, fingerprints and smears that vary the gloss.
+  * The board is a 2×4 offcut (89 × 38 mm). In cutaways a fine field block around the screw (0.08 mm) sits
+    inside a coarse rest of the board (0.4 mm). The two overlap by 1 mm and are offset 10 µm, so no seam shows.
+* **GPU kit** (`kit.py`, `kit_render.py`, KIT_README.md). The kit records each shot's meshes, poses, camera,
+  lights and material recipes. Blender alone can then render them at 1080p with many samples.

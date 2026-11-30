@@ -1,0 +1,77 @@
+# Cam-out: GPU render kit
+
+This kit holds every 3D shot and still in the cam-out film. Each one comes from the physics simulation, baked
+so Blender alone can render it at full quality on your graphics card. Nothing else needs installing.
+
+## You need
+
+- **Blender 5.x** (free, blender.org).
+- A GPU that Cycles supports:
+  - NVIDIA: OptiX or CUDA
+  - AMD: HIP
+  - Intel: oneAPI
+  - Apple Silicon: Metal
+- About 5 GB of free disk for the rendered frames.
+- An internet connection the first time. The CC0 wood and metal scans (ambientCG.com, about 180 MB) download
+  into `out/tex`.
+
+## Render everything
+
+Open a terminal in this folder and run:
+
+```
+blender -b -P kit_render.py -- --pack
+```
+
+The full command path varies by system:
+
+| System | Command |
+|---|---|
+| Windows | `"C:\Program Files\Blender Foundation\Blender 5.x\blender.exe" -b -P kit_render.py -- --pack` |
+| macOS | `/Applications/Blender.app/Contents/MacOS/Blender -b -P kit_render.py -- --pack` |
+
+- **GPU:** it finds your GPU by itself, trying OptiX, CUDA, HIP, Metal and oneAPI in that order. The first
+  lines of output say which it found.
+- **Progress:** each frame prints its time and an estimate of the time left.
+- **Stopping:** you can stop it at any time (Ctrl+C). Run the same command again and it carries on where it
+  left off.
+- **The files to send back:** with `--pack` it ends by writing an `upload` folder. It holds one MP4 per moving
+  shot (visually lossless) and the stills as PNGs. That folder is all that's needed back to finish the film.
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `JOB ...` | Only these jobs. Shots: `race open2 lineup2 winner2 punch_phillips side`. Stills: `why hero corners punches robertson tilts`. |
+| `--quality final` | The default: shots at 1920×1080 and 96 samples, stills at 384 samples. |
+| `--quality draft` | A quick look: quarter-size frames, few samples. |
+| `--every 2` | Render every second frame of the moving shots, which halves the time. The film blends between them. |
+| `--frames A:B` | Only frames A to B−1 of a shot. |
+| `--device OPTIX` | Choose the backend: `OPTIX`, `CUDA`, `HIP`, `METAL`, `ONEAPI` or `CPU`. |
+
+Try one quick job first:
+
+```
+blender -b -P kit_render.py -- winner2 --quality draft
+```
+
+## How long
+
+The moving shots have about 2,370 frames in all, and there are 13 stills:
+
+| Card | Time per 1080p frame | Whole kit |
+|---|---|---|
+| Recent mid-range | 3–8 s | about 2–5 hours |
+| With `--every 2` | | about half that |
+
+## What's inside
+
+| Path | Contents |
+|---|---|
+| `jobs/<job>/scene.json` | Every frame's object positions, camera, lights and material recipes. |
+| `jobs/<job>/meshes/*.npz` | The screws, bits, board and punches, exactly as the simulation shaped them. |
+| `kit_render.py` | The runner. |
+| `stage.py`, `materials.py`, `blendmat.py` | The scene, lighting and material code, the same code used for the film. |
+
+The scenes are rebuilt from code rather than shipped as `.blend` files, so the kit is small. The physics
+(contact, friction, the bit's pose every frame) was all computed beforehand. Nothing here is animated by hand.

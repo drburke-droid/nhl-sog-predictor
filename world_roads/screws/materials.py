@@ -119,10 +119,11 @@ def _hsv(nt, col, h=0.5, s=1.0, v=1.0):
     return n.outputs["Color"]
 
 
-def _new(name):
-    import bpy
+def _new(name, kind):
+    import bpy, blendmat
     m = bpy.data.materials.new(name)
     m.use_nodes = True
+    blendmat.tag(m, f="scan", kind=kind, name=name)
     return m, m.node_tree, m.node_tree.nodes["Principled BSDF"]
 
 
@@ -134,7 +135,7 @@ def _set(p, key, v):
 # ------------------------------------------------------------------ the materials
 def wood(name="wood", tile=600.0, tint=1.3):
     """planed pine/spruce (a 2x4): the scan along the length (x), rings on the ends"""
-    m, nt, p = _new(name)
+    m, nt, p = _new(name, "wood")
     vec = _coords(nt, tile)
     col = _img(nt, "Wood098", "Color", vec, color=True, blend=0.15)
     rough = _img(nt, "Wood098", "Roughness", vec, blend=0.15)
@@ -198,7 +199,7 @@ def _imperfections(nt, rough_base, tile_fp=45.0, tile_sc=30.0, fp=0.22, sm=0.0, 
 
 def zinc(name="zinc"):
     """bright clear-zinc plating on a cold-headed screw"""
-    m, nt, p = _new(name)
+    m, nt, p = _new(name, "zinc")
     vec = _coords(nt, 40.0)
     col = _img(nt, "Metal032", "Color", vec, color=True)
     rgh = _img(nt, "Metal032", "Roughness", vec)
@@ -222,7 +223,7 @@ def zinc(name="zinc"):
 
 def bit_steel(name="bit"):
     """an S2 driver bit: ground, satin grey, a few smears and fine scratches"""
-    m, nt, p = _new(name)
+    m, nt, p = _new(name, "bit_steel")
     vec = _coords(nt, 25.0, rot=(0.0, 0.0, 0.0))
     col = _img(nt, "Metal009", "Color", vec, color=True)
     rgh = _img(nt, "Metal009", "Roughness", vec)
@@ -239,7 +240,7 @@ def bit_steel(name="bit"):
 
 def tool_steel(name="punch"):
     """the heading punch: hardened, polished"""
-    m, nt, p = _new(name)
+    m, nt, p = _new(name, "tool_steel")
     vec = _coords(nt, 30.0)
     col = _img(nt, "Metal009", "Color", vec, color=True)
     rgh = _img(nt, "Metal009", "Roughness", vec)

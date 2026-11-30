@@ -404,7 +404,7 @@ class SideShot(Shot):
         self.n = n
 
     def ts(self, d, F):
-        js = json.load(open(os.path.join(os.path.dirname(PLATES), "runs", self.KEYS[d] + ".json")))
+        js = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "runs", self.KEYS[d] + ".json")))
         F = min(F, self.CLAMP_F.get(d, 1e9))
         return js["t_side"] + F / 1000.0 if F > 0 else js["t_side"]
 
