@@ -246,7 +246,7 @@ def encode(job, fps=30):
     os.makedirs(os.path.join(HERE, "upload"), exist_ok=True)
     sc = bpy.data.scenes.new("enc_" + job)
     ed = sc.sequence_editor_create()
-    coll = getattr(ed, "strips", None) or ed.sequences
+    coll = ed.strips if hasattr(ed, "strips") else ed.sequences   # Blender 5 renamed sequences to strips
     st = coll.new_image(job, os.path.join(src, files[0]), 1, 1)
     for f in files[1:]:
         st.elements.append(f)
@@ -255,6 +255,12 @@ def encode(job, fps=30):
     img = bpy.data.images.load(os.path.join(src, files[0]))
     sc.render.resolution_x, sc.render.resolution_y = img.size
     sc.render.resolution_percentage = 100
+    # the plates are finished pictures: pass them through untouched (a new scene defaults to AgX, which would
+    # tone-map them a second time)
+    sc.view_settings.view_transform, sc.view_settings.look = "Standard", "None"
+    sc.view_settings.exposure, sc.view_settings.gamma = 0.0, 1.0
+    if hasattr(sc.render.image_settings, "media_type"):       # Blender 5: video output is its own media type
+        sc.render.image_settings.media_type = "VIDEO"
     sc.render.image_settings.file_format = "FFMPEG"
     sc.render.ffmpeg.format = "MPEG4"
     sc.render.ffmpeg.codec = "H264"
@@ -311,4 +317,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        # Blender exits 0 after a Python error in -P scripts; exit 1 so a failed run is noticed
+        import traceback
+        traceback.print_exc()
+        sys.stdout.flush()
+        sys.exit(1)
