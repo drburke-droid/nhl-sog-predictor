@@ -636,8 +636,9 @@ class Cold(Section):
             im, to = CM.draw(view, a_ca=0.9, a_us=0.7)
             c = Canvas(np.asarray(im))
             ub = smooth((u - 0.2) / 0.4)
-            c.text((W / 2, 330), "11×", 260, L.FAIL, ub, "Display", anchor="mm")
-            c.text((W / 2, 520), "the square screwdriver's share of sales, Canada vs the US", 30, L.INK, ub, "Medium", anchor="mm")
+            c.rect((W / 2 - 520, 150, W / 2 + 520, 580), (12, 13, 15), 0.82 * ub, r=28)
+            c.text((W / 2, 340), "11×", 260, L.INK, ub, "Display", anchor="mm")
+            c.text((W / 2, 525), "the square screwdriver's share of sales, Canada vs the US", 30, L.INK_SOFT, ub, "Medium", anchor="mm")
         elif kind == "worn":
             img = F2.still("worn")
             fr = F2.kenburns(img, u, t1 - t0, 1.05, 1.18, (0.5, 0.5), (0.62, 0.52))[0] if img is not None else np.zeros((H, W, 3), np.uint8)
@@ -940,10 +941,10 @@ class Verdict4(F2.Verdict2):
         return [
             ("torx", "Best overall", f"{race_txt('torx')} Straight walls: it never climbed out, {torx_w}."),
             ("square", "Best when straight, and Canada's pick", f"{race_txt('square')} Squashes the least steel; beats Phillips."),
-            ("pozidriv", "Phillips, fixed", f"{race_txt('pozidriv')} Upright flanks: it never climbed out straight."),
-            ("hex", "Strong, but pushes out", f"{race_txt('hex')} Its corners push outward {ft['hex']['outward_N'] / 9.81:.0f} kg at 5 N·m."),
+            ("pozidriv", "Phillips, fixed, but keep it straight", "First out of the race, held 6° off. Straight, its upright flanks never let it climb."),
+            ("hex", "Strong, but pushes out", f"{race_txt('hex')} At 5 N·m its corners push outward with {ft['hex']['outward_N'] / 9.81:.0f} kg of force."),
             ("slotted", "Fine pushed hard; slips sideways", f"{race_txt('slotted')} A {side / 9.81:.1f} kg sideways nudge slid it out."),
-            ("phillips", "First out", f"{race_txt('phillips')} Its walls lean 4°: wax, wobble or a worn bit, and out it comes."),
+            ("phillips", "The easiest to pop out", f"{race_txt('phillips')} Its walls lean 4°: add wax, a wobble or a worn bit, and out it comes."),
         ]
 
     def frame(self, t):
