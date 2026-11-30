@@ -121,7 +121,7 @@ def hero():
 
 
 def worn():
-    """three Phillips bits standing tip-up: new, used and worn out (worn back 0, 0.05, 0.10 mm at the tip, wear.py)"""
+    """two Phillips bits standing tip-up, close: new, and worn out (worn back 0.10 mm at the tip, wear.py)"""
     import drives, wear
     os.makedirs(OUT, exist_ok=True)
     stage.reset(1920, 1080, 64)
@@ -132,19 +132,20 @@ def worn():
     stage.mesh_obj("table", v, f, mat=stage._principled("table", (0.12, 0.12, 0.13), rough=0.35, aniso=0.5), smooth=False)
     bitm = stage.bit_steel()
     pos = {}
-    for k, rho in enumerate((0.0, 0.05, 0.10)):
+    for k, rho in enumerate((0.0, 0.10)):
         g = wear.used_body_grid(D, rho)
         v, f, n = stage.grid_mesh(g)
         v = v * np.array([1, 1, -1.0])
         f = f[:, ::-1]
         n = n * np.array([1, 1, -1.0])
         ob = stage.mesh_obj(f"bit_{k}", v, f, n, mat=bitm)
-        x = (k - 1) * 11.0
+        x = (k - 0.5) * 8.0
         ob.location = (x, 0, 5.0)
         ob.rotation_euler = (0, 0, math.radians(20))
         pos[str(rho)] = (x, 0.0, 5.0 - D.tip_z)
     stage.studio(scale=1.4)
-    cam = stage.camera((0, -46, 22), (0, 0, 4.2), lens=70, fstop=14)
+    tip = 5.0 - D.tip_z
+    cam = stage.camera((0, -30, tip + 9.0), (0, 0, tip - 1.6), lens=75, fstop=16)
     meta = {r: project(cam, p) for r, p in pos.items()}
     json.dump(meta, open(os.path.join(OUT, "worn.json"), "w"), indent=1)
     stage.render(os.path.join(OUT, "worn.png"))

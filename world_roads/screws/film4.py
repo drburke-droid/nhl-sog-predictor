@@ -524,12 +524,32 @@ class Race4(Section):
             for k, (tf, d, Tf, oc) in enumerate(out):
                 c.text((W - 80, yy + k * 44), f"{k + 1}. {V.NAMES[d]}  {Tf:.1f} N·m", 30, L.DRIVE_COL[d], a, "SemiBold",
                        anchor="ra")
-        if Tapp >= 14.9:
-            left = [V.NAMES[d] for d in ORDER if F2.res(f"{self.PREFIX}_{d}")["outcome"] == "held"]
-            if left:
-                c.caption([f"Still holding at 15 N·m, more than twice what a strong hand can twist: {' and '.join(left)}."],
-                          fade(t, self.dur - 2.6, self.dur, 0.4, 0.6), size=34)
+        # what just happened: why the first one went, and who is left at the end
+        for t0, t1, ln in self.notes():
+            c.caption(ln, fade(t, t0, t1, 0.4, 0.4) * a, size=32)
         return c.frame()
+
+    def fail_time(self, d):
+        j = F2.res(f"{self.PREFIX}_{d}")
+        if j["outcome"] == "held":
+            return None
+        return (60 + (j["t_fail"] - 0.042) / F2.RACE_SIM_SPAN() * 720) / FPS
+
+    def notes(self):
+        out = []
+        gone = sorted((self.fail_time(d), d) for d in ORDER if self.fail_time(d) is not None)
+        if gone:
+            tf, first = gone[0]
+            if first == "pozidriv":
+                out.append((tf + 1.6, tf + 7.0, ["Pozidriv first? Driven straight, its walls stand upright and it never climbs out.",
+                                                 "Held 6° off, they lean, and on a waxed screw that is enough."]))
+            elif first == "phillips":
+                out.append((tf + 1.6, tf + 7.0, ["Phillips first: its walls lean 4° even when it's straight."]))
+        left = [V.NAMES[d] for d in ORDER if self.fail_time(d) is None]
+        if left:
+            out.append((self.dur - 3.6, self.dur, [f"{' and '.join(left)}: still holding when the drill reached 15 N·m,",
+                                                   "more than twice what a strong hand can twist."]))
+        return out
 
     def cues(self):
         out = [(2.0, "whir", {"ct": [0, 24.0], "cT": [0, 15.0], "Tfull": 15.0, "vel": 0.5})]

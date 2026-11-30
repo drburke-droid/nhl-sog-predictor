@@ -269,3 +269,43 @@ it is roughly where the screw itself may snap.
     inside a coarse rest of the board (0.4 mm). The two overlap by 1 mm and are offset 10 µm, so no seam shows.
 * **GPU kit** (`kit.py`, `kit_render.py`, KIT_README.md). The kit records each shot's meshes, poses, camera,
   lights and material recipes. Blender alone can then render them at 1080p with many samples.
+
+## 8. The fourth cut: real conditions, bits that pop out, worn bits
+
+* **Why the slippery tests.** Nobody greases a bit, but screws are often sold lubricated: drywall screws are
+  "Phosphate & Oil", SPAX lists theirs as "Waxed", structural screws are "anti-friction coated", and
+  woodworkers wax screws for hardwood (sources in SOURCES.md). VDI 2230 puts wax at μ 0.04–0.10 and oiled,
+  as-delivered parts at 0.08–0.16. So the film now calls μ 0.06 "waxed" and 0.10 "oiled", and keeps 0.03 as
+  "greased", the slipperiest published value. No published test measures cam-out with lubricant in the
+  recess, so these remain predictions.
+* **The race, out of the box** (`race4_*`): waxed (μ 0.06), the drill held 6° off (Adler's drywallers' average
+  worst tilt, 6.4°), a 100 N push (the weight of 10 kg; drywallers push 214–334 N, a hand on a screwdriver
+  67–80 N), 4.8 steel, twist climbing to 15 N·m. Result: Pozidriv out first at 5.3 N·m, Phillips 5.7, hex gave
+  way (stripped) at 7.0, Robertson 7.4, slotted 8.1; Torx held. Pozidriv never climbs out when straight (its
+  driving flanks are parallel), but held 6° off its flanks lean, and on a waxed screw that is enough.
+* **Popping out** (`sim.run(spin=...)`). After a bit has lifted 0.5 mm the wound end of the torsional spring
+  keeps turning at 5 rev/s (300 rpm, a drill in low gear) instead of stopping. The bit then jumps clear
+  (about 2.3 mm in the race), spins on the chewed recess or skips to the next wing and drops in under the push,
+  and climbs out again. Everything after cam-out is the same contact physics; only the driver keeps going.
+* **Worn bits** (`wear.py`). Adler (1998) found Phillips bits wear at the tip ("the majority of bit damage
+  occurs in the first 0.1 in."), the wing tips round over, and the driving face wears more. Two models were
+  tried:
+  * Edges rounded only (radius up to 0.3 mm): Phillips's cam-out twist on a waxed screw was unchanged (5.2
+    against 5.1 N·m). Rounding moves the contact a little inward but does not tilt the faces.
+  * Faces worn back w mm at the tip, tapering to nothing 2.5 mm up, edges rounded to w. This tilts every face
+    by atan(w / 2.5 mm): 1.1° for a "used" bit (w = 0.05) and 2.3° for "worn out" (0.10). Tilt is what lets a
+    bit climb (it climbs when tan of the lean exceeds μ), so this is the model the film uses. The wear depths
+    are illustrative: no published measurement gives wear depth against screws driven.
+  * The film gives no "years of use": published data gives bit life in screws (500–750 for a drywaller), not
+    years, and none gives cam-out twist against wear.
+* **Cutaways look like cut metal.** The cut faces are now a sawn and polished steel section (bright, fine
+  grinding streaks, uneven polish), a darker hardened steel for the bit, and the glow where they press is
+  dimmed. A large soft light sits where the cut faces' reflection points, as a photographer lights polished
+  metal; without it a near-mirror face shows the dark studio.
+* **Why recess punches taper** (the taper section). Robertson's company (US 2,914,984, 1959): with walls near
+  parallel "the metal … will fall away from the punch form", and at 3° "it clings or precisely conforms to
+  the forming punch". Its bit patent (US 2,936,010) puts the limit both ways: below about 3° the recess cannot
+  be forged accurately; much more and the bit cams out. Straight-walled punches also grip on the way out:
+  screws stick to the punch nib (US 3,945,071) and punches break (US 6,755,748). Torx (rounded lobes, a
+  conical nib that steers the steel outward) and Pozidriv (extra grooves that push it back) get straight
+  walls by other means.

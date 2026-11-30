@@ -10,7 +10,7 @@ import assemble as A1
 
 OUT = os.path.join(HERE, "out")
 SEC_DIR = os.path.join(OUT, "sections")
-SECS = ["cold4", "lineup2", "race4", "rig2", "why3", "cutwalls", "corners", "wax", "law", "worn", "side3", "score4",
+SECS = ["cold4", "lineup2", "race4", "why3", "cutwalls", "corners", "wax", "law", "worn", "side3", "score4",
         "winner2", "breaking", "published", "made4", "taper", "canada4", "verdict4"]
 XF = 0.6
 FINAL = os.path.join(OUT, "camout4_film.mp4")

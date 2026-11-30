@@ -21,6 +21,7 @@ REAL = os.environ.get("CUT_STYLE", "real") == "real"
 HEAD_REAL = (0.93, 0.91, 0.87)    # a polished section of soft steel: bright, faintly warm
 BIT_REAL = (0.55, 0.58, 0.64)     # hardened S2 tool steel: darker, cooler
 GLOW_K = float(os.environ.get("CUT_GLOW", "0.5"))
+SECTION_POWER = float(os.environ.get("CUT_BOX", "2.5e4"))
 MIRROR = np.diag([-1.0, 1.0, 1.0])
 
 
@@ -132,7 +133,22 @@ class Cutaway:
 
     def camera(self, loc, target, lens=70, fstop=11):
         self.cam = stage.camera(loc, target, lens=lens, fstop=fstop)
+        if self.plane is not None and REAL:
+            self.section_light(loc, target)
         return self.cam
+
+    def section_light(self, loc, target, dist=260.0, size=220.0):
+        """a big soft box where the cut faces' reflection points, as a photographer lights polished metal: the
+        camera's direction to the target, mirrored in the cut plane (the faces are near-mirrors, and without it
+        they show the dark studio)"""
+        n = np.array(self.plane[0], float)
+        n /= np.linalg.norm(n)
+        tg = np.array(target, float)
+        d = np.array(loc, float) - tg
+        d /= np.linalg.norm(d)
+        r = 2 * (d @ n) * n - d                       # the mirror direction, on the camera's side of the cut
+        pos = tg + r * dist
+        stage.area_light("section_box", tuple(pos), tuple(tg), size, SECTION_POWER, (1.0, 0.98, 0.95))
 
     def render(self, path):
         stage.render(path)
