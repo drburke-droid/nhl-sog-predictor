@@ -486,7 +486,24 @@ class Race4Shot(RaceShot):
             pts = board_scratches(self.runs[k], drives.DRIVES[d])
             if pts:
                 self.scr[k] = np.array(pts)
-        mat = stage._principled("scratch", (0.80, 0.68, 0.52), metallic=0.0, rough=0.85)
+        mat = stage._principled("scratch", (0.86, 0.76, 0.60), metallic=0.0, rough=0.9)
+        # streaks along the skid (x): crushed pale fibres with darker gouges between them
+        nt = mat.node_tree
+        pr = nt.nodes["Principled BSDF"]
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (0.25, 2.5, 1.0)
+        nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+        nz = nt.nodes.new("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value = 2.5
+        nz.inputs["Detail"].default_value = 6.0
+        nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.inputs["A"].default_value = (0.55, 0.40, 0.26, 1)
+        mix.inputs["B"].default_value = (0.88, 0.79, 0.64, 1)
+        nt.links.new(nz.outputs["Fac"], mix.inputs["Factor"])
+        nt.links.new(mix.outputs["Result"], pr.inputs["Base Color"])
         self.scr_mat = mat
         self.scr_ob = {}
 
@@ -499,10 +516,11 @@ class Race4Shot(RaceShot):
                 if k in self.scr_ob:
                     self.scr_ob[k].hide_render = True
                 continue
-            # a small square of crushed, paler wood for each cell the bit has scraped (mirrored like the scene)
-            h = 0.03
-            x = -sel[:, 1] + self.xs[k]
-            y = sel[:, 2]
+            # a square of crushed, paler wood for each cell the bit has scraped (mirrored like the scene). One tile
+            # per cell, edge to edge: overlapping tiles at one height shadow each other and render black
+            h = 0.015
+            x = -np.round(sel[:, 1] / 0.03) * 0.03 + self.xs[k]
+            y = np.round(sel[:, 2] / 0.03) * 0.03
             n = len(sel)
             v = np.zeros((4 * n, 3))
             for j, (dx, dy) in enumerate(((-h, -h), (h, -h), (h, h), (-h, h))):
