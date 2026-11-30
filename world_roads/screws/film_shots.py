@@ -271,19 +271,25 @@ class PunchShot(Shot):
     Simplified: the metal the punch displaces is shown removed (in a real header it flows into the head)."""
     every = 2
 
-    def __init__(self, drive="phillips", name=None, n=150):
+    def __init__(self, drive="phillips", name=None, n=300):
         self.drive, self.name, self.n = drive, name or f"punch_{drive}", n
 
     def depth(self, i):
-        # hold, come down fast, dwell, lift away
+        # hover over the blank, come down, dwell, then lift right away so the new recess can be seen
         t = i / FPS
-        if t < 1.0:
-            return 3.5
-        if t < 2.2:
-            return 3.5 * (1 - ease((t - 1.0) / 1.2))
-        if t < 3.0:
+        if t < 4.5:
+            return 4.0
+        if t < 5.7:
+            return 4.0 * (1 - ease((t - 4.5) / 1.2))
+        if t < 6.5:
             return 0.0
-        return 3.5 * ease((t - 3.0) / 1.2)
+        return 18.0 * ease(min((t - 6.5) / 2.2, 1.0))
+
+    def cam(self, i):
+        u = ease(i / max(self.n - 1, 1))
+        a, b = np.array([12.0, -26.0, 20.0]), np.array([6.5, -15.0, 16.5])
+        ta, tb = np.array([0.0, 0.0, 0.6]), np.array([0.0, 0.0, -0.8])
+        return tuple(a + (b - a) * u), tuple(ta + (tb - ta) * u)
 
     def setup(self):
         import assets, grid as G
@@ -329,14 +335,16 @@ class PunchShot(Shot):
         v_, f_ = stage.annulus(assets.R_HEAD + 0.05, 60.0, 0.0, n=192, nr=12)
         stage.mesh_obj("die", v_, f_, mat=stage.plate_steel(), smooth=False)
         stage.studio(scale=1.2)
-        self.cam = stage.camera((12, -26, 20), (0, 0, 0.6), lens=70, fstop=16)
+        self.cam_ob = stage.camera((12, -26, 20), (0, 0, 0.6), lens=70, fstop=16)
         self.meta = Meta(self.name)
 
     def frame(self, i):
         import grid as G
         d = self.depth(i)
-        # head = blank minus the punch's tip at depth d (the tip's floor is at the recess floor when d = 0)
-        k = int(round(d / self.h))
+        # head = blank minus the punch's tip at the deepest it has reached so far (the recess stays once struck;
+        # the tip's floor is at the recess floor when the depth is 0)
+        dmin = min(self.depth(j) for j in range(i + 1))
+        k = int(round(dmin / self.h))
         hole = np.full_like(self.hole, 1.0)
         nz = self.hole.shape[2]
         if k < nz:
@@ -349,6 +357,8 @@ class PunchShot(Shot):
         else:
             stage.replace_mesh(self.head, v, f, n)
         self.punch.location = (0, 0, d)
+        loc, tgt = self.cam(i)
+        stage.aim(self.cam_ob, loc, tgt)
         self.meta.put(i, depth=d)
 
 

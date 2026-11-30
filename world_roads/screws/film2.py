@@ -430,12 +430,12 @@ class Lineup2(Section):
                 h0 = m0["drives"][d]["head"]
                 h1 = m1.get("drives", m0["drives"])[d]["head"]
                 x = (h0[0] + (h1[0] - h0[0]) * w) * W
-                y = (h0[1] + (h1[1] - h0[1]) * w) * H + 64
-                ak = fade(t, 1.5 + 0.5 * k, self.dur, 0.6, 0.6)
+                y = min((h0[1] + (h1[1] - h0[1]) * w) * H + 64, 905)     # kept clear of the caption
+                ak = fade(t, 1.5 + 0.5 * k, self.dur, 0.6, 0.6) * (0.0 if x < 40 or x > W - 40 else 1.0)
                 c.label((x, y), V.NAMES[d], ak, 34, L.DRIVE_COL[d], anchor="ma", weight="SemiBold", box=True)
                 c.text((x, y + 58), f"{V.SIZES[d]} · {self.YEARS[d]}", 22, L.INK, ak, "Regular", anchor="ma")
-        c.caption(["The same #10 wood screw, six ways to turn it."], fade(t, 1.0, 6.6))
-        c.caption(["Every recess and bit is built to its standard's dimensions."], fade(t, 7.0, 13.4))
+        c.caption(["The same #10 wood screw, six ways to turn it."], fade(t, 1.0, 6.6), y=1034, size=38)
+        c.caption(["Every recess and bit is built to its standard's dimensions."], fade(t, 7.0, 13.4), y=1034, size=38)
         return c.frame()
 
 
@@ -496,9 +496,9 @@ class Verdict2(Section):
 
 # the sourced facts for the cost and Canada segments (sources in SOURCES.md)
 COST = dict(
-    punch_lines=[(1.0, "Most screw heads are formed cold: a header upsets the wire into a head..."),
-                 (5.4, "...and a punch the shape of the recess strikes it in. One blow, no cutting."),
-                 (9.8, "Phillips's 1936 patent: the punch is \"identical in shape\" to the recess and to the driver.")],
+    punch_lines=[(0.8, "Most screw heads are formed cold: a header upsets the wire into a head..."),
+                 (4.6, "...and a punch the shape of the recess strikes it in. One blow, no cutting."),
+                 (9.4, "Phillips's 1936 patent: the punch is \"identical in shape\" to the recess and to the driver.")],
     cards=[(15.5, "The punch is the cost",
             ["A Phillips punch has thin fins: it \"wears rapidly\" and has \"a high rate of breakage\" (US 4,202,244).",
              "Torx's punch is stubby, with \"no thin radial fins\": its maker promised a long life (US 3,584,667).",
@@ -541,7 +541,7 @@ class Cost(Section):
     def frame(self, t):
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
         if t < 14.0:
-            fr, i0, i1, w = blended("punch_phillips", min(t, 4.95), 150)
+            fr, i0, i1, w = blended("punch_phillips", min(t, 9.95), 300)
             c = Canvas(L.vignette(fr, 0.3))
             c.text((80, 58), "WHAT IT COSTS TO MAKE", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
             c.text((80, 92), "A recess is punched, not cut", 44, L.INK, a, "SemiBold")
