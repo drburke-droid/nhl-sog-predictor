@@ -42,7 +42,7 @@ Best overall: Torx. Best when straight, and Canada's pick: Robertson. Whatever t
 3:59 Your old screwdriver
 4:45 The sideways test
 5:18 The scoreboard
-5:41 Breaking the winner
+5:41 The winner, and breaking it
 6:22 Checked against published tests
 6:54 How a recess is made
 7:55 Why the punches are tapered
