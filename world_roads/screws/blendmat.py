@@ -102,7 +102,14 @@ def _cut_steel(nt, col, kind, plane_n):
     # streaks run across the face in a direction of its own per part
     ang = 0.35 if kind == "mild" else -0.9
     mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Rotation"].default_value = (0.0, ang, 0.0) if abs(plane_n[1]) > 0.5 else (ang, 0.0, 0.0)
+    # the streaks' fast axis (mapped x) must lie in the cut face: rotate about the face's own normal
+    if abs(plane_n[0]) > 0.5:
+        rot = (ang, 0.0, 1.5707963)           # x-facing cut: x -> y first, then turn within the face
+    elif abs(plane_n[1]) > 0.5:
+        rot = (0.0, ang, 0.0)
+    else:
+        rot = (0.0, 0.0, ang)
+    mp.inputs["Rotation"].default_value = rot
     mp.inputs["Scale"].default_value = (2.0, 2.0, 2.0)
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
     st = nt.nodes.new("ShaderNodeMapping")                    # stretch: streaks
@@ -129,14 +136,14 @@ def _cut_steel(nt, col, kind, plane_n):
     scr_t.inputs["From Max"].default_value = 1.0
     nt.links.new(scr.outputs["Fac"], scr_t.inputs["Value"])
     blot = nt.nodes.new("ShaderNodeTexNoise")                 # uneven polish, large and soft
-    blot.inputs["Scale"].default_value = 0.6
+    blot.inputs["Scale"].default_value = 0.22
     blot.inputs["Detail"].default_value = 2.0
     nt.links.new(tc.outputs["Object"], blot.inputs["Vector"])
     # colour: the base tint, a little darker in the blotches and the scratches
     cmix = nt.nodes.new("ShaderNodeMix")
     cmix.data_type = "RGBA"
     cmix.inputs["A"].default_value = (*col, 1)
-    cmix.inputs["B"].default_value = tuple(c * 0.80 for c in col) + (1,)
+    cmix.inputs["B"].default_value = tuple(c * 0.92 for c in col) + (1,)
     nt.links.new(blot.outputs["Fac"], cmix.inputs["Factor"])
     # the streaks darken the colour a little too, so they read in any light
     sk = nt.nodes.new("ShaderNodeMapRange")

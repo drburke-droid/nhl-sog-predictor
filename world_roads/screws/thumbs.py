@@ -225,7 +225,7 @@ def compose4():
             for key, lab, col in (("0.0", "new", GREEN), ("0.1", "worn out", ORANGE)):
                 if key in m:
                     x, y = m[key][0] * 1920, m[key][1] * 1080
-                    shadow_text(im, (x, y + 210), lab, marker(64), col, anchor="mm")
+                    shadow_text(im, (x, 1000), lab, marker(80), col, anchor="mm")
         im.convert("RGB").save(os.path.join(OUT, "camout_thumb_J.png")); made.append("J")
     print("made", made)
 
