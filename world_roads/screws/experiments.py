@@ -24,9 +24,10 @@ RATE = 40e3                  # torque climbs 40 N m per second of simulated time
 GAVE_WAY_DEG = 10.0          # turned this far without lifting out or stripping: it gave way
 
 
-def spec(drive, F=100.0, mu=MU_DRY, tilt=0.0, metal=None, Tmax=12.0, stop_turn=None, hold=None, wear=0.0, note=""):
+def spec(drive, F=100.0, mu=MU_DRY, tilt=0.0, metal=None, Tmax=12.0, stop_turn=None, hold=None, wear=0.0, note="",
+         side=None):
     return dict(drive=drive, F=F, mu=mu, tilt=tilt, metal=metal, Tmax=Tmax, stop_turn=stop_turn, hold=hold,
-                wear=wear, note=note)
+                wear=wear, note=note, side=side)
 
 
 SPECS = {}
@@ -58,6 +59,16 @@ for d in ("phillips", "torx"):
 # bit 6 degrees off, a firm 100 N push, 4.8 steel; each run keeps going after it fails, to film the bit popping out
 for d in ORDER:
     SPECS[f"race_{d}"] = spec(d, mu=0.03, tilt=6.0, metal="steel_4.8", Tmax=15.0, hold=0.05, note="the race")
+# the sideways test: the twist held at 0.5 N m (starting a screw), and a sideways push low on the bit, along the
+# slot's length, climbing 0 -> 150 N over 0.15 s. Stops when the bit has slid 1 mm across (then filmed 40 ms more).
+# All six: a light 30 N push, oily (mu 0.06). Slotted also: firm (100 N) or light, dry (0.10) or oily, to show
+# what its grip depends on (the blade's 5-degree wedge multiplies the push into grip on the slot's edges).
+SIDE = dict(rate=1000.0, max=150.0, stop=1.0, dir=0.0)
+for d in ORDER:
+    SPECS[f"side_light_oil_{d}"] = spec(d, F=30.0, mu=0.06, Tmax=0.5, hold=0.04, side=SIDE, note="sideways, light push, oily")
+for tag, F, m in (("firm_dry", 100.0, 0.10), ("light_dry", 30.0, 0.10), ("firm_oil", 100.0, 0.06), ("light_grease", 30.0, 0.03)):
+    SPECS[f"side_{tag}_slotted"] = spec("slotted", F=F, mu=m, Tmax=0.5, hold=0.04, side=SIDE, note=f"sideways, {tag}")
+SPECS["side_firm_dry_torx"] = spec("torx", F=100.0, mu=0.10, Tmax=0.5, hold=0.04, side=SIDE, note="sideways, firm_dry")
 # the cold open: a slippery Phillips, filmed past the moment it lets go
 SPECS["open_phillips"] = spec("phillips", F=60.0, mu=0.05, Tmax=6.0, hold=0.05, note="cold open")
 # probes (kept for the record)
@@ -91,12 +102,27 @@ def run(key, force=False):
     pts = grid.bit_points(bg)
     H = HARD[s["metal"]] if s["metal"] else None
     t_end = 0.04 + s["Tmax"] * 1e3 / RATE
+    sd = s.get("side")
+    kw = {}
+    if sd:
+        t_end += sd["max"] / sd["rate"] + 0.03
+        kw = dict(torque_cap=s["Tmax"] * 1e3, side_rate=sd["rate"], side_dir_deg=sd["dir"], side_max=sd["max"],
+                  stop_slide=sd["stop"])
     t0 = time.time()
     r = sim.run(D, hg, bg, pts, end_load=s["F"], mu=s["mu"], tilt_deg=s["tilt"], H=H, rate=RATE, t_end=t_end,
-                stop_turn=s["stop_turn"], keep_frames=True, frame_every=50, hold_after=s["hold"], verbose=True)
+                stop_turn=s["stop_turn"], keep_frames=True, frame_every=50, hold_after=s["hold"], verbose=True, **kw)
     m = r["t"] > 0.04
     tc = r["t_camout"]
-    if tc is None and abs(float(np.degrees(r["turn"][-1]))) > GAVE_WAY_DEG:
+    side_res = {}
+    if sd:
+        # the sideways push when the bit had moved 0.2 mm across (the onset of sliding), and the most it took
+        sl, fs = r["slide"], r["side"]
+        k = np.nonzero(sl > 0.2)[0]
+        side_res = dict(F_slip=float(fs[k[0]]) if len(k) else None, F_side_max=float(fs.max()),
+                        slide_end=float(sl[-1]), t_side=r["t_side"], t_slid=r["t_slid"])
+    if sd and r["t_slid"] is not None and (tc is None or r["t_slid"] < abs(tc)):
+        outcome, t_fail = "slid", r["t_slid"]
+    elif tc is None and abs(float(np.degrees(r["turn"][-1]))) > GAVE_WAY_DEG:
         # neither lifted 0.5 mm nor turned 20 degrees, but turned far past its play while the twist stalled:
         # the recess is being chewed out from under the bit
         outcome = "gave way"
@@ -116,9 +142,11 @@ def run(key, force=False):
         T_fail = None
     res = dict(key=key, **s, H=H, seat=r["seat"], outcome=outcome, t_fail=t_fail, T_fail=T_fail, T_peak=T_peak,
                lift_end=float(r["lift"][-1]), turn_end_deg=float(np.degrees(r["turn"][-1])),
-               carved_nodes=int(r["carved"][-1]) if len(r["carved"]) else 0, wall_s=r["wall"], steps=r["steps"])
+               carved_nodes=int(r["carved"][-1]) if len(r["carved"]) else 0, wall_s=r["wall"], steps=r["steps"],
+               **side_res)
     fr = r["frames"]
-    arrays = {k: r[k] for k in ("t", "T", "Tc", "lift", "turn", "Fz", "pmax", "area", "tilt", "carved")}
+    arrays = {k: r[k] for k in ("t", "T", "Tc", "lift", "turn", "Fz", "pmax", "area", "tilt", "carved", "side", "slide",
+                                "drift")}
     arrays["f_t"] = np.array([f[0] for f in fr])
     arrays["f_q"] = np.array([f[1] for f in fr])
     arrays["f_c"] = np.array([f[2] for f in fr])

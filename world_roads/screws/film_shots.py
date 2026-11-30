@@ -114,7 +114,7 @@ class RunShot(Shot):
         if self.wood:
             import assets
             assets.bit_holder(self.bit)
-            assets.plank(width=90, depth=60, thick=19, holes=[(0.0, 0.0)])
+            assets.plank(width=assets.BOARD[0], depth=assets.BOARD[1], thick=assets.BOARD[2], holes=[(0.0, 0.0)])
         elif self.has_plate:
             stage.fixture()
         stage.studio()
@@ -223,7 +223,7 @@ class RaceShot(Shot):
     def setup(self):
         import assets
         xs = [(k - 2.5) * RACE_GAP for k in range(6)]
-        assets.plank(width=110, depth=44, thick=19, holes=[(x, 0.0) for x in xs])
+        assets.plank(width=140.0, depth=assets.BOARD[1], thick=assets.BOARD[2], holes=[(x, 0.0) for x in xs])
         zinc, bitm = stage.zinc(), stage.bit_steel()
         self.bits, self.runs = [], []
         for k, d in enumerate(ORDER):
@@ -328,7 +328,7 @@ class PunchShot(Shot):
         pg = G.Grid(P, (xs[0], xs[0], pz[0]), h)
         v, f, n = stage.grid_mesh(pg)
         v, f, n = v @ MIRROR, f[:, ::-1], n @ MIRROR
-        self.punch = stage.mesh_obj("punch", v, f, n, mat=stage._principled("punch", (0.55, 0.56, 0.6), rough=0.18))
+        self.punch = stage.mesh_obj("punch", v, f, n, mat=stage.tool_steel())
         self.head = None
         self.zinc = stage._principled("wire", (0.62, 0.62, 0.64), rough=0.35, noise_bump=0.2)
         # the die around the head
@@ -375,3 +375,75 @@ class LineupRace(RaceShot):
 
 
 SHOTS.update({"lineup2": LineupRace})
+
+
+# ------------------------------------------------------------------ the sideways test: slotted beside Torx
+def side_force(i):
+    """frame -> the sideways push (N): a hold, a slow climb to 50 N (the slot lets go about here), a faster climb
+    to 150 N, a hold"""
+    if i < 45:
+        return 0.0
+    if i < 165:
+        return 50.0 * (i - 45) / 120.0
+    if i < 255:
+        return 50.0 + 100.0 * (i - 165) / 90.0
+    return 150.0
+
+
+class SideShot(Shot):
+    """slotted and Torx side by side, the twist held at 0.5 N m, a light 30 N push, oily; both pushed sideways
+    (along the slot) harder and harder. The slotted bit slides out of its slot; it is held where it has slid
+    about 8 mm (past that it tips off the head, and the simulation has no board to catch it)"""
+    name = "side"
+    every = 2
+    KEYS = {"slotted": "side_light_oil_slotted", "torx": "side_light_oil_torx"}
+    XS = {"slotted": 16.0, "torx": -16.0}      # display x: the slotted bit slides toward -x (left), into open board
+    CLAMP_F = {"slotted": 46.0}                 # newtons: hold the pose past here
+
+    def __init__(self, n=300):
+        self.n = n
+
+    def ts(self, d, F):
+        js = json.load(open(os.path.join(os.path.dirname(PLATES), "runs", self.KEYS[d] + ".json")))
+        F = min(F, self.CLAMP_F.get(d, 1e9))
+        return js["t_side"] + F / 1000.0 if F > 0 else js["t_side"]
+
+    def setup(self):
+        import assets
+        assets.plank(width=assets.BOARD[0], depth=assets.BOARD[1], thick=assets.BOARD[2],
+                     holes=[(self.XS[d], 0.0) for d in self.KEYS])
+        zinc, bitm = stage.zinc(), stage.bit_steel()
+        self.bits, self.runs = {}, {}
+        for d in self.KEYS:
+            D = drives.DRIVES[d]
+            g = assets.screw_grid(D)
+            v, f, n = assets.mesh(g, cut=((0.0, 0.0, -1.0), 3.0), step=1)
+            v, f, n = v @ MIRROR, f[:, ::-1], n @ MIRROR
+            ob = stage.mesh_obj(f"screw_{d}", v, f, n, mat=zinc)
+            ob.location = (self.XS[d], 0, 0)
+            bv, bf, bn = bit_mesh(D, step=1)
+            bv, bf, bn = bv @ MIRROR, bf[:, ::-1], bn @ MIRROR
+            b = stage.mesh_obj(f"bit_{d}", bv, bf, bn, mat=bitm)
+            stage.shank_prism(b)
+            self.bits[d] = b
+            self.runs[d] = load_run(self.KEYS[d])[1]
+        stage.studio(scale=1.4)
+        self.cam = stage.camera((6.0, -78.0, 40.0), (0.0, 0.0, 4.0), lens=55, fstop=11)
+        self.meta = Meta(self.name)
+
+    def frame(self, i):
+        F = side_force(i)
+        info = {}
+        for d, b in self.bits.items():
+            ts = self.ts(d, F)
+            R, c = pose_at(self.runs[d], ts)
+            c = np.array(c) + np.array([self.XS[d], 0.0, 0.0])
+            stage.place(b, R, c)
+            push = np.array(R) @ np.array([0.0, 0.0, 25.0]) + c        # where the sideways push is applied
+            info[d] = dict(ts=ts, slide=series_at(self.runs[d], "slide", ts), lift=series_at(self.runs[d], "lift", ts),
+                           head=screen(self.cam, (self.XS[d], -5.6, 0.0)), push=screen(self.cam, tuple(push)),
+                           push_r=screen(self.cam, tuple(push + np.array([15.0, 0.0, 0.0]))))
+        self.meta.put(i, F=F, drives=info)
+
+
+SHOTS.update({"side": SideShot})

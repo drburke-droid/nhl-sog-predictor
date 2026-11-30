@@ -82,7 +82,14 @@ class Cutaway:
         sim_plane = (tuple(MIRROR @ np.array(plane[0], float)), plane[1]) if plane is not None else None
         v, f, n = assets.mesh(g, cut=sim_plane)
         v, f, n = v @ MIRROR, f[:, ::-1], n @ MIRROR
-        self.wood = stage.mesh_obj("wood", v, f, n, mat=assets.wood_material())
+        mat = assets.wood_material()
+        self.wood = stage.mesh_obj("wood", v, f, n, mat=mat)
+        # the rest of the 2x4 around it, coarser
+        gf = assets.wood_frame_grid(inner=block)
+        # cut 10 um deeper than the block, so the block's cut face is the one seen where they overlap
+        v, f, n = assets.mesh(gf, cut=(sim_plane[0], sim_plane[1] - 0.01) if sim_plane else None)
+        v, f, n = v @ MIRROR, f[:, ::-1], n @ MIRROR
+        self.wood_frame = stage.mesh_obj("wood_frame", v, f, n, mat=mat)
 
     def pose(self, run, t):
         """place the bit at the run's pose at simulated time t (or seated, if no run) and update the glow"""

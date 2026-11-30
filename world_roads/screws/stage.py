@@ -124,14 +124,35 @@ def _principled(name, base, metallic=1.0, rough=0.3, aniso=0.0, coat=0.0, noise_
     return m
 
 
+def _scans():
+    """the scanned materials (materials.py), unless STAGE_SCAN=0 or the texture sets are missing"""
+    if os.environ.get("STAGE_SCAN", "1") != "1":
+        return None
+    import materials
+    return materials if materials.available() else None
+
+
 def zinc():
     """bright zinc plating: silver, a touch of blue, fairly smooth"""
+    M = _scans()
+    if M:
+        return M.zinc()
     return _principled("zinc", (0.78, 0.80, 0.84), rough=0.22, noise_bump=0.25)
 
 
 def bit_steel():
     """S2 bit: satin dark steel"""
+    M = _scans()
+    if M:
+        return M.bit_steel()
     return _principled("bit", (0.60, 0.61, 0.64), rough=0.42, noise_bump=0.15)
+
+
+def tool_steel():
+    M = _scans()
+    if M:
+        return M.tool_steel()
+    return _principled("punch", (0.55, 0.56, 0.6), rough=0.18)
 
 
 def plate_steel():
@@ -162,11 +183,15 @@ def reset(w=1920, h=1080, samples=64):
     sc.cycles.transmission_bounces = 0
     sc.cycles.caustics_reflective = False
     sc.cycles.caustics_refractive = False
-    sc.render.resolution_x, sc.render.resolution_y = w, h
+    k = float(os.environ.get("STAGE_SCALE", "1"))
+    sc.render.resolution_x, sc.render.resolution_y = int(w * k), int(h * k)
+    if os.environ.get("STAGE_SPP"):
+        sc.cycles.samples = int(os.environ["STAGE_SPP"])
     sc.render.resolution_percentage = 100
     sc.render.film_transparent = False
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.exposure = float(os.environ.get("STAGE_EXPOSURE", "0.45"))   # the scanned wood is darker
     sc.unit_settings.system = "METRIC"
     sc.unit_settings.scale_length = 0.001
     sc.render.image_settings.file_format = "PNG"

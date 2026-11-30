@@ -188,17 +188,28 @@ class Rig:
     cn = 2.0                 # contact damping (MPa s / mm)
     kt_ratio = 0.8
     zeta = 60.0              # light global damping on the bit's motion (1/s)
+    # the sideways test only: where the sideways push is applied (mm up the axis from the bit's reference
+    # point: low on the shaft, as when the other hand steadies the bit or the holder is leaned on)
+    Lg = 25.0
 
 
 def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3, t_end=0.4,
         torque_cap=None, dt=None, rig=Rig, rec_every=40, stop_lift=0.5, settle=0.04, verbose=False,
-        keep_frames=False, frame_every=None, hold_after=None, slip_release=True, stop_turn=None, tilt_axis_deg=45.0):
+        keep_frames=False, frame_every=None, hold_after=None, slip_release=True, stop_turn=None, tilt_axis_deg=45.0,
+        side_rate=0.0, side_dir_deg=0.0, side_max=None, stop_slide=None):
+    # side_rate: N per second the sideways push climbs; side_max: its ceiling (N)
     """Turn the bit against a clamped head. rate: N*mm per second the torque would climb if the bit held
     still (the wound end of the torsional spring turns at rate / k_tor rad/s). The run stops when the bit
     has lifted stop_lift mm (cam-out) or at t_end.
 
     hold_after: if set, after cam-out keep running this many seconds with the wound end held (to film the
-    bit skating out). Returns a dict of arrays."""
+    bit skating out).
+
+    The sideways test: with side_rate > 0, once the twist has reached torque_cap a sideways push is applied
+    rig.Lg mm up the bit, square to its axis, in direction side_dir_deg (0 = along the slot), climbing at
+    side_rate N/s up to side_max N; the hand at the handle stays put and resists tipping. stop_slide: stop
+    (outcome "slid") when the bit's reference point has moved this far across from where it sat. Returns a
+    dict of arrays."""
     P, A, N0 = pts
     P = np.ascontiguousarray(P, np.float64)
     A = np.ascontiguousarray(A, np.float64)
@@ -240,12 +251,20 @@ def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3
     w = np.zeros(3)
     Ib = np.diag([rig.It, rig.It, rig.Ia])
     hand = R @ np.array([0, 0, rig.Lh]) + c          # the hand holds the handle here (sideways only)
+    side = side_rate > 0
+    sdir = np.array([math.cos(math.radians(side_dir_deg)), math.sin(math.radians(side_dir_deg)), 0.0])
+    drift = 0.0
+    t_side = None
+    c_side = None
+    slid = None
+    Fside = 0.0
     theta_m = 0.0                                    # the wound end of the torsional spring
     theta_b = 0.0                                    # the bit's own turn about its axis (integrated)
     tc = None
     t = 0.0
     step = 0
-    rec = {k: [] for k in ("t", "T", "Tc", "lift", "turn", "Fz", "pmax", "area", "tilt", "carved")}
+    rec = {k: [] for k in ("t", "T", "Tc", "lift", "turn", "Fz", "pmax", "area", "tilt", "carved", "side", "slide",
+                           "drift")}
     frames = []
     carved_total = 0
     dirty = np.zeros(hphi.shape, np.uint8) if H is not None else None
@@ -298,6 +317,19 @@ def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3
         Fh = rig.kh * dh - rig.ch * hv
         F = F + Fh
         M = M + np.cross(hpos - xcm, Fh)
+        if side:
+            # start drifting once the twist is held at the cap
+            if t_side is None and torque_cap is not None and t > settle and T >= 0.98 * torque_cap:
+                t_side = t
+                c_side = c.copy()
+            if t_side is not None:
+                drift = min(side_rate * (t - t_side), side_max if side_max is not None else 1e9)   # the push, N
+                gpos = R @ np.array([0, 0, rig.Lg]) + c
+                d_ = sdir - (sdir @ axis) * axis
+                Fg = drift * d_ / (np.linalg.norm(d_) + 1e-12)
+                F = F + Fg
+                M = M + np.cross(gpos - xcm, Fg)
+            Fside = drift
         # integrate
         v = v + (F / rig.m - rig.zeta * v) * dt
         Iw = R @ Ib @ R.T
@@ -318,6 +350,8 @@ def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3
             rec["lift"].append(lift); rec["turn"].append(theta_b); rec["Fz"].append(Fz_c)
             rec["pmax"].append(pmax); rec["area"].append(area)
             rec["tilt"].append(math.degrees(math.acos(min(1.0, axis[2])))); rec["carved"].append(carved_total)
+            rec["side"].append(Fside); rec["drift"].append(drift)
+            rec["slide"].append(float((c - c_side) @ sdir) if c_side is not None else 0.0)
             if verbose and step % (rec_every * 250) == 0:
                 print(f"t={t:.3f} T={T/1e3:6.2f} Nm lift={lift:+.4f} turn={math.degrees(theta_b):6.2f} "
                       f"Fz={Fz_c:7.1f} pmax={pmax:7.0f} area={area:.3f} act={len(act)} carved={carved_total} "
@@ -332,6 +366,15 @@ def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3
             t_stop = t + hold_after
             if slip_release:
                 released = True
+        if side and stop_slide is not None and c_side is not None and slid is None and \
+                float((c - c_side) @ sdir) > stop_slide:
+            slid = t
+            if hold_after is None:
+                break
+            t_stop = min(t_stop, t + hold_after)
+        if side and side_max is not None and t_side is not None and t - t_side > side_max / side_rate + 0.02 \
+                and slid is None:
+            break
         if seat is None and t > 1.5 * settle:
             seat = lift
         if tc is None and seat is not None and lift - seat > stop_lift:
@@ -344,6 +387,8 @@ def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3
     r = {k: np.array(v_) for k, v_ in rec.items()}
     r["t_camout"] = tc
     r["seat"] = seat
+    r["t_side"] = t_side
+    r["t_slid"] = slid
     r["wall"] = time.time() - wall
     r["steps"] = step
     if keep_frames:

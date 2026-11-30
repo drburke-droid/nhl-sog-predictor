@@ -17,7 +17,7 @@ import views as V
 import bpy, mathutils
 from bpy_extras.object_utils import world_to_camera_view
 
-OUT = os.path.join(HERE, "out", "stills")
+OUT = os.environ.get("STILLS_OUT", os.path.join(HERE, "out", "stills"))
 M = cutaway.MIRROR
 
 

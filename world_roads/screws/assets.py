@@ -65,26 +65,58 @@ def blank_grid(h=0.06):
     return g
 
 
-def wood_grid(block=(30.0, 24.0, 30.0), h=0.08):
-    """a hardwood block (top face z = 0) with the screw's exact hole in it"""
+def wood_grid(block=(30.0, 24.0, 30.0), h=0.08, open_sides=True):
+    """a block of the board (top face z = 0) with the screw's exact hole in it. open_sides: the block's sides and
+    bottom are left open (the field runs on past the grid's edge), so it can sit inside the coarser rest of the
+    board (wood_frame_grid) with no seam"""
     bw, bd, bh = block
-    p = os.path.join(grid.CACHE, f"wood_{bw:.0f}_{bd:.0f}_{bh:.0f}_{h:.3f}.npz")
+    tag = "o" if open_sides else ""
+    p = os.path.join(grid.CACHE, f"wood{tag}_{bw:.0f}_{bd:.0f}_{bh:.0f}_{h:.3f}.npz")
     if os.path.exists(p):
         return grid.Grid.load(p)
     blank = blank_grid()
     import section2d as S2
-    xs = np.arange(-bw / 2 - 2 * h, bw / 2 + 2 * h, h)
-    ys = np.arange(-bd / 2 - 2 * h, bd / 2 + 2 * h, h)
-    zs = np.arange(-bh - 2 * h, 0.3, h)
+    pad = -h / 2 if open_sides else 2 * h
+    xs = np.arange(-bw / 2 - pad, bw / 2 + pad, h)
+    ys = np.arange(-bd / 2 - pad, bd / 2 + pad, h)
+    zs = np.arange(-bh - pad, 0.3, h)
+    grow = 1.0 if open_sides else 0.0
     phi = np.empty((len(xs), len(ys), len(zs)), np.float32)
     Yg, Zg = np.meshgrid(ys, zs, indexing="ij")
     for k, x in enumerate(xs):
-        box = np.maximum.reduce([np.full_like(Yg, abs(x) - bw / 2), np.abs(Yg) - bd / 2, Zg, -bh - Zg])
+        box = np.maximum.reduce([np.full_like(Yg, abs(x) - bw / 2 - grow), np.abs(Yg) - bd / 2 - grow, Zg,
+                                 -bh - grow - Zg])
         P = np.stack([np.full_like(Yg, x), Yg, Zg], -1)
         sb = S2.sample(blank, P)
         sb = np.where(np.hypot(x, Yg) > assets_r_max(), 1.0, sb)
         phi[k] = np.maximum(box, -sb)
     g = grid.Grid(phi, (xs[0], ys[0], zs[0]), h)
+    g.save(p)
+    return g
+
+
+# a 2x4 (actual 89 x 38 mm, Canadian/US dimension lumber), an offcut 120 mm long, the screw in the middle of its face
+BOARD = (120.0, 89.0, 38.0)
+
+
+def wood_frame_grid(outer=BOARD, inner=(30.0, 24.0, 32.0), h=0.4, overlap=1.0):
+    """the rest of the board around the fine block from wood_grid: a coarse field with the block's place
+    hollowed out (less overlap, so the two meshes meet without a gap; both use the same object coordinates,
+    so the grain runs on across the join)"""
+    bw, bd, bh = outer
+    iw, idp, ih = inner
+    # overlap: more than two of this grid's cells, so the rounded (bent-normal) rim of the hollow stays under the block
+    p = os.path.join(grid.CACHE, f"woodframe3_{bw:.0f}_{bd:.0f}_{bh:.0f}_{iw:.0f}_{idp:.0f}_{ih:.0f}_{h:.2f}_{overlap:.1f}.npz")
+    if os.path.exists(p):
+        return grid.Grid.load(p)
+    xs = np.arange(-bw / 2 - 2 * h, bw / 2 + 2 * h, h)
+    ys = np.arange(-bd / 2 - 2 * h, bd / 2 + 2 * h, h)
+    zs = np.arange(-bh - 2 * h, 0.3 + 2 * h, h)
+    X, Y, Z = np.meshgrid(xs, ys, zs, indexing="ij")
+    box = np.maximum.reduce([np.abs(X) - bw / 2, np.abs(Y) - bd / 2, Z + 0.01, -bh - Z])   # 10 um below the block
+    a, b, c = iw / 2 - overlap, idp / 2 - overlap, ih - overlap
+    hole = np.maximum.reduce([np.abs(X) - a, np.abs(Y) - b, -c - Z])          # open at the top
+    g = grid.Grid(np.maximum(box, -hole).astype(np.float32), (xs[0], ys[0], zs[0]), h)
     g.save(p)
     return g
 
@@ -121,8 +153,12 @@ def mesh(g, cut=None, step=1, rmax=None):
 
 # ------------------------------------------------------------------ Blender pieces
 def wood_material(name="wood", base=(0.62, 0.45, 0.28), dark=(0.36, 0.22, 0.12)):
-    """a planed hardwood board: long grain along x, soft growth bands, fine pores"""
+    """a planed board: the scanned pine (materials.py) if available, else procedural long grain along x"""
     import bpy
+    import stage
+    M = stage._scans()
+    if M:
+        return M.wood(name)
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
