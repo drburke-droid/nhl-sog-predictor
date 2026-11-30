@@ -147,10 +147,95 @@ def compose2():
     print("made", made)
 
 
+def compose4():
+    """fourth cut: four thumbnails worked back from the titles (G: Canada 11x, H: why screws strip,
+    I: which pops first, J: your old bit)"""
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    anton = lambda s: ImageFont.truetype(os.path.join(TF, "Anton-Regular.ttf"), s)
+    marker = lambda s: ImageFont.truetype(os.path.join(TF, "PermanentMarker-Regular.ttf"), s)
+
+    def shadow_text(im, xy, s, f, fill, anchor="la"):
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).text((xy[0] + 6, xy[1] + 8), s, font=f, fill=(0, 0, 0, 230), anchor=anchor)
+        sh = sh.filter(ImageFilter.GaussianBlur(9))
+        im.alpha_composite(sh)
+        ImageDraw.Draw(im).text(xy, s, font=f, fill=fill, anchor=anchor)
+
+    def base(path, k=1.0, crop=None):
+        im = Image.open(path).convert("RGB")
+        if crop:
+            w, h = im.size
+            im = im.crop((int(crop[0] * w), int(crop[1] * h), int(crop[2] * w), int(crop[3] * h)))
+        im = im.resize((1920, 1080), Image.LANCZOS)
+        a = np.asarray(im).astype(np.float32) * k
+        return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+
+    def darken(im, side="left", w=0.55, k=0.6):
+        x = np.linspace(0, 1, 1920)[None, :, None]
+        if side == "right":
+            x = 1 - x
+        g = 1 - k * np.clip((w - x) / w, 0, 1) ** 0.8
+        a = np.asarray(im.convert("RGB")).astype(np.float32) * g
+        return Image.fromarray(a.astype(np.uint8)).convert("RGBA")
+
+    def arrow(im, p0, p1, col, w=14):
+        d = ImageDraw.Draw(im)
+        d.line([p0, p1], fill=col, width=w)
+        v = np.array(p1, float) - np.array(p0, float)
+        v /= np.linalg.norm(v) + 1e-9
+        nrm = np.array([-v[1], v[0]])
+        tip = np.array(p1, float) + v * 30
+        d.polygon([tuple(tip), tuple(p1 + nrm * 26), tuple(p1 - nrm * 26)], fill=col)
+
+    RED, CREAM, ORANGE, GREEN = (238, 52, 52), (244, 240, 232), (255, 150, 40), (90, 220, 140)
+    made = []
+    # G: Canada. The Robertson still, a huge 11x
+    p = os.path.join(OUT, "stills", "robertson.png")
+    if os.path.exists(p):
+        im = darken(base(p, 1.05), "left", 0.62, 0.7)
+        shadow_text(im, (60, 10), "11×", anton(420), RED)
+        shadow_text(im, (80, 560), "MORE POPULAR", anton(120), CREAM)
+        shadow_text(im, (80, 700), "IN CANADA", anton(120), CREAM)
+        shadow_text(im, (90, 880), "than in the US. Is it better?", marker(58), ORANGE)
+        im.convert("RGB").save(os.path.join(OUT, "camout_thumb_G.png")); made.append("G")
+    # H: why screws strip. The real cutaway, mid climb
+    p = os.path.join(OUT, "stills", "why_phillips.png")
+    if os.path.exists(p):
+        im = darken(base(p, 1.1, (0.12, 0.0, 0.88, 0.76)), "left", 0.5, 0.6)
+        shadow_text(im, (70, 60), "WHY SCREWS", anton(170), CREAM)
+        shadow_text(im, (70, 260), "STRIP", anton(230), RED)
+        shadow_text(im, (90, 900), "(we cut one in half)", marker(60), ORANGE)
+        im.convert("RGB").save(os.path.join(OUT, "camout_thumb_H.png")); made.append("H")
+    # I: the race, bits popping
+    p = os.path.join(OUT, "plates", "race4", "00700.png")
+    if os.path.exists(p):
+        im = base(p, 1.15)
+        shadow_text(im, (960, 110), "WHICH ONE POPS FIRST?", anton(140), CREAM, anchor="mm")
+        shadow_text(im, (960, 975), "6 screw heads · one drill · harder and harder", anton(62), ORANGE, anchor="mm")
+        im.convert("RGB").save(os.path.join(OUT, "camout_thumb_I.png")); made.append("I")
+    # J: your old bit
+    p = os.path.join(OUT, "stills", "worn.png")
+    mp = os.path.join(OUT, "stills", "worn.json")
+    if os.path.exists(p):
+        im = base(p, 1.1)
+        shadow_text(im, (960, 100), "YOUR OLD SCREWDRIVER", anton(130), CREAM, anchor="mm")
+        shadow_text(im, (960, 240), "IS STRIPPING YOUR SCREWS", anton(96), RED, anchor="mm")
+        if os.path.exists(mp):
+            m = json.load(open(mp))
+            for key, lab, col in (("0.0", "new", GREEN), ("0.1", "worn out", ORANGE)):
+                if key in m:
+                    x, y = m[key][0] * 1920, m[key][1] * 1080
+                    shadow_text(im, (x, y + 210), lab, marker(64), col, anchor="mm")
+        im.convert("RGB").save(os.path.join(OUT, "camout_thumb_J.png")); made.append("J")
+    print("made", made)
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "render":
         render_plates()
     elif len(sys.argv) > 1 and sys.argv[1] == "v2":
         compose2()
+    elif len(sys.argv) > 1 and sys.argv[1] == "v4":
+        compose4()
     else:
         compose()

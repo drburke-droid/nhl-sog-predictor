@@ -15,8 +15,12 @@ import section2d as S2
 import bpy, mathutils
 
 CUT_N = (0.0, -1.0, 0.0)          # default: remove the half nearer the camera (y < 0)
-HEAD_SEC = (0.72, 0.72, 0.74)     # cut steel: light grey
-BIT_SEC = (0.16, 0.30, 0.62)      # the bit's cut face: blue, as in the diagrams
+HEAD_SEC = (0.72, 0.72, 0.74)     # cut steel, drawing style (REAL = False)
+BIT_SEC = (0.16, 0.30, 0.62)      # the bit's cut face, drawing style: blue
+REAL = os.environ.get("CUT_STYLE", "real") == "real"
+HEAD_REAL = (0.93, 0.91, 0.87)    # a polished section of soft steel: bright, faintly warm
+BIT_REAL = (0.55, 0.58, 0.64)     # hardened S2 tool steel: darker, cooler
+GLOW_K = float(os.environ.get("CUT_GLOW", "0.5"))
 MIRROR = np.diag([-1.0, 1.0, 1.0])
 
 
@@ -52,7 +56,10 @@ class Cutaway:
         v, f, n = assets.mesh(g, cut=sim_plane)
         v, f, n = v @ MIRROR, f[:, ::-1], n @ MIRROR
         zinc = stage.zinc()
-        self.screw_mat = assets.sectioned(zinc, HEAD_SEC, tuple(n_d), glow=True) if cut else zinc
+        if cut and REAL:
+            self.screw_mat = assets.sectioned(zinc, HEAD_REAL, tuple(n_d), glow=GLOW_K > 0, kind="mild", glow_k=GLOW_K)
+        else:
+            self.screw_mat = assets.sectioned(zinc, HEAD_SEC, tuple(n_d), glow=True) if cut else zinc
         self.screw = stage.mesh_obj("screw", v, f, n, mat=self.screw_mat)
         self.screw_v = v
         # the bit
@@ -60,7 +67,10 @@ class Cutaway:
         bgd = shots.body_grid(self.D)
         self.bitg = bgd
         self.cut = cut
-        self.bit_mat = assets.sectioned(stage.bit_steel(), BIT_SEC, tuple(n_d)) if cut else stage.bit_steel()
+        if cut and REAL:
+            self.bit_mat = assets.sectioned(stage.bit_steel(), BIT_REAL, tuple(n_d), kind="tool")
+        else:
+            self.bit_mat = assets.sectioned(stage.bit_steel(), BIT_SEC, tuple(n_d)) if cut else stage.bit_steel()
         self.bit = None
         self.half = None
         if cut:

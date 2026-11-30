@@ -196,7 +196,7 @@ class Rig:
 def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3, t_end=0.4,
         torque_cap=None, dt=None, rig=Rig, rec_every=40, stop_lift=0.5, settle=0.04, verbose=False,
         keep_frames=False, frame_every=None, hold_after=None, slip_release=True, stop_turn=None, tilt_axis_deg=45.0,
-        side_rate=0.0, side_dir_deg=0.0, side_max=None, stop_slide=None):
+        side_rate=0.0, side_dir_deg=0.0, side_max=None, stop_slide=None, spin=None, run_to_end=False):
     # side_rate: N per second the sideways push climbs; side_max: its ceiling (N)
     """Turn the bit against a clamped head. rate: N*mm per second the torque would climb if the bit held
     still (the wound end of the torsional spring turns at rate / k_tor rad/s). The run stops when the bit
@@ -204,6 +204,10 @@ def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3
 
     hold_after: if set, after cam-out keep running this many seconds with the wound end held (to film the
     bit skating out).
+
+    spin: if set (rad/s), after cam-out the wound end keeps turning at this speed instead of stopping, as a
+    drill does: the bit climbs out, skips round to the next wing or lobe, drops in under the push and climbs
+    out again. run_to_end: after cam-out keep going to t_end (so every run of a race lasts as long).
 
     The sideways test: with side_rate > 0, once the twist has reached torque_cap a sideways push is applied
     rig.Lg mm up the bit, square to its axis, in direction side_dir_deg (0 = along the slot), climbing at
@@ -302,7 +306,10 @@ def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3
         F = F - fe * axis
         # the torsional spring: wound end at theta_m, the bit at theta_b
         if t > settle and not released:
-            theta_m += rate / rig.k_tor * dt
+            if spin is not None and tc is not None:
+                theta_m += spin * dt
+            else:
+                theta_m += rate / rig.k_tor * dt
         T = rig.k_tor * (theta_m - theta_b) - rig.c_tor * (w @ axis)
         if torque_cap is not None and T > torque_cap:
             theta_m = theta_b + torque_cap / rig.k_tor
@@ -379,10 +386,12 @@ def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3
             seat = lift
         if tc is None and seat is not None and lift - seat > stop_lift:
             tc = t
+            if run_to_end:
+                continue
             if hold_after is None:
                 break
             t_stop = t + hold_after
-            if slip_release:
+            if slip_release and spin is None:
                 released = True
     r = {k: np.array(v_) for k, v_ in rec.items()}
     r["t_camout"] = tc

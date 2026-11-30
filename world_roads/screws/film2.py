@@ -181,7 +181,7 @@ def force_table():
 class Corners(Section):
     """the corners and edges, for everyone: how many places each bit pushes, how big they are, which way"""
     name, dur = "corners", 46.0
-    TW = 330
+    TW = 310
 
     def tile_xy(self, k):
         col, row = k % 3, k // 3
@@ -197,7 +197,7 @@ class Corners(Section):
                  "And which way they push"]
         c.text((W / 2, 70), heads[stage], 46, L.INK, fade(t, [0, 9, 22][stage], [9, 22, self.dur][stage], 0.5, 0.4) * a,
                "SemiBold", anchor="mm")
-        c.text((W / 2, 116), "each screw cut across 0.9 mm below its face, bit twisted to 5 N·m · orange: where they touch",
+        c.text((W / 2, 116), "each screw cut across just below its face (0.9 mm down), the bit twisted to 5 N·m · orange: where bit and screw touch",
                22, L.INK_SOFT, a, "Regular", anchor="mm")
         for k, d in enumerate(ORDER):
             img = still(f"corner_{d}")
@@ -240,15 +240,15 @@ class Corners(Section):
                     c.arrow((px, py), (px + tx / nt_ * p["turn"] * k_, py + ty / nt_ * p["turn"] * k_), L.TWIST, ak, 6, 16)
                     if p["out"] > 0:
                         c.arrow((px, py), (px + rx / nr_ * p["out"] * k_, py + ry / nr_ * p["out"] * k_), L.FAIL, ak, 6, 16)
-                c.text((x0 + self.TW, y0 + self.TW + 12), f"{s['turning_share'] * 100:.0f}% turns", 30,
+                c.text((x0, y0 + self.TW + 56), f"{s['turning_share'] * 100:.0f}% of its push turns the screw", 24,
                        L.HOLD if s["turning_share"] > 0.8 else L.FAIL if s["turning_share"] < 0.5 else L.TWIST, ak * u,
-                       "SemiBold", anchor="ra")
+                       "SemiBold")
         lines = {0: ["Slotted pushes in 2 places, Phillips, Pozidriv and Robertson in 4, hex and Torx in 6."],
                  1: ["Robertson's tapered faces wedge in flat: the most contact, the least pressure.",
-                     "Phillips touches on thin edges: the least contact, the most pressure."],
-                 2: ["Orange turns the screw. Red pushes outward, trying to split the recess and round its corners.",
-                     f"Hex's six corners push out {ft['hex']['outward_N'] / 1000:.1f} kN at 5 N·m; Torx's lobes, "
-                     f"{ft['torx']['outward_N'] / 1000:.1f} kN."]}
+                     "Phillips touches on thin edges, about half a pinhead's worth (a pinhead is about 2 mm²)."],
+                 2: ["Orange arrows turn the screw. Red ones push outward, trying to split the recess and round its corners.",
+                     f"At 5 N·m, hex's six corners push out {ft['hex']['outward_N'] / 1000:.1f} kN, the weight of "
+                     f"{ft['hex']['outward_N'] / 9.81:.0f} kg; Torx's lobes, {ft['torx']['outward_N'] / 9.81:.0f} kg."]}
         t0 = [0, 9, 22][stage]
         t1 = [9, 22, self.dur][stage]
         c.caption(lines[stage], fade(t, t0 + 2.5, t1, 0.5, 0.5) * a, y=1040, size=32)
@@ -282,15 +282,15 @@ class CutWalls(Section):
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
         c.text((W / 2, 80), "The real walls, cut square to where the bit pushes", 44, L.INK, a, "SemiBold", anchor="mm")
         js_p = res("mu06_phillips")
-        self.half(c, "why_phillips", t, 0.6, 80, "Phillips", f"oily (μ 0.06), 6 ms before it climbed out at {js_p['T_fail']:.1f} N·m",
+        self.half(c, "why_phillips", t, 0.6, 80, "Phillips", f"waxed (μ 0.06), an instant before it climbed out at {js_p['T_fail']:.1f} N·m",
                   L.DRIVE_COL["phillips"], "4.1°", a)
-        self.half(c, "why_torx", t, 2.0, 1000, "Torx", "greased (μ 0.03), twisted to 5 N·m and holding",
+        self.half(c, "why_torx", t, 2.0, 1000, "Torx", "greased (μ 0.03), twisted to 5 N·m and still holding",
                   L.DRIVE_COL["torx"], "0°", a)
         u = a * smooth((t - 8.0) / 0.8)
-        c.text((80, 742), "climbs when μ < tan 4.1° = 0.072", 26, L.TWIST, u, "Regular", mono=True)
-        c.text((1000, 742), "tan 0° = 0: no friction needed, ever", 26, L.HOLD, u, "Regular", mono=True)
-        c.caption(["Blue is the bit, grey the screw, orange where they press.",
-                   "Phillips's wall is tilted just enough for an oiled bit to ride up it. Torx's stands straight."],
+        c.text((80, 742), "climbs if friction μ < tan 4.1° = 0.072: waxed or greased", 26, L.TWIST, u, "Regular", mono=True)
+        c.text((1000, 742), "tan 0° = 0: it never climbs, however slippery", 26, L.HOLD, u, "Regular", mono=True)
+        c.caption(["The darker steel is the bit, the lighter the screw; the glow is where they press hardest.",
+                   "Phillips's wall leans just enough for a waxed bit to ride up it. Torx's stands straight."],
                   fade(t, 4.0, self.dur, 0.6, 0.8), size=36)
         return c.frame()
 
@@ -764,12 +764,14 @@ class SideTest(Section):
         a = fade(t, 0.0, self.dur, 0.6, 0.6)
         c.text((80, 58), "THE SIDEWAYS TEST", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
         c.text((80, 92), "Push sideways, along the slot", 44, L.INK, a, "SemiBold")
-        c.text((W - 80, 100), "light push (30 N) · oily (μ 0.06) · twist held at 0.5 N·m", 24, L.INK_SOFT, a, "Regular",
-               anchor="ra")
+        c.text((W - 80, 84), "a light push: 30 N, like resting 3 kg on it · an oily screw (μ 0.06)", 24, L.INK_SOFT, a,
+               "Regular", anchor="ra")
+        c.text((W - 80, 116), "a gentle twist (0.5 N·m), as when starting a screw", 24, L.INK_SOFT, a, "Regular", anchor="ra")
         if not m0:
             return c.frame()
         F = m0["F"] + (m1.get("F", m0["F"]) - m0["F"]) * w
         c.meter(80, 168, "SIDEWAYS PUSH", F, "N", F / 150.0, L.PUSH, a, w=460, fmt="{:.0f}")
+        c.text((80, 286), f"like {F / 9.81:.0f} kg pressing sideways", 22, L.INK_SOFT, a, "Regular")
         js_s = res("side_light_oil_slotted")
         for d in ("slotted", "torx"):
             g0, g1 = m0["drives"][d], m1.get("drives", m0["drives"])[d]
@@ -800,12 +802,12 @@ class SideTest(Section):
         a = fade(t, self.TS, self.dur, 0.5, 0.8)
         c.text((80, 58), "THE SIDEWAYS TEST", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
         c.text((80, 92), "How hard a sideways push it took to slide each bit out", 44, L.INK, a, "SemiBold")
-        rows = [("Slotted, firm push (100 N), lightly oiled", "side_firm_dry_slotted", 100.0, 0.10),
-                ("Slotted, firm push, oily", "side_firm_oil_slotted", 100.0, 0.06),
-                ("Slotted, light push (30 N), lightly oiled", "side_light_dry_slotted", 30.0, 0.10),
-                ("Slotted, light push, oily", "side_light_oil_slotted", 30.0, 0.06),
+        rows = [("Slotted, firm push (100 N = 10 kg), oiled screw", "side_firm_dry_slotted", 100.0, 0.10),
+                ("Slotted, firm push, waxed screw", "side_firm_oil_slotted", 100.0, 0.06),
+                ("Slotted, light push (30 N = 3 kg), oiled", "side_light_dry_slotted", 30.0, 0.10),
+                ("Slotted, light push, waxed", "side_light_oil_slotted", 30.0, 0.06),
                 ("Slotted, light push, greased", "side_light_grease_slotted", 30.0, 0.03),
-                ("Phillips, Pozidriv, Robertson, hex, Torx: light push, oily", None, 30.0, 0.06)]
+                ("Phillips, Pozidriv, Robertson, hex, Torx: light push, waxed", None, 30.0, 0.06)]
         x0, x1, y0 = 900, 1700, 210
         sc = (x1 - x0) / 150.0
         for k, (lab, key, F, mu) in enumerate(rows):
@@ -825,7 +827,7 @@ class SideTest(Section):
                 c.rect((x0, y, x0 + Fs * sc, y + 44), L.FAIL, 0.85 * uk, r=6)
                 c.text((x0 + Fs * sc + 16, y + 6), f"slid at {Fs:.0f} N", 28, L.FAIL, uk, "SemiBold")
         c.text((x0, y0 + 6 * 92 + 4), "0", 22, L.INK_SOFT, a, "Regular", anchor="ma")
-        c.text((x1, y0 + 6 * 92 + 4), "150 N sideways", 22, L.INK_SOFT, a, "Regular", anchor="ma")
+        c.text((x1, y0 + 6 * 92 + 4), "150 N sideways (15 kg)", 22, L.INK_SOFT, a, "Regular", anchor="ma")
         ue = a * smooth((tc - 5.0) / 0.8)
         eng(c, (900, 800, 1860, 962), "SIDEWAYS SLIP, FOR ENGINEERS",
             [("F_slip ≈ (μ / 0.75) · ( F / (sin α + μ cos α) + T / r )", L.TWIST),

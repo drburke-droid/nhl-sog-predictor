@@ -34,7 +34,8 @@ def build(r):
     if f == "wood_proc":
         return wood_material(r["name"], tuple(r["base"]), tuple(r["dark"]))
     if f == "sectioned":
-        return sectioned(build(r["base"]), tuple(r["col"]), tuple(r["n"]), name=r["name"], glow=r["glow"])
+        return sectioned(build(r["base"]), tuple(r["col"]), tuple(r["n"]), name=r["name"], glow=r["glow"],
+                         kind=r.get("kind"), glow_k=r.get("glow_k", 1.0))
     raise ValueError(f)
 
 
@@ -93,14 +94,103 @@ def _wood_proc(name, base, dark):
     return m
 
 
-def sectioned(base, section_col, plane_n, name=None, glow=False):
-    """a material whose faces lying on the cut plane (normal = plane_n) show a flat machined colour, and
-    (optionally) glow orange where the vertex attribute 'touch' is set"""
+def _cut_steel(nt, col, kind, plane_n):
+    """the face of a sawn and polished steel section, as a metallurgist's sample looks: bright metal with fine
+    parallel grinding streaks, a few deeper scratches, faint blotches where the polish varied. kind 'mild'
+    (the screw: soft steel, a touch warmer) or 'tool' (the bit: hardened S2, darker and cooler)."""
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    # streaks run across the face in a direction of its own per part
+    ang = 0.35 if kind == "mild" else -0.9
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Rotation"].default_value = (0.0, ang, 0.0) if abs(plane_n[1]) > 0.5 else (ang, 0.0, 0.0)
+    mp.inputs["Scale"].default_value = (2.0, 2.0, 2.0)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    st = nt.nodes.new("ShaderNodeMapping")                    # stretch: streaks
+    st.inputs["Scale"].default_value = (3.0, 0.05, 0.05)    # streaks ~0.03 mm wide, a few mm long
+    nt.links.new(mp.outputs["Vector"], st.inputs["Vector"])
+    streak = nt.nodes.new("ShaderNodeTexNoise")
+    streak.inputs["Scale"].default_value = 6.0
+    streak.inputs["Detail"].default_value = 6.0
+    streak.inputs["Roughness"].default_value = 0.7
+    nt.links.new(st.outputs["Vector"], streak.inputs["Vector"])
+    sc = nt.nodes.new("ShaderNodeMapping")                    # a few deeper scratches, longer and sparser
+    sc.inputs["Scale"].default_value = (1.2, 0.03, 0.03)
+    nt.links.new(mp.outputs["Vector"], sc.inputs["Vector"])
+    scr = nt.nodes.new("ShaderNodeTexWave")
+    scr.wave_type = "BANDS"
+    scr.bands_direction = "X"
+    scr.wave_profile = "SIN"
+    scr.inputs["Scale"].default_value = 3.0
+    scr.inputs["Distortion"].default_value = 9.0
+    scr.inputs["Detail"].default_value = 3.0
+    nt.links.new(sc.outputs["Vector"], scr.inputs["Vector"])
+    scr_t = nt.nodes.new("ShaderNodeMapRange")
+    scr_t.inputs["From Min"].default_value = 0.93
+    scr_t.inputs["From Max"].default_value = 1.0
+    nt.links.new(scr.outputs["Fac"], scr_t.inputs["Value"])
+    blot = nt.nodes.new("ShaderNodeTexNoise")                 # uneven polish, large and soft
+    blot.inputs["Scale"].default_value = 0.6
+    blot.inputs["Detail"].default_value = 2.0
+    nt.links.new(tc.outputs["Object"], blot.inputs["Vector"])
+    # colour: the base tint, a little darker in the blotches and the scratches
+    cmix = nt.nodes.new("ShaderNodeMix")
+    cmix.data_type = "RGBA"
+    cmix.inputs["A"].default_value = (*col, 1)
+    cmix.inputs["B"].default_value = tuple(c * 0.80 for c in col) + (1,)
+    nt.links.new(blot.outputs["Fac"], cmix.inputs["Factor"])
+    # the streaks darken the colour a little too, so they read in any light
+    sk = nt.nodes.new("ShaderNodeMapRange")
+    sk.inputs["From Min"].default_value = 0.4
+    sk.inputs["From Max"].default_value = 0.7
+    sk.inputs["To Min"].default_value = 1.0
+    sk.inputs["To Max"].default_value = 0.72
+    nt.links.new(streak.outputs["Fac"], sk.inputs["Value"])
+    cm2 = nt.nodes.new("ShaderNodeVectorMath")
+    cm2.operation = "SCALE"
+    nt.links.new(cmix.outputs["Result"], cm2.inputs[0])
+    nt.links.new(sk.outputs["Result"], cm2.inputs["Scale"])
+    # roughness: polished but not mirror; streaks and scratches rougher
+    r_mix = nt.nodes.new("ShaderNodeMapRange")
+    r_mix.inputs["From Min"].default_value = 0.35
+    r_mix.inputs["From Max"].default_value = 0.65
+    r_mix.inputs["To Min"].default_value = 0.20 if kind == "mild" else 0.26
+    r_mix.inputs["To Max"].default_value = 0.42 if kind == "mild" else 0.48
+    nt.links.new(streak.outputs["Fac"], r_mix.inputs["Value"])
+    radd = nt.nodes.new("ShaderNodeMath")
+    radd.operation = "MULTIPLY_ADD"
+    radd.inputs[1].default_value = 0.15
+    nt.links.new(scr_t.outputs["Result"], radd.inputs[0])
+    nt.links.new(r_mix.outputs["Result"], radd.inputs[2])
+    # bump from the streaks and scratches
+    hsum = nt.nodes.new("ShaderNodeMath")
+    hsum.operation = "MULTIPLY_ADD"
+    hsum.inputs[1].default_value = -0.6
+    nt.links.new(scr_t.outputs["Result"], hsum.inputs[0])
+    nt.links.new(streak.outputs["Fac"], hsum.inputs[2])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.06
+    bump.inputs["Distance"].default_value = 0.004
+    nt.links.new(hsum.outputs["Value"], bump.inputs["Height"])
+    sec = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    sec.inputs["Metallic"].default_value = 1.0
+    nt.links.new(cm2.outputs["Vector"], sec.inputs["Base Color"])
+    nt.links.new(radd.outputs["Value"], sec.inputs["Roughness"])
+    nt.links.new(bump.outputs["Normal"], sec.inputs["Normal"])
+    if "Anisotropic" in sec.inputs:
+        sec.inputs["Anisotropic"].default_value = 0.35
+    return sec
+
+
+def sectioned(base, section_col, plane_n, name=None, glow=False, kind=None, glow_k=1.0):
+    """a material whose faces lying on the cut plane (normal = plane_n) show the cut, and (optionally) glow
+    orange where the vertex attribute 'touch' is set. kind None: a flat colour, as in a drawing; 'mild' or
+    'tool': a real sawn-and-polished steel face (_cut_steel). glow_k scales the glow."""
     import bpy
     r0 = recipe(base)
     m = base.copy()
     m.name = name or base.name + "_sec"
-    tag(m, f="sectioned", base=r0, col=list(section_col), n=list(plane_n), name=m.name, glow=glow)
+    tag(m, f="sectioned", base=r0, col=list(section_col), n=list(plane_n), name=m.name, glow=glow, kind=kind,
+        glow_k=glow_k)
     nt = m.node_tree
     p = nt.nodes["Principled BSDF"]
     out = nt.nodes["Material Output"]
@@ -113,10 +203,13 @@ def sectioned(base, section_col, plane_n, name=None, glow=False):
     thr.operation = "GREATER_THAN"
     thr.inputs[1].default_value = 0.995
     nt.links.new(dot.outputs["Value"], thr.inputs[0])
-    sec = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    sec.inputs["Base Color"].default_value = (*section_col, 1)
-    sec.inputs["Metallic"].default_value = 0.25          # a fresh cut, lit like a drawing: mostly matte
-    sec.inputs["Roughness"].default_value = 0.42
+    if kind:
+        sec = _cut_steel(nt, section_col, kind, plane_n)
+    else:
+        sec = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        sec.inputs["Base Color"].default_value = (*section_col, 1)
+        sec.inputs["Metallic"].default_value = 0.25          # a fresh cut, lit like a drawing: mostly matte
+        sec.inputs["Roughness"].default_value = 0.42
     mixs = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(thr.outputs["Value"], mixs.inputs["Fac"])
     nt.links.new(p.outputs["BSDF"], mixs.inputs[1])
@@ -127,9 +220,13 @@ def sectioned(base, section_col, plane_n, name=None, glow=False):
         attr.attribute_name = "touch"
         em = nt.nodes.new("ShaderNodeEmission")
         em.inputs["Color"].default_value = (1.0, 0.42, 0.05, 1)
-        em.inputs["Strength"].default_value = 12.0
+        em.inputs["Strength"].default_value = 12.0 * glow_k
         mixg = nt.nodes.new("ShaderNodeMixShader")
-        nt.links.new(attr.outputs["Fac"], mixg.inputs["Fac"])
+        gk = nt.nodes.new("ShaderNodeMath")
+        gk.operation = "MULTIPLY"
+        gk.inputs[1].default_value = min(1.0, glow_k)
+        nt.links.new(attr.outputs["Fac"], gk.inputs[0])
+        nt.links.new(gk.outputs["Value"], mixg.inputs["Fac"])
         nt.links.new(mixs.outputs["Shader"], mixg.inputs[1])
         nt.links.new(em.outputs["Emission"], mixg.inputs[2])
         last = mixg

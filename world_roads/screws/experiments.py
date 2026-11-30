@@ -25,9 +25,12 @@ GAVE_WAY_DEG = 10.0          # turned this far without lifting out or stripping:
 
 
 def spec(drive, F=100.0, mu=MU_DRY, tilt=0.0, metal=None, Tmax=12.0, stop_turn=None, hold=None, wear=0.0, note="",
-         side=None):
+         side=None, rho=0.0, spin=None, used=0.0):
+    # rho: a worn bit, its edges rounded to this radius (mm; wear.py)
+    # spin: after cam-out keep the driver turning at this speed (rev/s), as a drill does, instead of letting go
+    # used: a used bit, worn back this many mm at the tip, tapering to nothing 2.5 mm up (wear.used_bit_grid)
     return dict(drive=drive, F=F, mu=mu, tilt=tilt, metal=metal, Tmax=Tmax, stop_turn=stop_turn, hold=hold,
-                wear=wear, note=note, side=side)
+                wear=wear, note=note, side=side, rho=rho, spin=spin, used=used)
 
 
 SPECS = {}
@@ -71,6 +74,33 @@ for tag, F, m in (("firm_dry", 100.0, 0.10), ("light_dry", 30.0, 0.10), ("firm_o
 SPECS["side_firm_dry_torx"] = spec("torx", F=100.0, mu=0.10, Tmax=0.5, hold=0.04, side=SIDE, note="sideways, firm_dry")
 # the cold open: a slippery Phillips, filmed past the moment it lets go
 SPECS["open_phillips"] = spec("phillips", F=60.0, mu=0.05, Tmax=6.0, hold=0.05, note="cold open")
+# worn bits: dry, straight, a firm 100 N push, 4.8 steel; the bit's edges rounded by use (wear.py)
+for rho in (0.0, 0.05, 0.10, 0.15):
+    for d in ORDER:
+        SPECS[f"worn{int(round(rho * 100)):02d}_{d}"] = spec(d, metal="steel_4.8", Tmax=12.0, stop_turn=20.0, rho=rho,
+                                                          note=f"worn bit, edges rounded {rho} mm")
+# worn bits on waxed screws (mu 0.06: VDI 2230 class A, wax 0.04-0.10; screws are sold waxed or oiled), straight,
+# 100 N, rigid metal: how much rounding the bit's edges lowers the twist it takes to climb out (rho 0 = mu06_*)
+for rho in (0.15, 0.30):
+    for d in ORDER:
+        SPECS[f"wax_worn{int(round(rho * 100)):02d}_{d}"] = spec(d, mu=0.06, Tmax=10.0, rho=rho,
+                                                              note=f"waxed screw, worn bit, edges rounded {rho} mm")
+# the fourth cut's race: screws as they come out of the box (waxed, mu 0.06), a drill held 6 degrees off (Adler
+# 1998: drywallers' average worst tilt 6.4), a firm 100 N push, 4.8 steel, the twist climbing to 15 N m. After a bit
+# climbs out the drill keeps turning (5 rev/s, 300 rpm) so it pops out, skips to the next wing or lobe, and pops again,
+# to the end of the race
+for d in ORDER:
+    SPECS[f"race4_{d}"] = spec(d, mu=0.06, tilt=6.0, metal="steel_4.8", Tmax=15.0, hold="end", spin=5.0,
+                               note="the race, out of the box")
+# used bits, as they really wear (Adler 1998): faces worn back most at the tip, edges rounded. Waxed (0.06) and
+# oiled as delivered (0.10), straight, 100 N, rigid metal. used=0.05: a used bit; 0.10: worn out
+for w0 in (0.05, 0.10):
+    for m, tag in ((0.06, "wax"), (0.10, "oil")):
+        for d in ORDER:
+            SPECS[f"{tag}_used{int(round(w0 * 100)):02d}_{d}"] = spec(d, mu=m, Tmax=10.0, used=w0,
+                                                                   note=f"{tag}, used bit worn {w0} mm at the tip")
+# pop-out test: a slippery Phillips that keeps being driven after it lets go
+SPECS["pop_test"] = spec("phillips", F=60.0, mu=0.05, Tmax=6.0, hold=0.12, spin=5.0, note="pop test")
 # probes (kept for the record)
 SPECS["p_ph_48"] = spec("phillips", metal="steel_4.8", Tmax=12.0, stop_turn=25.0, note="probe")
 SPECS["p_ph_mu10"] = spec("phillips", mu=0.10, Tmax=12.0, note="probe")
@@ -79,8 +109,14 @@ SPECS["p_tx_tilt6"] = spec("torx", tilt=6.0, Tmax=12.0, note="probe")
 SPECS["p_ph_mu06"] = spec("phillips", mu=0.06, Tmax=12.0, note="probe")
 
 
-def load_geometry(D, wear=0.0):
+def load_geometry(D, wear=0.0, rho=0.0, used=0.0):
     hg = grid.head_grid(D)
+    if used:
+        import wear as W
+        return hg, W.used_bit_grid(D, used)
+    if rho:
+        import wear as W
+        return hg, W.worn_bit_grid(D, rho)
     if wear:
         old = D.clear
         D.clear = old + wear
@@ -98,7 +134,7 @@ def run(key, force=False):
         return json.load(open(js))
     s = SPECS[key]
     D = drives.DRIVES[s["drive"]]
-    hg, bg = load_geometry(D, s["wear"])
+    hg, bg = load_geometry(D, s["wear"], s.get("rho", 0.0), s.get("used", 0.0))
     pts = grid.bit_points(bg)
     H = HARD[s["metal"]] if s["metal"] else None
     t_end = 0.04 + s["Tmax"] * 1e3 / RATE
@@ -109,6 +145,10 @@ def run(key, force=False):
         kw = dict(torque_cap=s["Tmax"] * 1e3, side_rate=sd["rate"], side_dir_deg=sd["dir"], side_max=sd["max"],
                   stop_slide=sd["stop"])
     t0 = time.time()
+    if s.get("spin"):
+        kw.update(spin=2 * math.pi * s["spin"], run_to_end=s["hold"] == "end")
+        if s["hold"] == "end":
+            s = dict(s, hold=None)
     r = sim.run(D, hg, bg, pts, end_load=s["F"], mu=s["mu"], tilt_deg=s["tilt"], H=H, rate=RATE, t_end=t_end,
                 stop_turn=s["stop_turn"], keep_frames=True, frame_every=50, hold_after=s["hold"], verbose=True, **kw)
     m = r["t"] > 0.04

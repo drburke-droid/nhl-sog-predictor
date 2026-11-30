@@ -208,6 +208,7 @@ def race_times(n_pre=60, n_run=720, n_post=90):
 class RaceShot(Shot):
     name = "race"
     every = 2
+    prefix = "race"               # the runs: PREFIX_<drive>
 
     def __init__(self, name="race", cam=None, n=None, times=None):
         f, nn = race_times()
@@ -238,7 +239,7 @@ class RaceShot(Shot):
             b = stage.mesh_obj(f"bit_{d}", bv, bf, bn, mat=bitm)
             stage.shank_prism(b)
             self.bits.append(b)
-            self.runs.append(load_run(f"race_{d}")[1])
+            self.runs.append(load_run(f"{self.prefix}_{d}")[1])
         self.xs = xs
         stage.studio(scale=1.8)
         loc, tgt, lens = self.camf(0)
@@ -447,3 +448,35 @@ class SideShot(Shot):
 
 
 SHOTS.update({"side": SideShot})
+
+
+# ------------------------------------------------------------------ the fourth cut: the race out of the box, and a pop up close
+class Race4Shot(RaceShot):
+    """the same race, screws as they come out of the box (waxed), the drill turning on after each bit climbs out"""
+    prefix = "race4"
+
+    def __init__(self):
+        super().__init__(name="race4")
+
+
+def _pop_times(key, n=150, before=0.05, after=0.06):
+    """slow motion through the moment the bit climbs out: [t_fail - before, t_fail + after] over n frames"""
+    js, run = load_run(key)
+    tf = js["t_fail"]
+    t_end = float(run["f_t"][-1])
+    a, b = tf - before, min(tf + after, t_end)
+    return lambda i: a + (b - a) * (i / (n - 1))
+
+
+class PopShot(RunShot):
+    """one bit climbing out of its screw, in slow motion, close up: for the cold open"""
+    wood = True
+    every = 1
+
+    def __init__(self, drive="phillips", key=None, n=150):
+        key = key or f"race4_{drive}"
+        cam = lambda i: _macro_cam(i, n, start=(22, -40, 24), end=(16, -30, 17), tgt=(0, 0, 2.6), lens=(85, 100))
+        super().__init__(f"pop_{drive}", key, n, _pop_times(key, n), cam)
+
+
+SHOTS.update({"race4": Race4Shot, "pop_phillips": lambda: PopShot("phillips"), "pop_square": lambda: PopShot("square")})

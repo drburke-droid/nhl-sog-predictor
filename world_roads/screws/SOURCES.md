@@ -111,3 +111,51 @@ Friction of zinc-plated steel:
 
 No published cam-out test on greased or oiled screws was found, so the film's lubricated numbers are
 predictions. A research note with every number and its context is kept with the project (not on screen).
+
+## Fourth cut: screws come lubricated, worn bits, forces in everyday terms
+
+Screws are sold oiled, waxed or coated against friction (why the film's slippery tests stand for real screws):
+
+| Fact | Source |
+|---|---|
+| Drywall screw data sheet: "Finish: Phosphate & Oil", "K factor (ref. DIN 946): 0.18", torsional strength min. 24 in·lbf | L.H. Dottie, #6 × 2-1/4 drywall screw, ASTM C1002 (Zoro PDF) |
+| SPAX chipboard screw listed as "Waxed"; BLAX coating "with an integrated lubricant" | Bossard e-shop listing, SPAX 20962 |
+| Würth ASSY structural screws: "anti-friction coated, electrogalvanised" | ETA-11/0190 (DIBt) |
+| AMBFAST screws: "an antifriction coating" | ETA-16/0381 (DIBt) |
+| Lubricant coating gave "a reduction of about 50% in the torque required to drive the screws" (35 × 3 mm Phillips wood screws into beech) | Dow Corning, US 4,355,124 (1982) |
+| Wax on fasteners "acts as a fusible lubricant during driving" | ITW, US 5,193,958 (1993) |
+| VDI 2230 friction classes: A 0.04–0.10 (wax glazes, wax dispersions); B 0.08–0.16 (greases, oils, as delivered); C 0.14–0.24 | Bossard technical sheet "Friction coefficients" (2025) |
+| "untreated lightly oiled screws (friction coefficient = 0.125)" | Atlas Copco, Pocket Guide to Screwdriving |
+| Woodworkers wax screws for "dense hardwoods such as oak, maple, and cherry" | Woodsmith, "Waxing screws"; Woodcraft (beeswax or paraffin, not soap) |
+| Screw-to-driver friction in the worst case "about 0.1" (cadmium plated), otherwise "about 0.15 to 0.2" | GKN, US 4,089,357 (1978) |
+| No one recommends lubricating bits; makers add grip instead: Wiha coating gives "an increased coefficient of friction"; Wera Impaktor "minute diamond particles"; ND Industries DriveGrip on screw heads | wiha.com/knowledge/camout-effect; wera.de; ndindustries.com |
+| "Increasing the coefficient of friction (µ) of the bit screw contact … will decrease the cam-out effect" | Adler, MS thesis, Virginia Tech (1998), ch. 5 |
+
+No test measuring cam-out with oil or wax in the recess was found: the film's lubricated results are the
+simulation's predictions.
+
+Wear of bits and screws:
+
+| Fact | Source |
+|---|---|
+| A drywaller "can drive only 500-750 screws with one bit using a power driver"; test bits reached end of life at 643 and 618 screws | Adler, "Testing and Understanding Screwdriver Bit Wear", MS thesis, Virginia Tech (1998), vtechworks handle 10919/36701 |
+| "the wing tips become rounded on both faces"; the driving face wears more; "the majority of bit damage occurs in the first 0.1" of the bit" | same |
+| "the cam-out force will increase with the life of the bit" (qualitative; no torque numbers) | same |
+| A socket reamed once: "additional rotation resulted in approximately ½ of the maximum torque" (3.5 mm hex-socket bone screws) | Behring et al., Clin Orthop Relat Res 2002;404:368-72 |
+
+The film's worn bits are a model, not a measurement: the driving faces worn back w mm at the tip, tapering to
+nothing 2.5 mm up (Adler's "first 0.1 in."), with the edges rounded to radius w (wear.py). "Used" is w = 0.05 mm,
+"worn out" 0.10 mm. The tip-heavy wear tilts every face by atan(w / 2.5 mm): 1.1° and 2.3°. Rounding the edges
+alone (0.3 mm) did not lower Phillips's cam-out twist (5.2 against 5.1 N·m new), so it is the tilt that matters.
+
+Forces in everyday terms:
+
+| Fact | Source |
+|---|---|
+| Hand screwdriver, #10 screw head, 30 mm handle: mean maximum twist 2.6–3.0 N·m, highest individual 5.9 N·m, at 67–80 N push | Hickok et al., HFES 2014 |
+| Maximum twist by handle diameter: 25 mm 1.9, 30 mm 2.8, 35 mm 3.8, 40 mm 4.7, 45 mm 5.4, 50 mm 6.0 N·m | Kong & Lowe, Int J Ind Ergon 2005 |
+| Professional drywallers' peak push with screw guns: 214–334 N; bit tilt "average maximum angle of 6.4° and an absolute maximum angle of 10°" | Adler (1998), ch. 3 |
+| Drill-drivers: clutch 0.5–8 N·m, maximum 21–150 N·m; impact drivers 180–226 N·m | Festool T 18+3, Bosch GSR 18V range, Makita DTD173, Milwaukee 2953 |
+
+On screen, a push of F newtons is described as resting F/9.81 kg on the handle, and twist is compared with the
+2.6–6 N·m a hand can manage.

@@ -120,6 +120,36 @@ def hero():
 
 
 
+def worn():
+    """three Phillips bits standing tip-up: new, used and worn out (worn back 0, 0.05, 0.10 mm at the tip, wear.py)"""
+    import drives, wear
+    os.makedirs(OUT, exist_ok=True)
+    stage.reset(1920, 1080, 64)
+    sc = bpy.context.scene
+    sc.cycles.denoising_prefilter = "ACCURATE"
+    D = drives.DRIVES["phillips"]
+    v, f = stage.annulus(0.001, 500.0, -9.0, n=64, nr=12)
+    stage.mesh_obj("table", v, f, mat=stage._principled("table", (0.12, 0.12, 0.13), rough=0.35, aniso=0.5), smooth=False)
+    bitm = stage.bit_steel()
+    pos = {}
+    for k, rho in enumerate((0.0, 0.05, 0.10)):
+        g = wear.used_body_grid(D, rho)
+        v, f, n = stage.grid_mesh(g)
+        v = v * np.array([1, 1, -1.0])
+        f = f[:, ::-1]
+        n = n * np.array([1, 1, -1.0])
+        ob = stage.mesh_obj(f"bit_{k}", v, f, n, mat=bitm)
+        x = (k - 1) * 11.0
+        ob.location = (x, 0, 5.0)
+        ob.rotation_euler = (0, 0, math.radians(20))
+        pos[str(rho)] = (x, 0.0, 5.0 - D.tip_z)
+    stage.studio(scale=1.4)
+    cam = stage.camera((0, -46, 22), (0, 0, 4.2), lens=70, fstop=14)
+    meta = {r: project(cam, p) for r, p in pos.items()}
+    json.dump(meta, open(os.path.join(OUT, "worn.json"), "w"), indent=1)
+    stage.render(os.path.join(OUT, "worn.png"))
+
+
 def tilts():
     """Torx tilted 8 degrees (still gripping) and 10 degrees (perched on the rim), cut through the tilt plane"""
     os.makedirs(OUT, exist_ok=True)
@@ -277,4 +307,5 @@ def robertson():
 
 
 if __name__ == "__main__":
-    {"corners": corners, "why": why, "hero": hero, "punches": punches, "robertson": robertson, "tilts": tilts}[sys.argv[1]]()
+    {"corners": corners, "why": why, "hero": hero, "punches": punches, "robertson": robertson, "tilts": tilts,
+     "worn": worn}[sys.argv[1]]()
