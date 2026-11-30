@@ -750,6 +750,8 @@ class SideTest(Section):
     """the sideways test: slotted and Torx pushed sideways along the slot (Blender), then what the slot's grip
     depends on (chart), with the law for the sideways slip"""
     name, dur = "side3", 34.0
+    NOTE = ("a light push: 30 N, like resting 3 kg on it · an oily screw (μ 0.06)",
+            "a gentle twist (0.5 N·m), as when starting a screw")
     TS = 10.0
 
     def frame(self, t):
@@ -764,9 +766,8 @@ class SideTest(Section):
         a = fade(t, 0.0, self.dur, 0.6, 0.6)
         c.text((80, 58), "THE SIDEWAYS TEST", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
         c.text((80, 92), "Push sideways, along the slot", 44, L.INK, a, "SemiBold")
-        c.text((W - 80, 84), "a light push: 30 N, like resting 3 kg on it · an oily screw (μ 0.06)", 24, L.INK_SOFT, a,
-               "Regular", anchor="ra")
-        c.text((W - 80, 116), "a gentle twist (0.5 N·m), as when starting a screw", 24, L.INK_SOFT, a, "Regular", anchor="ra")
+        c.text((W - 80, 84), self.NOTE[0], 24, L.INK_SOFT, a, "Regular", anchor="ra")
+        c.text((W - 80, 116), self.NOTE[1], 24, L.INK_SOFT, a, "Regular", anchor="ra")
         if not m0:
             return c.frame()
         F = m0["F"] + (m1.get("F", m0["F"]) - m0["F"]) * w

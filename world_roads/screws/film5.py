@@ -127,6 +127,7 @@ class Lineup5(F2.Lineup2):
 class Worn5(F4.Worn):
     name, dur = "worn5", 28.0
     T_FACE, T_CHART = 9.0, 18.0
+    ENG = False
 
     def frame(self, t):
         if t < self.T_CHART:
@@ -167,6 +168,8 @@ class Worn5(F4.Worn):
 # ================================================================== sideways: the film, then one line
 class Side5(F2.SideTest):
     name, dur = "side5", 17.0
+    NOTE = ("a light push, like resting 3 kg on it · a waxed screw, as in the race",
+            "a gentle twist, as when starting a screw")
 
     def frame(self, t):
         if t < self.TS:

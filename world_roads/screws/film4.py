@@ -339,6 +339,7 @@ class Worn(Section):
     """bits wear: the tip wears most, which tilts the faces, and tilt is what lets a bit climb out"""
     name, dur = "worn", 46.0
     T_FACE, T_CHART = 13.0, 27.0
+    ENG = True                                          # the formula box on the lean diagram
 
     def frame(self, t):
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
@@ -393,7 +394,15 @@ class Worn(Section):
             c.text((ox + 20, ytop), "2.5 mm up", 26, L.INK_SOFT, u0, "Regular", anchor="lm")
             c.text((80, 160), "one driving face of a Phillips bit, side on · tilt drawn 4× steeper", 24, L.INK_SOFT, u0, "Regular")
             ut = u0 * smooth((tt - 5.0) / 0.8)
-            F2.eng(c, (1180, 260, 1860, 560), "WHY IT MATTERS",
+            if not self.ENG:
+                # the plain-language card instead of the formula
+                c.text((1280, 300), "+2.3°", 120, L.TWIST, ut, "SemiBold")
+                c.text((1280, 450), "more lean, from wearing away 0.1 mm:", 30, L.INK, ut, "Medium")
+                c.text((1280, 492), "about the thickness of a sheet of paper.", 30, L.INK, ut, "Medium")
+                c.text((1280, 560), "Enough to climb out of a waxed screw", 30, L.INK_SOFT, ut, "Regular")
+                c.text((1280, 602), "with half the twist.", 30, L.INK_SOFT, ut, "Regular")
+            else:
+              F2.eng(c, (1180, 260, 1860, 560), "WHY IT MATTERS",
                    ["a bit climbs out when tan(lean) > μ",
                     ("new Phillips:  tan 5.2° = 0.09", L.INK_SOFT),
                     ("worn out:      tan 7.5° = 0.13", L.TWIST),
