@@ -2,6 +2,7 @@
 
     python kit.py bake [JOB ...]       # record the jobs into out/kit/jobs/ (all of them by default)
     python kit.py pack                 # out/camout_gpu_kit.zip: the jobs + the render runner + its modules
+    python kit.py parts                # the same as 7 smaller zips (out/kit_parts/), for upload limits
 
 On the GPU machine (Blender 5.x, nothing else needed), from inside the unzipped kit folder:
 
@@ -205,9 +206,35 @@ def pack(out=os.path.join(HERE, "out", "camout_gpu_kit.zip")):
     print("wrote", out, f"{os.path.getsize(out) / 1e6:.0f} MB")
 
 
+PARTS = {"1_core": ["open2", "winner2", "side", "robertson"], "2_race": ["race"], "3_lineup": ["lineup2"],
+         "4_punch": ["punch_phillips"], "5_corners": ["corners"], "6_cutaways": ["why", "hero", "punches"],
+         "7_tilts": ["tilts"]}
+
+
+def pack_parts(out=os.path.join(HERE, "out", "kit_parts")):
+    """the same kit as several zips under ~70 MB (for upload limits); all unzip into one camout_gpu_kit folder,
+    part 1 carrying the runner and README"""
+    os.makedirs(out, exist_ok=True)
+    for name, jobs in PARTS.items():
+        p = os.path.join(out, f"camout_gpu_kit_part{name}.zip")
+        with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+            if name == "1_core":
+                for f in RUNTIME:
+                    z.write(os.path.join(HERE, f), os.path.join("camout_gpu_kit", f))
+                z.write(os.path.join(HERE, "KIT_README.md"), os.path.join("camout_gpu_kit", "README.md"))
+            for j in jobs:
+                for root, _, files in os.walk(os.path.join(JOBS, j)):
+                    for f in files:
+                        fp = os.path.join(root, f)
+                        z.write(fp, os.path.join("camout_gpu_kit", "jobs", os.path.relpath(fp, JOBS)))
+        print(os.path.basename(p), f"{os.path.getsize(p) / 2 ** 20:.1f} MiB")
+
+
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
     if cmd == "bake":
         bake(args or SHOT_JOBS + STILL_JOBS)
     elif cmd == "pack":
         pack()
+    elif cmd == "parts":
+        pack_parts()

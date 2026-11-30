@@ -3,6 +3,10 @@
 This kit holds every 3D shot and still in the cam-out film. Each one comes from the physics simulation, baked
 so Blender alone can render it at full quality on your graphics card. Nothing else needs installing.
 
+If you received the kit in parts (`camout_gpu_kit_part1_core.zip` … `part7_tilts.zip`), unzip all of them
+into the same place. Each part holds a `camout_gpu_kit` folder, and they merge into one. Part 1 has this
+README and the runner.
+
 ## You need
 
 - **Blender 5.x** (free, blender.org).
@@ -37,6 +41,7 @@ The full command path varies by system:
   left off.
 - **The files to send back:** with `--pack` it ends by writing an `upload` folder. It holds one MP4 per moving
   shot (visually lossless) and the stills as PNGs. That folder is all that's needed back to finish the film.
+  If a file is too big to attach, use a cloud drive link, or render with `--every 2`, which halves the MP4s.
 
 ## Options
 
