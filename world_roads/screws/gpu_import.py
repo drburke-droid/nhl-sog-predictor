@@ -2,7 +2,9 @@
 
     python gpu_import.py UPLOAD_DIR          # the kit's ./upload folder (or its ./plates and ./stills)
 
-Accepts either <shot>_every<k>.mp4 files (from kit_render.py --pack) or plate folders. The per-frame
+Accepts <shot>_every<k>.mp4 files (from kit_render.py --pack), the same cut into .partNN pieces (--split, for
+GitHub), or plate folders. From GitHub: git fetch origin camout-gpu-kit, then
+    git worktree add out/gpu_kit FETCH_HEAD && python gpu_import.py out/gpu_kit/upload The per-frame
 overlay metadata comes from the bake (out/kit/meta), which has every frame.
 """
 import os, sys, glob, shutil, subprocess, json
@@ -26,7 +28,20 @@ def import_shot_mp4(path, shot, every):
     print(shot, len(glob.glob(os.path.join(d, "*.png"))), "plates")
 
 
+def join_parts(src):
+    """<name>.mp4.part01, .part02 ... -> <name>.mp4"""
+    for first in sorted(glob.glob(os.path.join(src, "*.mp4.part01"))):
+        whole = first[:-len(".part01")]
+        parts = sorted(glob.glob(whole + ".part[0-9][0-9]"))
+        with open(whole, "wb") as dst:
+            for p in parts:
+                with open(p, "rb") as f:
+                    shutil.copyfileobj(f, dst)
+        print("joined", os.path.basename(whole), "from", len(parts), "parts")
+
+
 def main(src):
+    join_parts(src)
     for p in sorted(glob.glob(os.path.join(src, "*_every*.mp4"))):
         name = os.path.basename(p)[:-4]
         shot, every = name.rsplit("_every", 1)

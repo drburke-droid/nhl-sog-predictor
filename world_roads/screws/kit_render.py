@@ -1,12 +1,13 @@
 """Render the cam-out film's 3D shots and stills on a GPU, from the baked jobs in ./jobs (see README.md).
 
     blender -b -P kit_render.py -- [JOB ...] [--device AUTO|OPTIX|CUDA|HIP|METAL|ONEAPI|CPU]
-                                   [--quality final|draft] [--every N] [--frames A:B] [--pack]
+                                   [--quality final|draft] [--every N] [--frames A:B] [--pack] [--split]
 
 JOB: race open2 lineup2 winner2 punch_phillips side (moving shots) and why hero corners punches robertson tilts
 (stills). With no JOB, all of them. Output: ./plates/<shot>/00000.png ... and ./stills/<name>.png; frames already
 rendered are skipped, so it can be stopped and restarted. --pack then encodes each shot to ./upload/<shot>.mp4 and
-copies the stills there, ready to send back.
+copies the stills there, ready to send back. --split (implies --pack) cuts any MP4 over 90 MiB into .partNN pieces
+so the upload folder can be pushed to GitHub, which refuses files over 100 MiB.
 
 Needs only Blender 5.x (it uses Blender's own Python and numpy). The CC0 textures are downloaded from ambientCG
 into ./out/tex the first time.
@@ -28,7 +29,7 @@ QUALITY = {"final": dict(shot_scale=1.5, shot_spp=96, still_scale=1.0, still_spp
 
 def parse(argv):
     a = argv[argv.index("--") + 1:] if "--" in argv else argv[1:]
-    opt = dict(device="AUTO", quality="final", every=1, frames=None, pack=False, jobs=[])
+    opt = dict(device="AUTO", quality="final", every=1, frames=None, pack=False, split=False, jobs=[])
     i = 0
     while i < len(a):
         x = a[i]
@@ -42,6 +43,8 @@ def parse(argv):
             p, q = a[i + 1].split(":"); opt["frames"] = (int(p), int(q)); i += 2
         elif x == "--pack":
             opt["pack"] = True; i += 1
+        elif x == "--split":
+            opt["pack"] = opt["split"] = True; i += 1
         else:
             opt["jobs"].append(x); i += 1
     opt["jobs"] = opt["jobs"] or SHOTS + STILLS
@@ -257,6 +260,27 @@ def encode(job, fps=30):
     print("encoded", sc.render.filepath, flush=True)
 
 
+def split_big(folder, limit=90 * 2 ** 20):
+    """cut each MP4 over the limit into <name>.mp4.part01, .part02 ... (gpu_import.py joins them again)"""
+    for f in sorted(os.listdir(folder)):
+        p = os.path.join(folder, f)
+        if not f.endswith(".mp4") or os.path.getsize(p) <= limit:
+            continue
+        for old in [g for g in os.listdir(folder) if g.startswith(f + ".part")]:
+            os.remove(os.path.join(folder, old))
+        with open(p, "rb") as src:
+            k = 0
+            while True:
+                chunk = src.read(limit)
+                if not chunk:
+                    break
+                k += 1
+                with open(f"{p}.part{k:02d}", "wb") as dst:
+                    dst.write(chunk)
+        os.remove(p)
+        print(f"split {f} into {k} parts", flush=True)
+
+
 def main():
     opt = parse(sys.argv)
     materials.fetch()
@@ -273,6 +297,8 @@ def main():
         os.makedirs(os.path.join(HERE, "upload"), exist_ok=True)
         for f in os.listdir(os.path.join(HERE, "stills")) if os.path.exists(os.path.join(HERE, "stills")) else []:
             shutil.copy(os.path.join(HERE, "stills", f), os.path.join(HERE, "upload", f))
+        if opt["split"]:
+            split_big(os.path.join(HERE, "upload"))
         print("ready to send back: the upload folder", flush=True)
 
 

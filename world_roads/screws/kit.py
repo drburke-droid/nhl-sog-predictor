@@ -3,6 +3,7 @@
     python kit.py bake [JOB ...]       # record the jobs into out/kit/jobs/ (all of them by default)
     python kit.py pack                 # out/camout_gpu_kit.zip: the jobs + the render runner + its modules
     python kit.py parts                # the same as 7 smaller zips (out/kit_parts/), for upload limits
+    python kit.py export DIR           # the same, laid out as a folder (the camout-gpu-kit branch is made from it)
 
 On the GPU machine (Blender 5.x, nothing else needed), from inside the unzipped kit folder:
 
@@ -230,6 +231,28 @@ def pack_parts(out=os.path.join(HERE, "out", "kit_parts")):
         print(os.path.basename(p), f"{os.path.getsize(p) / 2 ** 20:.1f} MiB")
 
 
+KIT_GITIGNORE = """# local working files: only ./upload goes back
+plates/
+stills/
+out/
+__pycache__/
+*.blend1
+"""
+
+
+def export(dst):
+    """the kit as a folder: runner, modules, README, jobs (and a .gitignore that keeps renders but not plates)"""
+    os.makedirs(dst, exist_ok=True)
+    for f in RUNTIME:
+        shutil.copy(os.path.join(HERE, f), os.path.join(dst, f))
+    shutil.copy(os.path.join(HERE, "KIT_README.md"), os.path.join(dst, "README.md"))
+    open(os.path.join(dst, ".gitignore"), "w").write(KIT_GITIGNORE)
+    if os.path.exists(os.path.join(dst, "jobs")):
+        shutil.rmtree(os.path.join(dst, "jobs"))
+    shutil.copytree(JOBS, os.path.join(dst, "jobs"))
+    print("exported the kit to", dst)
+
+
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
     if cmd == "bake":
@@ -238,3 +261,5 @@ if __name__ == "__main__":
         pack()
     elif cmd == "parts":
         pack_parts()
+    elif cmd == "export":
+        export(args[0])
