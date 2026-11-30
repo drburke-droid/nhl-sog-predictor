@@ -491,8 +491,15 @@ class Race4(Section):
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
         c.text((80, 58), "THE RACE", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
         c.text((80, 92), "Six screws, a drill twisting harder and harder", 44, L.INK, a, "SemiBold")
-        for k, ln in enumerate(self.COND):
-            c.text((W - 80, 84 + 32 * k), ln, 24, L.INK_SOFT, a, "Regular", anchor="ra")
+        c.text((W - 80, 100), "waxed screws · 6° off · 100 N push", 24, L.INK_SOFT, a, "Regular", anchor="ra")
+        # the conditions in full, while the drill winds up
+        uc = fade(t, 0.4, 7.0, 0.4, 0.4) * a
+        if uc > 0:
+            c.rect((80, 318, 1240, 318 + 30 + 44 * 3), (10, 11, 13), 0.82 * uc, r=14)
+            for k, line in enumerate(["Screws as they come out of the box (waxed, μ 0.06).",
+                                      "The drill held 6° off, as drywallers' drills wobble.",
+                                      "A firm push: 100 N, like resting 10 kg on it."]):
+                c.text((110, 338 + 44 * k), line, 30, L.INK, uc, "Medium")
         if not m0:
             return c.frame()
         ts = m0["ts"] + (m1.get("ts", m0["ts"]) - m0["ts"]) * w
@@ -535,7 +542,12 @@ class Race4(Section):
                        anchor="ra")
         # what just happened: why the first one went, and who is left at the end
         for t0, t1, ln in self.notes():
-            c.caption(ln, fade(t, t0, t1, 0.4, 0.4) * a, size=32)
+            un = fade(t, t0, t1, 0.4, 0.4) * a
+            if un > 0:
+                hb = 30 + 44 * len(ln)
+                c.rect((80, 318, 1240, 318 + hb), (10, 11, 13), 0.82 * un, r=14)
+                for k, line in enumerate(ln):
+                    c.text((110, 338 + 44 * k), line, 30, L.INK, un, "Medium")
         return c.frame()
 
     def fail_time(self, d):
@@ -550,14 +562,16 @@ class Race4(Section):
         if gone:
             tf, first = gone[0]
             if first == "pozidriv":
-                out.append((tf + 1.6, tf + 7.0, ["Pozidriv first? Driven straight, its walls stand upright and it never climbs out.",
-                                                 "Held 6° off, they lean, and on a waxed screw that is enough."]))
+                out.append((tf + 1.6, tf + 7.0, ["Pozidriv first? Driven straight, its walls stand",
+                                                 "upright and it never climbs out. Held 6° off, they",
+                                                 "lean, and on a waxed screw that is enough."]))
             elif first == "phillips":
                 out.append((tf + 1.6, tf + 7.0, ["Phillips first: its walls lean 4° even when it's straight."]))
         left = [V.NAMES[d] for d in ORDER if self.fail_time(d) is None]
         if left:
-            out.append((self.dur - 3.6, self.dur, [f"{' and '.join(left)}: still holding when the drill reached 15 N·m,",
-                                                   "more than twice what a strong hand can twist."]))
+            out.append((self.dur - 3.6, self.dur, [f"{' and '.join(left)}: still holding when the drill",
+                                                   "reached 15 N·m, more than twice what a strong",
+                                                   "hand can twist."]))
         return out
 
     def cues(self):
