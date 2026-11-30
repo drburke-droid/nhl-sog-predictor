@@ -408,7 +408,7 @@ class Worn(Section):
         tt = t - self.T_CHART
         u0 = fade(t, self.T_CHART, self.dur, 0.5, 0.5) * a
         c.text((80, 92), "New, used and worn-out bits, in the simulator", 46, L.INK, u0, "SemiBold")
-        c.text((80, 150), "straight, a firm 100 N push (like resting 10 kg on it) · the twist when it climbed out", 24,
+        c.text((80, 150), "straight, a firm 100 N push (like resting 10 kg on it) · used: worn 0.05 mm at the tip, worn out: 0.1 mm", 24,
                L.INK_SOFT, u0, "Regular")
         cols = [("new", ""), ("used", "_used05"), ("worn out", "_used10")]
         x0 = 520
@@ -439,9 +439,18 @@ class Worn(Section):
                 c.text((xc + 16, y), txt[1][0], 34, txt[1][1], ui, "SemiBold", anchor="lm")
         c.text((W - 80, 920), "N·m when it climbed out · held: still in at 10 N·m", 22, L.INK_SOFT, u0, "Regular",
                anchor="ra")
-        c.caption(["A worn bit climbs out with less twist, and on screws where a new one held.",
-                   "It chews the screw too: a socket that has slipped once takes about half the twist (Behring 2002)."],
-                  fade(tt, 2.0, self.dur - self.T_CHART, 0.5, 0.4) * a, y=1036, size=30)
+        ph_new, ph_w, ph_oil = climb("mu06_phillips"), climb("wax_used10_phillips"), climb("oil_used10_phillips")
+        cap1 = ["Wear only hurts the drives whose walls lean: Phillips, Robertson, slotted.",
+                "Pozidriv, hex and Torx stand straight, and held however worn the bit."]
+        if isinstance(ph_w, float) and isinstance(ph_new, float):
+            cap2 = [f"A worn-out Phillips bit pops out of a waxed screw at {ph_w:.1f} N·m, less than half of {ph_new:.1f} new"
+                    + (f", and out of an oiled one at {ph_oil:.1f}." if isinstance(ph_oil, float) else "."),
+                    "It chews the screw too: a socket that has slipped once takes about half the twist (Behring 2002)."]
+        else:
+            cap2 = ["A worn bit climbs out with less twist, and on screws where a new one held.",
+                    "It chews the screw too: a socket that has slipped once takes about half the twist (Behring 2002)."]
+        c.caption(cap1, fade(tt, 2.0, 9.5, 0.5, 0.4) * a, y=1036, size=30)
+        c.caption(cap2, fade(tt, 9.5, self.dur - self.T_CHART, 0.5, 0.4) * a, y=1036, size=30)
         return c.frame()
 
 

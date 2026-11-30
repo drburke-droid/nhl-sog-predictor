@@ -296,6 +296,11 @@ it is roughly where the screw itself may snap.
     by atan(w / 2.5 mm): 1.1° for a "used" bit (w = 0.05) and 2.3° for "worn out" (0.10). Tilt is what lets a
     bit climb (it climbs when tan of the lean exceeds μ), so this is the model the film uses. The wear depths
     are illustrative: no published measurement gives wear depth against screws driven.
+  * Results, straight, 100 N, rigid metal (N·m when it climbed out; held = still in at 10): waxed (μ 0.06),
+    new / used / worn out: Phillips 5.1 / 3.1 / 2.4; Robertson held / 8.5 / 3.8; slotted held / 9.0 / 5.6;
+    Pozidriv, hex, Torx held at every level. Oiled (μ 0.10): only the worn-out Phillips climbed out (4.4).
+    Wear hurts the drives whose walls already lean; straight walls stay straight-ish (1–2° of wear-lean is
+    below μ).
   * The film gives no "years of use": published data gives bit life in screws (500–750 for a drywaller), not
     years, and none gives cam-out twist against wear.
 * **Cutaways look like cut metal.** The cut faces are now a sawn and polished steel section (bright, fine
