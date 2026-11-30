@@ -282,15 +282,15 @@ class CutWalls(Section):
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
         c.text((W / 2, 80), "The real walls, cut square to where the bit pushes", 44, L.INK, a, "SemiBold", anchor="mm")
         js_p = res("mu06_phillips")
-        self.half(c, "why_phillips", t, 0.6, 80, "Phillips", f"waxed (μ 0.06), an instant before it climbed out at {js_p['T_fail']:.1f} N·m",
+        self.half(c, "why_phillips", t, 0.6, 80, "Phillips", f"an instant before it climbed out at {js_p['T_fail']:.1f} N·m",
                   L.DRIVE_COL["phillips"], "4.1°", a)
-        self.half(c, "why_torx", t, 2.0, 1000, "Torx", "greased (μ 0.03), twisted to 5 N·m and still holding",
+        self.half(c, "why_torx", t, 2.0, 1000, "Torx", "twisted to 5 N·m, and still holding",
                   L.DRIVE_COL["torx"], "0°", a)
         u = a * smooth((t - 8.0) / 0.8)
-        c.text((80, 742), "climbs if friction μ < tan 4.1° = 0.072: waxed or greased", 26, L.TWIST, u, "Regular", mono=True)
-        c.text((1000, 742), "tan 0° = 0: it never climbs, however slippery", 26, L.HOLD, u, "Regular", mono=True)
+        c.text((80, 742), "a 4° slope: the bit can ride up it", 28, L.TWIST, u, "Medium")
+        c.text((1000, 742), "no slope: nothing to ride up", 28, L.HOLD, u, "Medium")
         c.caption(["The darker steel is the bit, the lighter the screw; the glow is where they press hardest.",
-                   "Phillips's wall leans just enough for a waxed bit to ride up it. Torx's stands straight."],
+                   "Phillips's wall leans just enough for the bit to ride up it. Torx's stands straight."],
                   fade(t, 4.0, self.dur, 0.6, 0.8), size=36)
         return c.frame()
 

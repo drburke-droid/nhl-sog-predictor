@@ -25,12 +25,12 @@ GAVE_WAY_DEG = 10.0          # turned this far without lifting out or stripping:
 
 
 def spec(drive, F=100.0, mu=MU_DRY, tilt=0.0, metal=None, Tmax=12.0, stop_turn=None, hold=None, wear=0.0, note="",
-         side=None, rho=0.0, spin=None, used=0.0):
+         side=None, rho=0.0, spin=None, used=0.0, board=False):
     # rho: a worn bit, its edges rounded to this radius (mm; wear.py)
     # spin: after cam-out keep the driver turning at this speed (rev/s), as a drill does, instead of letting go
     # used: a used bit, worn back this many mm at the tip, tapering to nothing 2.5 mm up (wear.used_bit_grid)
     return dict(drive=drive, F=F, mu=mu, tilt=tilt, metal=metal, Tmax=Tmax, stop_turn=stop_turn, hold=hold,
-                wear=wear, note=note, side=side, rho=rho, spin=spin, used=used)
+                wear=wear, note=note, side=side, rho=rho, spin=spin, used=used, board=board)
 
 
 SPECS = {}
@@ -91,7 +91,7 @@ for rho in (0.15, 0.30):
 # to the end of the race
 for d in ORDER:
     SPECS[f"race4_{d}"] = spec(d, mu=0.06, tilt=6.0, metal="steel_4.8", Tmax=15.0, hold="end", spin=5.0,
-                               note="the race, out of the box")
+                               board=True, note="the race, out of the box")
 # used bits, as they really wear (Adler 1998): faces worn back most at the tip, edges rounded. Waxed (0.06) and
 # oiled as delivered (0.10), straight, 100 N, rigid metal. used=0.05: a used bit; 0.10: worn out
 for w0 in (0.05, 0.10):
@@ -145,6 +145,8 @@ def run(key, force=False):
         kw = dict(torque_cap=s["Tmax"] * 1e3, side_rate=sd["rate"], side_dir_deg=sd["dir"], side_max=sd["max"],
                   stop_slide=sd["stop"])
     t0 = time.time()
+    if s.get("board"):
+        kw["board"] = True
     if s.get("spin"):
         kw.update(spin=2 * math.pi * s["spin"], run_to_end=s["hold"] == "end")
         if s["hold"] == "end":

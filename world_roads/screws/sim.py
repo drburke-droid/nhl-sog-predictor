@@ -41,9 +41,12 @@ def qmul(a, b):
 
 # ------------------------------------------------------------------ contact forces
 @nb.njit(parallel=True, cache=True, fastmath=True)
-def contact(P, A, S, act, R, c, v, w, xcm, hphi, ho, hh, kn, kt, mu, cn, dt, out, pen, yld):
+def contact(P, A, S, act, R, c, v, w, xcm, hphi, ho, hh, kn, kt, mu, cn, dt, out, pen, yld, board_r, mu_b):
     """forces from every active bit point; out[t] accumulates per thread: F(3), M about xcm(3), axial
-    reaction, max pressure, contact area. pen[i] = penetration (mm); yld[i] = 1 if pressure > H."""
+    reaction, max pressure, contact area. pen[i] = penetration (mm); yld[i] = 1 if pressure > H.
+    board_r > 0: the screw sits flush in a wooden board, its top at z = 0, with a hole of that radius for the
+    head; a bit that slides off the head lands on the wood (friction mu_b) instead of falling through. The
+    wood is rigid here and never carved (pen stays 0 there)."""
     nt = out.shape[0]
     n = act.shape[0]
     chunk = (n + nt - 1) // nt
@@ -60,13 +63,24 @@ def contact(P, A, S, act, R, c, v, w, xcm, hphi, ho, hh, kn, kt, mu, cn, dt, out
                 S[i, 0] = 0.0; S[i, 1] = 0.0; S[i, 2] = 0.0
                 continue
             phi, gx, gy, gz = sample(hphi, ho, hh, px, py, pz, 0)
+            on_board = False
+            if board_r > 0.0:
+                rr = math.sqrt(px * px + py * py)
+                pb = pz if pz > board_r - rr else board_r - rr       # the board, with the head's hole
+                if pb < phi:
+                    on_board = True
+                    phi = pb
+                    if pz > board_r - rr:
+                        gx, gy, gz = 0.0, 0.0, 1.0
+                    else:
+                        gx, gy, gz = -px / (rr + 1e-12), -py / (rr + 1e-12), 0.0
             if phi >= 0.0:
                 S[i, 0] = 0.0; S[i, 1] = 0.0; S[i, 2] = 0.0
                 continue
             g = math.sqrt(gx * gx + gy * gy + gz * gz) + 1e-12
             nx, ny, nz = gx / g, gy / g, gz / g
             d = -phi / g
-            pen[i] = d
+            pen[i] = 0.0 if on_board else d
             # velocity of the point
             rx, ry, rz = px - xcm[0], py - xcm[1], pz - xcm[2]
             vx = v[0] + w[1] * rz - w[2] * ry
@@ -84,7 +98,7 @@ def contact(P, A, S, act, R, c, v, w, xcm, hphi, ho, hh, kn, kt, mu, cn, dt, out
             sz = S[i, 2] - sn * nz + (vz - vn * nz) * dt
             kA = kt * A[i]
             ft = kA * math.sqrt(sx * sx + sy * sy + sz * sz)
-            lim = mu * fn
+            lim = (mu_b if on_board else mu) * fn
             if ft > lim:
                 f = lim / ft
                 sx *= f; sy *= f; sz *= f
@@ -97,7 +111,7 @@ def contact(P, A, S, act, R, c, v, w, xcm, hphi, ho, hh, kn, kt, mu, cn, dt, out
             out[t, 4] += rz * Fx - rx * Fz
             out[t, 5] += rx * Fy - ry * Fx
             out[t, 6] += Fz
-            if p > out[t, 7]:
+            if p > out[t, 7] and not on_board:
                 out[t, 7] = p
             out[t, 8] += A[i]
             yld[i] = 0
@@ -174,6 +188,10 @@ def min_phi(P, R, c, hphi, ho, hh):
 
 
 # ------------------------------------------------------------------ the rig
+BOARD_R = 4.62           # mm: the hole in the board around a flush #10 head (its rim radius)
+MU_WOOD = 0.4            # steel on dry pine, sliding (handbook range 0.3-0.5)
+
+
 class Rig:
     m = 2e-4                 # 0.2 kg: bit, holder and the part of the hand that moves with it (t)
     Lc = 60.0                # its centre of mass, up the axis from the bit's reference point (mm)
@@ -196,7 +214,8 @@ class Rig:
 def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3, t_end=0.4,
         torque_cap=None, dt=None, rig=Rig, rec_every=40, stop_lift=0.5, settle=0.04, verbose=False,
         keep_frames=False, frame_every=None, hold_after=None, slip_release=True, stop_turn=None, tilt_axis_deg=45.0,
-        side_rate=0.0, side_dir_deg=0.0, side_max=None, stop_slide=None, spin=None, run_to_end=False):
+        side_rate=0.0, side_dir_deg=0.0, side_max=None, stop_slide=None, spin=None, run_to_end=False,
+        board=False):
     # side_rate: N per second the sideways push climbs; side_max: its ceiling (N)
     """Turn the bit against a clamped head. rate: N*mm per second the torque would climb if the bit held
     still (the wound end of the torsional spring turns at rate / k_tor rad/s). The run stops when the bit
@@ -283,7 +302,8 @@ def run(D, hg, bg, pts, end_load=100.0, mu=0.15, tilt_deg=0.0, H=None, rate=40e3
         if step % 25 == 0:
             near(P, R, c, hphi, ho, hh, 0.08, flag)
             act = np.nonzero(flag)[0].astype(np.int64)
-        contact(P, A, S, act, R, c, v, w, xcm, hphi, ho, hh, kn, kt, mu, rig.cn, dt, out, pen, yld)
+        contact(P, A, S, act, R, c, v, w, xcm, hphi, ho, hh, kn, kt, mu, rig.cn, dt, out, pen, yld,
+                BOARD_R if board else 0.0, MU_WOOD)
         F = out[:, 0:3].sum(0)
         M = out[:, 3:6].sum(0)
         Fz_c = out[:, 6].sum()

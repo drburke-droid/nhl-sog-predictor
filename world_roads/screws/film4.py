@@ -397,7 +397,6 @@ class Worn(Section):
                    ["a bit climbs out when tan(lean) > μ",
                     ("new Phillips:  tan 5.2° = 0.09", L.INK_SOFT),
                     ("worn out:      tan 7.5° = 0.13", L.TWIST),
-                    "oiled screws (μ 0.10) now let it climb",
                     "lose 0.1 mm at the tip over 2.5 mm:",
                     "  +atan(0.1 / 2.5) = +2.3° of lean"], ut, size=24)
             c.caption(["The faces wear back most at the tip, so a worn face leans further.",
@@ -496,7 +495,7 @@ class Race4(Section):
         uc = fade(t, 0.4, 7.0, 0.4, 0.4) * a
         if uc > 0:
             c.rect((80, 318, 1240, 318 + 30 + 44 * 3), (10, 11, 13), 0.82 * uc, r=14)
-            for k, line in enumerate(["Screws as they come out of the box (waxed, μ 0.06).",
+            for k, line in enumerate(["Screws as they come out of the box: many are sold waxed.",
                                       "The drill held 6° off, as drywallers' drills wobble.",
                                       "A firm push: 100 N, like resting 10 kg on it."]):
                 c.text((110, 338 + 44 * k), line, 30, L.INK, uc, "Medium")

@@ -222,6 +222,29 @@ def punches():
     stage.render(os.path.join(OUT, "punches.png"))
 
 
+def rest_pose(v):
+    """a screw (vertices v, axis along z, head up at the top) laid on its side on the plane z = 0: the x rotation
+    and the height at which it rests on its head's rim and on its threads, with no vertex below the plane.
+    The tilt is where the lowest point of the head and the lowest point of the threads are level."""
+    a = v[:, 2].max() - v[:, 2]
+    head, rest = a < 1.0, a > 5.0
+
+    def low(t):
+        c, s_ = math.cos(math.pi / 2 - t), math.sin(math.pi / 2 - t)
+        z = v[:, 1] * s_ + v[:, 2] * c
+        return z[head].min() - z[rest].min(), z
+    lo, hi = 0.0, 0.3
+    for _ in range(50):
+        mid = 0.5 * (lo + hi)
+        if low(mid)[0] < 0:          # the head is still lower: tip the screw further
+            lo = mid
+        else:
+            hi = mid
+    t = 0.5 * (lo + hi)
+    z = low(t)[1]
+    return math.pi / 2 - t, -float(z.min())
+
+
 def robertson():
     """a red-handled #2 Robertson screwdriver and a few square-drive screws on an oak board"""
     import drives, assets, shots
@@ -240,15 +263,18 @@ def robertson():
     v, f, n = stage.grid_mesh(g)
     me_ob = stage.mesh_obj("screw0", v, f, n, mat=stage.zinc())
     rng = np.random.default_rng(3)
-    spots = [(-34, 18, 30), (-12, 30, -50), (14, 22, 70), (38, 34, 15), (-46, -8, 110)]
+    # spaced so no two touch and none is under the screwdriver (which lies from (-20, -40) back toward (-69, 112))
+    spots = [(-4, 40, -50), (30, 18, 70), (52, 46, 15), (12, -10, 110)]
+    # lying on its side, a screw rests on its head's rim and on its last full thread: find that angle from the
+    # screw's own shape, and the height that puts both exactly on the board (nothing below the surface)
+    th, z0 = rest_pose(v)
     for k, (x, y, rot) in enumerate(spots):
         ob = me_ob if k == 0 else bpy.data.objects.new(f"screw{k}", me_ob.data)
         if k:
             bpy.context.scene.collection.objects.link(ob)
         ob.rotation_mode = "XYZ"
-        tilt = math.atan((assets.R_HEAD - assets.R_CREST) / 20.0)
-        ob.rotation_euler = (math.pi / 2 + tilt, 0, math.radians(rot))
-        ob.location = (x, y, assets.R_CREST)
+        ob.rotation_euler = (th, 0, math.radians(rot))
+        ob.location = (x, y, z0)
     # the screwdriver: chrome shaft, square tip, red handle
     tipg = shots.body_grid(D)
     v, f, n = stage.grid_mesh(tipg)

@@ -451,12 +451,73 @@ SHOTS.update({"side": SideShot})
 
 
 # ------------------------------------------------------------------ the fourth cut: the race out of the box, and a pop up close
+def board_scratches(run, D, cell=0.03, z_touch=0.02, r_hole=4.62):
+    """where a bit that has slid off its screw touched the board: [(t, x, y)] in the simulator's frame, one per
+    cell of the board it first reached at time t"""
+    import grid
+    from sim import qmat
+    P, _, _ = grid.bit_points(grid.bit_grid(D))
+    P = P[P[:, 2] < 0.6]                                    # the tip end only
+    seen = {}
+    for t, q, c in zip(run["f_t"], run["f_q"], run["f_c"]):
+        if c[2] > 3.0:
+            continue
+        W_ = P @ qmat(q).T + c
+        m = (W_[:, 2] < z_touch) & (np.hypot(W_[:, 0], W_[:, 1]) > r_hole + 0.05)
+        for x, y in W_[m, :2]:
+            k = (int(round(x / cell)), int(round(y / cell)))
+            if k not in seen:
+                seen[k] = (float(t), x, y)
+    return sorted(seen.values())
+
+
 class Race4Shot(RaceShot):
-    """the same race, screws as they come out of the box (waxed), the drill turning on after each bit climbs out"""
+    """the same race, screws as they come out of the box (waxed), the drill turning on after each bit climbs out.
+    A bit that slides off its screw skids on the board and scratches it (the slotted one)"""
     prefix = "race4"
 
     def __init__(self):
         super().__init__(name="race4")
+
+    def setup(self):
+        super().setup()
+        self.scr = {}
+        for k, d in enumerate(ORDER):
+            pts = board_scratches(self.runs[k], drives.DRIVES[d])
+            if pts:
+                self.scr[k] = np.array(pts)
+        mat = stage._principled("scratch", (0.80, 0.68, 0.52), metallic=0.0, rough=0.85)
+        self.scr_mat = mat
+        self.scr_ob = {}
+
+    def frame(self, i):
+        super().frame(i)
+        ts = self.times(i)
+        for k, pts in self.scr.items():
+            sel = pts[pts[:, 0] <= ts]
+            if len(sel) == 0:
+                if k in self.scr_ob:
+                    self.scr_ob[k].hide_render = True
+                continue
+            # a small square of crushed, paler wood for each cell the bit has scraped (mirrored like the scene)
+            h = 0.03
+            x = -sel[:, 1] + self.xs[k]
+            y = sel[:, 2]
+            n = len(sel)
+            v = np.zeros((4 * n, 3))
+            for j, (dx, dy) in enumerate(((-h, -h), (h, -h), (h, h), (-h, h))):
+                v[j::4, 0] = x + dx
+                v[j::4, 1] = y + dy
+            v[:, 2] = 0.004
+            f = np.zeros((2 * n, 3), np.int64)
+            base = 4 * np.arange(n)
+            f[0::2] = np.stack([base, base + 1, base + 2], 1)
+            f[1::2] = np.stack([base, base + 2, base + 3], 1)
+            if k not in self.scr_ob:
+                self.scr_ob[k] = stage.mesh_obj(f"scratch_{k}", v, f, mat=self.scr_mat, smooth=False)
+            else:
+                stage.replace_mesh(self.scr_ob[k], v, f)
+            self.scr_ob[k].hide_render = False
 
 
 def _pop_times(key, n=150, before=0.05, after=0.06):
