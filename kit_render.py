@@ -87,6 +87,14 @@ class Scene:
         sc.view_settings.exposure = r["exposure"]
         sc.cycles.denoising_prefilter = r.get("prefilter", "ACCURATE")
         if device != "CPU":
+            # stage.reset() reads factory settings, which also resets the preferences: the Cycles compute device
+            # goes back to NONE and every frame silently renders on the CPU. Choose the GPU again after each reset.
+            prefs = bpy.context.preferences.addons["cycles"].preferences
+            if prefs.compute_device_type != device:
+                prefs.compute_device_type = device
+                prefs.refresh_devices() if hasattr(prefs, "refresh_devices") else prefs.get_devices()
+                for d in prefs.devices:
+                    d.use = d.type == device
             sc.cycles.device = "GPU"
             sc.cycles.denoiser = "OPTIX" if device == "OPTIX" else "OPENIMAGEDENOISE"
         self.meshes, self.mats, self.objs, self.lights = {}, {}, {}, []
