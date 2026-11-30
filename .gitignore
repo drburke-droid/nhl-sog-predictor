@@ -1,0 +1,6 @@
+# local working files: only ./upload goes back
+plates/
+stills/
+out/
+__pycache__/
+*.blend1
