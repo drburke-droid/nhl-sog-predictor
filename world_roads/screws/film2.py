@@ -36,6 +36,9 @@ def meta(shot):
 def blended(shot, t, n, every=2):
     """the plate at film time t for a shot rendered on every `every`-th frame, blended between them"""
     i = min(int(t * FPS), n - 1)
+    # every frame rendered (the GPU kit) and its metadata there: use it as it is
+    if os.path.exists(os.path.join(PLATES, shot, f"{i:05d}.png")) and str(i) in meta(shot):
+        return F1.plate_frame(shot, i), i, i, 0.0
     i0 = i - i % every
     i1 = min(i0 + every, n - 1)
     a = L.plate_frame(shot, i0) if False else F1.plate_frame(shot, i0)
