@@ -45,27 +45,31 @@ class Section(L.Section):
 
 # ================================================================== why the punches are tapered
 class Taper(Section):
-    """two punches, straight and tapered, pressed into a blank head and pulled back out"""
-    name, dur = "taper", 34.0
+    """two punches, straight and tapered, pressed into a blank head and pulled back out: straight walls let the
+    steel fall away from the punch (the socket comes out the wrong shape) and grip it on the way out; a taper
+    keeps the steel against the punch and lets go at once"""
+    name, dur = "taper", 46.0
     S = 62.0                       # px per mm
     ALPHA = 9.0                    # the drawn taper, degrees (real recesses: 3-4; drawn steeper to be seen)
     DEPTH = 2.6                    # mm the punch goes in
     TIP = 2.2                      # mm, the punch's width at its tip
+    FALL = 0.32                    # mm, the steel's fall-away from a straight punch at the face (drawn large)
 
     # timeline
-    T_IN = (2.0, 5.5)              # punch goes in
-    T_GRIP = (6.0, 11.0)           # steel springs back and grips
-    T_OUT = (11.5, 20.0)           # pulled back out
+    T_IN = (2.0, 6.5)              # punch goes in
+    T_FORM = (6.8, 15.0)           # what each punch has made
+    T_GRIP = (15.2, 19.5)          # steel springs back and grips
+    T_OUT = (20.0, 28.5)           # pulled back out
+    T_TRADE = (29.0, 38.5)         # the trade-off
+    T_STRAIGHT = (38.5, 46.0)      # straight walls can be made, with tricks
 
     def depth(self, t, straight):
         a = smooth((t - self.T_IN[0]) / (self.T_IN[1] - self.T_IN[0]))
         d = self.DEPTH * a
         if t > self.T_OUT[0]:
-            u = (t - self.T_OUT[0]) / (self.T_OUT[1] - self.T_OUT[0])
+            u = max(0.0, min(1.0, (t - self.T_OUT[0]) / (self.T_OUT[1] - self.T_OUT[0])))
             if straight:
-                # drags: slow, jerky, the whole way
-                u = max(0.0, min(1.0, u))
-                lift = 6.0 * (u ** 1.6) + 0.04 * math.sin(40 * u) * (u < 0.85)
+                lift = 6.0 * (u ** 1.6) + 0.04 * math.sin(40 * u) * (u < 0.85)     # drags, slow and jerky
             else:
                 lift = 6.0 * smooth(u * 1.6)
             d = self.DEPTH - lift
@@ -74,12 +78,21 @@ class Taper(Section):
     def punch_poly(self, cx, ytop, d, alpha):
         """the punch's outline (px): tip at depth d mm below the face, walls leaning alpha degrees outward"""
         S = self.S
-        top = 7.0                                       # mm of punch drawn above its tip
+        top = 7.0
         tb = math.tan(math.radians(alpha))
         y_tip = ytop + d * S
         hw0 = self.TIP / 2
         hw1 = hw0 + top * tb
         return [(cx - hw0 * S, y_tip), (cx + hw0 * S, y_tip), (cx + hw1 * S, y_tip - top * S), (cx - hw1 * S, y_tip - top * S)]
+
+    def wall(self, z, dmax, tb, straight):
+        """half-width of the recess at depth z (mm): the punch's own wall, plus (straight) the steel falling away
+        from it, most near the face, unevenly"""
+        x = self.TIP / 2 + (dmax - z) * tb
+        if straight and dmax > 0:
+            f = self.FALL * (dmax / self.DEPTH) * max(0.0, 1 - z / dmax) ** 1.2
+            x += f * (1 + 0.25 * math.sin(z * 7.0 + 1.0))
+        return x
 
     def blank(self, c, cx, ytop, a, straight, t):
         S = self.S
@@ -87,11 +100,10 @@ class Taper(Section):
         tb = math.tan(math.radians(alpha))
         dmax = self.DEPTH * smooth((t - self.T_IN[0]) / (self.T_IN[1] - self.T_IN[0]))
         hw0 = self.TIP / 2
-        # the displaced steel rises around the recess: a gentle ring of the same area as the recess
-        area = dmax * (2 * hw0 + dmax * tb)            # mm^2 in this section
-        bump = area / 7.0                              # spread over ~2 x 3.5 mm
-        hw_top = hw0 + dmax * tb
-        # the dragged lip (straight punch only), as it is pulled out
+        area = dmax * (2 * hw0 + dmax * tb)            # the displaced steel rises around the recess
+        bump = area / 7.0
+        zs = np.linspace(0.0, dmax, 16)
+        hw_top = self.wall(0.0, dmax, tb, straight)
         drag = 0.0
         if straight and t > self.T_OUT[0]:
             drag = 0.45 * smooth((t - self.T_OUT[0]) / 3.0)
@@ -100,62 +112,64 @@ class Taper(Section):
             r = abs(x) - hw_top
             pts.append((cx + x * S, ytop - bump * math.exp(-(r / 1.4) ** 2) * S))
         pts.append((cx - hw_top * S, ytop - drag * S))
-        pts += [(cx - hw0 * S, ytop + dmax * S), (cx + hw0 * S, ytop + dmax * S), (cx + hw_top * S, ytop - drag * S)]
+        for z in zs[1:]:
+            pts.append((cx - self.wall(z, dmax, tb, straight) * S, ytop + z * S))
+        for z in zs[::-1][:-1]:
+            pts.append((cx + self.wall(z, dmax, tb, straight) * S, ytop + z * S))
+        pts.append((cx + hw_top * S, ytop - drag * S))
         for x in np.linspace(hw_top, 6.0, 24):
             r = abs(x) - hw_top
             pts.append((cx + x * S, ytop - bump * math.exp(-(r / 1.4) ** 2) * S))
         pts += [(cx + 6.0 * S, ytop), (cx + 6.0 * S, ytop + 5.5 * S)]
         c.poly(pts, STEEL_CUT, a, outline=METAL_EDGE, width=3)
-        # the anvil below, faint
         c.rect((cx - 6.6 * S, ytop + 5.5 * S, cx + 6.6 * S, ytop + 6.2 * S), (52, 54, 58), a)
-        return dmax, hw0, hw_top
+        return dmax, hw0
 
-    def panel(self, c, cx, title, sub, straight, t, a):
+    def panel(self, c, cx, straight, t, a):
         S = self.S
         ytop = 520
-        dmax, hw0, hw_top = self.blank(c, cx, ytop, a, straight, t)
+        dmax, hw0 = self.blank(c, cx, ytop, a, straight, t)
         alpha = 0.0 if straight else self.ALPHA
+        tb = math.tan(math.radians(alpha))
         d = self.depth(t, straight)
         c.poly(self.punch_poly(cx, ytop, d, alpha), TOOL, a, outline=(40, 42, 46), width=3)
-        # the punch comes from the heading machine above: hide what is above the panel
-        c.rect((cx - 460, 0, cx + 460, 262), L.BG, 1.0)
+        c.rect((cx - 460, 0, cx + 460, 262), L.BG, 1.0)               # the punch comes from the header above
         c.rect((cx - 300, 256, cx + 300, 268), (40, 42, 46), a)
-        # metal flowing aside as it goes in
-        if self.T_IN[0] < t < self.T_IN[1] + 1.0:
+        if self.T_IN[0] < t < self.T_IN[1] + 1.0:                       # steel flowing aside
             u = fade(t, self.T_IN[0] + 0.3, self.T_IN[1] + 1.0, 0.4, 0.6) * a
             for s in (-1, 1):
-                p0 = (cx + s * 0.6 * S, ytop + 2.0 * S)
                 c.arc_arrow((cx + s * 2.1 * S, ytop + 1.6 * S), 1.1 * S, 200 if s < 0 else -20, 120 if s < 0 else 60,
                             L.PUSH, u, 6, 18)
+        # what each punch made
+        uf = fade(t, self.T_FORM[0], self.T_FORM[1], 0.5, 0.5) * a
+        if uf > 0:
+            if straight:
+                c.text((cx, ytop + 3.9 * S), "the steel falls away from the punch:", 28, (190, 40, 40), uf, "SemiBold", anchor="mm")
+                c.text((cx, ytop + 4.5 * S), "a loose, uneven socket", 28, (190, 40, 40), uf, "SemiBold", anchor="mm")
+            else:
+                c.text((cx, ytop + 3.9 * S), "the steel stays pressed on the punch:", 28, (24, 120, 64), uf, "SemiBold", anchor="mm")
+                c.text((cx, ytop + 4.5 * S), "an exact copy", 28, (24, 120, 64), uf, "SemiBold", anchor="mm")
         # the grip: squeezed steel pushing back on the punch's walls
         g = fade(t, self.T_GRIP[0], self.T_OUT[0] + (2.5 if straight else 0.6), 0.5, 0.5) * a
         if g > 0:
-            tb = math.tan(math.radians(alpha))
             for s in (-1, 1):
-                for f in (0.25, 0.55, 0.85):
+                for f in (0.3, 0.6, 0.9):
                     zz = f * min(d, dmax)
-                    if zz <= 0:
+                    if zz <= 0 or (not straight and t > self.T_OUT[0] + 0.2):
                         continue
-                    xw = hw0 + (dmax - zz) * tb
-                    x = cx + s * xw * S
+                    x = cx + s * (hw0 + (dmax - zz) * tb) * S
                     y = ytop + zz * S
-                    # straight: the walls keep touching all the way out; tapered: lifting opens a gap at once
-                    if not straight and t > self.T_OUT[0] + 0.2:
-                        continue
                     c.arrow((x + s * 0.9 * S, y), (x + s * 0.12 * S, y), L.FAIL, g, 6, 16)
-        # rubbing on the way out (straight)
-        if straight and t > self.T_OUT[0]:
+        if straight and t > self.T_OUT[0]:                              # rubbing on the way out
             r = fade(t, self.T_OUT[0], self.T_OUT[1] - 1.0, 0.4, 0.8) * a
             for s in (-1, 1):
                 x = cx + s * (hw0 * S + 6)
                 c.arrow((x, ytop + 0.4 * S), (x, ytop + 1.6 * S), L.TWIST, r, 5, 14)
-        # the gap opening (tapered)
         if not straight and t > self.T_OUT[0]:
             u = fade(t, self.T_OUT[0] + 0.3, self.T_OUT[1], 0.4, 0.8) * a
             c.text((cx + 1.4 * S, ytop - 1.2 * S), "a gap opens all round", 28, L.HOLD, u, "SemiBold")
-        # the pull needed to get it out
-        if t > self.T_OUT[0] - 0.5:
-            u = fade(t, self.T_OUT[0] - 0.5, self.dur, 0.5, 0.6) * a
+        if self.T_OUT[0] - 0.5 < t < self.T_OUT[1] + 1.5:              # the pull needed to get it out
+            u = fade(t, self.T_OUT[0] - 0.5, self.T_OUT[1] + 1.5, 0.5, 0.6) * a
             k = (t - self.T_OUT[0]) / (self.T_OUT[1] - self.T_OUT[0])
             if straight:
                 need = 0.0 if k < 0 else (0.85 + 0.1 * math.sin(30 * k)) * (1 - smooth((k - 0.8) / 0.2))
@@ -173,33 +187,36 @@ class Taper(Section):
     def frame(self, t):
         c = Canvas()
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
-        self.panel(c, 500, "Straight walls", "like hex and Torx", True, t, a)
-        self.panel(c, 1420, "Tapered walls", "like Phillips and Robertson (drawn steeper)", False, t, a)
+        self.panel(c, 500, True, t, a)
+        self.panel(c, 1420, False, t, a)
         c.text((W / 2, 64), "Why are the punches tapered?", 54, L.INK, a, "SemiBold", anchor="mm")
         c.text((W / 2, 112), "a screw head cut in half as the punch goes in and comes back out · not to scale",
                24, L.INK_SOFT, a, "Regular", anchor="mm")
-        for cx, title, sub in ((500, "Straight walls", "like hex and Torx"),
-                               (1420, "Tapered walls", "like Phillips and Robertson (drawn steeper)")):
+        for cx, title, sub in ((500, "Straight walls", "parallel to the screw's axis"),
+                               (1420, "Tapered walls", "3 to 4 degrees, as on Robertson and Phillips (drawn steeper)")):
             c.text((cx, 178), title, 40, L.INK, a, "SemiBold", anchor="mm")
             c.text((cx, 220), sub, 24, L.INK_SOFT, a, "Regular", anchor="mm")
-        caps = [(0.0, self.T_IN[0] + 3.8, ["Nothing is cut away. The punch squeezes the steel aside,",
+        caps = [(0.0, self.T_IN[1] + 0.2, ["Nothing is cut away. The punch squeezes the steel aside,",
                                            "and it flows up around the punch."]),
-                (self.T_GRIP[0] + 0.2, self.T_OUT[0], ["Squeezed steel springs back and grips whatever is in it,",
-                                                       "like a cork in a bottle."]),
-                (self.T_OUT[0], self.T_OUT[1] + 1.0, ["Straight walls rub the whole way out: the punch drags on the steel.",
+                (self.T_FORM[0], self.T_FORM[1], ["With straight walls, the steel “falls away” from the punch: the socket comes out",
+                                                  "the wrong size. A punch that widens as it goes in keeps the steel pressed against it."]),
+                (self.T_GRIP[0], self.T_OUT[0], ["Squeezed steel springs back and grips whatever is in it,",
+                                                 "like a cork in a bottle."]),
+                (self.T_OUT[0], self.T_OUT[1] + 0.4, ["Straight walls rub the whole way out: screws stick to the punch, and punches break.",
                                                       "Tapered walls let go the moment the punch lifts."]),
-                (self.T_OUT[1] + 1.0, self.dur, ["So a taper makes punching easy, and the punch lasts.",
-                                                 "It is also the lean that lets a slippery bit climb out."])]
+                (self.T_TRADE[0], self.T_TRADE[1], ["So the taper is a trade: enough to make the socket,",
+                                                    "not so much that the bit climbs out."]),
+                (self.T_STRAIGHT[0], self.dur, ["Straight walls can be made, with tricks: Torx's rounded lobes and pointed punch",
+                                                "steer the steel outward; Pozidriv adds grooves that push it back against the punch."])]
         for t0, t1, lines in caps:
             u = fade(t, t0, t1, 0.4, 0.4) * a
             if u > 0:
-                c.caption(lines, u, y=1040, size=34)
-        # for engineers
-        u = fade(t, self.T_OUT[1] + 2.0, self.dur, 0.6, 0.6) * a
-        F2.eng(c, (560, 290, 1360, 430), "FOR ENGINEERS",
-               ["lift the punch by d: every wall moves off the steel by d·sin α",
-                "α = 0: no gap, it rubs out against the grip (pull ≈ μ × grip)",
-                "α = 3-4°: clear after a few hundredths of a mm"], u, size=22)
+                c.caption(lines, u, y=1040, size=32)
+        u = fade(t, self.T_TRADE[0], self.T_TRADE[1], 0.6, 0.5) * a
+        F2.eng(c, (380, 290, 1540, 500), "ROBERTSON'S OWN COMPANY, IN ITS PATENTS",
+               ["below 3°, “the metal … will fall away from the punch”;",
+                "at 3°, “it clings or precisely conforms to the forming punch”   (US 2,914,984)",
+                "so its walls lean 3 to 3½°. Much more, and the bit cams out   (US 2,936,010)"], u, size=24)
         return c.frame()
 
 
@@ -723,9 +740,14 @@ MADE = dict(
         (24.6, "The punch is the cost", [
             "Every recess is made by a punch, and punches wear out.",
             "A Phillips punch has thin fins: it “wears rapidly” and has “a high rate of breakage” (US 4,202,244).",
+            "One can be worn out after 10,000 to 20,000 heads: a few hours, at 300 a minute (US 3,945,071).",
             "Torx's punch is stubby, with “no thin radial fins”: its maker promised a long life (US 3,584,667).",
             "Slots were usually sawn after heading; a slot punch is thin and short-lived (US 2,182,092)."]),
-        (36.6, "Who got paid", [
+        (37.6, "Was Phillips designed to cam out?", [
+            "Not at first: the 1936 patent wants “no tendency of the driver to cam out” (US 2,046,839).",
+            "But the version that became the standard kept “a small amount of throw-out” on purpose,",
+            "so a power driver would kick out rather than overtighten (US 2,474,994, 1949)."]),
+        (50.6, "Who got paid", [
             "Phillips licensed everyone: by the mid-1960s, 160+ US and 80 foreign licensees (Rybczynski).",
             "Torx's maker still licenses its drives to 180+ companies (Camcar). The original Torx patent ran out in 1988.",
             "Torx screws and bits “may be a little more costly than Phillips” (Assembly Magazine, 2007)."])],
@@ -734,7 +756,7 @@ MADE = dict(
 
 class Made(Section):
     """how a recess is made, at a walking pace: the header, the punch, what the punch costs"""
-    name, dur = "made4", 48.0
+    name, dur = "made4", 62.0
     T_STILL = 24.4
     SPEED = 10.0 / 24.0               # the 10 s punch shot, slowed to fill 24 s
 
@@ -782,13 +804,13 @@ CANADA4 = dict(
           (49.0, -83.04, 42.31, "Windsor and Detroit", "Ford's Canadian and US plants", -110, -90)],
     cards=[
         (12.0, "A slip, and a square hole", [
-            "Peter L. Robertson, a salesman, cut his hand when a screwdriver slipped out of a slotted screw.",
-            "So he made a screw with a square hole, tapered so it could be pressed in cold.",
+            "Peter L. Robertson cut his hand when a screwdriver slipped out of a slotted screw.",
+            "His answer: a square socket with a pointed bottom, pressed into the head cold by a punch.",
             "Patent filed October 1907, granted February 1909 (Canadian patent 116,463)."]),
         (24.0, "The first socket-screw factory", [
-            "P. L. Robertson Manufacturing, Milton, Ontario, 1908:",
-            "“the first firm in the world to produce socket-head screws.”",
-            "The taper had a bonus: the bit wedges in, so the screw stays on it. You can drive it with one hand."]),
+            "P. L. Robertson Manufacturing, Milton, Ontario, 1908: “the first firm in the world to produce socket-head screws.”",
+            "His 1910 patent tapers the walls “at a very slight angle”, so the screw “may be carried upon",
+            "the point of the driver” (US 1,003,657). The screw sticks to the bit: you can drive it one-handed."]),
         (36.0, "A gift to the assembly line", [
             "Square screws went in faster and didn't slip. Carmakers loved them.",
             "Fisher Body and Ford's Windsor plant took about a third of his output;",
@@ -802,8 +824,8 @@ CANADA4 = dict(
             "Phillips licensed screw makers across the US, and the US went Phillips.",
             "Robertson's last patents ran out by 1930, but by then Canada's trades already used square drive."]),
         (69.0, "Today", [
-            "Home Depot, 2002: Robertson screwdrivers were about 55% of screwdriver sales in Canada,",
-            "and under 5% in the United States (The Globe and Mail): eleven times the share.",
+            "“Home Depot reports Robertson screwdrivers account for less than 5 per cent of sales in the United",
+            "States. In Canada, that figure jumps to roughly 55 per cent.” (The Globe and Mail, 2002): 11× the share.",
             "In our tests it beat Phillips everywhere, and it squashed the least steel when straight."])],
 )
 
@@ -859,6 +881,63 @@ class Canada4(Section):
 
 
 SECTIONS["canada4"] = Canada4
+
+
+# ================================================================== the verdict
+class Verdict4(F2.Verdict2):
+    name, dur = "verdict4", 30.0
+
+    def rows(self):
+        ft = F2.force_table()
+
+        def race(d):
+            js = run_or_none(f"race4_{d}")
+            if js is None or js["outcome"] == "held":
+                return None
+            return js["T_fail"], js["outcome"]
+
+        def worn(d):
+            return climb(f"oil_used10_{d}")
+
+        def race_txt(d, held="Held to the end of the race (15 N·m)."):
+            r = race(d)
+            if r is None:
+                return held
+            return f"{'Popped out' if r[1] == 'cam-out' else 'Stripped'} at {r[0]:.1f} N·m in the race."
+
+        wt = worn("torx")
+        torx_w = "even with a worn-out bit" if wt is None else "until the bit was worn out"
+        side = F2.res("side_light_oil_slotted")["F_slip"]
+        return [
+            ("torx", "Best overall", f"{race_txt('torx')} Straight walls: it never climbed out, {torx_w}."),
+            ("square", "Best when straight, and Canada's pick", f"{race_txt('square')} Squashes the least steel; beats Phillips."),
+            ("pozidriv", "Phillips, fixed", f"{race_txt('pozidriv')} Upright flanks: it never climbed out straight."),
+            ("hex", "Strong, but pushes out", f"{race_txt('hex')} Its corners push outward {ft['hex']['outward_N'] / 9.81:.0f} kg at 5 N·m."),
+            ("slotted", "Fine pushed hard; slips sideways", f"{race_txt('slotted')} A {side / 9.81:.1f} kg sideways nudge slid it out."),
+            ("phillips", "First out", f"{race_txt('phillips')} Its walls lean 4°: wax, wobble or a worn bit, and out it comes."),
+        ]
+
+    def frame(self, t):
+        c = Canvas()
+        a = fade(t, 0.0, self.dur, 0.6, 1.2)
+        c.text((W / 2, 110), "So which screw head is best?", 54, L.INK, a, "SemiBold", anchor="mm")
+        y = 200
+        for k, (d, head, line) in enumerate(self.rows()):
+            ak = a * smooth((t - 1.5 - k * 2.0) / 0.6)
+            c.text((180, y), V.NAMES[d], 40, L.DRIVE_COL[d], ak, "SemiBold")
+            c.text((470, y + 2), head, 34, L.INK, ak, "SemiBold")
+            c.text((470, y + 48), line, 26, L.INK_SOFT, ak, "Regular")
+            y += 108
+        if t > 16.5:
+            c.caption(["Whatever the head: the right size bit, a firm straight push,",
+                       "and a fresh bit. They're cheap; your screws aren't."], fade(t, 16.5, self.dur, 0.6, 1.0), size=38)
+        return c.frame()
+
+    def cues(self):
+        return [(1.5 + k * 2.0, "tick", {"vel": 0.6}) for k in range(6)] + [(16.6, "ding", {"vel": 0.7})]
+
+
+SECTIONS["verdict4"] = Verdict4
 
 
 if __name__ == "__main__":

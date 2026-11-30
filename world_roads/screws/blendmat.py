@@ -153,8 +153,8 @@ def _cut_steel(nt, col, kind, plane_n):
     r_mix = nt.nodes.new("ShaderNodeMapRange")
     r_mix.inputs["From Min"].default_value = 0.35
     r_mix.inputs["From Max"].default_value = 0.65
-    r_mix.inputs["To Min"].default_value = 0.20 if kind == "mild" else 0.26
-    r_mix.inputs["To Max"].default_value = 0.42 if kind == "mild" else 0.48
+    r_mix.inputs["To Min"].default_value = 0.20 if kind == "mild" else 0.36
+    r_mix.inputs["To Max"].default_value = 0.42 if kind == "mild" else 0.56
     nt.links.new(streak.outputs["Fac"], r_mix.inputs["Value"])
     radd = nt.nodes.new("ShaderNodeMath")
     radd.operation = "MULTIPLY_ADD"
