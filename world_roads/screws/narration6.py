@@ -45,14 +45,16 @@ LINES = {
                      "so power drivers would kick out instead of overtightening.")],
     "ruled_perf": [(0.3, "The best performer isn't the best seller. Performance: ruled out.")],
     "ask_dur": [(0.3, "Suspect two: durability. Maybe one wears out slower.")],
-    "durable6": [(0.5, "Bits wear out. A professional drywaller goes through a Phillips bit every five to seven hundred screws."),
-                 (9.4, "The tip wears most, and that tilts the faces. A tenth of a millimetre, about a sheet of paper, "
-                       "adds more than two degrees of lean."),
-                 (18.6, "In the simulator, a worn-out Phillips bit pops out with half the twist. Torx, worn or not, held."),
-                 (28.6, "Push them until something breaks: a failed Phillips ruins the screw. A failed Torx breaks the bit "
-                        "instead, after fifty-eight percent more twist."),
-                 (34.4, "Phillips wears worst. Yet it still rules the US.")],
-    "ruled_dur": [(0.3, "Durability would have picked Torx. Ruled out.")],
+    "durable6": [(0.5, "Screwdriver bits wear out. Every screw wears the bit down a little: a drywaller goes through "
+                       "a Phillips bit every five to seven hundred screws."),
+                 (10.4, "The tip wears down the most, so its sides end up more sloped. "
+                        "And the more slope, the more easily the bit rides up and out."),
+                 (19.9, "A new Phillips bit slipped at five; worn out, at under two and a half. Half the twist. "
+                        "Torx never slipped, new or worn."),
+                 (29.8, "Now twist until something breaks. With Phillips, it's the screw: its head gets chewed up. "
+                        "With Torx, it's the bit, after fifty-eight percent more twist. "
+                        "A chewed-up screw is stuck in your project. A broken bit, you just replace.")],
+    "ruled_dur": [(0.3, "Torx lasts longest. Phillips wears out first, and it's still America's favourite. Ruled out.")],
     "ask_cost": [(0.3, "Suspect three: cost. Maybe one is cheaper.")],
     "cost6": [(0.4, "Same seller, same screw, only the drive changed. The price moves five to thirty percent, "
                     "in no fixed direction."),

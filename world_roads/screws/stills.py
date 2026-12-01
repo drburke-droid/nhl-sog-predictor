@@ -374,7 +374,170 @@ def pair(w=2560, h=1440, spp=64, tag="pair"):
     stage.render(os.path.join(OUT, f"{tag}.png"))
 
 
+# ------------------------------------------------------------------ the opening close-up, made to look real
+HDRI = os.path.join(HERE, "out", "tex", "hdri")
+
+
+def head_grid_rounded(D, rho=0.12, z0=-3.6):
+    """the screw's top few mm with every convex edge rounded by rho (the head's rim, the recess edges):
+    real heads are never knife-sharp. Cached."""
+    import assets, wear, grid as G
+    p = os.path.join(G.CACHE, f"screwhead_round_{D.key}_{rho:.3f}.npz")
+    if os.path.exists(p):
+        return G.Grid.load(p)
+    g = assets.screw_grid(D)
+    k0 = max(0, int((z0 - g.o[2]) / g.h))
+    sub = G.Grid(g.phi[:, :, k0:], (g.o[0], g.o[1], g.o[2] + k0 * g.h), g.h)
+    gr = wear.open_sdf(sub, rho)
+    gr.save(p)
+    return gr
+
+
+def _link_from(nt, sock):
+    return sock.links[0].from_socket if sock.is_linked else None
+
+
+def yellow_zinc(name="yellow_zinc"):
+    """yellow-zinc (chromate) plating, as on Canadian construction screws: gold, with a rainbow sheen"""
+    import materials as Mt
+    m = Mt.zinc(name)
+    nt = m.node_tree
+    p = nt.nodes["Principled BSDF"]
+    src = _link_from(nt, p.inputs["Base Color"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    nt.links.new(src, mix.inputs["A"])
+    mix.inputs["B"].default_value = (1.0, 0.78, 0.40, 1.0)
+    nt.links.new(mix.outputs["Result"], p.inputs["Base Color"])
+    if "Thin Film Thickness" in p.inputs and p.inputs["Thin Film Thickness"].is_linked:
+        mr = p.inputs["Thin Film Thickness"].links[0].from_node
+        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = 430.0, 640.0
+        p.inputs["Thin Film IOR"].default_value = 1.45
+    return m
+
+
+def macro_wood(centers, r_head=4.65, name="wood_macro"):
+    """the scanned pine, plus what it looks like up close: fine fibres along the grain, and a ring of
+    crushed, darker, burnished fibres where each screw head was driven in"""
+    import materials as Mt
+    m = Mt.wood(name)
+    nt = m.node_tree
+    p = nt.nodes["Principled BSDF"]
+    N = nt.nodes.new
+    tc = N("ShaderNodeTexCoord")
+    # fibres: noise stretched along x (the grain), ~0.1 mm across
+    mp = N("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (0.5, 14.0, 14.0)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    fib = N("ShaderNodeTexNoise")
+    fib.inputs["Scale"].default_value = 1.0
+    fib.inputs["Detail"].default_value = 8.0
+    fib.inputs["Roughness"].default_value = 0.62
+    nt.links.new(mp.outputs["Vector"], fib.inputs["Vector"])
+    fibv = Mt._maprange(nt, fib.outputs["Fac"], 0.3, 0.7, 0.90, 1.06)
+    # distance to the nearest screw centre, a little ragged
+    sep = N("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+    dmin = None
+    for (cx, cy) in centers:
+        dx = Mt._math(nt, "SUBTRACT", sep.outputs["X"], cx)
+        dy = Mt._math(nt, "SUBTRACT", sep.outputs["Y"], cy)
+        d = Mt._math(nt, "SQRT", Mt._math(nt, "ADD", Mt._math(nt, "MULTIPLY", dx, dx), Mt._math(nt, "MULTIPLY", dy, dy)))
+        dmin = d if dmin is None else Mt._math(nt, "MINIMUM", dmin, d)
+    rag = N("ShaderNodeTexNoise")
+    rag.inputs["Scale"].default_value = 2.2
+    rag.inputs["Detail"].default_value = 4.0
+    nt.links.new(tc.outputs["Object"], rag.inputs["Vector"])
+    dn = Mt._math(nt, "MULTIPLY_ADD", rag.outputs["Fac"], 0.9, Mt._math(nt, "SUBTRACT", dmin, 0.45))
+    ring = Mt._maprange(nt, dn, r_head + 0.15, r_head + 1.0, 1.0, 0.0)
+    # colour: fibres everywhere, darker in the crushed ring
+    dark = Mt._math(nt, "MULTIPLY_ADD", ring, -0.5, 1.0)
+    shade = Mt._math(nt, "MULTIPLY", fibv, dark)
+    src = _link_from(nt, p.inputs["Base Color"])
+    mix = N("ShaderNodeMix")
+    mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    nt.links.new(src, mix.inputs["A"])
+    cmb = N("ShaderNodeCombineColor")
+    for k in ("Red", "Green", "Blue"):
+        nt.links.new(shade, cmb.inputs[k])
+    nt.links.new(cmb.outputs["Color"], mix.inputs["B"])
+    nt.links.new(Mt._hsv(nt, mix.outputs["Result"], h=0.5, s=0.92, v=1.06), p.inputs["Base Color"])     # pine: paler, yellower
+    # crushed fibres are burnished: a little glossier
+    rsrc = _link_from(nt, p.inputs["Roughness"])
+    nt.links.new(Mt._math(nt, "MULTIPLY_ADD", ring, -0.22, rsrc), p.inputs["Roughness"])
+    # relief: fibres, and a torn, bumpy ring
+    h = Mt._math(nt, "ADD", Mt._math(nt, "MULTIPLY", fib.outputs["Fac"], 0.5), Mt._math(nt, "MULTIPLY", ring, rag.outputs["Fac"]))
+    nsrc = _link_from(nt, p.inputs["Normal"])
+    nt.links.new(Mt._bump(nt, h, 0.22, 0.02, nsrc), p.inputs["Normal"])
+    return m
+
+
+def hdri_world(name="machine_shop_02", strength=0.7, rot_z=0.0):
+    w = bpy.data.worlds.new("hdri")
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    nt = w.node_tree
+    bg = nt.nodes["Background"]
+    env = nt.nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(os.path.join(HDRI, f"{name}_2k.hdr"))
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(rot_z))
+    nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs["Vector"], env.inputs["Vector"])
+    nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = strength
+
+
+def pair_real(w=2560, h=1440, spp=96, tag="pair", hdri="machine_shop_02", rot_z=0.0, strength=0.45, fstop=5.6):
+    """the opening close-up, made to read as a photograph: rounded edges, real plating, a workshop's
+    reflections, and wood that shows fibres and the crush ring of a driven screw"""
+    import drives, assets
+    from shots import MIRROR
+    os.makedirs(OUT, exist_ok=True)
+    stage.reset(w, h, spp)
+    sc = bpy.context.scene
+    sc.cycles.denoising_prefilter = "ACCURATE"
+    xs = {"phillips": -7.6, "square": 7.6}
+    rot = {"phillips": 22.0, "square": 31.0}
+    tilt = {"phillips": (0.6, -0.4), "square": (-0.5, 0.3)}
+    board = assets.plank(width=assets.BOARD[0], depth=assets.BOARD[1], thick=assets.BOARD[2],
+                         holes=[(x, 0.0) for x in xs.values()], r_cs=4.63,
+                         mat=macro_wood([(x, 0.0) for x in xs.values()]))
+    mats = {"phillips": stage.zinc(), "square": yellow_zinc()}
+    for m in mats.values():                  # straight from the box: far fewer scratches than a used part
+        for nd in m.node_tree.nodes:
+            if nd.type == "MATH" and nd.operation == "MULTIPLY_ADD" and abs(nd.inputs[1].default_value - 0.12) < 1e-6:
+                nd.inputs[1].default_value = 0.035
+            if nd.type == "BUMP" and abs(nd.inputs["Strength"].default_value - 0.12) < 1e-6:
+                nd.inputs["Strength"].default_value = 0.03
+    for d, x in xs.items():
+        D = drives.DRIVES[d]
+        g = head_grid_rounded(D)
+        v, f, n = assets.mesh(g, cut=((0.0, 0.0, -1.0), 3.0), step=1)
+        v, f, n = v @ MIRROR, f[:, ::-1], n @ MIRROR
+        ob = stage.mesh_obj(f"screw_{d}", v, f, n, mat=mats[d])
+        ob.location = (x, 0, -0.03)
+        ob.rotation_euler = (math.radians(tilt[d][0]), math.radians(tilt[d][1]), math.radians(rot[d]))
+    hdri_world(hdri, strength, rot_z)
+    # one low, warm raking light from the left (late sun through a shop window), soft
+    stage.area_light("rake", (-110, 30, 26), (0, 0, 0), 40, 7.0e3, (1.0, 0.9, 0.78))
+    cam = stage.camera((0, -44, 31), (0, 1.0, 0), lens=58, fstop=fstop)
+    meta = {d: project(cam, (x, 0, 0)) for d, x in xs.items()}
+    meta.update({d + "_top": project(cam, (x, 0, 4.65)) for d, x in xs.items()})
+    for d, x in xs.items():
+        pts = [project(cam, (x + 4.65 * math.cos(a), 4.65 * math.sin(a), 0.0)) for a in np.linspace(0, 2 * math.pi, 9)[:-1]]
+        meta[d + "_rim"] = [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+    json.dump(meta, open(os.path.join(OUT, f"{tag}.json"), "w"), indent=1)
+    stage.render(os.path.join(OUT, f"{tag}.png"))
+
+
 if __name__ == "__main__":
     {"corners": corners, "why": why, "hero": hero, "punches": punches, "robertson": robertson, "tilts": tilts,
      "worn": worn, "pair": pair,
-     "pair_test": lambda: pair(960, 540, 16, "pair_test")}[sys.argv[1]]()
+     "pair_test": lambda: pair(960, 540, 16, "pair_test"),
+     "pair_real": pair_real,
+     "pair_real_test": lambda: pair_real(960, 540, 64, "pair_real_test", *sys.argv[2:3] or ["machine_shop_02"],
+                                         *[float(x) for x in sys.argv[3:5]])}[sys.argv[1]]()

@@ -560,52 +560,142 @@ ruled("ruled_perf", 0, ["The best performer isn't the best seller,", "on either 
 
 
 # ================================================================== suspect 2: durability
-class Durable6(F5.Worn5):
-    """bits wear, and wear lets them climb out; then: when a drive finally gives up, what breaks?"""
+class Durable6(Section):
+    """four plain beats: bits wear out; a worn tip slips out more easily; new vs worn-out; when something
+    finally breaks, is it the screw or the bit?"""
     name, dur = "durable6", 40.0
-    KICKER, KICKER_COL = "SUSPECT #2: DURABILITY", L.TWIST
-    T_FAIL = 28.0
+    KICK = "SUSPECT #2: DURABILITY"
+    T_TIP, T_BARS, T_BREAK = 10.0, 19.5, 29.5
+
+    def head(self, c, title, a, sub=None):
+        c.text((80, 58), self.KICK, 26, L.TWIST, a, "SemiBold", spacing=3)
+        c.text((80, 92), title, 50, L.INK, a, "SemiBold")
+        if sub:
+            c.text((80, 160), sub, 26, L.INK_SOFT, a, "Regular")
 
     def frame(self, t):
-        if t < self.T_FAIL:
-            fr = super().frame(t)
-            if t >= self.T_CHART:            # the chart's kicker is drawn by Worn5: cover it with ours
-                c = Canvas(fr)
-                return c.frame()
-            return fr
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
-        tt = t - self.T_FAIL
-        u0 = fade(t, self.T_FAIL, self.dur, 0.5, 0.5) * a
-        c = Canvas()
-        c.text((80, 58), self.KICKER, 26, self.KICKER_COL, a, "SemiBold", spacing=3)
-        c.text((80, 92), "Pushed until something breaks: what gives?", 50, L.INK, u0, "SemiBold")
-        cols = [("phillips", "Phillips", "10 of 10 tests:", "the SCREW's recess was ruined", L.FAIL, 1.059),
-                ("torx", "Torx", "10 of 10 tests:", "the BIT broke; the screw was fine", L.HOLD, 1.669)]
-        for k, (d, name, n, what, col, T) in enumerate(cols):
-            x = 520 + k * 880
-            uk = u0 * smooth((tt - 0.4 - 0.8 * k) / 0.4)
-            c.rect((x - 380, 220, x + 380, 760), (24, 26, 30), 0.9 * uk, r=20)
-            c.text((x, 290), name, 72, L.DRIVE_COL[d], uk, "Display", anchor="mm")
-            c.text((x, 420), n, 44, L.INK, uk, "SemiBold", anchor="mm")
-            c.text((x, 490), what, 40, col, uk, "SemiBold", anchor="mm")
-            c.text((x, 610), f"{T / 1.059:.2f}×" if k else "1.00×", 80, L.TWIST, uk, "Display", anchor="mm")
-            c.text((x, 690), "twist it took to fail", 30, L.INK_SOFT, uk, "Regular", anchor="mm")
-        if tt < 6.0:
-            big(c, ["A failed Phillips ruins the screw.", "A failed Torx breaks the bit instead, after 58% more twist."], fade(tt, 1.6, 6.0, 0.4, 0.4),
-                size=50, y=940)
+        if t < self.T_TIP:
+            return self.wear(t, a * fade(t, 0.0, self.T_TIP, 0.01, 0.4))
+        if t < self.T_BARS:
+            return self.tip(t - self.T_TIP, a * fade(t, self.T_TIP, self.T_BARS, 0.4, 0.4))
+        if t < self.T_BREAK:
+            return self.bars(t - self.T_BARS, a * fade(t, self.T_BARS, self.T_BREAK, 0.4, 0.4))
+        return self.broke(t - self.T_BREAK, a * fade(t, self.T_BREAK, self.dur, 0.4, 0.01))
+
+    # 1. bits wear out
+    def wear(self, tt, a):
+        img = F2.still("worn")
+        if img is not None:
+            fr, crop = F2.kenburns(img, tt, self.T_TIP, 1.0, 1.06, (0.5, 0.52), (0.5, 0.5))
         else:
-            big(c, ["Phillips wears worst; Torx shrugs it off.", "Yet Phillips still rules the US."],
-                fade(tt, 6.0, self.dur - self.T_FAIL, 0.4, 0.5), size=52, y=940)
-        source(c, "Infastech (Torx's maker), US patent 9,682,464 (2017): 10 trials each, mean torque to failure 1.059 (cross) vs 1.669 (Torx)",
-               u0)
+            fr, crop = np.full((H, W, 3), L.BG, np.uint8), None
+        c = Canvas(L.vignette(fr, 0.3))
+        self.head(c, "Screwdriver bits wear out", a)
+        sm = F2.still_meta("worn")
+        for k, (r, lab) in enumerate((("0.0", "new"), ("0.1", "worn out"))):
+            if r in sm and crop is not None:
+                x, y = F2.to_frame(sm[r], crop, (img.shape[1], img.shape[0]))
+                c.label((x, y - 90), lab, a * smooth((tt - 0.8 - 0.5 * k) / 0.5), 44, L.INK, anchor="ma", box=True)
+        big(c, ["Every screw wears the bit down a little.", "A drywaller wears out a Phillips bit in 500 to 750 screws."],
+            a * smooth((tt - 2.0) / 0.4), size=48, y=950)
+        source(c, "Adler, “Testing and Understanding Screwdriver Bit Wear”, MS thesis, Virginia Tech (1998)", a * smooth((tt - 2.0) / 0.4))
+        return c.frame()
+
+    # 2. a worn tip slips out more easily
+    def tip(self, tt, a):
+        c = Canvas()
+        self.head(c, "A worn tip slips out more easily", a)
+        cx, y0, y1, y2 = 700, 170, 430, 790          # shaft top, where the taper starts, the tip
+        hw, tw = 210, 60                             # half-widths: shaft, and the new tip
+        wear = 46 * smooth((tt - 2.0) / 1.2)         # how far the tip's sides wear back (drawn far bigger than real)
+        steel = (92, 96, 104)
+        c.poly([(cx - hw, y0), (cx + hw, y0), (cx + hw, y1), (cx + tw, y2), (cx - tw, y2), (cx - hw, y1)], steel, a)
+        c.text((cx, y0 + 60), "a screwdriver's tip,", 30, L.INK, a, "SemiBold", anchor="mm")
+        c.text((cx, y0 + 100), "from the side", 30, L.INK, a, "SemiBold", anchor="mm")
+        uw = a * smooth((tt - 2.0) / 0.6)
+        for sgn in (-1, 1):
+            new_l = [(cx + sgn * hw, y1), (cx + sgn * tw, y2)]
+            worn_l = [(cx + sgn * hw, y1), (cx + sgn * (tw - wear), y2)]
+            c.poly([new_l[0], new_l[1], worn_l[1]], L.TWIST, 0.9 * uw)
+            c.line(new_l, L.INK, a, 5)
+            c.line(worn_l, L.TWIST, uw, 7)
+        c.line([(cx - tw, y2), (cx + tw, y2)], L.INK, a, 5)
+        c.label((cx + tw + 50, y2 - 20), "new", a, 40, L.INK, anchor="lm", box=True)
+        c.label((cx - tw - 50, y2 - 20), "worn", uw, 40, L.TWIST, anchor="rm", box=True)
+        c.line([(cx + tw - wear / 2, y2 - 70), (cx + 360, y2 - 210)], L.TWIST, uw, 3)
+        c.text((cx + 370, y2 - 240), "worn away: about the thickness", 30, L.TWIST, uw, "SemiBold")
+        c.text((cx + 370, y2 - 202), "of a sheet of paper (drawn bigger)", 30, L.TWIST, uw, "SemiBold")
+        ue = a * smooth((tt - 4.5) / 0.5)
+        F2.eng(c, (1260, 230, 1860, 470), "FOR ENGINEERS",
+               ["face lean, new:    5.2°",
+                ("worn 0.1 mm at the tip:", L.INK_SOFT),
+                ("  +atan(0.1 / 2.5) = 7.5°", L.TWIST),
+                ("wear drawn ~10× bigger here", L.INK_SOFT)], ue, size=23)
+        big(c, ["The tip wears down the most, so its sides slope more.", "More slope, and the bit rides up and out more easily."],
+            a * smooth((tt - 1.0) / 0.4), size=46, y=960)
+        return c.frame()
+
+    # 3. new vs worn out
+    def bars(self, tt, a):
+        c = Canvas()
+        self.head(c, "New bit vs. worn-out bit", a, "how hard you can twist before the bit slips out (N·m; a strong hand manages 3 to 6)")
+        rows = [("phillips", "mu06_phillips", "wax_used10_phillips"), ("square", "mu06_square", "wax_used10_square"),
+                ("torx", "mu06_torx", "wax_used10_torx")]
+        x0, x1 = 560, 1500
+        sc = (x1 - x0) / 10.0
+        for k, (d, new, worn) in enumerate(rows):
+            y = 270 + k * 200
+            uk = a * smooth((tt - 0.3 - 0.5 * k) / 0.5)
+            c.text((80, y + 50), V.NAMES[d], 50, L.DRIVE_COL[d], uk, "SemiBold", anchor="lm")
+            for j, (lab, key) in enumerate((("new", new), ("worn out", worn))):
+                T = F4.climb(key)
+                yy = y + j * 60
+                c.text((x0 - 20, yy + 22), lab, 30, L.INK_SOFT, uk, "Medium", anchor="rm")
+                if T is None or T == "missing":
+                    g = ease((tt - 0.6 - 0.5 * k - 0.3 * j) / 0.8)
+                    c.rect((x0, yy, x0 + (x1 - x0) * g, yy + 44), L.HOLD, 0.85 * uk, r=8)
+                    c.text((x1 + 16, yy + 22), "never slipped", 32, L.HOLD, uk * smooth((tt - 1.2 - 0.5 * k) / 0.3), "SemiBold", anchor="lm")
+                else:
+                    g = ease((tt - 0.6 - 0.5 * k - 0.3 * j) / 0.8)
+                    c.rect((x0, yy, x0 + max(10, T * sc * g), yy + 44), L.FAIL, 0.85 * uk, r=8)
+                    c.text((x0 + T * sc * g + 16, yy + 22), f"slipped at {T:.1f}", 32, L.FAIL, uk, "SemiBold", anchor="lm")
+        big(c, ["Worn out, the Phillips bit slips at half the twist.", "Torx never slipped, new or worn."],
+            a * smooth((tt - 2.4) / 0.4), size=50, y=960)
+        source(c, "Our simulation: screws as in the race, bit straight, 100 N push; worn out = 0.1 mm off the tip", a)
+        return c.frame()
+
+    # 4. what breaks
+    def broke(self, tt, a):
+        c = Canvas()
+        self.head(c, "Twist until something breaks: what gets wrecked?", a)
+        cols = [("phillips", "Phillips", "THE SCREW", "The screw's head was chewed up", "in all 10 tests.", L.FAIL, None),
+                ("torx", "Torx", "THE BIT", "The bit broke; the screw was fine,", "in all 10 tests.", L.HOLD,
+                 "and only after 58% more twist")]
+        for k, (d, name, what, l1, l2, col, extra) in enumerate(cols):
+            x = 520 + k * 880
+            uk = a * smooth((tt - 0.3 - 0.9 * k) / 0.4)
+            c.rect((x - 390, 210, x + 390, 760), (24, 26, 30), 0.92 * uk, r=20)
+            c.text((x, 280), name, 64, L.DRIVE_COL[d], uk, "Display", anchor="mm")
+            c.text((x, 430), what, 96, col, uk, "Display", anchor="mm")
+            c.text((x, 560), l1, 34, L.INK, uk, "Medium", anchor="mm")
+            c.text((x, 604), l2, 34, L.INK, uk, "Medium", anchor="mm")
+            if extra:
+                c.text((x, 690), extra, 34, L.TWIST, uk * smooth((tt - 1.8) / 0.4), "SemiBold", anchor="mm")
+        big(c, ["A chewed-up screw is stuck in your project.", "A broken bit, you just replace."],
+            a * smooth((tt - 2.6) / 0.4), size=52, y=950)
+        source(c, "Infastech (Torx's maker), US patent 9,682,464 (2017): 10 trials each; mean torque to failure 1.059 (cross) vs 1.669 (Torx)", a)
         return c.frame()
 
     def cues(self):
-        return [(self.T_FAIL + 0.4, "clack", {"vel": 0.9}), (self.T_FAIL + 1.2, "ding", {"vel": 0.7})]
+        return [(self.T_TIP - 0.1, "whoosh", {"dur": 0.35, "vel": 0.4}), (self.T_TIP + 2.0, "tick", {"vel": 0.6}),
+                (self.T_BARS - 0.1, "whoosh", {"dur": 0.35, "vel": 0.4})] + \
+               [(self.T_BARS + 0.6 + 0.5 * k, "tick", {"vel": 0.5}) for k in range(3)] + \
+               [(self.T_BREAK + 0.3, "clack", {"vel": 0.9}), (self.T_BREAK + 1.2, "ding", {"vel": 0.7})]
 
 
 SECTIONS["durable6"] = Durable6
-ruled("ruled_dur", 1, ["Phillips wears fastest, and takes the screw with it.", "Durability would have picked Torx."], bg_worn)
+ruled("ruled_dur", 1, ["Torx lasts longest. Phillips wears out first,", "and it's still America's favourite."], bg_worn)
 
 # ================================================================== suspect 3: cost
 class Cost6(Section):
