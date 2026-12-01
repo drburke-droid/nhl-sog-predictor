@@ -28,7 +28,7 @@ For a voice to be added later. The film is 8:28.0 long. Each line starts at the 
 | 2:16.3 | side5 | Push sideways along a slot, and nothing but friction holds the blade. |
 | 2:26.3 | side5 | A three-and-a-half kilogram nudge slid the slotted screwdriver right out. Every other drive has walls all the way round. |
 | 2:32.7 | rank6 | So here's the ranking, and here's what people actually buy. |
-| 2:35.8 | rank6 | The winner, Torx, isn't the favourite anywhere. And America's favourite came fifth. |
+| 2:35.8 | rank6 | The winner, Torx, isn't either country's favourite. And America's favourite came fifth. |
 | 2:42.8 | rank6 | That's partly on purpose: the 1949 Phillips design kept a little throw-out, so power drivers would kick out instead of overtightening. |
 | 2:50.9 | ruled_perf | The best performer isn't the best seller. Performance: ruled out. |
 | 2:55.7 | ask_dur | Suspect two: durability. Maybe one wears out slower. |
@@ -66,7 +66,7 @@ For a voice to be added later. The film is 8:28.0 long. Each line starts at the 
 | 7:14.1 | solved | Not performance, durability, cost or manufacturing. A patent, a deal that never happened, and habit. Case closed. |
 | 7:18.9 | ask_torx | But if Torx is the best, why isn't it number one? |
 | 7:23.1 | torx6 | It showed up late. Torx arrived sixty years after Robertson, and stayed under patent until 1988. By then, every toolbox already had a Phillips screwdriver. |
-| 7:35.4 | torx6 | It wants the exact bit, every time. And big buyers stick with what they know: tradition tends to be the deciding factor. |
+| 7:35.4 | torx6 | It wants the exact bit for each size. And big buyers stick with what they know: tradition tends to be the deciding factor. |
 | 7:46.0 | torx6 | But it's winning, one job at a time. US car makers switched from the late eighties. And on deck screws, star drive is already number one, on both sides of the border. |
 | 7:58.5 | verdict4 | So which screw head is best? Torx, overall. Robertson when you drive straight, and it's Canada's pick. |
 | 8:12.0 | verdict4 | Pozidriv, if you keep it straight. Hex is strong, but pushes out. Slotted slips sideways. And Phillips is the easiest to pop out. |
