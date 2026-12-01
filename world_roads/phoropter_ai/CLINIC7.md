@@ -209,3 +209,18 @@ falls linearly to 1.33e-5 at about 27M patients; the entropy weight stays at 0.0
 0.0006. (The `hours` column of the log restarts at 0 here: it counts the current process.) No tests at 12M or 15M,
 since they could not change anything. At 20M: `compare7.py` 15M against 20M with the same rule; continue to 25M if
 it is still improving, otherwise stop. The schedule ends at about 30M.
+
+**Decision at 20M: continue.** `exams_20000131.pt` against `exams_15000428.pt` (B − A, paired, 3,000 patients):
+
+| Mode | Glasses points | Net points | Minutes (A → B) | Error, D (A → B) | Within 0.25 D (A → B) |
+|---|---|---|---|---|---|
+| greedy | +2.26 ± 0.57 | +1.93 ± 0.60 (3.2 SE) | 4.04 → 4.12 | 0.239 → 0.219 | 49% → 54% |
+| sampling | +3.35 ± 0.59 | +3.08 ± 0.61 (5.0 SE) | 4.11 → 4.18 | 0.239 → 0.226 | 49% → 53% |
+
+Both modes clear two standard errors on the first run, so training continues to the 25M test (`compare7.py` 20M
+against 25M, same rule). This time the gain is accuracy, not speed: the glasses are better (average error down
+0.02 D, about five more patients in every hundred within 0.25 D, more patients happy) while exams got slightly
+longer (0.08 minutes, worth about 0.3 points of chair time). Between 10M and 15M nothing was tested; between 15M
+and 20M the improvement that the 9M → 10M test found missing (better glasses, not just faster exams) came back.
+(The container restarted at 02:35 UTC on Dec 1; the run resumed from latest.pt at 19.57M, losing about 5,000
+patients of practice.)
