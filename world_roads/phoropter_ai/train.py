@@ -19,7 +19,8 @@ MILESTONES = [0, 1_000, 3_000, 10_000, 30_000, 100_000, 300_000, 1_000_000, 2_00
 CLINIC_MILESTONES = [0, 2_000, 5_000, 10_000, 20_000, 50_000, 100_000, 200_000, 300_000, 500_000, 750_000,
                      1_000_000, 1_500_000, 1_750_000, 2_000_000, 2_250_000, 2_500_000, 2_750_000, 3_000_000,
                      3_250_000, 3_500_000, 3_750_000, 4_000_000, 5_000_000, 6_000_000, 7_000_000, 8_000_000,
-                     10_000_000, 12_000_000, 15_000_000, 20_000_000, 25_000_000, 30_000_000]
+                     10_000_000, 12_000_000, 15_000_000, 20_000_000, 25_000_000, 30_000_000, 35_000_000,
+                     40_000_000, 45_000_000, 50_000_000]
 
 
 def main():
@@ -33,6 +34,9 @@ def main():
     ap.add_argument("--gamma", type=float, default=0.995)
     ap.add_argument("--lam", type=float, default=0.95)
     ap.add_argument("--ent", type=float, default=0.01)
+    ap.add_argument("--hold", action="store_true",
+                    help="keep the learning rate and entropy weight fixed at --lr and --ent instead of letting them "
+                         "fall over the schedule (for extending a run that has reached its floor)")
     ap.add_argument("--eps", type=float, default=0.0,
                     help="exploration floor: this share of each choice spread evenly over the working buttons")
     ap.add_argument("--seed", type=int, default=0)
@@ -198,8 +202,8 @@ def main():
     for up in range(start_up, n_up + 1):
         frac = 1 - (up - 1) / n_up
         for g in opt.param_groups:
-            g["lr"] = args.lr * max(frac, 0.1)
-        ent_c = args.ent * (1.0 if frac > 0.5 else max(0.1, frac * 2))
+            g["lr"] = args.lr if args.hold else args.lr * max(frac, 0.1)
+        ent_c = args.ent if args.hold else args.ent * (1.0 if frac > 0.5 else max(0.1, frac * 2))
         prog = (up - 1) / n_up
         env.shaping = max(0.0, 1.0 - prog / args.shape_frac) if args.shape_frac > 0 else 0.0
         state["hard"] = max(0.0, 1.0 - prog / args.hard_frac) if args.hard_frac > 0 else 0.0
