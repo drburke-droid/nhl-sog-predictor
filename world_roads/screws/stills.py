@@ -562,7 +562,7 @@ RIM_R = 4.665
 
 
 def why_half(d="phillips", key="mu06_phillips", off=1.7, loc=(-34, -18, 20), tgt=(-1.2, 0.6, -1.0), lens=95,
-             w=1920, h=1080, spp=32, tag=None, before=0.006):
+             w=1920, h=1080, spp=32, tag=None, before=0.006, render=True):
     """the cut that shows the leaning wall (across one wing, square to its driving faces), but keeping the big
     side: the rest of the head, the cross and the seated bit stay, so you can see what was cut. Camera off
     the perpendicular, looking down past the cut face at the head."""
@@ -581,8 +581,13 @@ def why_half(d="phillips", key="mu06_phillips", off=1.7, loc=(-34, -18, 20), tgt
     # wing, from the top of the head down to the recess floor
     D = drives.DRIVES[d]
 
-    def hv(x, y, z):                                  # the recess field at one point (2D arrays: every drive takes them)
-        return float(np.asarray(D.hole2(np.array([[x]]), np.array([[y]]), z)).flat[0])
+    def hv(x, y, z):
+        """the recess field at one point, as the screw's head is built (with its fall-away). 2D arrays, which
+        every drive takes; and Torx's profile cache is keyed on x alone, so it's cleared for each point"""
+        if hasattr(D, "_cache"):
+            D._cache.clear()
+        v = np.asarray(D.hole2(np.array([[x]]), np.array([[y]]), min(z, 0.0))).flat[0]
+        return float(v) - float(D.fallaway(min(z, 0.0)))
 
     def fl(x, y):
         return float(np.asarray(D.floor(np.array([[x]]), np.array([[y]]))).flat[0])
@@ -602,7 +607,8 @@ def why_half(d="phillips", key="mu06_phillips", off=1.7, loc=(-34, -18, 20), tgt
         meta[key_] = pts
     tag = tag or f"half_{d}"
     json.dump(meta, open(os.path.join(OUT, f"{tag}.json"), "w"), indent=1)
-    sc.render(os.path.join(OUT, f"{tag}.png"))
+    if render:
+        sc.render(os.path.join(OUT, f"{tag}.png"))
 
 
 if __name__ == "__main__":
@@ -612,6 +618,10 @@ if __name__ == "__main__":
      "pair_real": pair_real,
      "half_phillips": lambda: why_half("phillips", "mu06_phillips", 1.7, (-30, -22, 30), (-1.2, 0.6, -1.0), 80, 3840, 2160, 32),
      "half_torx": lambda: why_half("torx", "mu03_torx", 1.85, (-30, -22, 30), (-1.2, 0.6, -1.0), 80, 1920, 1080, 32),
+     "half_meta": lambda: [why_half("phillips", "mu06_phillips", 1.7, (-30, -22, 30), (-1.2, 0.6, -1.0), 80, 3840, 2160, 32,
+                                    render=False),
+                           why_half("torx", "mu03_torx", 1.85, (-30, -22, 30), (-1.2, 0.6, -1.0), 80, 1920, 1080, 32,
+                                    render=False)],
      "half_test": lambda: why_half(w=960, h=540, spp=12, tag="half_test",
                                    loc=tuple(float(x) for x in sys.argv[2].split(",")) if len(sys.argv) > 2 else (-34, -18, 20)),
      "pair_real_test": lambda: pair_real(960, 540, 64, "pair_real_test", *sys.argv[2:3] or ["machine_shop_02"],
