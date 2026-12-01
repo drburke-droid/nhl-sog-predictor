@@ -224,3 +224,18 @@ longer (0.08 minutes, worth about 0.3 points of chair time). Between 10M and 15M
 and 20M the improvement that the 9M → 10M test found missing (better glasses, not just faster exams) came back.
 (The container restarted at 02:35 UTC on Dec 1; the run resumed from latest.pt at 19.57M, losing about 5,000
 patients of practice.)
+
+**Decision at 25M: continue.** `exams_25000138.pt` against `exams_20000131.pt` (B − A, paired, the same 3,000
+patients):
+
+| Mode | Glasses points | Net points | Minutes (A → B) | Error, D (A → B) | Within 0.25 D (A → B) |
+|---|---|---|---|---|---|
+| greedy | +1.36 ± 0.53 | +1.42 ± 0.56 (2.5 SE) | 4.12 → 4.10 | 0.219 → 0.212 | 54% → 56% |
+| sampling | +1.18 ± 0.53 | +1.31 ± 0.55 (2.4 SE) | 4.17 → 4.14 | 0.224 → 0.211 | 54% → 56% |
+
+Both modes clear two standard errors on the first run, so training continues to the end of the schedule (about
+30M, `final.pt`) and the 25M-against-30M test. The gain is again accuracy: nearly all of it is glasses points
+(error down another 0.01 D, two more patients in every hundred within 0.25 D, one more in every hundred happy);
+exams got about 0.03 minutes shorter, worth only about 0.1 points. The gain per 5M patients is shrinking (net
++1.9/+3.1 from 15M to 20M, +1.4/+1.3 from 20M to 25M), as expected with the learning rate falling toward its
+floor at about 27M; if 30M still clearly beats 25M, the run will be extended with the learning rate held there.
