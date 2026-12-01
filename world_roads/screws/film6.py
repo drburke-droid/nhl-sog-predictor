@@ -1,0 +1,853 @@
+"""Cam-out, sixth cut: a mystery. Two screws, one store, a border. At Home Depot, Canada buys the square
+(Robertson) screwdriver; the US hardly does. Why? Each suspect (performance, durability, cost, ease of
+making) is tested and ruled out, until history answers it; then: if Torx works best, why isn't it the leader?
+
+Captions carry the story with the sound off; engineering detail sits in small side panels and source lines,
+for the sceptic watching on a phone.
+
+    python film6.py NAME [still times...]
+"""
+import os, sys, math, json
+import numpy as np
+import cv2
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import look as L
+from look import W, H, FPS, smooth, ease, fade, Canvas
+import views as V
+import film as F1
+import film2 as F2
+import film4 as F4
+import film5 as F5
+
+ORDER = F2.ORDER
+CA_RED, US_BLUE = F5.CA_RED, F5.US_BLUE
+SUSPECTS = ["Performance", "Durability", "Cost", "Ease of making"]
+DATA = os.path.join(HERE, "data6.json")          # the sourced numbers for the market, price and durability cards
+
+
+def data():
+    return json.load(open(DATA)) if os.path.exists(DATA) else {}
+
+
+class Section(L.Section):
+    pass
+
+
+SECTIONS = {}
+
+
+# ================================================================== shared pieces
+def source(c, s, a, y=1052, x=W - 40, anchor="rm"):
+    """a small source line, bottom right: for the viewer who pauses to check"""
+    if a > 0 and s:
+        c.text((x, y), s, 21, L.INK_SOFT, a * 0.9, "Regular", anchor=anchor)
+
+
+def big(c, lines, a, y=900, size=60, col=L.INK):
+    """the story line: big, centred, low, on the caption band (readable on a phone with the sound off)"""
+    if a <= 0:
+        return
+    if isinstance(lines, str):
+        lines = [lines]
+    c.caption([""] * len(lines), a, y=y + 30, size=size)
+    h = size * 1.22
+    y0 = y - (len(lines) - 1) * h
+    for k, s in enumerate(lines):
+        c.text((W / 2, y0 + k * h), s, size, col, a, "Display", anchor="mm")
+
+
+def chips(c, now, ruled, a, y=930, size=34, names=SUSPECTS, cx=W / 2, now_col=L.TWIST):
+    """the suspects as a row of chips: ruled out (struck, red cross), the one on trial (orange), the rest (dim)"""
+    if a <= 0:
+        return
+    pad, gap = 30, 26
+    ws = [c.width(s, size, "SemiBold") + 2 * pad for s in names]
+    x = cx - (sum(ws) + gap * (len(ws) - 1)) / 2
+    for k, (s, w) in enumerate(zip(names, ws)):
+        box = (x, y - size, x + w, y + size)
+        if k in ruled:
+            c.rect(box, (40, 30, 30), 0.85 * a, r=size)
+            c.text((x + w / 2, y), s, size, L.INK_DIM, a, "SemiBold", anchor="mm")
+            c.line([(x + pad - 8, y + 2), (x + w - pad + 8, y + 2)], L.FAIL, a, 4)
+        elif k == now:
+            c.rect(box, tuple(int(v * 0.25) for v in now_col), 0.92 * a, r=size, outline=now_col, width=4)
+            c.text((x + w / 2, y), s, size, now_col, a, "SemiBold", anchor="mm")
+        else:
+            c.rect(box, (28, 30, 34), 0.85 * a, r=size)
+            c.text((x + w / 2, y), s, size, L.INK_SOFT, a, "SemiBold", anchor="mm")
+        x += w + gap
+
+
+def stamp(c, s, center, a, angle=-8.0, size=96, col=L.FAIL, scale=1.0):
+    """a rubber stamp: bold letters in a rounded border, rotated, slammed down (scale > 1 on the way in)"""
+    if a <= 0:
+        return
+    f = L.font(int(size * scale), "Display")
+    tw = f.getlength(s)
+    pad = int(0.34 * size * scale)
+    iw, ih = int(tw + 2 * pad), int(size * scale * 1.5)
+    im = Image.new("RGBA", (iw + 20, ih + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    rgba = L.rgba(col, a)
+    d.rounded_rectangle((10, 10, 10 + iw, 10 + ih), int(0.16 * size * scale), outline=rgba, width=max(4, int(size * scale / 12)))
+    d.text((10 + iw / 2, 10 + ih / 2), s, font=f, fill=rgba, anchor="mm")
+    # a worn-ink look: knock a few speckles out of the letters
+    arr = np.array(im)
+    rng = np.random.default_rng(7)
+    m = rng.random(arr.shape[:2]) < 0.06
+    arr[m, 3] = (arr[m, 3] * 0.35).astype(np.uint8)
+    im = Image.fromarray(arr).rotate(angle, resample=Image.BICUBIC, expand=True)
+    c.layer.alpha_composite(im, (int(center[0] - im.width / 2), int(center[1] - im.height / 2)))
+
+
+def slam(t, t0):
+    """the stamp's scale and alpha as it lands at t0"""
+    u = (t - t0) / 0.18
+    if u < 0:
+        return 0.0, 1.0
+    return min(1.0, u * 1.5), 1.0 + 0.5 * max(0.0, 1.0 - u)
+
+
+def blurred(fr, k=12, dark=0.55):
+    return L.blackout(cv2.GaussianBlur(fr, (0, 0), k), dark)
+
+
+def bg_still(name, t=0.0, dur=1.0, z0=1.0, z1=1.04, blur=12, dark=0.55):
+    img = F2.still(name)
+    if img is None:
+        return np.full((H, W, 3), L.BG, np.uint8)
+    fr = F2.kenburns(img, t, dur, z0, z1)[0]
+    return blurred(fr, blur, dark) if blur else fr
+
+
+def bg_plate(shot, t, n, blur=12, dark=0.55, every=2):
+    fr = F2.blended(shot, t, n, every=every)[0]
+    return blurred(fr, blur, dark) if blur else fr
+
+
+def flash(c, u, k=0.4):
+    """a white flash on a hard cut"""
+    if u >= 0.1:
+        return
+    c.flush()
+    arr = np.asarray(c.base).astype(np.float32)
+    arr[..., :3] = arr[..., :3] + (255 - arr[..., :3]) * (k * (1 - u / 0.1))
+    c.base = Image.fromarray(arr.astype(np.uint8), "RGBA")
+
+
+# ================================================================== the open: two screws, one store, one border
+GLOBE = "The Globe and Mail, 15 June 2002, quoting Home Depot's sales figures"
+
+
+class Open6(Section):
+    """a Phillips and a Robertson screw side by side: in Canada one outsells every other screwdriver; across the
+    border the other takes over. Which is which? Then the two numbers, each with its source."""
+    name, dur = "open6", 25.0
+    T_ASK, T_REVEAL, T_BARS = 12.4, 14.0, 17.0
+
+    def frame(self, t):
+        a = fade(t, 0.0, self.dur, 0.25, 0.6)
+        if t < self.T_BARS:
+            img = F2.still("pair")
+            pm = F2.still_meta("pair")
+            if img is None:
+                fr, crop = np.full((H, W, 3), L.BG, np.uint8), None
+            else:
+                fr, crop = F2.kenburns(img, t, self.T_BARS, 1.0, 1.14, (0.5, 0.54), (0.5, 0.53))
+            c = Canvas(L.vignette(fr, 0.35))
+            if t < 4.2:
+                big(c, ["Two screws.", "Both sold at Home Depot."], fade(t, 0.4, 4.2, 0.3, 0.3), y=930, size=62)
+            elif t < 8.4:
+                big(c, ["In Canada, one of them outsells", "every other kind of screwdriver, combined."],
+                    fade(t, 4.2, 8.4, 0.3, 0.3), y=930, size=58)
+            elif t < self.T_ASK:
+                big(c, ["Cross the border,", "and the other one takes over."], fade(t, 8.4, self.T_ASK, 0.3, 0.3), y=930, size=60)
+            else:
+                ua = fade(t, self.T_ASK, self.T_BARS, 0.25, 0.3)
+                c.text((W / 2, 140), "Which is which?", 110, L.INK, ua * (1 - smooth((t - self.T_REVEAL - 0.3) / 0.3)),
+                       "Display", anchor="mm")
+                if crop is not None and t > self.T_REVEAL:
+                    src = (img.shape[1], img.shape[0])
+                    for k, (d, tag, col) in enumerate((("square", "CANADA", CA_RED), ("phillips", "USA", US_BLUE))):
+                        ur = smooth((t - self.T_REVEAL - 0.5 * k) / 0.3) * ua
+                        if ur <= 0:
+                            continue
+                        x0, y0 = F2.to_frame(pm[d + "_rim"][:2], crop, src)
+                        x1, y1 = F2.to_frame(pm[d + "_rim"][2:], crop, src)
+                        g = 18 + 30 * (1 - ur)
+                        c.d.ellipse((x0 - g, y0 - g, x1 + g, y1 + g), outline=L.rgba(col, ur), width=9)
+                        c.label(((x0 + x1) / 2, y0 - g - 30), tag, ur, 64, col, anchor="md", weight="Bold", box=True)
+                    big(c, ["The square Robertson is Canada's.", "The Phillips cross is America's."],
+                        fade(t, self.T_REVEAL + 0.9, self.T_BARS, 0.3, 0.3), y=930, size=56)
+            return c.frame()
+        # the two numbers, each with its own source
+        import canada as CM
+        u = t - self.T_BARS
+        im, to = CM.draw((-95, 49, 5600), a_ca=0.55, a_us=0.45)
+        fr = cv2.GaussianBlur(np.asarray(im), (0, 0), 6)
+        c = Canvas(L.blackout(fr, 0.62))
+        ua = smooth(u / 0.25) * a
+        sh = data().get("shelf_2026", {})
+        us_ph = 100.0 * sh["us"]["phillips"] / sh["us"]["total"] if sh else 47.4
+        ca_ph = 100.0 * sh["ca"]["phillips"] / sh["ca"]["total"] if sh else 4.5
+        rows = [("Robertson screwdrivers", "share of Home Depot's screwdriver sales", L.DRIVE_COL["square"],
+                 [("CANADA", 55.0, CA_RED, "55%"), ("USA", 5.0, US_BLUE, "under 5%")],
+                 "11× the share in Canada", GLOBE),
+                ("Phillips wood screws", "share of the wood screws on Home Depot's website", L.DRIVE_COL["phillips"],
+                 [("USA", us_ph, US_BLUE, f"{us_ph:.0f}%"), ("CANADA", ca_ph, CA_RED, f"{ca_ph:.1f}%")],
+                 f"{us_ph / ca_ph:.0f}× the share in the US",
+                 "homedepot.com and homedepot.ca, Wood Screws by drive style, 1 Dec 2026 (products listed, not units sold)")]
+        x0, x1 = 360, 1080
+        for k, (head, sub, hcol, bars, ratio, src) in enumerate(rows):
+            uk = ua * smooth((u - 2.6 * k) / 0.3)
+            if uk <= 0:
+                continue
+            yb = 90 + k * 470
+            c.text((120, yb), head, 54, hcol, uk, "Display")
+            c.text((120 + c.width(head, 54, "Display") + 24, yb + 34), sub, 28, L.INK_SOFT, uk, "Regular", anchor="ls")
+            for j, (lab, pct, col, shown) in enumerate(bars):
+                y = yb + 110 + j * 104
+                g = ease((u - 2.6 * k - 0.2 - 0.3 * j) / 0.8)
+                c.text((x0 - 30, y + 36), lab, 46, L.INK, uk, "Display", anchor="rm")
+                c.rect((x0, y, x1, y + 72), (40, 42, 46), 0.8 * uk, r=10)
+                wb = max(12, (x1 - x0) * pct / 100.0 * g)
+                c.rect((x0, y, x0 + wb, y + 72), col, uk, r=10)
+                c.text((x0 + wb + 20, y + 36), shown, 48, col, uk * smooth((u - 2.6 * k - 0.9) / 0.3), "Display", anchor="lm")
+            c.text((1500, yb + 214), ratio, 60, L.TWIST, uk * smooth((u - 2.6 * k - 1.3) / 0.2), "Display", anchor="mm")
+            source(c, src, uk, y=yb + 352, x=120, anchor="lm")
+        flash(c, u)
+        return c.frame()
+
+    def cues(self):
+        return [(0.0, "ding", {"vel": 0.6}), (4.2, "tick", {"vel": 0.7}), (8.4, "tick", {"vel": 0.7}),
+                (self.T_ASK, "whoosh", {"dur": 0.35, "vel": 0.6}), (self.T_REVEAL, "pop", {"vel": 1.0}),
+                (self.T_REVEAL + 0.5, "pop", {"vel": 0.9}),
+                (self.T_BARS - 0.15, "whoosh", {"dur": 0.35, "vel": 0.7}), (self.T_BARS + 1.3, "ding", {"vel": 0.9}),
+                (self.T_BARS + 3.9, "ding", {"vel": 0.9})]
+
+
+SECTIONS["open6"] = Open6
+
+
+# ================================================================== the other four
+class Others6(F2.Lineup2):
+    """the six side by side: these two aren't the only screws"""
+    name, dur = "others6", 12.0
+
+    def frame(self, t):
+        tt = t * 14.0 / self.dur
+        fr, i0, i1, w = F2.blended("lineup2", tt, 14 * FPS)
+        m0, m1, w = F2.lerp_meta("lineup2", i0, i1, w)
+        c = Canvas(L.vignette(fr, 0.25))
+        if m0:
+            for k, d in enumerate(ORDER):
+                h0 = m0["drives"][d]["head"]
+                h1 = m1.get("drives", m0["drives"])[d]["head"]
+                x = (h0[0] + (h1[0] - h0[0]) * w) * W
+                y = min((h0[1] + (h1[1] - h0[1]) * w) * H + 64, 760)
+                ak = fade(t, 0.8 + 0.3 * k, self.dur, 0.5, 0.5) * (0.0 if x < 40 or x > W - 40 else 1.0)
+                c.label((x, y), V.NAMES[d], ak, 38, L.DRIVE_COL[d], anchor="ma", weight="SemiBold", box=True)
+        if t < 5.5:
+            big(c, ["But those two aren't the only screws."], fade(t, 0.3, 5.5, 0.3, 0.3), size=62)
+        else:
+            big(c, ["Slotted, Pozidriv, hex and Torx each take a share,", "and the split changes at the border."],
+                fade(t, 5.5, self.dur, 0.3, 0.5), size=54)
+        return c.frame()
+
+
+SECTIONS["others6"] = Others6
+
+
+# ================================================================== the shelf, drive by drive
+SHELF_ORDER = ["phillips", "torx", "square", "hex", "slotted"]
+SHELF_SRC = "homedepot.com and homedepot.ca, Wood Screws, by the sites' drive-style filter, 1 Dec 2026: products listed, not units sold"
+
+
+def shelf_bar(c, x0, x1, y, h, counts, total, a, g=1.0, min_lab=0.16):
+    """a 100% bar split by drive type: big parts labelled inside, small ones (3% and up) underneath"""
+    x = x0
+    below = []
+    for d in SHELF_ORDER:
+        n = counts.get(d, 0)
+        if not n:
+            continue
+        f = n / total
+        w = (x1 - x0) * f * g
+        c.rect((x, y, x + max(w - 3, 1), y + h), L.DRIVE_COL[d], a, r=6)
+        name = V.NAMES[d] if d != "torx" else "Torx / star"
+        if f >= min_lab and g > 0.95:
+            c.text((x + w / 2, y + h / 2 - 18), name, 32, (20, 20, 22), a, "Bold", anchor="mm")
+            c.text((x + w / 2, y + h / 2 + 22), f"{100 * f:.0f}%", 38, (20, 20, 22), a, "Display", anchor="mm")
+        elif f >= 0.015 and g > 0.95:
+            below.append((x + w / 2, d, name, f))
+        x += w
+    rx = x1 + 1e9
+    for cx, d, name, f in sorted(below, key=lambda b: -b[0]):     # right to left, kept inside the bar's span
+        s = f"{name} {100 * f:.0f}%" if f >= 0.095 else f"{name} {100 * f:.1f}%"
+        wdt = c.width(s, 28, "SemiBold")
+        tx = min(cx, rx - wdt / 2 - 24, x1 - wdt / 2)
+        c.line([(cx, y + h + 4), (tx, y + h + 22)], L.DRIVE_COL[d], a, 2)
+        c.text((tx, y + h + 26), s, 28, L.DRIVE_COL[d], a, "SemiBold", anchor="ma")
+        rx = tx - wdt / 2
+    rest = total - sum(counts.get(d, 0) for d in SHELF_ORDER)
+    return rest
+
+
+class Shelf6(Section):
+    """Home Depot's wood-screw shelf in each country, split by drive"""
+    name, dur = "shelf6", 13.0
+
+    def frame(self, t):
+        import canada as CM
+        im, to = CM.draw((-95, 49, 5600), a_ca=0.5, a_us=0.4)
+        c = Canvas(L.blackout(cv2.GaussianBlur(np.asarray(im), (0, 0), 8), 0.68))
+        a = fade(t, 0.0, self.dur, 0.4, 0.6)
+        sh = data()["shelf_2026"]
+        c.text((W / 2, 110), "Every wood screw on Home Depot's website, by drive", 56, L.INK, a, "Display", anchor="mm")
+        x0, x1 = 330, 1800
+        for k, (key, lab, col) in enumerate((("us", "USA", US_BLUE), ("ca", "CANADA", CA_RED))):
+            y = 300 + k * 260
+            uk = a * smooth((t - 0.5 - 1.2 * k) / 0.3)
+            g = ease((t - 0.6 - 1.2 * k) / 1.0)
+            c.text((x0 - 30, y + 70), lab, 54, col, uk, "Display", anchor="rm")
+            shelf_bar(c, x0, x1, y, 140, sh[key], sh[key]["total"], uk, g)
+            c.text((x0 - 30, y + 122), f"{sh[key]['total']} products", 24, L.INK_SOFT, uk, "Regular", anchor="ra")
+        # the small ones, named below
+        small = "Slotted: 2 of 861 in the US, none in Canada. Pozidriv barely appears on either site."
+        c.text((W / 2, 790), small, 30, L.INK_SOFT, a * smooth((t - 3.0) / 0.4), "Regular", anchor="mm")
+        if t < 7.4:
+            big(c, ["Canada: 82% square. The US: Phillips,", "with Torx close behind."], fade(t, 3.2, 7.4, 0.3, 0.3), size=52, y=940)
+        else:
+            big(c, ["Same store. Same screws on offer.", "Completely different shelves."], fade(t, 7.4, self.dur, 0.3, 0.5), size=52, y=940)
+        source(c, SHELF_SRC, a)
+        return c.frame()
+
+    def cues(self):
+        return [(0.6, "whoosh", {"dur": 0.5, "vel": 0.5}), (1.8, "whoosh", {"dur": 0.5, "vel": 0.5}), (3.2, "ding", {"vel": 0.6})]
+
+
+SECTIONS["shelf6"] = Shelf6
+
+# ================================================================== the question, and the suspects
+class Mystery6(Section):
+    name, dur = "mystery6", 10.0
+
+    def frame(self, t):
+        import canada as CM
+        im, to = CM.draw((-95, 49, 5600 - 600 * ease(t / self.dur)), a_ca=0.7, a_us=0.55)
+        c = Canvas(L.blackout(np.asarray(im), 0.35))
+        a = fade(t, 0.0, self.dur, 0.3, 0.6)
+        u1 = a * (1 - smooth((t - 4.4) / 0.4))
+        c.text((W / 2, 400), "Why?", 220, L.INK, u1 * smooth(t / 0.2), "Display", anchor="mm")
+        c.text((W / 2, 600), "What could split one hardware aisle in two?", 56, L.INK, u1 * smooth((t - 1.2) / 0.3),
+               "SemiBold", anchor="mm")
+        u2 = a * smooth((t - 4.6) / 0.4)
+        c.text((W / 2, 330), "The suspects", 100, L.INK, u2, "Display", anchor="mm")
+        n = sum(1 for k in range(4) if t > 5.2 + 0.55 * k)
+        names = SUSPECTS[:n] + [""] * 0
+        if n:
+            chips(c, -1, (), u2, y=560, size=44, names=names)
+        c.text((W / 2, 760), "… or something else entirely?", 50, L.INK_SOFT, a * smooth((t - 7.6) / 0.4), "Medium", anchor="mm")
+        return c.frame()
+
+    def cues(self):
+        return [(0.0, "ding", {"vel": 0.8})] + [(5.2 + 0.55 * k, "tick", {"vel": 0.9}) for k in range(4)] + \
+               [(7.6, "boing", {"vel": 0.5})]
+
+
+SECTIONS["mystery6"] = Mystery6
+
+
+# ================================================================== a suspect's card, and its verdict
+class Ask(Section):
+    """SUSPECT #k: the question, and the line-up of suspects with this one lit"""
+    dur = 4.6
+
+    def frame(self, t):
+        c = Canvas(self.bg(t))
+        a = fade(t, 0.0, self.dur, 0.25, 0.5)
+        if self.k is not None and self.k < len(SUSPECTS):
+            c.text((W / 2, 300), f"SUSPECT #{self.k + 1}", 34, L.TWIST, a, "SemiBold", anchor="mm", spacing=8)
+        c.text((W / 2, 450), self.question, 120, L.INK, a * smooth(t / 0.2), "Display", anchor="mm")
+        c.text((W / 2, 580), self.sub, 48, L.INK_SOFT, a * smooth((t - 0.5) / 0.3), "Medium", anchor="mm")
+        if self.k is not None:
+            chips(c, self.k, set(range(min(self.k, len(SUSPECTS)))), a, y=880, size=36)
+        return c.frame()
+
+    def cues(self):
+        return [(0.0, "whoosh", {"dur": 0.4, "vel": 0.7}), (0.25, "ding", {"vel": 0.7})]
+
+
+class Ruled(Section):
+    """the verdict on a suspect: the evidence in one line, and the stamp"""
+    dur = 5.4
+    stamp_text, col, title, solved = "RULED OUT", L.FAIL, None, False
+
+    def frame(self, t):
+        c = Canvas(self.bg(t))
+        a = fade(t, 0.0, self.dur, 0.3, 0.5)
+        title = self.title or (SUSPECTS[self.k] if self.k < len(SUSPECTS) else "")
+        c.text((W / 2, 200), title, 100, L.INK, a, "Display", anchor="mm")
+        for j, s in enumerate(self.lines):
+            c.text((W / 2, 330 + 66 * j), s, 46, L.INK, a * smooth((t - 0.3 - 0.3 * j) / 0.3), "Medium", anchor="mm")
+        sa, sc = slam(t, 1.9)
+        stamp(c, self.stamp_text, (W / 2, 640), a * sa, scale=sc, col=self.col, size=120)
+        if self.solved:
+            chips(c, 4, set(range(4)), a, y=930, size=34, names=SUSPECTS + ["History"], now_col=L.HOLD)
+        else:
+            chips(c, -1, set(range(self.k + 1)) if t > 2.0 else set(range(self.k)), a, y=930, size=34)
+        return c.frame()
+
+    def cues(self):
+        return [(1.9, "clack", {"vel": 1.2}), (1.95, "pop", {"vel": 0.6})]
+
+
+def bg_race(t):
+    return bg_plate("race4", 26.0, 870)
+
+
+def bg_worn(t):
+    return bg_still("worn", t, 5.0)
+
+
+def bg_punch(t):
+    return bg_still("punches", t, 5.0)
+
+
+def bg_pair(t):
+    return bg_still("pair", t, 5.0)
+
+
+def bg_map(t):
+    import canada as CM
+    im, to = CM.draw((-95, 49, 5600), a_ca=0.7, a_us=0.55)
+    return L.blackout(cv2.GaussianBlur(np.asarray(im), (0, 0), 8), 0.55)
+
+
+def bg_torx(t):
+    return bg_plate("winner2", 5.0, 180)
+
+
+def ask(name, k, question, sub, bg):
+    SECTIONS[name] = type(name, (Ask,), dict(name=name, k=k, question=question, sub=sub, bg=staticmethod(bg)))
+
+
+def ruled(name, k, lines, bg, **kw):
+    SECTIONS[name] = type(name, (Ruled,), dict(name=name, k=k, lines=lines, bg=staticmethod(bg), **kw))
+
+
+ask("ask_perf", 0, "Is it performance?", "Maybe one simply works better.", bg_race)
+ask("ask_dur", 1, "Is it durability?", "Maybe one wears out slower.", bg_worn)
+ask("ask_cost", 2, "Is it cost?", "Maybe one is cheaper.", bg_pair)
+ask("ask_make", 3, "Is it ease of making?", "Maybe one is easier to manufacture.", bg_punch)
+ask("ask_hist", 4, "So what was it?", "A man, a car company, and a patent.", bg_map)
+ask("ask_torx", None, "So why isn't Torx #1?", "It won every test we threw at it.", bg_torx)
+
+
+# ================================================================== suspect 1: performance
+class Race6(F4.Race4):
+    """the race, with the engineering in a side panel"""
+    name = "race6"
+
+    def first_fail(self):
+        fs = [self.fail_time(d) for d in ORDER if self.fail_time(d) is not None]
+        return min(fs) if fs else self.dur
+
+    def frame(self, t):
+        fr = super().frame(t)
+        c = Canvas(fr)
+        tf = self.first_fail()
+        ue = fade(t, 7.2, tf - 0.4, 0.4, 0.4)
+        F2.eng(c, (W - 640, 170, W - 50, 470), "THE TEST, FOR ENGINEERS",
+               ["ISO-standard #2 recesses and bits",
+                "rigid-body contact, ~200,000 points",
+                "Coulomb stick-slip, μ = 0.06 (waxed)",
+                "100 N axial, bit tilted 6°",
+                "twist ramped 0 → 15 N·m, 1 s",
+                ("steel flows past its hardness", L.INK_SOFT)], ue, size=22)
+        return c.frame()
+
+
+SECTIONS["race6"] = Race6
+
+
+class Why6(F1.Why):
+    """why a bit climbs out, a little quicker, the law in a side panel"""
+    name, dur = "why6", 23.0
+    SRC = 28.0
+
+    def frame(self, t):
+        fr = super().frame(t * self.SRC / self.dur)
+        c = Canvas(fr)
+        uk = fade(t, 0.3, 11.4, 0.4, 0.4)
+        c.text((80, 58), "SUSPECT #1: PERFORMANCE", 26, L.TWIST, uk, "SemiBold", spacing=3)
+        c.text((80, 92), "First: how a screwdriver loses its grip", 48, L.INK, uk, "SemiBold")
+        a = fade(t, 12.0, self.dur, 0.8, 0.6)
+        F2.eng(c, (60, 60, 690, 372), "THE LAW, FOR ENGINEERS",
+               ["lift = N sin θ    grip = μ N cos θ",
+                ("climbs when  tan θ > μ", L.TWIST),
+                "twist when it climbs:",
+                ("T = F · r · s / (sin θ − μ)", L.TWIST),
+                ("F push, r lever, s share that turns", L.INK_SOFT)], a, size=23)
+        return c.frame()
+
+
+SECTIONS["why6"] = Why6
+
+
+class Rank6(Section):
+    """the race's order next to what people buy: it doesn't match. And Phillips came fifth partly on purpose."""
+    name, dur = "rank6", 19.0
+
+    def frame(self, t):
+        c = Canvas()
+        a = fade(t, 0.0, self.dur, 0.4, 0.6)
+        c.text((80, 58), "SUSPECT #1: PERFORMANCE", 26, L.TWIST, a, "SemiBold", spacing=3)
+        c.text((80, 92), "Best grip vs. best seller", 50, L.INK, a, "SemiBold")
+        # the race order
+        res = []
+        for d in ORDER:
+            js = F2.res(f"race4_{d}")
+            res.append((js["T_fail"] if js["outcome"] != "held" else 99.0, d, js))
+        res.sort(key=lambda x: -x[0])
+        x0, y0 = 160, 250
+        c.text((x0, y0 - 40), "HOW HARD YOU CAN TWIST BEFORE IT LETS GO", 22, L.INK_SOFT, a, "SemiBold", spacing=2)
+        for k, (T, d, js) in enumerate(res):
+            uk = a * smooth((t - 0.5 - 0.25 * k) / 0.4)
+            y = y0 + 20 + k * 92
+            c.text((x0, y + 30), f"{k + 1}", 44, L.INK_DIM, uk, "Display", anchor="lm")
+            c.text((x0 + 60, y + 30), V.NAMES[d], 44, L.DRIVE_COL[d], uk, "SemiBold", anchor="lm")
+            if js["outcome"] == "held":
+                s, col = "held past 15 N·m", L.HOLD
+            else:
+                s, col = (f"popped out at {T:.1f} N·m" if js["outcome"] == "cam-out" else f"stripped at {T:.1f} N·m"), L.FAIL
+            c.text((x0 + 340, y + 30), s, 32, col, uk, "Medium", anchor="lm")
+            if d == "slotted":
+                c.text((x0 + 340, y + 66), "(but a light sideways nudge slides it out)", 22, L.INK_SOFT, uk, "Regular", anchor="lm")
+        # the best sellers
+        xb = 1240
+        ub = a * smooth((t - 2.4) / 0.4)
+        c.text((xb, y0 - 40), "WHAT PEOPLE BUY", 22, L.INK_SOFT, ub, "SemiBold", spacing=2)
+        c.rect((xb, y0, 1840, y0 + 150), (28, 22, 22), 0.9 * ub, r=14)
+        c.text((xb + 30, y0 + 46), "CANADA", 30, CA_RED, ub, "Display", anchor="lm")
+        c.text((xb + 30, y0 + 104), "Robertson", 48, L.DRIVE_COL["square"], ub, "SemiBold", anchor="lm")
+        c.text((1810, y0 + 104), "3rd", 44, L.INK_SOFT, ub, "Display", anchor="rm")
+        c.rect((xb, y0 + 180, 1840, y0 + 330), (22, 24, 30), 0.9 * ub, r=14)
+        c.text((xb + 30, y0 + 226), "USA", 30, US_BLUE, ub, "Display", anchor="lm")
+        c.text((xb + 30, y0 + 284), "Phillips", 48, L.DRIVE_COL["phillips"], ub, "SemiBold", anchor="lm")
+        c.text((1810, y0 + 284), "5th", 44, L.INK_SOFT, ub, "Display", anchor="rm")
+        c.text((xb, y0 + 372), "place in our race", 24, L.INK_SOFT, ub, "Regular")
+        if t < 10.5:
+            big(c, ["The winner, Torx, isn't the favourite anywhere.", "And America's favourite came 5th."],
+                fade(t, 3.4, 10.5, 0.4, 0.4), size=52, y=930)
+        else:
+            big(c, ["Phillips pops out partly on purpose: its 1949 design kept", "“a small amount of throw-out”, so power drivers kick out."],
+                fade(t, 10.5, self.dur, 0.4, 0.6), size=44, y=930)
+            source(c, "US patent 2,474,994 (1949); the 1936 original wanted “no tendency of the driver to cam out” (US 2,046,839)",
+                   fade(t, 10.5, self.dur, 0.4, 0.6))
+        return c.frame()
+
+    def cues(self):
+        return [(0.5 + 0.25 * k, "tick", {"vel": 0.6}) for k in range(6)] + [(2.4, "ding", {"vel": 0.7})]
+
+
+SECTIONS["rank6"] = Rank6
+ruled("ruled_perf", 0, ["The best performer isn't the best seller,", "on either side of the border."], bg_race)
+
+
+
+# ================================================================== suspect 2: durability
+class Durable6(F5.Worn5):
+    """bits wear, and wear lets them climb out; then: when a drive finally gives up, what breaks?"""
+    name, dur = "durable6", 40.0
+    KICKER, KICKER_COL = "SUSPECT #2: DURABILITY", L.TWIST
+    T_FAIL = 28.0
+
+    def frame(self, t):
+        if t < self.T_FAIL:
+            fr = super().frame(t)
+            if t >= self.T_CHART:            # the chart's kicker is drawn by Worn5: cover it with ours
+                c = Canvas(fr)
+                return c.frame()
+            return fr
+        a = fade(t, 0.0, self.dur, 0.6, 0.8)
+        tt = t - self.T_FAIL
+        u0 = fade(t, self.T_FAIL, self.dur, 0.5, 0.5) * a
+        c = Canvas()
+        c.text((80, 58), self.KICKER, 26, self.KICKER_COL, a, "SemiBold", spacing=3)
+        c.text((80, 92), "Pushed until something breaks: what gives?", 50, L.INK, u0, "SemiBold")
+        cols = [("phillips", "Phillips", "10 of 10 tests:", "the SCREW's recess was ruined", L.FAIL, 1.059),
+                ("torx", "Torx", "10 of 10 tests:", "the BIT broke; the screw was fine", L.HOLD, 1.669)]
+        for k, (d, name, n, what, col, T) in enumerate(cols):
+            x = 520 + k * 880
+            uk = u0 * smooth((tt - 0.4 - 0.8 * k) / 0.4)
+            c.rect((x - 380, 220, x + 380, 760), (24, 26, 30), 0.9 * uk, r=20)
+            c.text((x, 290), name, 72, L.DRIVE_COL[d], uk, "Display", anchor="mm")
+            c.text((x, 420), n, 44, L.INK, uk, "SemiBold", anchor="mm")
+            c.text((x, 490), what, 40, col, uk, "SemiBold", anchor="mm")
+            c.text((x, 610), f"{T / 1.059:.2f}×" if k else "1.00×", 80, L.TWIST, uk, "Display", anchor="mm")
+            c.text((x, 690), "twist it took to fail", 30, L.INK_SOFT, uk, "Regular", anchor="mm")
+        if tt < 6.0:
+            big(c, ["A failed Phillips ruins the screw.", "A failed Torx breaks the bit instead, after 58% more twist."], fade(tt, 1.6, 6.0, 0.4, 0.4),
+                size=50, y=940)
+        else:
+            big(c, ["Phillips wears worst; Torx shrugs it off.", "Yet Phillips still rules the US."],
+                fade(tt, 6.0, self.dur - self.T_FAIL, 0.4, 0.5), size=52, y=940)
+        source(c, "Infastech (Torx's maker), US patent 9,682,464 (2017): 10 trials each, mean torque to failure 1.059 (cross) vs 1.669 (Torx)",
+               u0)
+        return c.frame()
+
+    def cues(self):
+        return [(self.T_FAIL + 0.4, "clack", {"vel": 0.9}), (self.T_FAIL + 1.2, "ding", {"vel": 0.7})]
+
+
+SECTIONS["durable6"] = Durable6
+ruled("ruled_dur", 1, ["Phillips wears fastest, and takes the screw with it.", "Durability would have picked Torx."], bg_worn)
+
+# ================================================================== suspect 3: cost
+class Cost6(Section):
+    """same seller, same screw, only the drive changed: a few percent either way. And the bits cost the same."""
+    name, dur = "cost6", 25.0
+    T_BITS = 12.6
+
+    def frame(self, t):
+        a = fade(t, 0.0, self.dur, 0.5, 0.8)
+        c = Canvas()
+        P = data()["prices_2026"]
+        c.text((80, 58), "SUSPECT #3: COST", 26, L.TWIST, a, "SemiBold", spacing=3)
+        if t < self.T_BITS:
+            u0 = fade(t, 0.0, self.T_BITS, 0.4, 0.4) * a
+            c.text((80, 92), "Same seller, same screw: only the drive changes", 50, L.INK, u0, "SemiBold")
+            for k, st in enumerate(P["us_sets"]):
+                x0 = 140 + k * 870
+                uk = u0 * smooth((t - 0.4 - 1.2 * k) / 0.4)
+                c.text((x0, 230), st["name"], 28, L.INK, uk, "SemiBold")
+                c.text((x0, 268), "US dollars per 100 screws", 22, L.INK_SOFT, uk, "Regular")
+                items = list(st["per100"].items())
+                base = 300
+                for j, (d, p) in enumerate(items):
+                    x = x0 + 70 + j * 250
+                    g = ease((t - 0.6 - 1.2 * k - 0.15 * j) / 0.8)
+                    hb = 340 * p / 15.0 * g
+                    c.rect((x, 720 - hb, x + 150, 720), L.DRIVE_COL[d], uk, r=8)
+                    c.text((x + 75, 720 - hb - 14), f"${p:.2f}", 40, L.DRIVE_COL[d], uk * smooth((t - 1.2 - 1.2 * k) / 0.3),
+                           "Display", anchor="md")
+                    c.text((x + 75, 740), V.NAMES[d], 30, L.INK, uk, "SemiBold", anchor="ma")
+                c.line([(x0 + 40, 720), (x0 + 800, 720)], L.INK_DIM, uk, 2)
+            c.text((W / 2, 808), "In Canada, Home Depot stocks no matching #8 Phillips wood screw to compare: it's almost all square.",
+                   26, L.INK_SOFT, u0 * smooth((t - 2.4) / 0.4), "Regular", anchor="mm")
+            big(c, ["No drive is always cheapest:", "it moves the price 5–30%, either way."], fade(t, 3.6, self.T_BITS, 0.4, 0.4),
+                size=52, y=950)
+            source(c, "Fastener SuperStore, Kanebridge parts 130844/130826/526965 and 445454/503878/568882, carton prices, 1 Dec 2026",
+                   u0)
+        else:
+            tt = t - self.T_BITS
+            u0 = fade(t, self.T_BITS, self.dur, 0.4, 0.8) * a
+            c.text((80, 92), "And the bits? One brand, both countries", 50, L.INK, u0, "SemiBold")
+            for k, key in enumerate(("ca", "us")):
+                b = P["bits"][key]
+                y = 300 + k * 260
+                uk = u0 * smooth((tt - 0.3 - 0.8 * k) / 0.4)
+                c.text((140, y - 40), ("CANADA  " if key == "ca" else "USA  ") + b["what"].split(",")[0], 30,
+                       CA_RED if key == "ca" else US_BLUE, uk, "SemiBold")
+                for j, (d, lab) in enumerate((("phillips", "PH2"), ("square", "SQ2"), ("torx", b["torx_size"]))):
+                    x = 140 + j * 420
+                    c.rect((x, y, x + 380, y + 130), (26, 28, 32), 0.92 * uk, r=16, outline=L.DRIVE_COL[d], width=3)
+                    c.text((x + 30, y + 65), lab, 44, L.DRIVE_COL[d], uk, "Display", anchor="lm")
+                    c.text((x + 350, y + 65), f"${b[d]:.2f}", 52, L.INK, uk, "Display", anchor="rm")
+            big(c, ["Phillips, square or Torx: the same price.", "Cost can't explain the split."],
+                fade(tt, 2.4, self.dur - self.T_BITS, 0.4, 0.6), size=52, y=950)
+            source(c, "DeWalt MAXFIT ULTRA 2 in. bits: 15-packs, Home Depot Canada (CAD); 2-packs, Home Depot US (USD), 1 Dec 2026", u0)
+        return c.frame()
+
+    def cues(self):
+        return [(0.6 + 1.2 * k + 0.15 * j, "tick", {"vel": 0.5}) for k in range(2) for j in range(3)] + \
+               [(self.T_BITS - 0.1, "whoosh", {"dur": 0.4, "vel": 0.5})] + \
+               [(self.T_BITS + 0.3 + 0.8 * k, "ding", {"vel": 0.6}) for k in range(2)]
+
+
+SECTIONS["cost6"] = Cost6
+ruled("ruled_cost", 2, ["No drive is reliably cheaper,", "and the bits cost exactly the same."], bg_pair)
+
+# ================================================================== suspect 4: ease of making
+MADE6_LINES = [
+    (0.4, 5.2, ["Screws start as steel wire.", "A machine called a header cuts off a short slug for each one."]),
+    (5.4, 10.2, ["One blow squeezes a rough head.", "Nothing is cut away: the steel flows like very stiff clay."]),
+    (10.4, 15.4, ["A second blow finishes the head", "and presses the recess in, at the same moment."]),
+    (15.6, 20.2, ["The punch that does it is the shape of the bit.", "(Here the pushed-aside steel just vanishes; really, it flows into the head.)"])]
+PUNCH_NOTES = {"slotted": ["usually sawn;", "slot punch: short-lived"],
+               "phillips": ["thin fins:", "“wears rapidly”"],
+               "square": ["a plain square;", "walls must taper"],
+               "torx": ["stubby lobes:", "“long life”"]}
+
+
+class Made6(F4.Made):
+    """how every recess is made (one punch, one blow), then the punches side by side: which is fussiest?"""
+    name, dur = "made6", 40.0
+    T_STILL = 20.4
+    SPEED = 10.0 / 20.4
+
+    def frame(self, t):
+        a = fade(t, 0.0, self.dur, 0.6, 0.8)
+        if t < self.T_STILL:
+            fr, i0, i1, w = F2.blended("punch_phillips", min(t * self.SPEED, 9.95), 300)
+            c = Canvas(L.vignette(fr, 0.3))
+            c.text((80, 58), "SUSPECT #4: EASE OF MAKING", 26, L.TWIST, a, "SemiBold", spacing=3)
+            c.text((80, 92), "Every recess is punched, not cut", 48, L.INK, a, "SemiBold")
+            for t0, t1, lines in MADE6_LINES:
+                c.caption(lines, fade(t, t0, t1, 0.4, 0.4), size=38)
+            return c.frame()
+        img = F2.still("punches")
+        tt = t - self.T_STILL
+        fr, crop = F2.kenburns(img, tt, self.dur - self.T_STILL, 1.0, 1.05) if img is not None else (np.full((H, W, 3), L.BG, np.uint8), None)
+        c = Canvas(L.blackout(L.vignette(fr, 0.3), 0.25))
+        pm = F2.still_meta("punches")
+        c.text((80, 58), "SUSPECT #4: EASE OF MAKING", 26, L.TWIST, a, "SemiBold", spacing=3)
+        c.text((80, 92), "The six punches", 48, L.INK, a, "SemiBold")
+        for k, d in enumerate(ORDER):
+            if d in pm and crop is not None:
+                x, y = F2.to_frame(pm[d], crop, (img.shape[1], img.shape[0]))       # the punch's tip
+                ak = a * smooth((tt - 0.4 - 0.25 * k) / 0.5)
+                c.label((x, y - 250), V.NAMES[d], ak, 36, L.DRIVE_COL[d], anchor="ma", weight="SemiBold", box=True)
+                for j, ln in enumerate(PUNCH_NOTES.get(d, [])):
+                    c.text((x, y - 186 + 32 * j), ln, 24, L.INK, a * smooth((tt - 4.5 - 0.3 * k) / 0.5), "Medium", anchor="ma")
+        if tt < 9.0:
+            big(c, ["Same machine, same two blows, for all six."], fade(tt, 0.6, 9.0, 0.4, 0.4), size=54)
+        else:
+            big(c, ["The fussiest punch to keep alive? Phillips's.", "One can be worn out after 10,000 to 20,000 heads."],
+                fade(tt, 9.0, self.dur - self.T_STILL, 0.4, 0.6), size=50)
+        source(c, "Punch wear: US 4,202,244 (1980); 10,000–20,000 heads: US 3,945,071; Torx: US 3,584,667; slots: US 2,182,092",
+               a * smooth((tt - 4.5) / 0.5))
+        return c.frame()
+
+    def cues(self):
+        return [(self.T_STILL - 0.1, "whoosh", {"dur": 0.35, "vel": 0.5})] + \
+               [(self.T_STILL + 0.4 + 0.25 * k, "tick", {"vel": 0.5}) for k in range(6)]
+
+
+SECTIONS["made6"] = Made6
+ruled("ruled_make", 3, ["All six are punched the same way,", "and Phillips's punch is the fussiest."], bg_punch)
+
+
+# ================================================================== the answer: history
+class Canada6(F4.Canada4):
+    name = "canada6"
+
+    def frame(self, t):
+        if t < self.T_MAP:
+            img = F2.still("robertson")
+            fr = F2.kenburns(img, t, self.T_MAP, 1.0, 1.12, (0.5, 0.5), (0.45, 0.55))[0] if img is not None else np.full((H, W, 3), L.BG, np.uint8)
+            c = Canvas(L.vignette(fr, 0.3))
+            c.title("Why Canada uses Robertson", fade(t, 0.6, self.T_MAP, 0.6, 0.5), y=160, size=72)
+            big(c, ["The answer isn't in the metal.", "It's in a business deal that never happened."], fade(t, 2.0, self.T_MAP, 0.5, 0.4),
+                size=54)
+            return c.frame()
+        return super().frame(t)
+
+
+F4.CANADA4["cards"][-1] = (69.0, "Habits outlive patents", [
+    "Robertson kept control, and stayed Canadian. Phillips licensed everyone, and the US went Phillips.",
+    "Then the tools followed: every toolbox, every bit set, every assembly line was built around one or the other.",
+    "Robertson's patents ran out by 1930. A century later, the border is still there in the hardware aisle."])
+SECTIONS["canada6"] = Canada6
+ruled("solved", 4, ["Not performance, durability, cost or manufacturing:", "a patent, a handshake that never happened, and habit."],
+      bg_map, stamp_text="CASE CLOSED", col=L.HOLD, title="History", solved=True)
+
+
+# ================================================================== if Torx is best, why isn't it #1?
+class Torx6(Section):
+    """late, patented and fussy about sizes; but where people pick screws for the job, star drive is winning"""
+    name, dur = "torx6", 36.0
+    T_SIZES, T_WIN = 12.5, 23.0
+
+    def frame(self, t):
+        a = fade(t, 0.0, self.dur, 0.5, 0.8)
+        c = Canvas(bg_torx(t) if t < self.T_SIZES else None)
+        c.text((80, 58), "IF TORX IS BEST, WHY ISN'T IT #1?", 26, L.HOLD, a, "SemiBold", spacing=3)
+        if t < self.T_SIZES:
+            u0 = fade(t, 0.0, self.T_SIZES, 0.4, 0.4) * a
+            c.text((80, 92), "It showed up late, under patent", 50, L.INK, u0, "SemiBold")
+            x0, x1, y = 200, 1720, 470
+            yr0, yr1 = 1900, 2000
+
+            def X(yr):
+                return x0 + (x1 - x0) * (yr - yr0) / (yr1 - yr0)
+            c.line([(x0, y), (x1, y)], L.INK_DIM, u0, 4)
+            for yr in range(1900, 2001, 20):
+                c.text((X(yr), y + 30), str(yr), 26, L.INK_SOFT, u0, "Regular", anchor="ma")
+            ut = u0 * smooth((t - 3.0) / 0.6)
+            c.rect((X(1967), y - 40, X(1988), y - 8), L.DRIVE_COL["torx"], 0.35 * ut, r=6)
+            c.text(((X(1967) + X(1988)) / 2, y - 60), "patented to 1988", 26, L.DRIVE_COL["torx"], ut, "SemiBold", anchor="md")
+            for k, (yr, d, lab) in enumerate(((1907, "square", "Robertson 1907"), (1936, "phillips", "Phillips 1936"),
+                                              (1967, "torx", "Torx 1967"))):
+                uk = u0 * smooth((t - 0.5 - 0.8 * k) / 0.4)
+                c.circle((X(yr), y), 16, L.DRIVE_COL[d], uk)
+                c.label((X(yr), y - 120 - 0 * k), lab, uk, 40, L.DRIVE_COL[d], anchor="md", weight="SemiBold", box=True)
+            big(c, ["Torx arrived 60 years after Robertson, and was patented until 1988.",
+                    "By then, every toolbox already had a Phillips screwdriver."], fade(t, 4.0, self.T_SIZES, 0.4, 0.4),
+                size=46, y=930)
+            source(c, "Torx: US 3,584,667 (filed 1967, granted 1971, expired 1988); by 1940, “85 percent of American screw companies” "
+                      "licensed Phillips (Assembly, 2015)", fade(t, 4.0, self.T_SIZES, 0.4, 0.4))
+        elif t < self.T_WIN:
+            tt = t - self.T_SIZES
+            u0 = fade(t, self.T_SIZES, self.T_WIN, 0.4, 0.4) * a
+            c.text((80, 92), "It wants the exact bit, every time", 50, L.INK, u0, "SemiBold")
+            sizes = ["T10", "T15", "T20", "T25", "T30", "T40"]
+            for k, sz in enumerate(sizes):
+                uk = u0 * smooth((tt - 0.3 - 0.2 * k) / 0.3)
+                x = 360 + k * 240
+                c.circle((x, 400), 92, (30, 34, 32), uk, outline=L.DRIVE_COL["torx"], width=4)
+                c.text((x, 400), sz, 52, L.DRIVE_COL["torx"], uk, "Display", anchor="mm")
+            c.text((W / 2, 560), "Wrong size? It just spins. Building-screw makers sell six star bits.", 34, L.INK_SOFT,
+                   u0 * smooth((tt - 1.8) / 0.4), "Medium", anchor="mm")
+            big(c, ["And big buyers stick with what they know:", "“Tradition tends to be the deciding factor.”"],
+                fade(tt, 3.2, self.T_WIN - self.T_SIZES, 0.4, 0.4), size=50, y=930)
+            source(c, "Bit range: GRK Fasteners (T10–T40). Quote: Assembly magazine, “Figuring Out Fastener Drive Styles”, 1 Oct 2015",
+                   fade(tt, 3.2, self.T_WIN - self.T_SIZES, 0.4, 0.4))
+        else:
+            tt = t - self.T_WIN
+            u0 = fade(t, self.T_WIN, self.dur, 0.4, 0.8) * a
+            c.text((80, 92), "But it's winning, one job at a time", 50, L.INK, u0, "SemiBold")
+            sh = data()["shelf_2026"]
+            rows = [("Deck screws, USA", sh["deck_us"], US_BLUE), ("Deck screws, Canada", sh["deck_ca"], CA_RED),
+                    ("Wood screws, USA", sh["us"], US_BLUE)]
+            x0, x1 = 640, 1700
+            for k, (lab, cnt, col) in enumerate(rows):
+                y = 230 + k * 150
+                uk = u0 * smooth((tt - 0.3 - 0.5 * k) / 0.3)
+                g = ease((tt - 0.4 - 0.5 * k) / 0.8)
+                f = cnt["torx"] / cnt["total"]
+                c.text((x0 - 30, y + 45), lab, 40, L.INK, uk, "SemiBold", anchor="rm")
+                c.rect((x0, y, x1, y + 90), (40, 42, 46), 0.8 * uk, r=10)
+                c.rect((x0, y, x0 + max(12, (x1 - x0) * f * g), y + 90), L.DRIVE_COL["torx"], uk, r=10)
+                c.text((x0 + max(12, (x1 - x0) * f * g) + 20, y + 45), f"{100 * f:.0f}%", 50, L.DRIVE_COL["torx"],
+                       uk * smooth((tt - 1.0 - 0.5 * k) / 0.3), "Display", anchor="lm")
+            c.text((x0, 700), "star drive's share of the listings on Home Depot's websites, 1 Dec 2026", 26, L.INK_SOFT, u0,
+                   "Regular")
+            c.text((W / 2, 790), "US car makers switched to Torx from the late 1980s; electronics are following.", 34, L.INK,
+                   u0 * smooth((tt - 2.4) / 0.4), "Medium", anchor="mm")
+            big(c, ["For deck screws, star drive is already", "number one, on both sides of the border."], fade(tt, 4.0, self.dur - self.T_WIN, 0.4, 0.6),
+                size=54, y=950)
+            source(c, "Deck and wood screws: homedepot.com / homedepot.ca listings. Cars: Assembly magazine, 2015: “OEMs and Tier suppliers "
+                      "prefer fasteners with the TORX drive style”", u0)
+        return c.frame()
+
+    def cues(self):
+        return [(0.5 + 0.8 * k, "tick", {"vel": 0.7}) for k in range(3)] + [(3.0, "ding", {"vel": 0.6})] + \
+               [(self.T_SIZES + 0.3 + 0.2 * k, "tick", {"vel": 0.5}) for k in range(6)] + \
+               [(self.T_WIN - 0.1, "whoosh", {"dur": 0.4, "vel": 0.6})] + \
+               [(self.T_WIN + 1.0 + 0.5 * k, "ding", {"vel": 0.6}) for k in range(3)]
+
+
+SECTIONS["torx6"] = Torx6
+
+if __name__ == "__main__":
+    s = SECTIONS[sys.argv[1]]()
+    if len(sys.argv) > 2:
+        for x in sys.argv[2:]:
+            s.render(still=float(x))
+    else:
+        s.render()

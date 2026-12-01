@@ -159,3 +159,52 @@ Forces in everyday terms:
 
 On screen, a push of F newtons is described as resting F/9.81 kg on the handle, and twist is compared with the
 2.6–6 N·m a hand can manage.
+
+## Sixth cut: the market, prices, durability, and why Torx isn't the leader
+
+Everything checked 1 December 2026. The numbers the film draws are in `data6.json`.
+
+Market (the open, the shelf chart, the Torx chapter):
+
+| Claim on screen | Source | Quality |
+|---|---|---|
+| "Home Depot reports Robertson screwdrivers account for less than 5 per cent of sales in the United States. In Canada, that figure jumps to roughly 55 per cent." (screwdriver sales; no method given) | C. Dawson March, "'You've got to use a Robertson'", The Globe and Mail, 15 June 2002, theglobeandmail.com/arts/youve-got-to-use-a-robertson/article1024050/ | solid for 2002 |
+| The same article on Phillips: "Ever since, the Phillips screw has dominated the U.S. market." (no number) | same | solid, qualitative |
+| Wood screws listed, by drive: US 861 (Phillips 408, star/Torx 380, hex 54, square 16, slotted 2); Canada 448 (square 367, star/Torx 41, Phillips 20, hex 16) | homedepot.com "Wood Screws" (N-5yc1vZc2bl) and homedepot.ca "wood-screws", each site's drive-style filter. Star/Torx = "Star" + "Torx" filters, overlaps removed | listings, not units sold |
+| Deck screws listed: US 563 (star/Torx 441, Phillips 28, hex 10, square 3); Canada 191 (star/Torx about 115, square 64, hex 6, Phillips 0) | homedepot.com "Deck Screws" (N-5yc1vZc9n0), homedepot.ca "deck-screws" | listings, not units sold |
+| "Phillips is 11× the share in the US" = 47.4% of US wood-screw listings against 4.5% in Canada | arithmetic on the rows above | listings |
+
+No sales share for Phillips, Torx, slotted, hex or Pozidriv, in either country, was found from any retailer,
+maker or trade publication. Market-research summaries (IndexBox and similar) were not used.
+
+Prices (the cost chapter):
+
+| Claim on screen | Source |
+|---|---|
+| #8 × 2 in. flat zinc wood screw, per 100: slotted $9.06, Phillips $11.29, square $14.33 | Fastener SuperStore carton prices (1–2 cartons), Kanebridge parts 130844, 130826, 526965 |
+| #8 × 2-1/2 in. flat zinc, deep thread, Type 17 point, nibs, per 100: Phillips $11.24, square $10.09, Torx T20 $10.66 | same, parts 445454, 503878, 568882 |
+| DeWalt MAXFIT ULTRA 2 in. bits: Canada 15-packs PH2, SQ2 and T25 each $19.98 CAD; US 2-packs PH2, SQ2 and T20 each $4.47 USD | Home Depot Canada product pages; Home Depot US prices from search listings (pages blocked automated access) |
+| Home Depot Canada stocks no #8 zinc Phillips wood screw to compare; its star "Pro" boxes cost 24–48% more than square but add a twist shank, cutting nibs and a bit | homedepot.ca, Paulin 214-658 / 214-978, 214-973 / 214-976 |
+
+In these like-for-like sets the drive moved the price 5–30%, in no fixed direction; finish and pack size moved
+it more (zinc vs yellow-zinc Torx: 1.7×).
+
+Durability:
+
+| Claim on screen | Source | Quality |
+|---|---|---|
+| Phillips vs Torx pushed to failure, 10 trials each: mean torque to failure 1.059 (cross) vs 1.669 (Torx); "each test of the Cross driver resulted in failure of the fastener recess. Each test of the TORX® driver resulted in failure of the driver bit." | Infastech (Torx's maker), US 9,682,464 B2 (2017) | reasonable; interested party; units not given, so the film shows the ratio 1.58× |
+| Drywallers wear out a Phillips bit in 500–750 screws | Adler (1998), above | solid |
+| Cam-out torque, drill press, 5 lb: PH2 90.0, R2 97.7, T25 162.0 in·lb | Tool Test Raw, 17 Jan 2026 | informal; different screws per drive |
+
+Why Torx isn't the leader:
+
+| Claim on screen | Source |
+|---|---|
+| Torx patent filed 1967, granted 1971, expired 1988 | US 3,584,667 (Google Patents, anticipated expiration 1988-06-15) |
+| By 1940 "85 percent of American screw companies had licenses" for Phillips | Michael Mowins (Phillips Screw Co.), quoted in J. Camillo, "Figuring Out Fastener Drive Styles", Assembly, 1 Oct 2015 |
+| "Tradition tends to be the deciding factor" | same article |
+| "the popularity of Phillips-drive fasteners in the U.S. auto industry has significantly waned since the late 1980s. Today, OEMs and Tier suppliers prefer fasteners with the TORX drive style"; TORX "becoming widely used in … consumer electronics" | same article |
+| Star bits sold in six sizes, T10 to T40, for building screws | GRK Fasteners bit range |
+
+TORX PLUS's patent (US 5,207,132) ran out in 2011; what remains is the trademark (Acument).

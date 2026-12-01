@@ -136,7 +136,7 @@ class Worn5(F4.Worn):
         tt = t - self.T_CHART
         u0 = fade(t, self.T_CHART, self.dur, 0.5, 0.5) * a
         c = Canvas()
-        c.text((80, 58), "YOUR OLD SCREWDRIVER", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
+        c.text((80, 58), self.KICKER, 26, self.KICKER_COL, a, "SemiBold", spacing=3)
         c.text((80, 92), "How much twist before it pops out", 50, L.INK, u0, "SemiBold")
         c.text((80, 160), "the same screws as the race, a straight, firm push", 26, L.INK_SOFT, u0, "Regular")
         rows = [("phillips", "mu06_phillips", "wax_used10_phillips"), ("square", "mu06_square", "wax_used10_square"),

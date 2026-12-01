@@ -6,6 +6,7 @@ need saved beside each image in out/stills/NAME.json.
     python stills.py hero         # a Torx screw in oak, cut through the axis, bit seated
     python stills.py punches      # the six cold-heading punches, tips up
     python stills.py robertson    # a red #2 Robertson screwdriver and square-drive screws on oak
+    python stills.py pair         # the opening close-up: a Phillips and a Robertson screw in one board
 """
 import os, sys, json, math
 import numpy as np
@@ -211,11 +212,12 @@ def punches():
         f = f[:, ::-1]
         n = n * np.array([1, 1, -1.0])
         ob = stage.mesh_obj(f"punch_{d}", v, f, n, mat=tool)
-        x = (k - 2.5) * 13.0
+        x = (k - 2.5) * 12.0
         ob.location = (x, 0, 0)
         pos[d] = (x, 0.0, 3.6)
     stage.studio(scale=1.6)
-    cam = stage.camera((0, -78, 34), (0, 0, 1.5), lens=55, fstop=11)
+    # all six in frame, with room above the tips for labels
+    cam = stage.camera((0, -80, 30), (0, 0, 4.0), lens=40, fstop=11)
     meta = {d: project(cam, p) for d, p in pos.items()}
     meta.update({f"{d}_base": project(cam, (p[0], -5.0, -9.0)) for d, p in pos.items()})
     json.dump(meta, open(os.path.join(OUT, "punches.json"), "w"), indent=1)
@@ -333,6 +335,46 @@ def robertson():
     stage.render(os.path.join(OUT, "robertson.png"))
 
 
+def pair(w=2560, h=1440, spp=64, tag="pair"):
+    """the opening close-up: a Phillips and a Robertson screw seated side by side in the same pine board"""
+    import drives, assets
+    from shots import MIRROR
+    os.makedirs(OUT, exist_ok=True)
+    stage.reset(w, h, spp)
+    sc = bpy.context.scene
+    sc.cycles.denoising_prefilter = "ACCURATE"
+    xs = {"phillips": -7.6, "square": 7.6}
+    rot = {"phillips": 22.0, "square": 31.0}
+    assets.plank(width=assets.BOARD[0], depth=assets.BOARD[1], thick=assets.BOARD[2], holes=[(x, 0.0) for x in xs.values()])
+    zinc = stage.zinc()
+    for d, x in xs.items():
+        D = drives.DRIVES[d]
+        g = assets.screw_grid(D)
+        v, f, n = assets.mesh(g, cut=((0.0, 0.0, -1.0), 3.0), step=1)
+        v, f, n = v @ MIRROR, f[:, ::-1], n @ MIRROR
+        ob = stage.mesh_obj(f"screw_{d}", v, f, n, mat=zinc)
+        ob.location = (x, 0, 0)
+        ob.rotation_euler = (0, 0, math.radians(rot[d]))
+    stage.studio(scale=1.0, k=0.5)
+    # a low, warm raking light from the left: shape on the heads, long light across the grain
+    stage.area_light("rake", (-95, 12, 12), (0, 0, 0), 26, 5.0e3, (1.0, 0.86, 0.68))
+    # the flat heads mirror the big back softbox straight at the camera: dim it and narrow it, so the zinc
+    # shows a sweep of light across each head instead of a flat white disc
+    bl = bpy.data.objects["back"]
+    bl.data.energy *= 0.22
+    bl.data.size *= 0.45
+    bl.location.x += 40
+    cam = stage.camera((0, -44, 31), (0, 1.0, 0), lens=58, fstop=4.0)
+    meta = {d: project(cam, (x, 0, 0)) for d, x in xs.items()}
+    meta.update({d + "_top": project(cam, (x, 0, 4.65)) for d, x in xs.items()})
+    for d, x in xs.items():              # the head's rim on screen: (x0, y0, x1, y1), for the reveal rings
+        pts = [project(cam, (x + 4.65 * math.cos(a), 4.65 * math.sin(a), 0.0)) for a in np.linspace(0, 2 * math.pi, 9)[:-1]]
+        meta[d + "_rim"] = [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+    json.dump(meta, open(os.path.join(OUT, f"{tag}.json"), "w"), indent=1)
+    stage.render(os.path.join(OUT, f"{tag}.png"))
+
+
 if __name__ == "__main__":
     {"corners": corners, "why": why, "hero": hero, "punches": punches, "robertson": robertson, "tilts": tilts,
-     "worn": worn}[sys.argv[1]]()
+     "worn": worn, "pair": pair,
+     "pair_test": lambda: pair(960, 540, 16, "pair_test")}[sys.argv[1]]()

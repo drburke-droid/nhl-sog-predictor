@@ -340,6 +340,7 @@ class Worn(Section):
     name, dur = "worn", 46.0
     T_FACE, T_CHART = 13.0, 27.0
     ENG = True                                          # the formula box on the lean diagram
+    KICKER, KICKER_COL = "YOUR OLD SCREWDRIVER", L.INK_SOFT
 
     def frame(self, t):
         a = fade(t, 0.0, self.dur, 0.6, 0.8)
@@ -350,7 +351,7 @@ class Worn(Section):
             else:
                 fr, crop = np.zeros((H, W, 3), np.uint8), None
             c = Canvas(L.vignette(fr, 0.3))
-            c.text((80, 58), "YOUR OLD SCREWDRIVER", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
+            c.text((80, 58), self.KICKER, 26, self.KICKER_COL, a, "SemiBold", spacing=3)
             c.text((80, 92), "Bits wear out, and wear changes their shape", 46, L.INK, a, "SemiBold")
             sm = F2.still_meta("worn")
             for k, (r, lab) in enumerate((("0.0", "new"), ("0.05", "used"), ("0.1", "worn out"))):
@@ -362,7 +363,7 @@ class Worn(Section):
                       fade(t, 3.0, self.T_FACE, 0.5, 0.4) * a, size=34)
             return c.frame()
         c = Canvas()
-        c.text((80, 58), "YOUR OLD SCREWDRIVER", 26, L.INK_SOFT, a, "SemiBold", spacing=3)
+        c.text((80, 58), self.KICKER, 26, self.KICKER_COL, a, "SemiBold", spacing=3)
         if t < self.T_CHART:
             tt = t - self.T_FACE
             u0 = fade(t, self.T_FACE, self.T_CHART, 0.5, 0.4) * a

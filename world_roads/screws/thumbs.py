@@ -240,6 +240,47 @@ def compose4():
     print("made", made)
 
 
+def compose6():
+    """sixth cut: K, the two screws from the open, tagged with their countries"""
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    anton = lambda s: ImageFont.truetype(os.path.join(TF, "Anton-Regular.ttf"), s)
+    RED, BLUE, CREAM, ORANGE = (238, 52, 52), (84, 140, 236), (244, 240, 232), (255, 150, 40)
+    p = os.path.join(OUT, "stills", "pair.png")
+    m = json.load(open(os.path.join(OUT, "stills", "pair.json")))
+    im = Image.open(p).convert("RGB")
+    w0, h0 = im.size
+    # crop around the heads, a little low, so the type has room above
+    cx, cy, cw = 0.5, 0.565, 0.8
+    ch = cw                                   # the still is 16:9 too
+    box = (int((cx - cw / 2) * w0), int((cy - ch / 2) * h0), int((cx + cw / 2) * w0), int((cy + ch / 2) * h0))
+    im = im.crop(box).resize((1920, 1080), Image.LANCZOS)
+    a = np.asarray(im).astype(np.float32) * 1.12
+    y = np.linspace(0, 1, 1080)[:, None, None]
+    a *= 1 - 0.55 * np.clip((0.42 - y) / 0.42, 0, 1)
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+
+    def to(pt):
+        return ((pt[0] * w0 - box[0]) * 1920 / (box[2] - box[0]), (pt[1] * h0 - box[1]) * 1080 / (box[3] - box[1]))
+
+    d = ImageDraw.Draw(im)
+    for key, tag, col in (("square", "CANADA", RED), ("phillips", "USA", BLUE)):
+        r = m[key + "_rim"]
+        x0, y0 = to(r[:2])
+        x1, y1 = to(r[2:])
+        g = 26
+        d.ellipse((x0 - g, y0 - g, x1 + g, y1 + g), outline=col + (255,), width=16)
+        f = anton(130)
+        tb = d.textbbox(((x0 + x1) / 2, y1 + g + 30), tag, font=f, anchor="ma")
+        d.rounded_rectangle((tb[0] - 26, tb[1] - 20, tb[2] + 26, tb[3] + 20), 20, fill=(12, 12, 14, 225))
+        d.text(((x0 + x1) / 2, y1 + g + 30), tag, font=f, fill=col, anchor="ma")
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((966, 118), "SAME STORE. OPPOSITE SCREWS.", font=anton(124), fill=(0, 0, 0, 230), anchor="mm")
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
+    ImageDraw.Draw(im).text((960, 110), "SAME STORE. OPPOSITE SCREWS.", font=anton(124), fill=CREAM, anchor="mm")
+    im.convert("RGB").save(os.path.join(OUT, "camout_thumb_K.png"))
+    print("made K")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "render":
         render_plates()
@@ -247,5 +288,7 @@ if __name__ == "__main__":
         compose2()
     elif len(sys.argv) > 1 and sys.argv[1] == "v4":
         compose4()
+    elif len(sys.argv) > 1 and sys.argv[1] == "v6":
+        compose6()
     else:
         compose()

@@ -1,0 +1,99 @@
+{
+ "globe_2002": {
+  "quote": "Home Depot reports Robertson screwdrivers account for less than 5 per cent of sales in the United States. In Canada, that figure jumps to roughly 55 per cent.",
+  "phillips_quote": "Ever since, the Phillips screw has dominated the U.S. market.",
+  "source": "C. Dawson March, \"'You've got to use a Robertson'\", The Globe and Mail, 15 June 2002",
+  "url": "https://www.theglobeandmail.com/arts/youve-got-to-use-a-robertson/article1024050/"
+ },
+ "shelf_2026": {
+  "what": "Home Depot website listings in the Wood Screws category, by the site's Drive Style filter (products listed, not units sold)",
+  "date": "2026-12-01",
+  "us": {
+   "total": 861,
+   "phillips": 408,
+   "torx": 380,
+   "hex": 54,
+   "square": 16,
+   "slotted": 2,
+   "url": "https://www.homedepot.com/b/Hardware-Fasteners-Screws-Wood-Screws/N-5yc1vZc2bl",
+   "note": "star/Torx = 'Star' 172 + 'Torx' 213 with overlaps removed; counts are the result count after clicking each filter"
+  },
+  "ca": {
+   "total": 448,
+   "square": 367,
+   "torx": 41,
+   "phillips": 20,
+   "hex": 16,
+   "url": "https://www.homedepot.ca/en/home/categories/building-materials/hardware/fasteners/screws/wood-screws.html",
+   "note": "star/Torx = 'Star' 39 + 'Torx' 2"
+  },
+  "deck_us": {
+   "total": 563,
+   "torx": 441,
+   "phillips": 28,
+   "hex": 10,
+   "square": 3,
+   "url": "https://www.homedepot.com/b/Hardware-Fasteners-Screws-Deck-Screws/N-5yc1vZc9n0"
+  },
+  "deck_ca": {
+   "total": 191,
+   "torx": 115,
+   "square": 64,
+   "hex": 6,
+   "phillips": 0,
+   "url": "https://www.homedepot.ca/en/home/categories/building-materials/hardware/fasteners/screws/deck-screws.html"
+  }
+ },
+ "prices_2026": {
+  "date": "2026-12-01",
+  "us_sets": [
+   {
+    "name": "#8 \u00d7 2 in. flat-head wood screw, zinc",
+    "seller": "Fastener SuperStore (Kanebridge parts), carton price, 1-2 cartons",
+    "per100": {
+     "slotted": 9.06,
+     "phillips": 11.29,
+     "square": 14.33
+    },
+    "parts": {
+     "slotted": "130844",
+     "phillips": "130826",
+     "square": "526965"
+    },
+    "url": "https://www.fastenersuperstore.com/products/<part>/wood-screws"
+   },
+   {
+    "name": "#8 \u00d7 2-1/2 in. flat-head, zinc, deep thread, Type 17 point, nibs",
+    "seller": "Fastener SuperStore (Kanebridge parts), carton price, 1-2 cartons",
+    "per100": {
+     "phillips": 11.24,
+     "square": 10.09,
+     "torx": 10.66
+    },
+    "parts": {
+     "phillips": "445454",
+     "square": "503878",
+     "torx": "568882"
+    },
+    "url": "https://www.fastenersuperstore.com/products/<part>/wood-screws"
+   }
+  ],
+  "bits": {
+   "ca": {
+    "what": "DeWalt MAXFIT ULTRA 2 in. 15-pack, Home Depot Canada (CAD)",
+    "phillips": 19.98,
+    "square": 19.98,
+    "torx": 19.98,
+    "torx_size": "T25"
+   },
+   "us": {
+    "what": "DeWalt MAXFIT ULTRA 2 in. 2-pack, Home Depot US (USD, search listing)",
+    "phillips": 4.47,
+    "square": 4.47,
+    "torx": 4.47,
+    "torx_size": "T20"
+   }
+  },
+  "ca_note": "Home Depot Canada: Paulin #8 yellow-zinc square vs star 'Pro' boxes: star +24-48%, but the Pro screws add a twist shank, cutting nibs and a bit; no #8 zinc Phillips wood screw stocked to compare"
+ }
+}
