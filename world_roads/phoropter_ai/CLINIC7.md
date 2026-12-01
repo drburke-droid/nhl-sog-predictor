@@ -233,8 +233,9 @@ patients):
 | greedy | +1.36 ± 0.53 | +1.42 ± 0.56 (2.5 SE) | 4.12 → 4.10 | 0.219 → 0.212 | 54% → 56% |
 | sampling | +1.18 ± 0.53 | +1.31 ± 0.55 (2.4 SE) | 4.17 → 4.14 | 0.224 → 0.211 | 54% → 56% |
 
-Both modes clear two standard errors on the first run, so training continues to the end of the schedule (about
-30M, `final.pt`) and the 25M-against-30M test. The gain is again accuracy: nearly all of it is glasses points
+Both modes clear two standard errors on the first run, so training continues to the 30M milestone
+(`exams_30*.pt`, about 08:30 UTC on Dec 2) and the 25M-against-30M test. (Exams now average about 128 steps, so
+the 4.2 billion steps of the schedule end at about 31.9M patients, `final.pt`, around 14:00 UTC on Dec 2.) The gain is again accuracy: nearly all of it is glasses points
 (error down another 0.01 D, two more patients in every hundred within 0.25 D, one more in every hundred happy);
 exams got about 0.03 minutes shorter, worth only about 0.1 points. The gain per 5M patients is shrinking (net
 +1.9/+3.1 from 15M to 20M, +1.4/+1.3 from 20M to 25M), as expected with the learning rate falling toward its
