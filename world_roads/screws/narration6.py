@@ -40,7 +40,7 @@ LINES = {
               (10.5, "A three-and-a-half kilogram nudge slid the slotted screwdriver right out. "
                      "Every other drive has walls all the way round.")],
     "rank6": [(0.5, "So here's the ranking, and here's what people actually buy."),
-              (3.6, "The winner, Torx, isn't the favourite anywhere. And America's favourite came fifth."),
+              (3.6, "The winner, Torx, isn't either country's favourite. And America's favourite came fifth."),
               (10.6, "That's partly on purpose: the 1949 Phillips design kept a little throw-out, "
                      "so power drivers would kick out instead of overtightening.")],
     "ruled_perf": [(0.3, "The best performer isn't the best seller. Performance: ruled out.")],
@@ -90,7 +90,7 @@ LINES = {
     "ask_torx": [(0.3, "But if Torx is the best, why isn't it number one?")],
     "torx6": [(0.5, "It showed up late. Torx arrived sixty years after Robertson, and stayed under patent until 1988. "
                     "By then, every toolbox already had a Phillips screwdriver."),
-              (12.8, "It wants the exact bit, every time. And big buyers stick with what they know: "
+              (12.8, "It wants the exact bit for each size. And big buyers stick with what they know: "
                      "tradition tends to be the deciding factor."),
               (23.4, "But it's winning, one job at a time. US car makers switched from the late eighties. "
                      "And on deck screws, star drive is already number one, on both sides of the border.")],

@@ -541,7 +541,7 @@ class Rank6(Section):
         c.text((1810, y0 + 284), "5th", 44, L.INK_SOFT, ub, "Display", anchor="rm")
         c.text((xb, y0 + 372), "place in our race", 24, L.INK_SOFT, ub, "Regular")
         if t < 10.5:
-            big(c, ["The winner, Torx, isn't the favourite anywhere.", "And America's favourite came 5th."],
+            big(c, ["The winner, Torx, isn't either country's favourite.", "And America's favourite came 5th."],
                 fade(t, 3.4, 10.5, 0.4, 0.4), size=52, y=930)
         else:
             big(c, ["Phillips pops out partly on purpose: its 1949 design kept", "“a small amount of throw-out”, so power drivers kick out."],
@@ -801,7 +801,7 @@ class Torx6(Section):
                 x = 360 + k * 240
                 c.circle((x, 400), 92, (30, 34, 32), uk, outline=L.DRIVE_COL["torx"], width=4)
                 c.text((x, 400), sz, 52, L.DRIVE_COL["torx"], uk, "Display", anchor="mm")
-            c.text((W / 2, 560), "Wrong size? It just spins. Building-screw makers sell six star bits.", 34, L.INK_SOFT,
+            c.text((W / 2, 560), "Each size needs its own bit: one building-screw maker sells six.", 34, L.INK_SOFT,
                    u0 * smooth((tt - 1.8) / 0.4), "Medium", anchor="mm")
             big(c, ["And big buyers stick with what they know:", "“Tradition tends to be the deciding factor.”"],
                 fade(tt, 3.2, self.T_WIN - self.T_SIZES, 0.4, 0.4), size=50, y=930)
