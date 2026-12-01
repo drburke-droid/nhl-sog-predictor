@@ -20,6 +20,14 @@ OUT = os.path.join(HERE, "out")
 VO = os.path.join(OUT, "vo")
 FILM = os.path.join(OUT, "camout6_film.mp4")
 SCORE = os.path.join(OUT, "score4.wav")            # the score and effects assemble4 wrote for this cut
+# on a fresh machine (working files restored from the backup, nothing re-rendered), fall back to the finished film
+# in git and its own soundtrack: the same score and effects, already mastered
+if not os.path.exists(FILM):
+    import glob as _g
+    _films = sorted(_g.glob(os.path.join(HERE, "..", "..", "videos", "screws", "camout_canada_vs_usa_screws_*.mp4")))
+    FILM = _films[-1] if _films else FILM
+if not os.path.exists(SCORE):
+    SCORE = FILM
 VOICE = ("pFZP5JQG7iQjIQuC4Bku", "Lily")          # British, velvety, informative (the user's pick)
 MODEL = "eleven_multilingual_v2"                  # 1 credit per character
 SETTINGS = dict(stability=0.5, similarity_boost=0.8, style=0.15, use_speaker_boost=True)
@@ -121,7 +129,7 @@ def mix(L, t0=None, t1=None):
     fc.append("".join(f"[v{k}]" for k in range(len(spoken))) + f"amix=inputs={len(spoken)}:normalize=0:dropout_transition=0[vo]")
     fc.append("[vo]asplit=2[vo1][vo2]")
     # the score ducks under the voice (about 9 dB), recovering over half a second when it stops
-    fc.append("[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.9[sc]")
+    fc.append(f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={0.9 if SCORE != FILM else 1.0}[sc]")
     fc.append("[sc][vo1]sidechaincompress=threshold=0.02:ratio=8:attack=30:release=500:makeup=1[duck]")
     fc.append("[duck][vo2]amix=inputs=2:normalize=0:weights=1 1.15,loudnorm=I=-15:TP=-1.5:LRA=11[a]")
     args += ["-filter_complex", ";".join(fc), "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k"]
