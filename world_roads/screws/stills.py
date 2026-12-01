@@ -425,6 +425,15 @@ def macro_wood(centers, r_head=4.65, name="wood_macro"):
     nt = m.node_tree
     p = nt.nodes["Principled BSDF"]
     N = nt.nodes.new
+    # at this scale the 2K scan is magnified ~15x: use the same scan at 8K where it's been fetched
+    d8 = os.path.join(HERE, "out", "tex", "Wood098_8K")
+    for nd in nt.nodes:
+        if nd.type == "TEX_IMAGE" and nd.image is not None and "Wood098_2K-JPG_" in nd.image.filepath:
+            f8 = os.path.join(d8, os.path.basename(nd.image.filepath).replace("_2K-", "_8K-"))
+            if os.path.exists(f8):
+                cs = nd.image.colorspace_settings.name
+                nd.image = bpy.data.images.load(f8)
+                nd.image.colorspace_settings.name = cs
     tc = N("ShaderNodeTexCoord")
     # fibres: noise stretched along x (the grain), ~0.1 mm across
     mp = N("ShaderNodeMapping")
@@ -435,7 +444,7 @@ def macro_wood(centers, r_head=4.65, name="wood_macro"):
     fib.inputs["Detail"].default_value = 8.0
     fib.inputs["Roughness"].default_value = 0.62
     nt.links.new(mp.outputs["Vector"], fib.inputs["Vector"])
-    fibv = Mt._maprange(nt, fib.outputs["Fac"], 0.3, 0.7, 0.90, 1.06)
+    fibv = Mt._maprange(nt, fib.outputs["Fac"], 0.3, 0.7, 0.94, 1.04)
     # distance to the nearest screw centre, a little ragged
     sep = N("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
