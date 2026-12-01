@@ -7,7 +7,7 @@ for the sceptic watching on a phone.
 
     python film6.py NAME [still times...]
 """
-import os, sys, math, json
+import os, sys, math, json, functools
 import numpy as np
 import cv2
 from PIL import Image, ImageDraw
@@ -103,6 +103,22 @@ def stamp(c, s, center, a, angle=-8.0, size=96, col=L.FAIL, scale=1.0):
     c.layer.alpha_composite(im, (int(center[0] - im.width / 2), int(center[1] - im.height / 2)))
 
 
+def outline(c, pts, col, a, width=8, ss=3):
+    """a closed, anti-aliased outline through pts (frame pixels): drawn 3x larger and scaled down"""
+    if a <= 0 or len(pts) < 3:
+        return
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    pad = width * 2
+    x0, y0 = int(min(xs) - pad), int(min(ys) - pad)
+    x1, y1 = int(max(xs) + pad), int(max(ys) + pad)
+    im = Image.new("RGBA", ((x1 - x0) * ss, (y1 - y0) * ss), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    q = [((x - x0) * ss, (y - y0) * ss) for x, y in pts]
+    d.line(q + q[:2], fill=L.rgba(col, a), width=int(width * ss), joint="curve")
+    im = im.resize((x1 - x0, y1 - y0), Image.LANCZOS)
+    c.layer.alpha_composite(im, (x0, y0))
+
+
 def slam(t, t0):
     """the stamp's scale and alpha as it lands at t0"""
     u = (t - t0) / 0.18
@@ -145,28 +161,30 @@ GLOBE = "The Globe and Mail, 15 June 2002, quoting Home Depot's sales figures"
 class Open6(Section):
     """a Phillips and a Robertson screw side by side: in Canada one outsells every other screwdriver; across the
     border the other takes over. Which is which? Then the two numbers, each with its source."""
-    name, dur = "open6", 25.0
-    T_ASK, T_REVEAL, T_BARS = 12.4, 14.0, 17.0
+    name, dur = "open6", 30.5
+    T_ASK, T_REVEAL, T_PAIRS, T_BARS = 12.4, 14.0, 17.0, 22.5
 
     def frame(self, t):
         a = fade(t, 0.0, self.dur, 0.25, 0.6)
-        if t < self.T_BARS:
+        if self.T_PAIRS <= t < self.T_BARS:
+            return self.pairs(t - self.T_PAIRS, a)
+        if t < self.T_PAIRS:
             img = F2.still("pair")
             pm = F2.still_meta("pair")
             if img is None:
                 fr, crop = np.full((H, W, 3), L.BG, np.uint8), None
             else:
-                fr, crop = F2.kenburns(img, t, self.T_BARS, 1.0, 1.14, (0.5, 0.54), (0.5, 0.53))
+                fr, crop = F2.kenburns(img, t, self.T_PAIRS, 1.0, 1.14, (0.5, 0.54), (0.5, 0.53))
             c = Canvas(L.vignette(fr, 0.35))
             if t < 4.2:
                 big(c, ["Two screws.", "Both sold at Home Depot."], fade(t, 0.4, 4.2, 0.3, 0.3), y=930, size=62)
             elif t < 8.4:
-                big(c, ["In Canada, one of them outsells", "every other kind of screwdriver, combined."],
+                big(c, ["In Canada, the screwdriver that fits one of them", "outsells every other kind, combined."],
                     fade(t, 4.2, 8.4, 0.3, 0.3), y=930, size=58)
             elif t < self.T_ASK:
                 big(c, ["Cross the border,", "and the other one takes over."], fade(t, 8.4, self.T_ASK, 0.3, 0.3), y=930, size=60)
             else:
-                ua = fade(t, self.T_ASK, self.T_BARS, 0.25, 0.3)
+                ua = fade(t, self.T_ASK, self.T_PAIRS, 0.25, 0.3)
                 c.text((W / 2, 140), "Which is which?", 110, L.INK, ua * (1 - smooth((t - self.T_REVEAL - 0.3) / 0.3)),
                        "Display", anchor="mm")
                 if crop is not None and t > self.T_REVEAL:
@@ -175,13 +193,16 @@ class Open6(Section):
                         ur = smooth((t - self.T_REVEAL - 0.5 * k) / 0.3) * ua
                         if ur <= 0:
                             continue
-                        x0, y0 = F2.to_frame(pm[d + "_rim"][:2], crop, src)
-                        x1, y1 = F2.to_frame(pm[d + "_rim"][2:], crop, src)
-                        g = 18 + 30 * (1 - ur)
-                        c.d.ellipse((x0 - g, y0 - g, x1 + g, y1 + g), outline=L.rgba(col, ur), width=9)
-                        c.label(((x0 + x1) / 2, y0 - g - 30), tag, ur, 64, col, anchor="md", weight="Bold", box=True)
+                        # the head's own outline (its rim through the camera), settling onto the head as it appears
+                        pts = [F2.to_frame(q, crop, src) for q in pm[d + "_rimpts"]]
+                        cx_ = sum(p[0] for p in pts) / len(pts)
+                        cy_ = sum(p[1] for p in pts) / len(pts)
+                        sc_ = 1.0 + 0.18 * (1 - ur)
+                        pts = [(cx_ + (x - cx_) * sc_, cy_ + (y - cy_) * sc_) for x, y in pts]
+                        outline(c, pts, col, ur, width=8)
+                        c.label((cx_, min(p[1] for p in pts) - 26), tag, ur, 64, col, anchor="md", weight="Bold", box=True)
                     big(c, ["The square Robertson is Canada's.", "The Phillips cross is America's."],
-                        fade(t, self.T_REVEAL + 0.9, self.T_BARS, 0.3, 0.3), y=930, size=56)
+                        fade(t, self.T_REVEAL + 0.9, self.T_PAIRS, 0.3, 0.3), y=930, size=56)
             return c.frame()
         # the two numbers, each with its own source
         import canada as CM
@@ -201,11 +222,12 @@ class Open6(Section):
                  f"{us_ph / ca_ph:.0f}× the share in the US",
                  "homedepot.com and homedepot.ca, Wood Screws by drive style, 1 Dec 2026 (products listed, not units sold)")]
         x0, x1 = 360, 1080
+        c.text((W / 2, 70), "Count the screwdrivers, or count the screws: same story", 46, L.INK, ua, "Display", anchor="mm")
         for k, (head, sub, hcol, bars, ratio, src) in enumerate(rows):
             uk = ua * smooth((u - 2.6 * k) / 0.3)
             if uk <= 0:
                 continue
-            yb = 90 + k * 470
+            yb = 170 + k * 440
             c.text((120, yb), head, 54, hcol, uk, "Display")
             c.text((120 + c.width(head, 54, "Display") + 24, yb + 34), sub, 28, L.INK_SOFT, uk, "Regular", anchor="ls")
             for j, (lab, pct, col, shown) in enumerate(bars):
@@ -221,8 +243,86 @@ class Open6(Section):
         flash(c, u)
         return c.frame()
 
+    # ---- every screw needs its matching driver: the real heads, beside the driver tips that fit them
+    @staticmethod
+    @functools.lru_cache(None)
+    def head_icon(d, size=220):
+        img = F2.still("pair")
+        pm = F2.still_meta("pair")
+        h0, w0 = img.shape[:2]
+        xs = [q[0] * w0 for q in pm[d + "_rimpts"]]
+        ys = [q[1] * h0 for q in pm[d + "_rimpts"]]
+        m = 0.07 * (max(xs) - min(xs))
+        crop = img[int(min(ys) - m):int(max(ys) + m), int(min(xs) - m):int(max(xs) + m)]
+        # seen from 35 degrees up, the head is an ellipse: stretch it back to a circle, as if from above
+        ic = cv2.resize(crop, (size, size), interpolation=cv2.INTER_LANCZOS4)
+        yy, xx = np.mgrid[0:size, 0:size]
+        r = np.hypot(xx - size / 2 + 0.5, yy - size / 2 + 0.5) / (size / 2)
+        alpha = np.clip((1.0 - r) * size / 3.0, 0, 1)
+        return np.dstack([ic, (alpha * 255).astype(np.uint8)])
+
+    @staticmethod
+    @functools.lru_cache(None)
+    def tip_icon(d, size=220, ss=3):
+        """a driver's tip, end on: the 1/4-inch hex shank, and the tip that fits the recess"""
+        S = size * ss
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        cx = cy = S / 2
+        dr.ellipse((0, 0, S - 1, S - 1), fill=(34, 36, 40, 255), outline=(70, 74, 80, 255), width=3 * ss)
+        hexr = 0.40 * S
+        dr.polygon([(cx + hexr * math.cos(math.radians(30 + 60 * k)), cy + hexr * math.sin(math.radians(30 + 60 * k)))
+                    for k in range(6)], fill=(104, 108, 114, 255))
+        tip = (196, 200, 206, 255)
+        if d == "square":
+            a0, rs = math.radians(0.0), 0.21 * S          # a diamond, turned like the recess beside it
+            dr.polygon([(cx + rs * math.cos(a0 + k * math.pi / 2), cy + rs * math.sin(a0 + k * math.pi / 2)) for k in range(4)],
+                       fill=tip)
+        else:
+            a0, L1, w1 = math.radians(-18.0), 0.30 * S, 0.065 * S
+            for k in range(2):
+                ang = a0 + k * math.pi / 2
+                ux, uy = math.cos(ang), math.sin(ang)
+                vx, vy = -uy, ux
+                dr.polygon([(cx - L1 * ux - w1 * vx, cy - L1 * uy - w1 * vy), (cx + L1 * ux - w1 * vx, cy + L1 * uy - w1 * vy),
+                            (cx + L1 * ux + w1 * vx, cy + L1 * uy + w1 * vy), (cx - L1 * ux + w1 * vx, cy - L1 * uy + w1 * vy)],
+                           fill=tip)
+            dr.ellipse((cx - 0.09 * S, cy - 0.09 * S, cx + 0.09 * S, cy + 0.09 * S), fill=tip)
+        return np.asarray(im.resize((size, size), Image.LANCZOS))
+
+    def pairs(self, u, a):
+        img = F2.still("pair")
+        fr = F2.kenburns(img, self.T_PAIRS, self.T_PAIRS, 1.0, 1.14, (0.5, 0.54), (0.5, 0.53))[0] if img is not None \
+            else np.full((H, W, 3), L.BG, np.uint8)
+        c = Canvas(blurred(fr, 16, 0.72))
+        ua = a * smooth(u / 0.3)
+        c.text((W / 2, 140), "Every screw needs its matching screwdriver", 64, L.INK, ua, "Display", anchor="mm")
+        for k, (d, name, col) in enumerate((("square", "Robertson", L.DRIVE_COL["square"]),
+                                            ("phillips", "Phillips", L.DRIVE_COL["phillips"]))):
+            y = 335 + k * 275
+            uk = ua * smooth((u - 0.4 - 0.6 * k) / 0.4)
+            if uk <= 0:
+                continue
+            for x, icon, lab in ((620, self.head_icon(d), f"{name} screw"), (1300, self.tip_icon(d), f"{name} driver")):
+                ic = Image.fromarray(icon)
+                if uk < 1:
+                    al = np.asarray(ic).copy()
+                    al[..., 3] = (al[..., 3] * uk).astype(np.uint8)
+                    ic = Image.fromarray(al)
+                c.layer.alpha_composite(ic, (int(x - ic.width / 2), int(y - ic.height / 2)))
+                c.text((x, y + 136), lab, 34, col, uk, "SemiBold", anchor="mm")
+            ua2 = uk * smooth((u - 0.9 - 0.6 * k) / 0.3)
+            c.arrow((850, y), (1080, y), L.HOLD, ua2, width=8, head=22)
+            c.arrow((1080, y), (850, y), L.HOLD, ua2, width=8, head=22)
+            c.text((965, y - 40), "fits", 34, L.HOLD, ua2, "SemiBold", anchor="mm")
+        big(c, ["A square screw needs a square driver. So the screws a country", "buys and the screwdrivers it buys tell the same story."],
+            a * smooth((u - 1.6) / 0.4), size=46, y=960)
+        return c.frame()
+
     def cues(self):
         return [(0.0, "ding", {"vel": 0.6}), (4.2, "tick", {"vel": 0.7}), (8.4, "tick", {"vel": 0.7}),
+                (self.T_PAIRS - 0.15, "whoosh", {"dur": 0.35, "vel": 0.6}), (self.T_PAIRS + 0.9, "pop", {"vel": 0.7}),
+                (self.T_PAIRS + 1.5, "pop", {"vel": 0.7}),
                 (self.T_ASK, "whoosh", {"dur": 0.35, "vel": 0.6}), (self.T_REVEAL, "pop", {"vel": 1.0}),
                 (self.T_REVEAL + 0.5, "pop", {"vel": 0.9}),
                 (self.T_BARS - 0.15, "whoosh", {"dur": 0.35, "vel": 0.7}), (self.T_BARS + 1.3, "ding", {"vel": 0.9}),
@@ -530,7 +630,7 @@ class Rank6(Section):
         # the best sellers
         xb = 1240
         ub = a * smooth((t - 2.4) / 0.4)
-        c.text((xb, y0 - 40), "WHAT PEOPLE BUY", 22, L.INK_SOFT, ub, "SemiBold", spacing=2)
+        c.text((xb, y0 - 40), "WHAT PEOPLE BUY: SCREWS AND DRIVERS", 22, L.INK_SOFT, ub, "SemiBold", spacing=2)
         c.rect((xb, y0, 1840, y0 + 150), (28, 22, 22), 0.9 * ub, r=14)
         c.text((xb + 30, y0 + 46), "CANADA", 30, CA_RED, ub, "Display", anchor="lm")
         c.text((xb + 30, y0 + 104), "Robertson", 48, L.DRIVE_COL["square"], ub, "SemiBold", anchor="lm")
@@ -597,7 +697,7 @@ class Durable6(Section):
             if r in sm and crop is not None:
                 x, y = F2.to_frame(sm[r], crop, (img.shape[1], img.shape[0]))
                 c.label((x, y - 90), lab, a * smooth((tt - 0.8 - 0.5 * k) / 0.5), 44, L.INK, anchor="ma", box=True)
-        big(c, ["Every screw wears the bit down a little.", "A drywaller wears out a Phillips bit in 500 to 750 screws."],
+        big(c, ["Every screw wears its bit down a little.", "A drywaller wears out a Phillips bit in 500 to 750 screws."],
             a * smooth((tt - 2.0) / 0.4), size=48, y=950)
         source(c, "Adler, “Testing and Understanding Screwdriver Bit Wear”, MS thesis, Virginia Tech (1998)", a * smooth((tt - 2.0) / 0.4))
         return c.frame()
@@ -668,7 +768,7 @@ class Durable6(Section):
     # 4. what breaks
     def broke(self, tt, a):
         c = Canvas()
-        self.head(c, "Twist until something breaks: what gets wrecked?", a)
+        self.head(c, "Twist until something breaks: the screw, or the bit?", a)
         cols = [("phillips", "Phillips", "THE SCREW", "The screw's head was chewed up", "in all 10 tests.", L.FAIL, None),
                 ("torx", "Torx", "THE BIT", "The bit broke; the screw was fine,", "in all 10 tests.", L.HOLD,
                  "and only after 58% more twist")]
@@ -736,7 +836,7 @@ class Cost6(Section):
         else:
             tt = t - self.T_BITS
             u0 = fade(t, self.T_BITS, self.dur, 0.4, 0.8) * a
-            c.text((80, 92), "And the bits? One brand, both countries", 50, L.INK, u0, "SemiBold")
+            c.text((80, 92), "And the matching bits? One brand, both countries", 50, L.INK, u0, "SemiBold")
             for k, key in enumerate(("ca", "us")):
                 b = P["bits"][key]
                 y = 300 + k * 260
@@ -748,7 +848,7 @@ class Cost6(Section):
                     c.rect((x, y, x + 380, y + 130), (26, 28, 32), 0.92 * uk, r=16, outline=L.DRIVE_COL[d], width=3)
                     c.text((x + 30, y + 65), lab, 44, L.DRIVE_COL[d], uk, "Display", anchor="lm")
                     c.text((x + 350, y + 65), f"${b[d]:.2f}", 52, L.INK, uk, "Display", anchor="rm")
-            big(c, ["Phillips, square or Torx: the same price.", "Cost can't explain the split."],
+            big(c, ["Phillips, square or Torx bits: the same price.", "Cost can't explain the split."],
                 fade(tt, 2.4, self.dur - self.T_BITS, 0.4, 0.6), size=52, y=950)
             source(c, "DeWalt MAXFIT ULTRA 2 in. bits: 15-packs, Home Depot Canada (CAD); 2-packs, Home Depot US (USD), 1 Dec 2026", u0)
         return c.frame()

@@ -1,6 +1,6 @@
 # YouTube copy: cam-out, sixth cut (the mystery: why Canada and the US use different screws)
 
-Upload `camout_canada_vs_usa_screws_8m28s.mp4`: 8:28, 1920×1080, 30 fps, captions on screen, no narration yet
+Upload `camout_canada_vs_usa_screws_8m34s.mp4`: 8:34, 1920×1080, 30 fps, captions on screen, no narration yet
 (script: `camout6_NARRATION.md`). It replaces the fifth cut.
 
 The film is told as a mystery: one store, two countries, opposite screws. Four suspects (performance, durability,
@@ -21,7 +21,7 @@ The two "11×" figures measure different things, and the film says which:
 **Description**
 
 ```
-At Home Depot, one screwdriver outsells every other kind combined in Canada, and almost vanishes in the US. Cross the border and a different screw takes over. Why?
+At Home Depot, one screwdriver outsells every other kind combined in Canada, and almost vanishes in the US. Cross the border and a different screw takes over. (Screws and screwdrivers come in matched pairs, so either one tells the story.) Why?
 
 We put four suspects on trial with a physics simulation, real prices and published tests:
 
@@ -33,18 +33,18 @@ We put four suspects on trial with a physics simulation, real prices and publish
 ⭐ And Torx? It arrived in 1967, patented until 1988, after every toolbox already had a Phillips driver. But it's winning: star drive is already 78% of the deck screws on Home Depot's US site.
 
 0:00 One store, two countries, opposite screws
-0:24 The other screws, and the shelf
-0:48 Why? The suspects
-0:57 Suspect 1: performance
-1:47 The race
-2:32 Best grip vs. best seller
-2:55 Suspect 2: durability
-3:43 Suspect 3: cost
-4:16 Suspect 4: ease of making
-5:00 Why the punches are tapered
-5:50 The answer: history
-7:18 If Torx is best, why isn't it #1?
-7:58 So which screw head is best?
+0:30 The other screws, and the shelf
+0:54 Why? The suspects
+1:03 Suspect 1: performance
+1:53 The race
+2:38 Best grip vs. best seller
+3:01 Suspect 2: durability
+3:49 Suspect 3: cost
+4:22 Suspect 4: ease of making
+5:06 Why the punches are tapered
+5:56 The answer: history
+7:24 If Torx is best, why isn't it #1?
+8:03 So which screw head is best?
 
 Sources (all on screen too): The Globe and Mail, 15 June 2002; homedepot.com and homedepot.ca listings, 1 Dec 2026; Fastener SuperStore carton prices; Adler (Virginia Tech, 1998); US patents 2,046,839, 2,474,994, 3,584,667, 3,945,071, 4,202,244, 9,682,464; Assembly magazine (2015); Rybczynski, One Good Turn (2000); Lamb, P.L.: Inventor of the Robertson Screw (1998). Full list, method and limits: https://github.com/drburke-droid/nhl-sog-predictor/blob/master/world_roads/screws/SOURCES.md
 

@@ -12,11 +12,13 @@ sys.path.insert(0, HERE)
 LINES = {
     "open6": [
         (0.4, "Two screws. Both sold at Home Depot."),
-        (4.2, "In Canada, one of them outsells every other kind of screwdriver, combined."),
+        (4.2, "In Canada, the screwdriver that fits one of them outsells every other kind, combined."),
         (8.4, "But cross the border, and the other one takes over."),
         (12.4, "Which is which?"),
         (14.8, "The square Robertson is Canada's. The Phillips cross is America's."),
-        (17.4, "Robertson: over half of Home Depot's screwdriver sales in Canada, under five percent in the US. "
+        (17.2, "Every screw needs its matching screwdriver: a square screw, a square driver. "
+               "So the screws a country buys and the screwdrivers it buys tell the same story."),
+        (22.9, "Robertson: over half of Home Depot's screwdriver sales in Canada, under five percent in the US. "
                "Phillips flips it. Eleven times, each way."),
     ],
     "others6": [(0.3, "But those two aren't the only screws. Slotted, Pozidriv, hex and Torx each take a share, "
@@ -45,20 +47,20 @@ LINES = {
                      "so power drivers would kick out instead of overtightening.")],
     "ruled_perf": [(0.3, "The best performer isn't the best seller. Performance: ruled out.")],
     "ask_dur": [(0.3, "Suspect two: durability. Maybe one wears out slower.")],
-    "durable6": [(0.5, "Screwdriver bits wear out. Every screw wears the bit down a little: a drywaller goes through "
+    "durable6": [(0.5, "Screwdriver bits wear out. Every screw wears its bit down a little: a drywaller goes through "
                        "a Phillips bit every five to seven hundred screws."),
                  (10.4, "The tip wears down the most, so its sides end up more sloped. "
                         "And the more slope, the more easily the bit rides up and out."),
                  (19.9, "A new Phillips bit slipped at five; worn out, at under two and a half. Half the twist. "
                         "Torx never slipped, new or worn."),
-                 (29.8, "Now twist until something breaks. With Phillips, it's the screw: its head gets chewed up. "
+                 (29.8, "Now twist until something breaks: the screw, or the bit? With Phillips, it's the screw: its head gets chewed up. "
                         "With Torx, it's the bit, after fifty-eight percent more twist. "
                         "A chewed-up screw is stuck in your project. A broken bit, you just replace.")],
     "ruled_dur": [(0.3, "Torx lasts longest. Phillips wears out first, and it's still America's favourite. Ruled out.")],
     "ask_cost": [(0.3, "Suspect three: cost. Maybe one is cheaper.")],
     "cost6": [(0.4, "Same seller, same screw, only the drive changed. The price moves five to thirty percent, "
                     "in no fixed direction."),
-              (13.0, "And the bits? DeWalt charges exactly the same for Phillips, square or Torx, in both countries. "
+              (13.0, "And the matching bits? DeWalt charges exactly the same for Phillips, square or Torx, in both countries. "
                      "Cost can't explain it.")],
     "ruled_cost": [(0.3, "No drive is reliably cheaper. Cost: ruled out.")],
     "ask_make": [(0.3, "Suspect four: ease of making. Maybe one is easier to manufacture.")],

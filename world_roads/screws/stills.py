@@ -539,8 +539,18 @@ def pair_real(w=2560, h=1440, spp=96, tag="pair", hdri="machine_shop_02", rot_z=
     for d, x in xs.items():
         pts = [project(cam, (x + 4.65 * math.cos(a), 4.65 * math.sin(a), 0.0)) for a in np.linspace(0, 2 * math.pi, 9)[:-1]]
         meta[d + "_rim"] = [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+    # the outline that hugs each head: the rim (radius 4.665 mm: the line's inner edge on the head's 4.6 mm edge; the
+    # countersink opens to 4.68) through each screw's own tilt, 96 points, for the reveal rings and the thumbnail
+    bpy.context.view_layer.update()
+    for d in xs:
+        mw = bpy.data.objects[f"screw_{d}"].matrix_world
+        meta[d + "_rimpts"] = [project(cam, mw @ mathutils.Vector((RIM_R * math.cos(a), RIM_R * math.sin(a), 0.0)))[:2]
+                               for a in np.linspace(0, 2 * math.pi, 97)[:-1]]
     json.dump(meta, open(os.path.join(OUT, f"{tag}.json"), "w"), indent=1)
     stage.render(os.path.join(OUT, f"{tag}.png"))
+
+
+RIM_R = 4.665
 
 
 if __name__ == "__main__":

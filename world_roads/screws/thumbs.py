@@ -264,15 +264,19 @@ def compose6():
 
     d = ImageDraw.Draw(im)
     for key, tag, col in (("square", "CANADA", RED), ("phillips", "USA", BLUE)):
-        r = m[key + "_rim"]
-        x0, y0 = to(r[:2])
-        x1, y1 = to(r[2:])
-        g = 26
-        d.ellipse((x0 - g, y0 - g, x1 + g, y1 + g), outline=col + (255,), width=16)
+        pts = [to(q) for q in m[key + "_rimpts"]]          # the head's own outline, so the ring hugs it
+        ss = 3
+        big = Image.new("RGBA", (1920 * ss, 1080 * ss), (0, 0, 0, 0))
+        q = [(x * ss, y * ss) for x, y in pts]
+        ImageDraw.Draw(big).line(q + q[:2], fill=col + (255,), width=14 * ss, joint="curve")
+        im.alpha_composite(big.resize((1920, 1080), Image.LANCZOS))
+        d = ImageDraw.Draw(im)
+        cx = sum(p[0] for p in pts) / len(pts)
+        yb = max(p[1] for p in pts)
         f = anton(130)
-        tb = d.textbbox(((x0 + x1) / 2, y1 + g + 30), tag, font=f, anchor="ma")
+        tb = d.textbbox((cx, yb + 40), tag, font=f, anchor="ma")
         d.rounded_rectangle((tb[0] - 26, tb[1] - 20, tb[2] + 26, tb[3] + 20), 20, fill=(12, 12, 14, 225))
-        d.text(((x0 + x1) / 2, y1 + g + 30), tag, font=f, fill=col, anchor="ma")
+        d.text((cx, yb + 40), tag, font=f, fill=col, anchor="ma")
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
     ImageDraw.Draw(sh).text((966, 118), "SAME STORE. OPPOSITE SCREWS.", font=anton(124), fill=(0, 0, 0, 230), anchor="mm")
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
