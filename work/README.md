@@ -9,9 +9,10 @@ The code, the finished films, thumbnails and copy are all in git on the branch *
 | File | What it is |
 |---|---|
 | `camout_work.tar.gz.part00` … `part08` | 768 MB, split under 90 MiB: `out/vo` (the ElevenLabs narration already paid for), `out/runs` (all 198 simulation runs), `out/stills` (every still render, incl. the photographic opening pair, the 4K half-section cutaways, the Robertson and punches stills), `out/narration6.json`, `out/timeline4.json`, `out/kit/meta`, shot metadata (`out/plates/*/meta.json`) |
-| `race4_720_every2.mp4` + `race4_720_frames.txt` | the race shot's 436 plates at 1280×720 (near-lossless; the frame list maps them back to their numbers) |
+| `race4_1080_every2.mp4` | the race shot's 436 plates at 1920×1080, as used in the finished 1080p film (near-lossless) |
+| `race4_720_every2.mp4` + `race4_720_frames.txt` | the same 436 plates at 1280×720; the frame list maps both mp4s back to their frame numbers |
 | `restore.py` | puts all of it back (below) |
-| `SHA256SUMS` | checksums for the parts and the mp4 |
+| `SHA256SUMS` | checksums for the parts and the mp4s |
 
 Also on this branch already: `../upload/{lineup2,side,punch_phillips,winner2}_every1.mp4`, the 1080p GPU renders
 of those four shots (from your PC); `restore.py` turns them into plates too.
@@ -42,10 +43,10 @@ Needs Python 3 and ffmpeg. It checks every part against `SHA256SUMS` before unpa
 
 - **Sixth cut, 8:51**: `videos/screws/camout_canada_vs_usa_screws_8m51s.mp4` (all storyboard comments addressed).
   Storyboard deck: https://claude.ai/artifact/GdV3Rfvg681yR6Zu6eRzWr
-- **1080p**: the film file is 1920×1080; four 3D shots now use the 1080p GPU plates. The race (`race4`) was being
-  re-rendered at 1080p in the cloud session when this was packed. If it didn't finish, render it with
-  `STAGE_SCALE=1.5 python shots.py race4` (CPU, about 25 s a frame, 436 frames), or on the GPU, then re-render the
-  sections that use it (`race6`, `ask_perf`, `ruled_perf`) and run `assemble6.py`.
+- **1080p**: the film file is 1920×1080. Four 3D shots use the 1080p GPU renders, and the race (`race4`) was rendered at
+  1080p in the cloud (`race4_1080_every2.mp4` here). If you ever re-render the race on the CPU, use
+  `STAGE_PERSIST=0 STAGE_SCALE=1.5 python shots.py race4` in runs of under about 150 frames (`shots.py race4 FIRST LAST`):
+  with persistent data on, a long run lost its lights and rendered the bits black from frame 314 on.
 - **Narration**: voice Lily (ElevenLabs `pFZP5JQG7iQjIQuC4Bku`, model `eleven_multilingual_v2`). The script
   (`narration6.py`, also `videos/copy/camout6_NARRATION.md`) is fitted to her pace: 71 lines, 5,733 characters.
   The opening's 7 lines are voiced (in `out/vo`, reused, never paid twice); 64 lines, about 5,340 characters, are

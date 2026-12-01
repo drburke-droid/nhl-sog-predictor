@@ -6,8 +6,8 @@ PATH_TO_FILM_CHECKOUT is a checkout of the branch claude/bold-goodall-xa6w2l (th
 work/ folder of the camout-gpu-kit branch, then:
   1. checks the parts against SHA256SUMS and joins them;
   2. unpacks them into PATH/world_roads/screws/ (out/vo, out/runs, out/stills, metadata);
-  3. turns race4_720_every2.mp4 back into out/plates/race4_720/*.png (the 720p race), and copies it to
-     out/plates/race4 if there's no 1080p race there yet;
+  3. turns race4_1080_every2.mp4 back into out/plates/race4/*.png (the race at 1080p, as in the finished film),
+     and race4_720_every2.mp4 into out/plates/race4_720 (the 720p race, kept for comparison);
   4. turns the 1080p GPU renders in ../upload (lineup2, side, punch_phillips, winner2) into out/plates/<shot>.
 Needs Python 3 and ffmpeg on the PATH. Nothing here talks to the network.
 """
@@ -47,22 +47,24 @@ def main(repo):
         t.extractall(root)
     os.remove(whole)
     print("unpacked into", os.path.join(root, "out"))
-    # 3. the 720p race plates, frame numbers from the list
+    # 3. the race plates, frame numbers from the list (the same 436 frames at both sizes)
     names = [os.path.basename(l.strip()) for l in open(os.path.join(HERE, "race4_720_frames.txt")) if l.strip()]
-    d = os.path.join(root, "out", "plates", "race4_720")
-    os.makedirs(d, exist_ok=True)
-    tmp = os.path.join(d, "_%05d.png")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(HERE, "race4_720_every2.mp4"), "-start_number", "0", tmp],
-                   check=True)
-    for k, name in enumerate(names):
-        os.replace(os.path.join(d, f"_{k:05d}.png"), os.path.join(d, name))
-    print("race4_720:", len(names), "plates")
+    for mp4, sub in (("race4_1080_every2.mp4", "race4"), ("race4_720_every2.mp4", "race4_720")):
+        src = os.path.join(HERE, mp4)
+        if not os.path.exists(src):
+            print("missing", src)
+            continue
+        d = os.path.join(root, "out", "plates", sub)
+        os.makedirs(d, exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-start_number", "0", os.path.join(d, "_%05d.png")],
+                       check=True)
+        for k, name in enumerate(names):
+            os.replace(os.path.join(d, f"_{k:05d}.png"), os.path.join(d, name))
+        print(f"{sub}:", len(names), "plates")
     r1080 = os.path.join(root, "out", "plates", "race4")
     if not glob.glob(os.path.join(r1080, "*.png")):
-        if os.path.exists(r1080):
-            shutil.rmtree(r1080)
-        shutil.copytree(d, r1080)
-        print("race4: using the 720p plates until the 1080p render is in")
+        shutil.copytree(os.path.join(root, "out", "plates", "race4_720"), r1080, dirs_exist_ok=True)
+        print("race4: no 1080p race here, using the 720p plates")
     # 4. the 1080p GPU shots
     up = os.path.join(os.path.dirname(HERE), "upload")
     for shot in ("lineup2", "side", "punch_phillips", "winner2"):
