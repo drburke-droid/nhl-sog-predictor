@@ -657,8 +657,10 @@ class Why6(Section):
             ul = a * smooth((t - 1.0) / 0.4) * (1 - smooth((t - self.T_ZOOM + 0.4) / 0.3))
             ht = F2.to_frame(m["head_top"], crop, src)
             sh = F2.to_frame(m["shank"], crop, src)
-            c.label((ht[0] + 300, ht[1] - 330), "the bit", ul, 40, L.INK, anchor="la", weight="SemiBold", box=True)
-            c.label((sh[0] - 320, sh[1] - 160), "the screw, cut in half", ul, 40, L.INK, anchor="ra", weight="SemiBold", box=True)
+            c.label((ht[0] + 190, ht[1] - 260), "the bit", ul, 40, L.INK, anchor="la", weight="SemiBold", box=True)
+            c.line([(ht[0] + 185, ht[1] - 240), (ht[0] + 60, ht[1] - 170)], L.INK, ul, 3)
+            c.label((sh[0] + 90, sh[1] - 300), "the screw, cut in half", ul, 40, L.INK, anchor="la", weight="SemiBold", box=True)
+            c.line([(sh[0] + 85, sh[1] - 280), (sh[0] - 10, sh[1] - 230)], L.INK, ul, 3)
             big(c, ["A Phillips screw with its bit in it, cut in half."], fade(t, 0.6, self.T_ZOOM, 0.4, 0.3), size=54)
             return c.frame()
         P, Q, p, tdir, n, up, tw = wall_geom(m, crop, src)
@@ -671,9 +673,10 @@ class Why6(Section):
         outline_open = P
         c.line(outline_open, L.TWIST, uw, 7)
         top = P[0]
-        dashed(c, top, (top[0] - up[0] * 480, top[1] - up[1] * 480), L.INK, uw * 0.9, 3)
-        c.label((top[0] + 20, top[1] - 30), "upright", uw, 30, L.INK, anchor="ld", weight="SemiBold", box=True)
-        c.label((P[-1][0] + 24, P[-1][1] - 10), "the wall: leans 4°", uw, 32, L.TWIST, anchor="la", weight="SemiBold", box=True)
+        bot = (top[0] - up[0] * 480, top[1] - up[1] * 480)
+        dashed(c, top, bot, L.INK, uw * 0.9, 3)
+        c.label((bot[0] - 16, bot[1] - 10), "upright", uw, 30, L.INK, anchor="rd", weight="SemiBold", box=True)
+        c.label((P[-1][0] + 24, P[-1][1] + 20), "the wall: leans 4°", uw, 32, L.TWIST, anchor="la", weight="SemiBold", box=True)
         if t < self.T_PUSH:
             big(c, ["The slot's walls aren't upright:", "they lean, about 4 degrees."], fade(t, self.T_WALL + 0.4, self.T_PUSH, 0.4, 0.3),
                 size=52)
@@ -681,10 +684,11 @@ class Why6(Section):
         # the forces at the wall
         up_ = a * smooth((t - self.T_PUSH) / 0.5)
         L1 = 170
-        c.arrow((p[0] + n[0] * 30 - tw[0] * L1, p[1] + n[1] * 30 - tw[1] * L1), (p[0] + n[0] * 30, p[1] + n[1] * 30),
+        p2 = P[int(len(P) * 0.72)]                   # the twist, lower down the wall, so it doesn't hide under the push back
+        c.arrow((p2[0] + n[0] * 24 - tw[0] * L1, p2[1] + n[1] * 24 - tw[1] * L1), (p2[0] + n[0] * 24, p2[1] + n[1] * 24),
                 L.TWIST, up_, width=12, head=30)
-        c.label((p[0] + n[0] * 30 - tw[0] * (L1 + 20), p[1] + n[1] * 30 - tw[1] * (L1 + 20) - 40), "twist", up_, 34, L.TWIST,
-                anchor="mm", weight="SemiBold", box=True)
+        c.label((p2[0] + n[0] * 24 - tw[0] * (L1 + 16), p2[1] + n[1] * 24 - tw[1] * (L1 + 16)), "twist", up_, 34, L.TWIST,
+                anchor="lm", weight="SemiBold", box=True)
         ub = a * smooth((t - self.T_PUSH - 1.4) / 0.5)
         c.arrow((p[0] - n[0] * 4, p[1] - n[1] * 4), (p[0] + n[0] * 190, p[1] + n[1] * 190), L.INK, ub, width=10, head=28)
         c.label((p[0] + n[0] * 210, p[1] + n[1] * 210 + 46), "the wall pushes back", ub, 32, L.INK, anchor="mm",

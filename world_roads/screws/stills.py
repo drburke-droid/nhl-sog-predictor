@@ -579,15 +579,21 @@ def why_half(d="phillips", key="mu06_phillips", off=1.7, loc=(-34, -18, 20), tgt
     # the recess wall where the cut crosses it (the scene is the simulation mirrored in x): both sides of the
     # wing, from the top of the head down to the recess floor
     D = drives.DRIVES[d]
+
+    def hv(x, y, z):                                  # the recess field at one point (2D arrays: every drive takes them)
+        return float(np.asarray(D.hole2(np.array([[x]]), np.array([[y]]), z)).flat[0])
+
+    def fl(x, y):
+        return float(np.asarray(D.floor(np.array([[x]]), np.array([[y]]))).flat[0])
     for sgn, key_ in ((1, "wall_pos"), (-1, "wall_neg")):
         pts = []
         for z in np.linspace(-0.02, -3.0, 60):
-            if float(D.hole2(np.array([off]), np.array([0.0]), z)[0]) >= 0 or z < float(D.floor(np.array([off]), np.array([0.0]))[0]):
+            if hv(off, 0.0, z) >= 0 or z < fl(off, 0.0):
                 break
             lo, hi = 0.0, 3.0
             for _ in range(40):
                 mid = 0.5 * (lo + hi)
-                if float(D.hole2(np.array([off]), np.array([sgn * mid]), z)[0]) < 0:
+                if hv(off, sgn * mid, z) < 0:
                     lo = mid
                 else:
                     hi = mid
