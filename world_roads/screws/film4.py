@@ -177,7 +177,7 @@ class Taper(Section):
                 need = 0.0 if k < 0 else 0.85 * max(0.0, 1 - k / 0.04) if k < 0.04 else 0.0
             x, y, w = cx - 240, 858, 480
             c.rect((x - 18, y - 16, x + w + 18, y + 104), (10, 11, 13), 0.66 * u, r=10)
-            c.text((x, y), "PULL NEEDED TO GET IT OUT", 22, L.INK_SOFT, u, "SemiBold", spacing=2)
+            c.text((x, y), self.PULL_LABEL, 22, L.INK_SOFT, u, "SemiBold", spacing=2)
             word = ("hard, all the way out" if need > 0.3 else "") if straight else ("none: it lets go at once" if k > 0.04 else "")
             c.rect((x, y + 38, x + w, y + 50), (50, 52, 56), u, r=6)
             if need > 0:
@@ -190,13 +190,28 @@ class Taper(Section):
         self.panel(c, 500, True, t, a)
         self.panel(c, 1420, False, t, a)
         c.text((W / 2, 64), "Why are the punches tapered?", 54, L.INK, a, "SemiBold", anchor="mm")
-        c.text((W / 2, 112), "a screw head cut in half as the punch goes in and comes back out · not to scale",
-               24, L.INK_SOFT, a, "Regular", anchor="mm")
+        c.text((W / 2, 112), self.SUBTITLE, 24, L.INK_SOFT, a, "Regular", anchor="mm")
         for cx, title, sub in ((500, "Straight walls", "parallel to the screw's axis"),
                                (1420, "Tapered walls", "3 to 4 degrees, as on Robertson and Phillips (drawn steeper)")):
             c.text((cx, 178), title, 40, L.INK, a, "SemiBold", anchor="mm")
             c.text((cx, 220), sub, 24, L.INK_SOFT, a, "Regular", anchor="mm")
-        caps = [(0.0, self.T_IN[1] + 0.2, ["Nothing is cut away. The punch squeezes the steel aside,",
+        caps = self.captions()
+        for t0, t1, lines in caps:
+            u = fade(t, t0, t1, 0.4, 0.4) * a
+            if u > 0:
+                c.caption(lines, u, y=1040, size=32)
+        u = fade(t, self.T_TRADE[0], self.T_TRADE[1], 0.6, 0.5) * a
+        F2.eng(c, (380, 290, 1540, 500), "ROBERTSON'S OWN COMPANY, IN ITS PATENTS",
+               ["below 3°, “the metal … will fall away from the punch”;",
+                "at 3°, “it clings or precisely conforms to the forming punch”   (US 2,914,984)",
+                "so its walls lean 3 to 3½°. Much more, and the bit cams out   (US 2,936,010)"], u, size=24)
+        return c.frame()
+
+    PULL_LABEL = "PULL NEEDED TO GET IT OUT"
+    SUBTITLE = "a screw head cut in half as the punch goes in and comes back out · not to scale"
+
+    def captions(self):
+        return [(0.0, self.T_IN[1] + 0.2, ["Nothing is cut away. The punch squeezes the steel aside,",
                                            "and it flows up around the punch."]),
                 (self.T_FORM[0], self.T_FORM[1], ["With straight walls, the steel “falls away” from the punch: the socket comes out",
                                                   "the wrong size. A punch that widens as it goes in keeps the steel pressed against it."]),
@@ -208,16 +223,6 @@ class Taper(Section):
                                                     "not so much that the bit climbs out."]),
                 (self.T_STRAIGHT[0], self.dur, ["Straight walls can be made, with tricks: Torx's rounded lobes and pointed punch",
                                                 "steer the steel outward; Pozidriv adds grooves that push it back against the punch."])]
-        for t0, t1, lines in caps:
-            u = fade(t, t0, t1, 0.4, 0.4) * a
-            if u > 0:
-                c.caption(lines, u, y=1040, size=32)
-        u = fade(t, self.T_TRADE[0], self.T_TRADE[1], 0.6, 0.5) * a
-        F2.eng(c, (380, 290, 1540, 500), "ROBERTSON'S OWN COMPANY, IN ITS PATENTS",
-               ["below 3°, “the metal … will fall away from the punch”;",
-                "at 3°, “it clings or precisely conforms to the forming punch”   (US 2,914,984)",
-                "so its walls lean 3 to 3½°. Much more, and the bit cams out   (US 2,936,010)"], u, size=24)
-        return c.frame()
 
 
 SECTIONS = {"taper": Taper}

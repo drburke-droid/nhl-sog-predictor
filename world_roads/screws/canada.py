@@ -104,7 +104,7 @@ def draw(view, a_ca=1.0, a_us=1.0, pins=(), prov=0.6, size=(W, H), bg=(17, 18, 2
         return [(size[0] / 2 + (x - cx) * s, size[1] / 2 - (y - cy) * s) for x, y in xy]
     im = Image.new("RGB", size, bg)
     d = ImageDraw.Draw(im, "RGBA")
-    fills = {"Canada": (196, 54, 46), "United States of America": (70, 74, 80), "Mexico": (48, 50, 54),
+    fills = {"Canada": (196, 54, 46), "United States of America": (52, 88, 156), "Mexico": (48, 50, 54),
              "Greenland": (48, 50, 54), "Cuba": (48, 50, 54)}
     alpha = {"Canada": a_ca, "United States of America": a_us}
     for name, rings in countries().items():

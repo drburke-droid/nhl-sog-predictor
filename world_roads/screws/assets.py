@@ -190,8 +190,9 @@ def plank(width=140.0, depth=60.0, thick=19.0, holes=(), r_cs=4.65, mat=None):
     bev.width = 1.2
     bev.segments = 3
     for k, (x, y) in enumerate(holes):
-        bpy.ops.mesh.primitive_cone_add(vertices=128, radius1=0.1, radius2=r_cs + 0.05, depth=r_cs,
-                                        location=(x, y, -r_cs / 2 + 0.001))
+        rk = r_cs[k] if isinstance(r_cs, (list, tuple)) else r_cs          # one countersink size each, or one for all
+        bpy.ops.mesh.primitive_cone_add(vertices=128, radius1=0.1, radius2=rk + 0.05, depth=rk,
+                                        location=(x, y, -rk / 2 + 0.001))
         cs = bpy.context.active_object
         cs.hide_render = True
         m = ob.modifiers.new(f"cs{k}", "BOOLEAN")

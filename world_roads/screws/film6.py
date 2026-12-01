@@ -69,15 +69,15 @@ def chips(c, now, ruled, a, y=930, size=34, names=SUSPECTS, cx=W / 2, now_col=L.
     for k, (s, w) in enumerate(zip(names, ws)):
         box = (x, y - size, x + w, y + size)
         if k in ruled:
-            c.rect(box, (40, 30, 30), 0.85 * a, r=size)
-            c.text((x + w / 2, y), s, size, L.INK_DIM, a, "SemiBold", anchor="mm")
-            c.line([(x + pad - 8, y + 2), (x + w - pad + 8, y + 2)], L.FAIL, a, 4)
+            c.rect(box, (46, 30, 30), 0.95 * a, r=size, outline=(120, 64, 64), width=2)
+            c.text((x + w / 2, y), s, size, (176, 160, 160), a, "SemiBold", anchor="mm")
+            c.line([(x + pad - 8, y + 2), (x + w - pad + 8, y + 2)], L.FAIL, a, 5)
         elif k == now:
             c.rect(box, tuple(int(v * 0.25) for v in now_col), 0.92 * a, r=size, outline=now_col, width=4)
             c.text((x + w / 2, y), s, size, now_col, a, "SemiBold", anchor="mm")
         else:
-            c.rect(box, (28, 30, 34), 0.85 * a, r=size)
-            c.text((x + w / 2, y), s, size, L.INK_SOFT, a, "SemiBold", anchor="mm")
+            c.rect(box, (36, 39, 46), 0.96 * a, r=size, outline=(150, 154, 162), width=3)
+            c.text((x + w / 2, y), s, size, L.INK, a, "SemiBold", anchor="mm")
         x += w + gap
 
 
@@ -161,8 +161,9 @@ GLOBE = "The Globe and Mail, 15 June 2002, quoting Home Depot's sales figures"
 class Open6(Section):
     """a Phillips and a Robertson screw side by side: in Canada one outsells every other screwdriver; across the
     border the other takes over. Which is which? Then the two numbers, each with its source."""
-    name, dur = "open6", 30.5
-    T_ASK, T_REVEAL, T_PAIRS, T_BARS = 12.4, 14.0, 17.0, 22.5
+    name, dur = "open6", 34.0
+    T_B2, T_B3 = 4.2, 9.9                       # the claim gets 5.7 s: long enough to read twice
+    T_ASK, T_REVEAL, T_PAIRS, T_BARS = 13.9, 15.5, 18.5, 24.0
 
     def frame(self, t):
         a = fade(t, 0.0, self.dur, 0.25, 0.6)
@@ -176,13 +177,13 @@ class Open6(Section):
             else:
                 fr, crop = F2.kenburns(img, t, self.T_PAIRS, 1.0, 1.14, (0.5, 0.54), (0.5, 0.53))
             c = Canvas(L.vignette(fr, 0.35))
-            if t < 4.2:
-                big(c, ["Two screws.", "Both sold at Home Depot."], fade(t, 0.4, 4.2, 0.3, 0.3), y=930, size=62)
-            elif t < 8.4:
+            if t < self.T_B2:
+                big(c, ["Two screws.", "Both sold at Home Depot."], fade(t, 0.4, self.T_B2, 0.3, 0.3), y=930, size=62)
+            elif t < self.T_B3:
                 big(c, ["In Canada, the screwdriver that fits one of them", "outsells every other kind, combined."],
-                    fade(t, 4.2, 8.4, 0.3, 0.3), y=930, size=58)
+                    fade(t, self.T_B2, self.T_B3, 0.3, 0.3), y=930, size=58)
             elif t < self.T_ASK:
-                big(c, ["Cross the border,", "and the other one takes over."], fade(t, 8.4, self.T_ASK, 0.3, 0.3), y=930, size=60)
+                big(c, ["Cross the border,", "and the other one takes over."], fade(t, self.T_B3, self.T_ASK, 0.3, 0.3), y=930, size=60)
             else:
                 ua = fade(t, self.T_ASK, self.T_PAIRS, 0.25, 0.3)
                 c.text((W / 2, 140), "Which is which?", 110, L.INK, ua * (1 - smooth((t - self.T_REVEAL - 0.3) / 0.3)),
@@ -320,7 +321,7 @@ class Open6(Section):
         return c.frame()
 
     def cues(self):
-        return [(0.0, "ding", {"vel": 0.6}), (4.2, "tick", {"vel": 0.7}), (8.4, "tick", {"vel": 0.7}),
+        return [(0.0, "ding", {"vel": 0.6}), (self.T_B2, "tick", {"vel": 0.7}), (self.T_B3, "tick", {"vel": 0.7}),
                 (self.T_PAIRS - 0.15, "whoosh", {"dur": 0.35, "vel": 0.6}), (self.T_PAIRS + 0.9, "pop", {"vel": 0.7}),
                 (self.T_PAIRS + 1.5, "pop", {"vel": 0.7}),
                 (self.T_ASK, "whoosh", {"dur": 0.35, "vel": 0.6}), (self.T_REVEAL, "pop", {"vel": 1.0}),
@@ -398,7 +399,7 @@ def shelf_bar(c, x0, x1, y, h, counts, total, a, g=1.0, min_lab=0.16):
 
 class Shelf6(Section):
     """Home Depot's wood-screw shelf in each country, split by drive"""
-    name, dur = "shelf6", 13.0
+    name, dur = "shelf6", 15.5
 
     def frame(self, t):
         import canada as CM
@@ -418,10 +419,10 @@ class Shelf6(Section):
         # the small ones, named below
         small = "Slotted: 2 of 861 in the US, none in Canada. Pozidriv barely appears on either site."
         c.text((W / 2, 790), small, 30, L.INK_SOFT, a * smooth((t - 3.0) / 0.4), "Regular", anchor="mm")
-        if t < 7.4:
-            big(c, ["Canada: 82% square. The US: Phillips,", "with Torx close behind."], fade(t, 3.2, 7.4, 0.3, 0.3), size=52, y=940)
+        if t < 8.8:
+            big(c, ["Canada: 82% square. The US: Phillips,", "with Torx close behind."], fade(t, 3.2, 8.8, 0.3, 0.3), size=52, y=940)
         else:
-            big(c, ["Same store. Same screws on offer.", "Completely different shelves."], fade(t, 7.4, self.dur, 0.3, 0.5), size=52, y=940)
+            big(c, ["Same store. Same screws on offer.", "Completely different shelves."], fade(t, 8.8, self.dur, 0.3, 0.5), size=52, y=940)
         source(c, SHELF_SRC, a)
         return c.frame()
 
@@ -574,25 +575,142 @@ class Race6(F4.Race4):
 SECTIONS["race6"] = Race6
 
 
-class Why6(F1.Why):
-    """why a bit climbs out, a little quicker, the law in a side panel"""
-    name, dur = "why6", 23.0
-    SRC = 28.0
+def crop_at(img, z, cx, cy, size=(W, H)):
+    """the still cropped to zoom z around (cx, cy) (fractions of the still), scaled to size; and the crop"""
+    h0, w0 = img.shape[:2]
+    cw, ch = w0 / z, h0 / z
+    x0 = min(max(cx * w0 - cw / 2, 0), w0 - cw)
+    y0 = min(max(cy * h0 - ch / 2, 0), h0 - ch)
+    M = np.array([[size[0] / cw, 0, -x0 * size[0] / cw], [0, size[1] / ch, -y0 * size[1] / ch]], np.float32)
+    return cv2.warpAffine(img, M, size, flags=cv2.INTER_AREA if z < 1.5 else cv2.INTER_LANCZOS4), (x0, y0, cw, ch)
+
+
+def unit(v):
+    n = math.hypot(v[0], v[1]) or 1.0
+    return (v[0] / n, v[1] / n)
+
+
+def dashed(c, p0, p1, col, a, width=3, dash=14, gap=10):
+    L_ = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+    u = unit((p1[0] - p0[0], p1[1] - p0[1]))
+    s_ = 0.0
+    while s_ < L_:
+        e = min(s_ + dash, L_)
+        c.line([(p0[0] + u[0] * s_, p0[1] + u[1] * s_), (p0[0] + u[0] * e, p0[1] + u[1] * e)], col, a, width)
+        s_ += dash + gap
+
+
+def wall_geom(m, crop, src, size=(W, H), loaded="wall_pos"):
+    """the loaded wall on screen: its polyline, a point partway down, the wall's direction (down), the normal
+    into the slot, the screen's 'up' and the twist direction toward the wall"""
+    other = "wall_neg" if loaded == "wall_pos" else "wall_pos"
+    P = [F2.to_frame(q, crop, src, size) for q in m[loaded]]
+    Q = [F2.to_frame(q, crop, src, size) for q in m[other]]
+    i = int(len(P) * 0.45)
+    p = P[i]
+    tdir = unit((P[min(i + 3, len(P) - 1)][0] - P[max(i - 3, 0)][0], P[min(i + 3, len(P) - 1)][1] - P[max(i - 3, 0)][1]))
+    n = (-tdir[1], tdir[0])
+    q = Q[min(i, len(Q) - 1)]
+    if (q[0] - p[0]) * n[0] + (q[1] - p[1]) * n[1] < 0:
+        n = (-n[0], -n[1])
+    o = F2.to_frame(m["origin"], crop, src, size)
+    up = unit((F2.to_frame(m["up"], crop, src, size)[0] - o[0], F2.to_frame(m["up"], crop, src, size)[1] - o[1]))
+    sd = unit((F2.to_frame(m["side"], crop, src, size)[0] - o[0], F2.to_frame(m["side"], crop, src, size)[1] - o[1]))
+    tw = sd if (p[0] - q[0]) * sd[0] + (p[1] - q[1]) * sd[1] > 0 else (-sd[0], -sd[1])
+    return P, Q, p, tdir, n, up, tw
+
+
+class Why6(Section):
+    """why a bit climbs out, on the real thing: a Phillips screw and its bit cut in half, then into the cut arm of
+    the cross, where the wall leans; twist, the wall's push back, and the lift it gives"""
+    name, dur = "why6", 26.0
+    STILL = "half_phillips"
+    T_ZOOM, T_WALL, T_PUSH, T_OUT = 5.5, 10.0, 15.5, 21.0
+    Z_WIDE, Z_CLOSE = 1.05, 4.0
+
+    def view(self, t, m):
+        cx0, cy0 = 0.535, 0.50
+        wx = (m["wall_pos"][len(m["wall_pos"]) // 2][0] + m["wall_neg"][len(m["wall_neg"]) // 2][0]) / 2
+        wy = (m["wall_pos"][len(m["wall_pos"]) // 2][1] + m["wall_neg"][len(m["wall_neg"]) // 2][1]) / 2
+        if t < self.T_ZOOM:
+            u = t / self.T_ZOOM
+            return 1.0 + (self.Z_WIDE - 1.0) * u, cx0, cy0
+        u = ease((t - self.T_ZOOM) / (self.T_WALL - self.T_ZOOM - 0.5))
+        z = math.exp(math.log(self.Z_WIDE) + (math.log(self.Z_CLOSE) - math.log(self.Z_WIDE)) * u)
+        z *= 1.0 + 0.04 * max(0.0, t - self.T_WALL) / (self.dur - self.T_WALL)
+        return z, cx0 + (wx - cx0) * u, cy0 + (wy + 0.02 - cy0) * u
 
     def frame(self, t):
-        fr = super().frame(t * self.SRC / self.dur)
-        c = Canvas(fr)
-        uk = fade(t, 0.3, 11.4, 0.4, 0.4)
+        img = F2.still(self.STILL)
+        m = F2.still_meta(self.STILL)
+        a = fade(t, 0.0, self.dur, 0.6, 0.6)
+        if img is None:
+            return Canvas().frame()
+        z, cx, cy = self.view(t, m)
+        fr, crop = crop_at(img, z, cx, cy)
+        src = (img.shape[1], img.shape[0])
+        c = Canvas(L.vignette(fr, 0.3))
+        uk = fade(t, 0.3, self.T_WALL, 0.4, 0.4)
         c.text((80, 58), "SUSPECT #1: PERFORMANCE", 26, L.TWIST, uk, "SemiBold", spacing=3)
         c.text((80, 92), "First: how a screwdriver loses its grip", 48, L.INK, uk, "SemiBold")
-        a = fade(t, 12.0, self.dur, 0.8, 0.6)
-        F2.eng(c, (60, 60, 690, 372), "THE LAW, FOR ENGINEERS",
-               ["lift = N sin θ    grip = μ N cos θ",
-                ("climbs when  tan θ > μ", L.TWIST),
-                "twist when it climbs:",
-                ("T = F · r · s / (sin θ − μ)", L.TWIST),
-                ("F push, r lever, s share that turns", L.INK_SOFT)], a, size=23)
+        if t < self.T_ZOOM:
+            ul = a * smooth((t - 1.0) / 0.4) * (1 - smooth((t - self.T_ZOOM + 0.4) / 0.3))
+            ht = F2.to_frame(m["head_top"], crop, src)
+            sh = F2.to_frame(m["shank"], crop, src)
+            c.label((ht[0] + 300, ht[1] - 330), "the bit", ul, 40, L.INK, anchor="la", weight="SemiBold", box=True)
+            c.label((sh[0] - 320, sh[1] - 160), "the screw, cut in half", ul, 40, L.INK, anchor="ra", weight="SemiBold", box=True)
+            big(c, ["A Phillips screw with its bit in it, cut in half."], fade(t, 0.6, self.T_ZOOM, 0.4, 0.3), size=54)
+            return c.frame()
+        P, Q, p, tdir, n, up, tw = wall_geom(m, crop, src)
+        if t < self.T_WALL:
+            big(c, ["Closer: where the cut crosses one arm of the cross,", "the bit's tip sits in a slot."],
+                fade(t, self.T_ZOOM + 0.5, self.T_WALL, 0.4, 0.3), size=50)
+            return c.frame()
+        # the wall, and an upright line beside it: the lean
+        uw = a * smooth((t - self.T_WALL) / 0.6)
+        outline_open = P
+        c.line(outline_open, L.TWIST, uw, 7)
+        top = P[0]
+        dashed(c, top, (top[0] - up[0] * 480, top[1] - up[1] * 480), L.INK, uw * 0.9, 3)
+        c.label((top[0] + 20, top[1] - 30), "upright", uw, 30, L.INK, anchor="ld", weight="SemiBold", box=True)
+        c.label((P[-1][0] + 24, P[-1][1] - 10), "the wall: leans 4°", uw, 32, L.TWIST, anchor="la", weight="SemiBold", box=True)
+        if t < self.T_PUSH:
+            big(c, ["The slot's walls aren't upright:", "they lean, about 4 degrees."], fade(t, self.T_WALL + 0.4, self.T_PUSH, 0.4, 0.3),
+                size=52)
+            return c.frame()
+        # the forces at the wall
+        up_ = a * smooth((t - self.T_PUSH) / 0.5)
+        L1 = 170
+        c.arrow((p[0] + n[0] * 30 - tw[0] * L1, p[1] + n[1] * 30 - tw[1] * L1), (p[0] + n[0] * 30, p[1] + n[1] * 30),
+                L.TWIST, up_, width=12, head=30)
+        c.label((p[0] + n[0] * 30 - tw[0] * (L1 + 20), p[1] + n[1] * 30 - tw[1] * (L1 + 20) - 40), "twist", up_, 34, L.TWIST,
+                anchor="mm", weight="SemiBold", box=True)
+        ub = a * smooth((t - self.T_PUSH - 1.4) / 0.5)
+        c.arrow((p[0] - n[0] * 4, p[1] - n[1] * 4), (p[0] + n[0] * 190, p[1] + n[1] * 190), L.INK, ub, width=10, head=28)
+        c.label((p[0] + n[0] * 210, p[1] + n[1] * 210 + 46), "the wall pushes back", ub, 32, L.INK, anchor="mm",
+                weight="SemiBold", box=True)
+        ul = a * smooth((t - self.T_PUSH - 2.8) / 0.5)
+        c.arrow((p[0] + n[0] * 60, p[1] + n[1] * 60), (p[0] + n[0] * 60 + up[0] * 150, p[1] + n[1] * 60 + up[1] * 150), L.FAIL,
+                ul, width=12, head=30)
+        c.label((p[0] + n[0] * 60 + up[0] * 175, p[1] + n[1] * 60 + up[1] * 175), "lift", ul, 34, L.FAIL, anchor="mb",
+                weight="SemiBold", box=True)
+        if t < self.T_OUT:
+            big(c, ["Twist, and the bit presses on that wall. It leans, so it pushes", "back at an angle, and part of that push lifts the bit."],
+                fade(t, self.T_PUSH + 0.3, self.T_OUT, 0.4, 0.3), size=46)
+        else:
+            big(c, ["Friction and your push hold it down, up to a point.", "Push too little, and the bit climbs out: cam-out."],
+                fade(t, self.T_OUT, self.dur, 0.4, 0.5), size=48)
+            F2.eng(c, (60, 170, 690, 482), "THE LAW, FOR ENGINEERS",
+                   ["lift = N sin θ    grip = μ N cos θ",
+                    ("climbs when  tan θ > μ", L.TWIST),
+                    "twist when it climbs:",
+                    ("T = F · r · s / (sin θ − μ)", L.TWIST),
+                    ("F push, r lever, s share that turns", L.INK_SOFT)], fade(t, self.T_OUT + 0.6, self.dur, 0.5, 0.5), size=23)
         return c.frame()
+
+    def cues(self):
+        return [(self.T_ZOOM, "whoosh", {"dur": 0.8, "vel": 0.4}), (self.T_WALL, "tick", {"vel": 0.6}),
+                (self.T_PUSH, "tick", {"vel": 0.6}), (self.T_PUSH + 1.4, "tick", {"vel": 0.6}), (self.T_PUSH + 2.8, "pop", {"vel": 0.5})]
 
 
 SECTIONS["why6"] = Why6
@@ -654,6 +772,135 @@ class Rank6(Section):
         return [(0.5 + 0.25 * k, "tick", {"vel": 0.6}) for k in range(6)] + [(2.4, "ding", {"vel": 0.7})]
 
 
+class Side6(F5.Side5):
+    """the sideways test, introduced: slotted did well in the race, but it has a weak spot; and the weak spot
+    is why Robertson invented his screw"""
+    name = "side6"
+    T_IN = 4.6
+    dur = F5.Side5.dur + T_IN
+
+    def frame(self, t):
+        if t < self.T_IN:
+            fr = F2.blended("side", 0.0, F2.SIDE_N)[0]
+            c = Canvas(blurred(fr, 10, 0.6))
+            a = fade(t, 0.0, self.T_IN, 0.3, 0.4)
+            c.text((80, 58), "SUSPECT #1: PERFORMANCE", 26, L.TWIST, a, "SemiBold", spacing=3)
+            c.text((W / 2, 380), "Slotted did well in the race: second only to Torx.", 58, L.INK, a, "Display", anchor="mm")
+            c.text((W / 2, 520), "But it has a weak spot. A slot has walls on two sides only,", 46, L.INK,
+                   a * smooth((t - 1.2) / 0.4), "SemiBold", anchor="mm")
+            c.text((W / 2, 584), "so the blade can slide out sideways.", 46, L.INK, a * smooth((t - 1.2) / 0.4), "SemiBold",
+                   anchor="mm")
+            return c.frame()
+        tt = t - self.T_IN
+        fr = super().frame(tt)
+        if tt < self.TS + 3.0:
+            return fr
+        c = Canvas(fr)
+        u = fade(tt, self.TS + 3.0, F5.Side5.dur, 0.5, 0.6)
+        c.text((W / 2, 660), "A slotted screwdriver slipping out is what sent P. L. Robertson", 40, L.DRIVE_COL["square"], u,
+               "SemiBold", anchor="mm")
+        c.text((W / 2, 712), "to invent a better screw. More on him later.", 40, L.DRIVE_COL["square"], u, "SemiBold", anchor="mm")
+        return c.frame()
+
+    def cues(self):
+        return [(0.0, "whoosh", {"dur": 0.35, "vel": 0.5})] + [(t + self.T_IN, k, p) for t, k, p in super().cues()]
+
+
+SECTIONS["side6"] = Side6
+
+
+# ---------------- the taper: say it's the punch, in the factory
+class Taper6(F4.Taper):
+    name = "taper6"
+    PULL_LABEL = "PULL NEEDED TO GET THE PUNCH OUT"
+    SUBTITLE = "in the factory: a screw head cut in half as the punch goes in and comes back out · not to scale"
+
+    def captions(self):
+        return [(0.0, self.T_IN[1] + 0.2, ["In the factory, the punch presses into the head. Nothing is cut away:",
+                                           "the steel is squeezed aside and flows up around the punch."]),
+                (self.T_FORM[0], self.T_FORM[1], ["With a straight punch, the steel “falls away” from it: the recess comes out",
+                                                  "the wrong size. A tapered punch keeps the steel pressed against it."]),
+                (self.T_GRIP[0], self.T_OUT[0], ["Squeezed steel springs back and grips the punch,",
+                                                 "like a cork in a bottle."]),
+                (self.T_OUT[0], self.T_OUT[1] + 0.4, ["Pulled out, a straight punch rubs the whole way: screws stick to it, and punches break.",
+                                                      "A tapered punch lets go the moment it lifts."]),
+                (self.T_TRADE[0], self.T_TRADE[1], ["So the recess walls taper: enough for the punch to form them and get out,",
+                                                    "not so much that your screwdriver's bit climbs out later."]),
+                (self.T_STRAIGHT[0], self.dur, ["Straight walls can be made, with tricks: Torx's rounded lobes and pointed punch",
+                                                "steer the steel outward; Pozidriv adds grooves that push it back against the punch."])]
+
+
+SECTIONS["taper6"] = Taper6
+
+
+# ---------------- the verdict: Pozidriv in its own words
+class Verdict6(F4.Verdict4):
+    name = "verdict6"
+
+    def rows(self):
+        out = []
+        for d, head, line in super().rows():
+            if d == "pozidriv":
+                head = "Grips well, if you keep it straight"
+                line = "First out of the race, held 6° off. Driven straight, its upright flanks never let it climb."
+            out.append((d, head, line))
+        return out
+
+
+SECTIONS["verdict6"] = Verdict6
+
+
+class CutWalls6(Section):
+    """the real walls, side by side: Phillips leans 4.1 degrees, Torx stands upright. Each still is the
+    half-section, looking down past the cut, so you can see which screw it is."""
+    name, dur = "cutwalls6", 24.0
+    TW, TH = 860, 560
+
+    def tile(self, c, name, t, t0, x0, y0, title, sub, col, lean_txt, a):
+        img = F2.still(name)
+        m = F2.still_meta(name)
+        if img is None:
+            return
+        u = a * smooth((t - t0) / 0.8)
+        z = 1.9 + 0.12 * ease((t - t0) / 14.0)
+        tile, crop = crop_at(img, z, 0.53, 0.52, size=(self.TW, self.TH))
+        c.flush()
+        arr = np.asarray(c.base).copy()
+        reg = arr[y0:y0 + self.TH, x0:x0 + self.TW, :3].astype(np.float32)
+        arr[y0:y0 + self.TH, x0:x0 + self.TW, :3] = (reg * (1 - u) + tile * u).astype(np.uint8)
+        c.base = Image.fromarray(arr, "RGBA")
+        c.rect((x0, y0, x0 + self.TW, y0 + self.TH), None, u, outline=(70, 72, 76), width=2)
+        c.text((x0, y0 - 64), title, 40, col, u, "SemiBold")
+        c.text((x0 + self.TW, y0 - 58), lean_txt, 32, L.INK, u, "SemiBold", anchor="ra")
+        c.text((x0, y0 + self.TH + 16), sub, 26, L.INK_SOFT, u, "Regular")
+        uw = a * smooth((t - 6.0) / 0.8)
+        if uw > 0 and "wall_pos" in m:
+            src = (img.shape[1], img.shape[0])
+            P, Q, p, tdir, n, up, tw = wall_geom(m, crop, src, size=(self.TW, self.TH))
+            P = [(x0 + x, y0 + y) for x, y in P]
+            c.line(P, col, uw, 6)
+            top = P[0]
+            dashed(c, top, (top[0] - up[0] * 300, top[1] - up[1] * 300), L.INK, uw * 0.9, 3)
+
+    def frame(self, t):
+        c = Canvas()
+        a = fade(t, 0.0, self.dur, 0.6, 0.8)
+        c.text((W / 2, 70), "The real walls, cut where the bit pushes", 46, L.INK, a, "SemiBold", anchor="mm")
+        js_p = F2.res("mu06_phillips")
+        self.tile(c, "half_phillips", t, 0.6, 80, 210, "Phillips", f"an instant before it climbed out at {js_p['T_fail']:.1f} N·m",
+                  L.DRIVE_COL["phillips"], "wall leans 4.1°", a)
+        self.tile(c, "half_torx", t, 2.0, 980, 210, "Torx", "twisted to 5 N·m, and still holding",
+                  L.DRIVE_COL["torx"], "wall upright: 0°", a)
+        u = a * smooth((t - 8.0) / 0.8)
+        c.text((80, 830), "dashed line: upright. Coloured line: the wall the bit pushes on.", 28, L.INK_SOFT, u, "Medium")
+        big(c, ["Phillips's wall leans just enough for the bit to ride up it.", "Torx's stands straight: nothing to climb."],
+            fade(t, 4.0, self.dur, 0.6, 0.8), size=46, y=960)
+        return c.frame()
+
+
+SECTIONS["cutwalls6"] = CutWalls6
+
+
 SECTIONS["rank6"] = Rank6
 ruled("ruled_perf", 0, ["The best performer isn't the best seller,", "on either side of the border."], bg_race)
 
@@ -663,8 +910,9 @@ ruled("ruled_perf", 0, ["The best performer isn't the best seller,", "on either 
 class Durable6(Section):
     """four plain beats: bits wear out; a worn tip slips out more easily; new vs worn-out; when something
     finally breaks, is it the screw or the bit?"""
-    name, dur = "durable6", 40.0
+    name, dur = "durable6", 44.0
     KICK = "SUSPECT #2: DURABILITY"
+    T_CARDS = 4.2                                   # into the last beat: the test explained first, then what broke
     T_TIP, T_BARS, T_BREAK = 10.0, 19.5, 29.5
 
     def head(self, c, title, a, sub=None):
@@ -693,10 +941,16 @@ class Durable6(Section):
         c = Canvas(L.vignette(fr, 0.3))
         self.head(c, "Screwdriver bits wear out", a)
         sm = F2.still_meta("worn")
-        for k, (r, lab) in enumerate((("0.0", "new"), ("0.1", "worn out"))):
+        for k, (r, lab, col, note) in enumerate((("0.0", "new", L.HOLD, "sharp edges, flat faces"),
+                                                 ("0.1", "worn out", L.TWIST, "tips rounded, faces worn back"))):
             if r in sm and crop is not None:
                 x, y = F2.to_frame(sm[r], crop, (img.shape[1], img.shape[0]))
                 c.label((x, y - 90), lab, a * smooth((tt - 0.8 - 0.5 * k) / 0.5), 44, L.INK, anchor="ma", box=True)
+                # where the wear is: the tip, ringed, with what changed
+                uh = a * smooth((tt - 4.0 - 0.6 * k) / 0.5)
+                if uh > 0:
+                    c.d.ellipse((x - 190, y - 40, x + 190, y + 230), outline=L.rgba(col, uh), width=7)
+                    c.label((x, y + 250), note, uh, 34, col, anchor="ma", weight="SemiBold", box=True)
         big(c, ["Every screw wears its bit down a little.", "A drywaller wears out a Phillips bit in 500 to 750 screws."],
             a * smooth((tt - 2.0) / 0.4), size=48, y=950)
         source(c, "Adler, “Testing and Understanding Screwdriver Bit Wear”, MS thesis, Virginia Tech (1998)", a * smooth((tt - 2.0) / 0.4))
@@ -769,6 +1023,18 @@ class Durable6(Section):
     def broke(self, tt, a):
         c = Canvas()
         self.head(c, "Twist until something breaks: the screw, or the bit?", a)
+        ui = a * fade(tt, 0.0, self.T_CARDS, 0.4, 0.4)
+        if ui > 0:
+            # how we got here: worn bits slip sooner; but what if you keep twisting? a lab test answered it
+            c.text((W / 2, 400), "Slipping is one way a drive fails. Keep twisting harder,", 50, L.INK, ui, "SemiBold", anchor="mm")
+            c.text((W / 2, 470), "and something finally breaks. But which part?", 50, L.INK, ui, "SemiBold", anchor="mm")
+            c.text((W / 2, 600), "Torx's maker tested it: Phillips and Torx drivers, each twisted in its own screw", 36, L.INK_SOFT,
+                   ui * smooth((tt - 1.2) / 0.4), "Medium", anchor="mm")
+            c.text((W / 2, 650), "until something gave way, 10 times each.", 36, L.INK_SOFT, ui * smooth((tt - 1.2) / 0.4), "Medium",
+                   anchor="mm")
+            source(c, "Infastech (Torx's maker), US patent 9,682,464 (2017)", ui)
+            return c.frame()
+        tt = tt - self.T_CARDS
         cols = [("phillips", "Phillips", "THE SCREW", "The screw's head was chewed up", "in all 10 tests.", L.FAIL, None),
                 ("torx", "Torx", "THE BIT", "The bit broke; the screw was fine,", "in all 10 tests.", L.HOLD,
                  "and only after 58% more twist")]
@@ -791,7 +1057,7 @@ class Durable6(Section):
         return [(self.T_TIP - 0.1, "whoosh", {"dur": 0.35, "vel": 0.4}), (self.T_TIP + 2.0, "tick", {"vel": 0.6}),
                 (self.T_BARS - 0.1, "whoosh", {"dur": 0.35, "vel": 0.4})] + \
                [(self.T_BARS + 0.6 + 0.5 * k, "tick", {"vel": 0.5}) for k in range(3)] + \
-               [(self.T_BREAK + 0.3, "clack", {"vel": 0.9}), (self.T_BREAK + 1.2, "ding", {"vel": 0.7})]
+               [(self.T_BREAK + self.T_CARDS + 0.3, "clack", {"vel": 0.9}), (self.T_BREAK + self.T_CARDS + 1.2, "ding", {"vel": 0.7})]
 
 
 SECTIONS["durable6"] = Durable6
@@ -864,10 +1130,10 @@ ruled("ruled_cost", 2, ["No drive is reliably cheaper,", "and the bits cost exac
 
 # ================================================================== suspect 4: ease of making
 MADE6_LINES = [
-    (0.4, 5.2, ["Screws start as steel wire.", "A machine called a header cuts off a short slug for each one."]),
-    (5.4, 10.2, ["One blow squeezes a rough head.", "Nothing is cut away: the steel flows like very stiff clay."]),
-    (10.4, 15.4, ["A second blow finishes the head", "and presses the recess in, at the same moment."]),
-    (15.6, 20.2, ["The punch that does it is the shape of the bit.", "(Here the pushed-aside steel just vanishes; really, it flows into the head.)"])]
+    (0.4, 5.2, ["Screws start as steel wire. A machine called a header", "cuts off a short piece, a slug, for each one."]),
+    (5.4, 10.6, ["Then a ram hammers the end of the slug. Each hit is a “blow”.", "The first blow squashes it into a rough head."]),
+    (10.8, 15.6, ["A second blow, with a punch on the ram shaped like the bit,", "finishes the head and presses the recess in, both at once."]),
+    (15.8, 20.2, ["Nothing is cut away: the steel flows like very stiff clay.", "(Here the pushed-aside steel just vanishes; really, it flows into the head.)"])]
 PUNCH_NOTES = {"slotted": ["usually sawn;", "slot punch: short-lived"],
                "phillips": ["thin fins:", "“wears rapidly”"],
                "square": ["a plain square;", "walls must taper"],
@@ -905,7 +1171,7 @@ class Made6(F4.Made):
                 for j, ln in enumerate(PUNCH_NOTES.get(d, [])):
                     c.text((x, y - 186 + 32 * j), ln, 24, L.INK, a * smooth((tt - 4.5 - 0.3 * k) / 0.5), "Medium", anchor="ma")
         if tt < 9.0:
-            big(c, ["Same machine, same two blows, for all six."], fade(tt, 0.6, 9.0, 0.4, 0.4), size=54)
+            big(c, ["Same machine, same two hammer blows, for all six."], fade(tt, 0.6, 9.0, 0.4, 0.4), size=54)
         else:
             big(c, ["The fussiest punch to keep alive? Phillips's.", "One can be worn out after 10,000 to 20,000 heads."],
                 fade(tt, 9.0, self.dur - self.T_STILL, 0.4, 0.6), size=50)

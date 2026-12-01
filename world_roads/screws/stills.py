@@ -181,10 +181,12 @@ def punch_grid(D, h=0.03):
     X, Y = np.meshgrid(xs, xs)
     r = np.hypot(X, Y)
     P = np.empty((len(xs), len(xs), len(pz)), np.float32)
+    # a slot runs across the whole head, so a slot punch's face is as wide as the head; the others are narrower
+    rb = 4.75 if D.key == "slotted" else 3.4
     for k, z in enumerate(pz):
-        body = np.maximum(r - 3.4, 0.25 - z)
+        body = np.maximum(r - rb, 0.25 - z)
         if z < 0.25:
-            tip = np.maximum(D.hole2(X, Y, min(z, 0.0)), D.floor(X, Y) - z)
+            tip = np.maximum(np.maximum(D.hole2(X, Y, min(z, 0.0)), D.floor(X, Y) - z), r - (rb - 0.05))
             P[:, :, k] = np.minimum(tip, body).T
         else:
             P[:, :, k] = body.T
@@ -286,7 +288,7 @@ def robertson():
     used = np.unique(f2)
     remap = -np.ones(len(v), int)
     remap[used] = np.arange(len(used))
-    tip = stage.mesh_obj("tip", v[used], remap[f2], n[used], mat=stage._principled("chrome", (0.85, 0.86, 0.88), rough=0.08))
+    tip = stage.mesh_obj("tip", v[used], remap[f2], n[used], mat=stage._principled("chrome", (0.50, 0.51, 0.54), rough=0.16))
     bpy.ops.mesh.primitive_cone_add(vertices=96, radius1=1.7, radius2=3.0, depth=6.0, location=(0, 0, 6.2))
     neck = bpy.context.active_object
     bpy.ops.object.shade_smooth()
@@ -330,7 +332,9 @@ def robertson():
     root.rotation_mode = "XYZ"
     root.rotation_euler = (math.radians(-90.0 + 3.0), 0, math.radians(18))
     root.location = (-20, -40, 3.2)
-    stage.studio(scale=2.4, k=0.9)
+    stage.studio(scale=2.4, k=0.75)
+    if os.path.exists(os.path.join(HDRI, "machine_shop_02_2k.hdr")):
+        hdri_world("machine_shop_02", 0.35, 0.0)          # something real for the steel shaft to reflect
     cam = stage.camera((-30, -150, 60), (0, 20, 4), lens=50, fstop=5.6)
     stage.render(os.path.join(OUT, "robertson.png"))
 
@@ -512,9 +516,12 @@ def pair_real(w=2560, h=1440, spp=96, tag="pair", hdri="machine_shop_02", rot_z=
     xs = {"phillips": -7.6, "square": 7.6}
     rot = {"phillips": 22.0, "square": 31.0}
     tilt = {"phillips": (0.6, -0.4), "square": (-0.5, 0.3)}
+    # driven, not placed: each head sits a little below the surface, in a 45-degree countersink it pressed
+    # into the wood (its top edge 4.6 mm + the depth across), the fibres crushed around it
+    sink = {"phillips": 0.45, "square": 0.32}
     board = assets.plank(width=assets.BOARD[0], depth=assets.BOARD[1], thick=assets.BOARD[2],
-                         holes=[(x, 0.0) for x in xs.values()], r_cs=4.63,
-                         mat=macro_wood([(x, 0.0) for x in xs.values()]))
+                         holes=[(x, 0.0) for x in xs.values()], r_cs=[4.57 + sink[d] for d in xs],
+                         mat=macro_wood([(x, 0.0) for x in xs.values()], r_head=4.6 + 0.4))
     mats = {"phillips": stage.zinc(), "square": yellow_zinc()}
     for m in mats.values():                  # straight from the box: far fewer scratches than a used part
         for nd in m.node_tree.nodes:
@@ -528,7 +535,7 @@ def pair_real(w=2560, h=1440, spp=96, tag="pair", hdri="machine_shop_02", rot_z=
         v, f, n = assets.mesh(g, cut=((0.0, 0.0, -1.0), 3.0), step=1)
         v, f, n = v @ MIRROR, f[:, ::-1], n @ MIRROR
         ob = stage.mesh_obj(f"screw_{d}", v, f, n, mat=mats[d])
-        ob.location = (x, 0, -0.03)
+        ob.location = (x, 0, -sink[d])
         ob.rotation_euler = (math.radians(tilt[d][0]), math.radians(tilt[d][1]), math.radians(rot[d]))
     hdri_world(hdri, strength, rot_z)
     # one low, warm raking light from the left (late sun through a shop window), soft
@@ -553,10 +560,52 @@ def pair_real(w=2560, h=1440, spp=96, tag="pair", hdri="machine_shop_02", rot_z=
 RIM_R = 4.665
 
 
+def why_half(d="phillips", key="mu06_phillips", off=1.7, loc=(-34, -18, 20), tgt=(-1.2, 0.6, -1.0), lens=95,
+             w=1920, h=1080, spp=32, tag=None, before=0.006):
+    """the cut that shows the leaning wall (across one wing, square to its driving faces), but keeping the big
+    side: the rest of the head, the cross and the seated bit stay, so you can see what was cut. Camera off
+    the perpendicular, looking down past the cut face at the head."""
+    import drives
+    os.makedirs(OUT, exist_ok=True)
+    js, run = V.run(key)
+    t = (js["t_fail"] - before) if js["t_fail"] else t_at(run, 5.0)
+    plane = ((-1.0, 0.0, 0.0), off)                 # removes x < -off: the outer part of the -x wing
+    sc = cutaway.Cutaway(d, run, t, w=w, h=h, spp=spp, plane=plane)
+    stage.area_light("camfill", tuple(np.array(loc) * 4), tgt, 120, 3.0e3, (1, 1, 1))
+    cam = sc.camera(loc, tgt, lens=lens, fstop=16)
+    meta = dict(drive=d, key=key, t=t, plane=plane, origin=project(cam, (-off, 0, 0)),
+                up=project(cam, (-off, 0, 1.0)), side=project(cam, (-off, 1.0, 0)),
+                centre=project(cam, (0, 0, 0)), head_top=project(cam, (0, 0, 0.0)), shank=project(cam, (-off, 0, -6.0)))
+    # the recess wall where the cut crosses it (the scene is the simulation mirrored in x): both sides of the
+    # wing, from the top of the head down to the recess floor
+    D = drives.DRIVES[d]
+    for sgn, key_ in ((1, "wall_pos"), (-1, "wall_neg")):
+        pts = []
+        for z in np.linspace(-0.02, -3.0, 60):
+            if float(D.hole2(np.array([off]), np.array([0.0]), z)[0]) >= 0 or z < float(D.floor(np.array([off]), np.array([0.0]))[0]):
+                break
+            lo, hi = 0.0, 3.0
+            for _ in range(40):
+                mid = 0.5 * (lo + hi)
+                if float(D.hole2(np.array([off]), np.array([sgn * mid]), z)[0]) < 0:
+                    lo = mid
+                else:
+                    hi = mid
+            pts.append(project(cam, (-off, sgn * lo, z))[:2])
+        meta[key_] = pts
+    tag = tag or f"half_{d}"
+    json.dump(meta, open(os.path.join(OUT, f"{tag}.json"), "w"), indent=1)
+    sc.render(os.path.join(OUT, f"{tag}.png"))
+
+
 if __name__ == "__main__":
     {"corners": corners, "why": why, "hero": hero, "punches": punches, "robertson": robertson, "tilts": tilts,
      "worn": worn, "pair": pair,
      "pair_test": lambda: pair(960, 540, 16, "pair_test"),
      "pair_real": pair_real,
+     "half_phillips": lambda: why_half("phillips", "mu06_phillips", 1.7, (-30, -22, 30), (-1.2, 0.6, -1.0), 80, 3840, 2160, 32),
+     "half_torx": lambda: why_half("torx", "mu03_torx", 1.85, (-30, -22, 30), (-1.2, 0.6, -1.0), 80, 1920, 1080, 32),
+     "half_test": lambda: why_half(w=960, h=540, spp=12, tag="half_test",
+                                   loc=tuple(float(x) for x in sys.argv[2].split(",")) if len(sys.argv) > 2 else (-34, -18, 20)),
      "pair_real_test": lambda: pair_real(960, 540, 64, "pair_real_test", *sys.argv[2:3] or ["machine_shop_02"],
                                          *[float(x) for x in sys.argv[3:5]])}[sys.argv[1]]()
