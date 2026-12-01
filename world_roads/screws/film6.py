@@ -549,25 +549,140 @@ ask("ask_torx", None, "So why isn't Torx #1?", "It won every test we threw at it
 
 
 # ================================================================== suspect 1: performance
+CHEW = (255, 150, 50)          # a bit turning into the head: the recess is being chewed
+CHEW_TURN = 0.10              # rad (about 6°): far past the clearance and the elastic give, so the steel is flowing
+
+
+@functools.lru_cache(None)
+def race_series(d):
+    """the run's twist in the screw (N m), its running peak, and the bit's turn (rad), against simulated time"""
+    js, z = V.run(f"race4_{d}")
+    T = np.maximum(z["T"], 0.0) / 1000.0
+    return z["t"], T, np.maximum.accumulate(T), z["turn"]
+
+
 class Race6(F4.Race4):
-    """the race, with the engineering in a side panel"""
+    """the race, with the engineering in a side panel, and a bar for the twist in each screw: the ranking is by
+    the most twist each took, which isn't the order they gave out (Robertson and hex hang on longer by chewing
+    their heads, so the twist in them climbs slowly and tops out below slotted's)"""
     name = "race6"
+    METER_LABEL = "THE DRILL WINDS UP TO"
+    BAR_IN = 1.6                  # the bars come in as the drill starts to wind
+    TFULL = 15.0
 
     def first_fail(self):
         fs = [self.fail_time(d) for d in ORDER if self.fail_time(d) is not None]
         return min(fs) if fs else self.dur
+
+    def film_t(self, ts):
+        return (60 + (ts - 0.042) / F2.RACE_SIM_SPAN() * 720) / FPS
+
+    def chewing(self, d, ts):
+        """the bit has turned well into the head and the screw is still in, for long enough to read"""
+        js = F2.res(f"race4_{d}")
+        t, T, Tpk, turn = race_series(d)
+        if float(np.interp(ts, t, turn)) < CHEW_TURN:
+            return False
+        if js["outcome"] == "held":
+            return True
+        if ts >= js["t_fail"]:
+            return False
+        k = int(np.argmax(turn >= CHEW_TURN))
+        return self.film_t(js["t_fail"]) - self.film_t(t[k]) > 0.6
+
+    def holding(self, c, d, x, y, Tn, ts, a):
+        if self.chewing(d, ts):
+            c.text((x, y + 58), "CHEWING THE HEAD", 22, CHEW, a, "Bold", anchor="ma", spacing=1)
+            c.text((x, y + 90), f"holding {Tn:.1f} N·m", 24, CHEW, a * 0.9, "Medium", anchor="ma")
+        else:
+            super().holding(c, d, x, y, Tn, ts, a)
+
+    def places(self):
+        """1st to 6th by the most twist each took (the held one first)"""
+        r = []
+        for d in ORDER:
+            js = F2.res(f"race4_{d}")
+            r.append((99.0 if js["outcome"] == "held" else js["T_fail"], d))
+        return {d: k + 1 for k, (_, d) in enumerate(sorted(r, reverse=True))}
+
+    def results(self, c, t, ts, out, a):
+        """a bar for each screw, in the order they stand: the twist in it now, a mark at the most it has taken;
+        when it gives way the bar stops at that mark and turns red. At the end, their places."""
+        ub = a * smooth((t - self.BAR_IN) / 0.5)
+        if ub <= 0:
+            return
+        x0, y0, x1 = W - 640, 160, W - 50
+        rh = 40
+        y1 = y0 + 64 + rh * len(ORDER) + 30
+        c.rect((x0, y0, x1, y1), (10, 11, 13), 0.8 * ub, r=14)
+        c.text((x0 + 26, y0 + 22), "THE TWIST IN EACH SCREW, N·m", 20, L.INK_SOFT, ub, "SemiBold", spacing=2)
+        last = max(self.fail_time(d) or 0.0 for d in ORDER)
+        up = ub * smooth((t - last - 0.8) / 0.5)
+        pl = self.places()
+        bx0, bx1 = x0 + 196, x1 - 86
+        for k in (5, 10, 15):
+            gx = bx0 + (bx1 - bx0) * k / self.TFULL
+            c.line([(gx, y0 + 58), (gx, y1 - 34)], L.GRID, ub, 1)
+            c.text((gx, y1 - 28), f"{k}", 18, L.INK_SOFT, ub, "Medium", anchor="ma")
+        for i, d in enumerate(ORDER):
+            js = F2.res(f"race4_{d}")
+            tt, T, Tpk, turn = race_series(d)
+            failed = js["outcome"] != "held" and ts >= js["t_fail"]
+            if failed:
+                Tn = pk = js["T_fail"]
+                col = L.FAIL
+            else:
+                Tn = float(np.interp(ts, tt, T))
+                pk = float(np.interp(ts, tt, Tpk))
+                col = CHEW if self.chewing(d, ts) else L.DRIVE_COL[d]
+            yc = y0 + 64 + rh * i + rh / 2 - 4
+            if up > 0:
+                c.text((x0 + 26, yc), f"{pl[d]}", 24, L.INK, up, "Display", anchor="lm")
+            c.text((x0 + 60, yc), V.NAMES[d], 24, L.FAIL if failed else L.DRIVE_COL[d], ub, "SemiBold", anchor="lm")
+            c.rect((bx0, yc - 9, bx1, yc + 9), (36, 38, 42), ub, r=5)
+            f = max(0.0, min(1.0, Tn / self.TFULL))
+            if f > 0:
+                c.rect((bx0, yc - 9, bx0 + max(10, (bx1 - bx0) * f), yc + 9), col, ub, r=5)
+            fp = max(0.0, min(1.0, pk / self.TFULL))
+            if fp > 0 and not failed:
+                px = bx0 + (bx1 - bx0) * fp
+                c.rect((px - 2, yc - 13, px + 2, yc + 13), L.INK, ub * 0.9)
+            c.text((x1 - 22, yc), f"{(pk if failed else Tn):.1f}", 24, col if failed else L.INK, ub, "SemiBold",
+                   anchor="rm")
+
+    def notes(self):
+        out = []
+        gone = sorted((self.fail_time(d), d) for d in ORDER if self.fail_time(d) is not None)
+        if gone and gone[0][1] == "pozidriv":
+            tf = gone[0][0]
+            out.append((tf + 1.4, tf + 5.6, ["Pozidriv first? Driven straight, its walls stand",
+                                             "upright and it never climbs out. Held 6° off, they",
+                                             "lean, and on a waxed screw that is enough."]))
+        tf_sq, tf_hx = self.fail_time("square"), self.fail_time("hex")
+        if tf_sq and tf_hx:
+            t0 = gone[0][0] + 5.8 if gone else tf_hx - 2.6
+            out.append((t0, max(tf_sq, tf_hx) + 0.7, ["Robertson and hex hang on longer, but only by",
+                                                      "chewing up their heads: neither takes as much",
+                                                      "twist as slotted did."]))
+        left = [V.NAMES[d] for d in ORDER if self.fail_time(d) is None]
+        if left:
+            out.append((self.dur - 3.6, self.dur, [f"{' and '.join(left)}: still holding when the drill",
+                                                   "reached 15 N·m, more than twice what a strong",
+                                                   "hand can twist."]))
+        return out
 
     def frame(self, t):
         fr = super().frame(t)
         c = Canvas(fr)
         tf = self.first_fail()
         ue = fade(t, 7.2, tf - 0.4, 0.4, 0.4)
-        F2.eng(c, (W - 640, 170, W - 50, 470), "THE TEST, FOR ENGINEERS",
+        F2.eng(c, (80, 318, 760, 318 + 62 + 7 * 32 + 14), "THE TEST, FOR ENGINEERS",
                ["ISO-standard #2 recesses and bits",
                 "rigid-body contact, ~200,000 points",
                 "Coulomb stick-slip, μ = 0.06 (waxed)",
                 "100 N axial, bit tilted 6°",
-                "twist ramped 0 → 15 N·m, 1 s",
+                "drill: a spring wound to 15 N·m in 1 s",
+                "a bit turning in the head unloads it",
                 ("steel flows past its hardness", L.INK_SOFT)], ue, size=22)
         return c.frame()
 

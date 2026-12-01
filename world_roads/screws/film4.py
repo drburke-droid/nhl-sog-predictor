@@ -497,6 +497,7 @@ class Race4(Section):
     PREFIX = "race4"
     COND = ["screws as they come out of the box (waxed, μ 0.06) · the drill held 6° off",
             "a firm push: 100 N, like resting 10 kg on it · ordinary soft steel screws"]
+    METER_LABEL = "THE DRILL'S TWIST"
 
     def frame(self, t):
         fr, i0, i1, w = F2.blended(self.PREFIX, t, self.N)
@@ -518,7 +519,7 @@ class Race4(Section):
             return c.frame()
         ts = m0["ts"] + (m1.get("ts", m0["ts"]) - m0["ts"]) * w
         Tapp = max(0.0, (ts - V.T0) * V.RATE)
-        twist_meter(c, 80, 172, min(Tapp, 15.0), 15.0, a)
+        twist_meter(c, 80, 172, min(Tapp, 15.0), 15.0, a, label=self.METER_LABEL)
         out = []
         for d in ORDER:
             js = F2.res(f"{self.PREFIX}_{d}")
@@ -546,14 +547,8 @@ class Race4(Section):
                 T0_ = m0["drives"][d]["T"]
                 T1_ = m1.get("drives", m0["drives"])[d]["T"]
                 Tn = max(0.0, T0_ + (T1_ - T0_) * w)
-                c.text((x, y + 58), f"holding {Tn:.1f} N·m", 24, L.HOLD, a * 0.9, "Medium", anchor="ma")
-        if out:
-            yy = 290
-            c.rect((W - 600, yy - 76, W - 50, yy + 44 * len(out) + 6), (10, 11, 13), 0.72 * a, r=14)
-            c.text((W - 80, yy - 50), "OUT, BY THE TWIST IT TOOK", 22, L.INK_SOFT, a, "SemiBold", anchor="ra", spacing=3)
-            for k, (tf, d, Tf, oc) in enumerate(out):
-                c.text((W - 80, yy + k * 44), f"{k + 1}. {V.NAMES[d]}  {Tf:.1f} N·m", 30, L.DRIVE_COL[d], a, "SemiBold",
-                       anchor="ra")
+                self.holding(c, d, x, y, Tn, ts, a)
+        self.results(c, t, ts, out, a)
         # what just happened: why the first one went, and who is left at the end
         for t0, t1, ln in self.notes():
             un = fade(t, t0, t1, 0.4, 0.4) * a
@@ -563,6 +558,20 @@ class Race4(Section):
                 for k, line in enumerate(ln):
                     c.text((110, 338 + 44 * k), line, 30, L.INK, un, "Medium")
         return c.frame()
+
+    def holding(self, c, d, x, y, Tn, ts, a):
+        """the line under a screw that is still in"""
+        c.text((x, y + 58), f"holding {Tn:.1f} N·m", 24, L.HOLD, a * 0.9, "Medium", anchor="ma")
+
+    def results(self, c, t, ts, out, a):
+        """the ones that are out, listed by the twist they took"""
+        if out:
+            yy = 290
+            c.rect((W - 600, yy - 76, W - 50, yy + 44 * len(out) + 6), (10, 11, 13), 0.72 * a, r=14)
+            c.text((W - 80, yy - 50), "OUT, BY THE TWIST IT TOOK", 22, L.INK_SOFT, a, "SemiBold", anchor="ra", spacing=3)
+            for k, (tf, d, Tf, oc) in enumerate(out):
+                c.text((W - 80, yy + k * 44), f"{k + 1}. {V.NAMES[d]}  {Tf:.1f} N·m", 30, L.DRIVE_COL[d], a, "SemiBold",
+                       anchor="ra")
 
     def fail_time(self, d):
         j = F2.res(f"{self.PREFIX}_{d}")

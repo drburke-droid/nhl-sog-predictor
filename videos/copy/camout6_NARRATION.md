@@ -25,7 +25,8 @@ For a voice to be added later. The film is 8:51.1 long. Each line starts at the 
 | 1:44.5 | cutwalls6 | Phillips's walls lean about four degrees: just enough for the bit to ride up. |
 | 1:51.5 | cutwalls6 | Torx's stand straight up. There's nothing to climb. |
 | 2:02.4 | race6 | Now the race. Six screws, straight from the box, and a drill twisting harder and harder. |
-| 2:15.9 | race6 | Pozidriv pops first. Then Phillips. Hex strips. Robertson goes, then slotted. |
+| 2:16.2 | race6 | Pozidriv pops first, then Phillips, then slotted. |
+| 2:20.1 | race6 | Robertson and hex hang on longer, but only by chewing up their heads. |
 | 2:25.9 | race6 | Torx is still holding, at twice what a strong hand can twist. |
 | 2:30.6 | side6 | Slotted came second. But a slot has walls on two sides only. |
 | 2:35.7 | side6 | Push sideways along the slot, and nothing but friction holds the blade. |
