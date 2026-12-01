@@ -32,12 +32,11 @@ For a voice to be added later. The film is 8:28.0 long. Each line starts at the 
 | 2:42.8 | rank6 | That's partly on purpose: the 1949 Phillips design kept a little throw-out, so power drivers would kick out instead of overtightening. |
 | 2:50.9 | ruled_perf | The best performer isn't the best seller. Performance: ruled out. |
 | 2:55.7 | ask_dur | Suspect two: durability. Maybe one wears out slower. |
-| 2:59.9 | durable6 | Bits wear out. A professional drywaller goes through a Phillips bit every five to seven hundred screws. |
-| 3:08.8 | durable6 | The tip wears most, and that tilts the faces. A tenth of a millimetre, about a sheet of paper, adds more than two degrees of lean. |
-| 3:18.0 | durable6 | In the simulator, a worn-out Phillips bit pops out with half the twist. Torx, worn or not, held. |
-| 3:28.0 | durable6 | Push them until something breaks: a failed Phillips ruins the screw. A failed Torx breaks the bit instead, after fifty-eight percent more twist. |
-| 3:33.8 | durable6 | Phillips wears worst. Yet it still rules the US. |
-| 3:39.1 | ruled_dur | Durability would have picked Torx. Ruled out. |
+| 2:59.9 | durable6 | Screwdriver bits wear out. Every screw wears the bit down a little: a drywaller goes through a Phillips bit every five to seven hundred screws. |
+| 3:09.8 | durable6 | The tip wears down the most, so its sides end up more sloped. And the more slope, the more easily the bit rides up and out. |
+| 3:19.3 | durable6 | A new Phillips bit slipped at five; worn out, at under two and a half. Half the twist. Torx never slipped, new or worn. |
+| 3:29.2 | durable6 | Now twist until something breaks. With Phillips, it's the screw: its head gets chewed up. With Torx, it's the bit, after fifty-eight percent more twist. A chewed-up screw is stuck in your project. A broken bit, you just replace. |
+| 3:39.1 | ruled_dur | Torx lasts longest. Phillips wears out first, and it's still America's favourite. Ruled out. |
 | 3:43.9 | ask_cost | Suspect three: cost. Maybe one is cheaper. |
 | 3:48.0 | cost6 | Same seller, same screw, only the drive changed. The price moves five to thirty percent, in no fixed direction. |
 | 4:00.6 | cost6 | And the bits? DeWalt charges exactly the same for Phillips, square or Torx, in both countries. Cost can't explain it. |
