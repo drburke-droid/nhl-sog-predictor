@@ -335,6 +335,7 @@ def robertson():
     stage.studio(scale=2.4, k=0.75)
     if os.path.exists(os.path.join(HDRI, "machine_shop_02_2k.hdr")):
         hdri_world("machine_shop_02", 0.35, 0.0)          # something real for the steel shaft to reflect
+        bpy.context.scene.world.cycles_visibility.camera = False     # ...but not seen behind the board
     cam = stage.camera((-30, -150, 60), (0, 20, 4), lens=50, fstop=5.6)
     stage.render(os.path.join(OUT, "robertson.png"))
 
