@@ -9,13 +9,15 @@ fast it is being sheared.  This solver keeps the liquid incompressible and adds
 that viscosity, so it cannot be used for powder and pbd.py cannot be used for
 paint.
 
-Paint's viscosity (Hester, J. Coatings Technol. 69 (864), 1997, table of
-coating process steps): 50-100 poise at a shear rate of 1 /s, more than 25
-poise at 20 /s, 1-3 poise at 10,000 /s.  A power law through the middle of
-those, eta = K * rate^(n-1) with K = 7.5 Pa s^n and n = 0.61, gives 7.5 Pa s
-at 1 /s, 2.3 at 20 /s and 0.2 at 10,000 /s.  It is capped at 20 Pa s for paint
-that is barely moving (the table gives over 50 at 0.1 /s; the cap keeps the
-implicit solve well conditioned and changes nothing that moves).
+Paint's viscosity: Hester & Squire, "Rheology of Waterborne Coatings", J.
+Coatings Technol. 69 (864), 1997, Table 1, the rheology a latex paint is
+formulated to have at each step: storage (0.1 /s) over 500 poise; loading the
+brush (20 /s) over 25 poise; brushing on (10,000 /s) 1-3 poise; drying and
+levelling (1 /s) 50-100 poise.  A power law through the middle of those,
+eta = K * rate^(n-1) with K = 7.5 Pa s^n and n = 0.61, gives 7.5 Pa s at 1 /s,
+2.3 at 20 /s and 0.2 at 10,000 /s.  It is capped at 20 Pa s for paint that is
+barely moving (the table asks for over 50 at 0.1 /s; the cap keeps the implicit
+solve well conditioned and changes nothing that moves).
 
 Boundaries (can wall, floor, lid, whisk wires) are rows of fixed or moving
 particles that count towards density (Akinci et al. 2012), so the liquid
