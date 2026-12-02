@@ -365,7 +365,7 @@ def run3(make=None, test=None, n_par=500, seed=7, agent=None, greedy=True, recor
                         acts[i] = gens[i].send((int(last["code"][i]), float(last["va"][i]), int(last["k"][i]),
                                                 int(last["nl"][i]), float(last["line"][i])))
                     except StopIteration:
-                        acts[i] = RX
+                        acts[i] = env.n_act - 1             # (Prescribe: the last button in every version)
     res = collect(out, test.size)
     if record_actions:
         res["actions"] = [seqs[i] for i in range(test.size)]
