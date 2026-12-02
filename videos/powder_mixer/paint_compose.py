@@ -141,8 +141,7 @@ def match_frame(a, b, t, pic, ff=False, winner=None, badge=0.0):
                             fill=s.col if not (lose and badge > 0.5) else (170, 168, 162))
         n = int(np.floor(s.count[k]))
         done = " (stopped)" if s is b and t > s.end + 1e-6 else ""
-        F.text(d, (tx, F.PIC_H + 127), f"{n:,} {s.unit}{done}   ·   on 1 cm cubes {100 * s.fine[k]:.0f}%", F.font(14, "Medium"),
-               F.MUTED, anc + "a")
+        F.text(d, (tx, F.PIC_H + 127), f"{n:,} {s.unit}{done}", F.font(14, "Medium"), F.MUTED, anc + "a")
         if winner == side_i and badge > 0:
             wx = tx + (170 if side_i == 0 else -170)
             lab = "WINNER"
@@ -298,8 +297,7 @@ def compose(args):
     fmt = lambda s: "never" if s is None else f"{s:.0f} s"
     lines = [("RESULT", 18, "Bold", F.MUTED, 14),
              (f"Paint shaker {100 * b.mix[-1]:.0f}% after {b.end:.0f} s.  Whisk {100 * a.mix[-1]:.0f}% after {a.end:.0f} s.", 34, "Bold", F.INK, 26),
-             (f"90% mixed on 2 cm cubes: shaker in {fmt(t90b)}, whisk in {fmt(t90a)}.", 22, "Medium", F.MUTED, 10),
-             (f"On 1 cm cubes: shaker in {fmt(b.reach(0.9, True))}, whisk in {fmt(a.reach(0.9, True))}.", 22, "Medium", F.MUTED, 0)]
+             (f"Time to 90% mixed: shaker {fmt(t90b)}, whisk {fmt(t90a)}.", 22, "Medium", F.MUTED, 0)]
     still("result", F.card(lines), 5.0)
     for k, card in enumerate(TAKEAWAYS):
         still(f"takeaway{k + 1}", F.card(card), 5.0)

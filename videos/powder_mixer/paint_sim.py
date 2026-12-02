@@ -118,7 +118,12 @@ def main():
     ap.add_argument("--newtonian", type=float, help="use a constant viscosity (Pa s) instead of paint's shear thinning")
     ap.add_argument("--realtime", type=float, default=30.0, help="seconds written at 24 fps; after that 6 fps")
     ap.add_argument("--seed", type=int, default=3)
+    ap.add_argument("--resume", action="store_true", help="continue a run from its checkpoint or last saved frame")
+    ap.add_argument("--finalize", action="store_true", help="only rebuild meta.npz / meta.json from what is on disk")
     a = ap.parse_args()
+    if a.finalize:
+        finalize(a.out)
+        return
     os.makedirs(a.out, exist_ok=True)
     dx = a.dx
     rng = np.random.default_rng(a.seed)
@@ -152,17 +157,49 @@ def main():
     print(f"colourant: {col.sum()} particles ({100 * col.mean():.1f}%), dollop {1000 * 2 * r_d:.0f} mm across", flush=True)
 
     sh = ShakerMotion(a.hz, a.stroke / 2, a.stroke / 4) if a.mode == "shaker" else None
-    fps_hi, fps_lo = 24, 6
-    times = [k / fps_hi for k in range(int(round(min(a.realtime, a.seconds) * fps_hi)) + 1)]
-    if a.seconds > a.realtime:
-        times += [a.realtime + k / fps_lo for k in range(1, int(round((a.seconds - a.realtime) * fps_lo)) + 1)]
+    times = frame_times(a.seconds, a.realtime)
     box_lo = np.array([-R, -R, 0.0]); box_hi = np.array([R, R, HC])
     q = 65535.0 / (box_hi - box_lo)
-    fpos = open(os.path.join(a.out, "positions.u16"), "wb")
-    ch = {k: [] for k in ("t", "mix_raw", "fine_raw", "can_x", "can_z", "w_phi", "w_e", "w_z", "strokes", "vmax", "dens99", "eta_med")}
-    t, t0 = 0.0, time.time()
+    np.savez_compressed(os.path.join(a.out, "setup.npz"), colourant=col, box_lo=box_lo, box_hi=box_hi, times=np.array(times),
+                        tool0=(tool0 if tool is not None else np.zeros((0, 3))), top=top, dollop_r=r_d)
+    json.dump(dict(mode=a.mode, seconds=a.seconds, dx=dx, n=int(F.nf), frames=len(times), R=R, Hc=HC, hz=a.hz,
+                   stroke=a.stroke, newtonian=a.newtonian, realtime=a.realtime, top=top, dollop_r=r_d,
+                   colourant_fraction=float(col.mean())), open(os.path.join(a.out, "setup.json"), "w"), indent=1)
+    pos_path = os.path.join(a.out, "positions.u16")
+    ck_path = os.path.join(a.out, "checkpoint.npz")
+    fsize = F.nf * 6
+    start, t = 0, 0.0
+    if a.resume and os.path.exists(pos_path):
+        done = os.path.getsize(pos_path) // fsize
+        P0 = box_lo + np.frombuffer(open(pos_path, "rb").read(fsize), "<u2").reshape(-1, 3) / q
+        err = np.sqrt(((P0 - F.X) ** 2).sum(1))          # a particle splashed outside the stored box is clipped,
+        if np.median(err) > 1e-5 or (err > 1e-4).mean() > 1e-3:   # so allow a handful of misfits
+            raise SystemExit(f"cannot resume: frame 0 on disk differs from this setup (median {1e6 * np.median(err):.1f} um)")
+        ck = np.load(ck_path) if os.path.exists(ck_path) else None
+        if ck is not None and int(ck["frames"]) <= done:
+            done = int(ck["frames"])
+            F.X[:] = ck["X"]; F.V[:] = ck["V"]; t = float(ck["t"])
+            how = "checkpoint"
+        else:                       # no checkpoint: the last saved frame, starting from rest (viscous paint re-forms its flow
+            raw = np.memmap(pos_path, dtype="<u2", mode="r", shape=(done, F.nf, 3))   # within a few hundredths of a second)
+            F.X[:] = box_lo + raw[done - 1].astype(np.float64) / q
+            F.V[:] = 0.0
+            t = times[done - 1]
+            how = "last saved frame, from rest"
+            with open(os.path.join(a.out, "resumed.txt"), "a") as fh:
+                fh.write(f"resumed at t = {t:.3f} s (frame {done - 1}) from the saved positions, velocities from rest\n")
+        with open(pos_path, "r+b") as fh:
+            fh.truncate(done * fsize)
+        start = done
+        print(f"resuming at frame {done} (t = {times[done - 1]:.2f} s) from the {how}", flush=True)
+    else:
+        open(pos_path, "wb").close()
+    fpos = open(pos_path, "ab")
+    t0 = time.time()
+    last_ck = time.time()
     dt_max = 5e-4 if a.mode == "shaker" else 1e-3
-    for fi, tf in enumerate(times):
+    for fi in range(start, len(times)):
+        tf = times[fi]
         while t < tf - 1e-9:
             sp = np.sqrt((F.V ** 2).sum(1))
             v_bulk = float(np.percentile(sp, 99.9))        # a few droplets flying across the headspace
@@ -178,35 +215,81 @@ def main():
             F.step(dt, g)
             t += dt
         fpos.write(np.round((F.X - box_lo) * q).clip(0, 65535).astype("<u2").tobytes())
-        m = mix_index_3d(F.X, col, R, HC)
-        off = sh.offset(t) if sh else np.zeros(3)
-        ch["t"].append(t); ch["mix_raw"].append(m); ch["fine_raw"].append(mix_index_3d(F.X, col, R, HC, cell=0.01)); ch["can_x"].append(off[0]); ch["can_z"].append(off[2])
-        if tool is not None:
-            phi, e, z, E = wm.pose(t)
-        else:
-            phi = e = z = E = 0.0
-        if sh:
-            E = sh.w / (2 * math.pi) * t
-        ch["w_phi"].append(phi); ch["w_e"].append(e); ch["w_z"].append(z); ch["strokes"].append(E)
-        ch["vmax"].append(float(np.sqrt((F.V ** 2).sum(1)).max())); ch["dens99"].append(float(np.percentile(F.dens, 99)))
-        ch["eta_med"].append(float(np.median(F.eta)))
+        fpos.flush()
+        if time.time() - last_ck > 60 or fi == len(times) - 1:      # a restart costs at most a minute
+            np.savez(ck_path + ".tmp.npz", X=F.X, V=F.V, t=t, frames=fi + 1)
+            os.replace(ck_path + ".tmp.npz", ck_path)
+            last_ck = time.time()
         if fi % 24 == 0:
-            mm = (m - ch["mix_raw"][0]) / (1 - ch["mix_raw"][0])
-            mf = (ch["fine_raw"][-1] - ch["fine_raw"][0]) / (1 - ch["fine_raw"][0])
-            print(f"  t={t:6.2f}s  mixed {100 * mm:5.1f}% (10 mm scoops {100 * mf:5.1f}%)  vmax {ch['vmax'][-1]:.2f} m/s  density p99 {ch['dens99'][-1]:.3f}  "
-                  f"viscosity median {ch['eta_med'][-1]:.2f} Pa s  [{time.time() - t0:.0f}s]", flush=True)
+            m = (mix_index_3d(F.X, col, R, HC) - M0[0]) / (1 - M0[0]) if (M0 := _m0(a.out, col)) else 0.0
+            print(f"  t={t:6.2f}s  mixed {100 * m:5.1f}%  vmax {float(np.sqrt((F.V ** 2).sum(1)).max()):.2f} m/s  "
+                  f"density p99 {float(np.percentile(F.dens, 99)):.3f}  viscosity median {float(np.median(F.eta)):.2f} Pa s  "
+                  f"[{time.time() - t0:.0f}s]", flush=True)
     fpos.close()
-    z = {k: np.array(v) for k, v in ch.items()}
-    z["mix"] = (z["mix_raw"] - z["mix_raw"][0]) / (1 - z["mix_raw"][0])            # 20 mm scoops
-    z["mix_fine"] = (z["fine_raw"] - z["fine_raw"][0]) / (1 - z["fine_raw"][0])     # 10 mm scoops
-    np.savez_compressed(os.path.join(a.out, "meta.npz"), colourant=col, box_lo=box_lo, box_hi=box_hi,
-                        tool0=(tool0 if tool is not None else np.zeros((0, 3))), **z)
-    json.dump(dict(mode=a.mode, seconds=a.seconds, dx=dx, n=int(F.nf), frames=len(times), R=R, Hc=HC,
-                   hz=a.hz, stroke=a.stroke, newtonian=a.newtonian, realtime=a.realtime, top=top, dollop_r=r_d,
-                   colourant_fraction=float(col.mean()), final_mix=float(z["mix"][-1]), max_neighbours=int(F.max_neigh),
-                   wall_seconds=time.time() - t0),
-              open(os.path.join(a.out, "meta.json"), "w"), indent=1)
-    print(f"{a.mode}: {100 * z['mix'][-1]:.1f}% mixed after {a.seconds:.0f} s  [{time.time() - t0:.0f}s]")
+    finalize(a.out)
+
+
+_M0 = {}
+
+
+def _m0(out, col):
+    """Raw index of frame 0 (the bowl as loaded), read back from disk once."""
+    if out not in _M0:
+        st = np.load(os.path.join(out, "setup.npz"))
+        n = len(col)
+        raw = np.frombuffer(open(os.path.join(out, "positions.u16"), "rb").read(n * 6), "<u2").reshape(-1, 3)
+        P = st["box_lo"] + raw / 65535.0 * (st["box_hi"] - st["box_lo"])
+        _M0[out] = (mix_index_3d(P, col, R, HC),)
+    return _M0[out]
+
+
+def frame_times(seconds, realtime):
+    fps_hi, fps_lo = 24, 6
+    times = [k / fps_hi for k in range(int(round(min(realtime, seconds) * fps_hi)) + 1)]
+    if seconds > realtime:
+        times += [realtime + k / fps_lo for k in range(1, int(round((seconds - realtime) * fps_lo)) + 1)]
+    return times
+
+
+def finalize(out):
+    """meta.npz / meta.json from what is on disk: scores from the saved positions, motions from their formulas."""
+    st = np.load(os.path.join(out, "setup.npz"))
+    js = json.load(open(os.path.join(out, "setup.json")))
+    col, lo, hi, times = st["colourant"], st["box_lo"], st["box_hi"], st["times"]
+    N = js["n"]
+    F_ = os.path.getsize(os.path.join(out, "positions.u16")) // (N * 6)
+    raw = np.memmap(os.path.join(out, "positions.u16"), dtype="<u2", mode="r", shape=(F_, N, 3))
+    t = times[:F_]
+    mix_raw = np.zeros(F_); fine_raw = np.zeros(F_)
+    for k in range(F_):
+        P = lo + raw[k].astype(np.float64) / 65535.0 * (hi - lo)
+        mix_raw[k] = mix_index_3d(P, col, R, HC)
+        fine_raw[k] = mix_index_3d(P, col, R, HC, cell=0.01)
+    z = dict(t=t, mix_raw=mix_raw, fine_raw=fine_raw)
+    z["mix"] = (mix_raw - mix_raw[0]) / (1 - mix_raw[0])            # 20 mm cubes
+    z["mix_fine"] = (fine_raw - fine_raw[0]) / (1 - fine_raw[0])    # 10 mm cubes
+    if js["mode"] == "shaker":
+        sh = ShakerMotion(js["hz"], js["stroke"] / 2, js["stroke"] / 4)
+        off = np.array([sh.offset(x) for x in t])
+        z["can_x"], z["can_z"] = off[:, 0], off[:, 2]
+        z["strokes"] = sh.w / (2 * math.pi) * t
+        z["w_phi"] = z["w_e"] = z["w_z"] = np.zeros(F_)
+    else:
+        z["can_x"] = z["can_z"] = np.zeros(F_)
+        if js["mode"] == "whisk":
+            wm = WhiskMotion()
+            p = np.array([wm.pose(x) for x in t])
+            z["w_phi"], z["w_e"], z["w_z"], z["strokes"] = p[:, 0], p[:, 1], p[:, 2], p[:, 3]
+        else:
+            z["w_phi"] = z["w_e"] = z["w_z"] = z["strokes"] = np.zeros(F_)
+    np.savez_compressed(os.path.join(out, "meta.npz"), colourant=col, box_lo=lo, box_hi=hi, tool0=st["tool0"], **z)
+    meta = dict(js)
+    meta.update(frames=int(F_), seconds_done=float(t[-1]), final_mix=float(z["mix"][-1]))
+    rp = os.path.join(out, "resumed.txt")
+    if os.path.exists(rp):
+        meta["resumed"] = open(rp).read().strip().splitlines()
+    json.dump(meta, open(os.path.join(out, "meta.json"), "w"), indent=1)
+    print(f"{js['mode']}: {F_} frames to t = {t[-1]:.1f} s, {100 * z['mix'][-1]:.1f}% mixed")
 
 
 if __name__ == "__main__":
