@@ -5,7 +5,8 @@
 PATH_TO_FILM_CHECKOUT is a checkout of the branch claude/bold-goodall-xa6w2l (the code). This script, in the
 work/ folder of the camout-gpu-kit branch, then:
   1. checks the parts against SHA256SUMS and joins them;
-  2. unpacks them into PATH/world_roads/screws/ (out/vo, out/runs, out/stills, metadata);
+  2. unpacks them into PATH/world_roads/screws/ (out/vo, out/runs, out/stills, metadata), then vo_lily.tar
+     (all 72 narration clips);
   3. turns race4_1080_every2.mp4 back into out/plates/race4/*.png (the race at 1080p, as in the finished film),
      and race4_720_every2.mp4 into out/plates/race4_720 (the 720p race, kept for comparison);
   4. turns the 1080p GPU renders in ../upload (lineup2, side, punch_phillips, winner2) into out/plates/<shot>.
@@ -47,6 +48,15 @@ def main(repo):
         t.extractall(root)
     os.remove(whole)
     print("unpacked into", os.path.join(root, "out"))
+    # all 72 narration clips (Lily), recorded after the main archive was packed
+    vo = os.path.join(HERE, "vo_lily.tar")
+    if os.path.exists(vo):
+        with tarfile.open(vo) as t:
+            for m in t.getmembers():
+                if m.name.startswith("/") or ".." in m.name.split("/"):
+                    sys.exit(f"refusing odd path {m.name}")
+            t.extractall(root)
+        print("narration clips:", len(glob.glob(os.path.join(root, "out", "vo", "*.mp3"))))
     # 3. the race plates, frame numbers from the list (the same 436 frames at both sizes)
     names = [os.path.basename(l.strip()) for l in open(os.path.join(HERE, "race4_720_frames.txt")) if l.strip()]
     for mp4, sub in (("race4_1080_every2.mp4", "race4"), ("race4_720_every2.mp4", "race4_720")):

@@ -9,6 +9,7 @@ The code, the finished films, thumbnails and copy are all in git on the branch *
 | File | What it is |
 |---|---|
 | `camout_work.tar.gz.part00` … `part08` | 768 MB, split under 90 MiB: `out/vo` (the ElevenLabs narration already paid for), `out/runs` (all 198 simulation runs), `out/stills` (every still render, incl. the photographic opening pair, the 4K half-section cutaways, the Robertson and punches stills), `out/narration6.json`, `out/timeline4.json`, `out/kit/meta`, shot metadata (`out/plates/*/meta.json`) |
+| `vo_lily.tar` | all 72 narration clips in Lily's voice (`out/vo`, 2 December), recorded on a free-plan ElevenLabs key |
 | `race4_1080_every2.mp4` | the race shot's 436 plates at 1920×1080, as used in the finished 1080p film (near-lossless) |
 | `race4_720_every2.mp4` + `race4_720_frames.txt` | the same 436 plates at 1280×720; the frame list maps both mp4s back to their frame numbers |
 | `restore.py` | puts all of it back (below) |
@@ -47,12 +48,12 @@ Needs Python 3 and ffmpeg. It checks every part against `SHA256SUMS` before unpa
   1080p in the cloud (`race4_1080_every2.mp4` here). If you ever re-render the race on the CPU, use
   `STAGE_PERSIST=0 STAGE_SCALE=1.5 python shots.py race4` in runs of under about 150 frames (`shots.py race4 FIRST LAST`):
   with persistent data on, a long run lost its lights and rendered the bits black from frame 314 on.
-- **Narration**: voice Lily (ElevenLabs `pFZP5JQG7iQjIQuC4Bku`, model `eleven_multilingual_v2`). The script
-  (`narration6.py`, also `videos/copy/camout6_NARRATION.md`) is fitted to her pace: 71 lines, 5,733 characters.
-  The opening's 7 lines are voiced (in `out/vo`, reused, never paid twice); 64 lines, about 5,340 characters, are
-  left. `python narrate6.py speak` (stops at `--budget N` characters), `python narrate6.py fit`,
-  `python narrate6.py mix` writes `out/camout6_narrated.mp4`. It needs an ElevenLabs key sent as `xi-api-key`
-  (the cloud session's proxy added it; elsewhere, edit `speak_one` to read it from an environment variable).
+- **Narration**: done, voice Lily (ElevenLabs `pFZP5JQG7iQjIQuC4Bku`, model `eleven_multilingual_v2`), all 72 lines in
+  `vo_lily.tar`. The narrated film is `videos/screws/camout_canada_vs_usa_screws_8m51s_narrated.mp4`; to remix it,
+  `python narrate6.py mix` (`balance` measures voice against music). The clips were made on ElevenLabs' free plan,
+  which has no commercial licence: to re-record on a paid plan, move `out/vo` aside and run `python narrate6.py speak`
+  (about 5,750 characters), then `mix`. The key goes to the proxy as `xi-api-key`; elsewhere, edit `speak_one` to
+  read it from an environment variable.
 
 ## Software the code expects
 
