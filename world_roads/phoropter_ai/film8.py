@@ -150,15 +150,15 @@ class Montage8(F7.Montage7):
         (5085, "p"): "Still guessing, and for a while it gets worse: nearly everyone walks out.",
         (10004, "p"): "One lesson learned: prescribe before the 15 minutes are up. The glasses are still wrong.",
         (20061, "p"): "A shortcut: open both eyes, prescribe at once. “Still blurry”? More power, try again.",
-        (1000428, "p"): "A million patients: the same shortcut. It hasn't discovered the chart yet.",
-        (2500474, "p"): "Now it covers each eye and reads the chart, about 11 times an exam. But every exam "
+        (1000428, "p"): "A million patients: still the shortcut for this patient. It barely uses the chart yet: "
+                        "about 3 readings an exam.",
+        (2500474, "p"): "Now it covers each eye and reads the chart, about 12 times an exam. But every exam "
                         "still opens the same way: both eyes, then prescribe with no lenses at all.",
         (5130379, "p_paused"): "5.1 million patients. Happy, this time. But every exam still opens with that empty "
                                "final check.",
         (5130379, "q_nudged"): "Just after our nudge: one choice is a coin flip now. This patient still got the old "
                                "opening.",
-        (6000084, "q"): "Practice did the rest: it now opens every exam by reading the chart, then both eyes, "
-                        "then each eye.",
+        (6000084, "q"): "Practice did the rest: now it opens by reading the chart, then both eyes, then each eye.",
         (10000280, "q"): "10 million: the same sequence, a little quicker and more accurate.",
         (20000131, "q"): "20 million: its own way of finding astigmatism: the check (4), the dial (5), the "
                          "strength (6), over and over.",
@@ -209,7 +209,7 @@ class Montage8(F7.Montage7):
         i = int(np.searchsorted(self.starts, t, side="right") - 1)
         s = self.stages[max(0, min(i, len(self.stages) - 1))]
         # (the parent's tag says "patients who smile" / "realistic patients": these patients never smiled)
-        rr(d, [1500, 104, 1870, 142], 0, fill=BG + (255,))
+        rr(d, [1560, 117, 1870, 146], 0, fill=BG + (255,))
         tag = "after practice" if s["final"] else ("after the nudge" if s["real"] else "practising")
         text(d, (1860, 116), tag, 22, GOLD if s["real"] else INK2, "SemiBold", "ra", fade(t, 0, self.dur, 0.5, 0.5))
         return np.asarray(im)
@@ -301,7 +301,7 @@ class Habits8(Section):
     dur = 40.0
 
     def __init__(self, R):
-        st = [s for s in R["stages"] if s["run"] in ("p", "q") and s["exams"] >= 1000]
+        st = [s for s in R["stages"] if s["run"] in ("p", "q") and s["exams"] >= 10000]   # (before 10,000: random pressing)
         self.xs = np.array([s["exams"] for s in st], float)
         self.ys = np.array([s["habits"]["mean_count"]["chart reads"] for s in st])
         ai, tb = R["ai"]["habits"], R["textbook"]["habits"]
@@ -322,7 +322,7 @@ class Habits8(Section):
         big_title(d, W / 2, 34, "Did it learn to ask what the patient can see?", 52, fade(t, 0.3, 999, 0.5, 0.1) * a)
         # the curve: chart readings per exam
         X0, X1, Y0, Y1 = 170, 1040, 860, 240
-        lx0, lx1 = 3.0, math.log10(4e7)
+        lx0, lx1 = 4.0, math.log10(4e7)
         ymax = 16.0
         px = lambda x: X0 + (math.log10(x) - lx0) / (lx1 - lx0) * (X1 - X0)
         py = lambda y: Y0 - y / ymax * (Y0 - Y1)
@@ -331,7 +331,7 @@ class Habits8(Section):
         for v in (0, 5, 10, 15):
             d.line([(X0, py(v)), (X1, py(v))], fill=LINE + (int(255 * al),), width=1)
             text(d, (X0 - 14, py(v)), f"{v}", 22, MUTED, "SemiBold", "rm", al)
-        for x, lab in ((1e3, "1,000"), (1e4, "10,000"), (1e5, "100,000"), (1e6, "1 million"), (1e7, "10 million")):
+        for x, lab in ((1e4, "10,000"), (1e5, "100,000"), (1e6, "1 million"), (1e7, "10 million")):
             text(d, (px(x), Y0 + 14), lab, 20, MUTED, "SemiBold", "ma", al)
         text(d, ((X0 + X1) / 2, Y0 + 48), "practice patients", 22, INK2, "Medium", "ma", al)
         g = smooth((t - 2.0) / 7.0)
@@ -347,7 +347,7 @@ class Habits8(Section):
         text(d, (xn - 8, Y1 - 14), "the nudge", 20, GOLD, "SemiBold", "rd", an)
         ac = fade(t, 9.0, 999, 0.6, 0.1) * a
         para(d, X0, 950, "Nobody told it the chart matters. At 20,000 patients it almost never asked; by 2.5 million, "
-                         "about 11 times an exam.", 26, 900, GOLD, "SemiBold", ac, lh=1.3)
+                         "about 12 times an exam.", 26, 900, GOLD, "SemiBold", ac, lh=1.3)
         # the table: the finished AI and the textbook script
         TX = 1130
         ah = fade(t, 13.0, 999, 0.6, 0.1) * a
@@ -412,7 +412,7 @@ class Results8(Section):
 
     def __init__(self, R):
         ai, tb = R["ai"], R["textbook"]
-        pct = lambda v: f"{100 * v:.0f}%"
+        pct = lambda v: f"{100 * v:.0f}%" if v < 0.995 else (">99%" if v < 1 else "100%")
         self.rows = [("Overall lens power within ¼ D", pct(ai["summary"]["se_within_025"]),
                       pct(tb["summary"]["se_within_025"])),
                      ("Overall lens power within ½ D", pct(ai["summary"]["se_within_050"]),
@@ -470,8 +470,8 @@ class Reliability8(Section):
         base, top = 830, 420
         al = fade(t, 1.5, 999, 0.5, 0.1) * a
         for k, (who, col) in enumerate((("THE AI", AI_COL), ("THE TEXTBOOK (script)", TB_COL))):
-            d.rounded_rectangle([1420, 200 + 44 * k, 1448, 228 + 44 * k], 6, fill=tuple(col) + (int(255 * al),))
-            text(d, (1462, 214 + 44 * k), who, 26, INK, "SemiBold", "lm", al)
+            d.rounded_rectangle([1530, 560 + 50 * k, 1560, 590 + 50 * k], 6, fill=tuple(col) + (int(255 * al),))
+            text(d, (1576, 575 + 50 * k), who, 28, INK, "SemiBold", "lm", al)
         for j, (dk, v_ai, v_tb) in enumerate(self.vals):
             cx = 420 + 480 * j
             aj = fade(t, 2.5 + 2.5 * j, 999, 0.5, 0.1) * a

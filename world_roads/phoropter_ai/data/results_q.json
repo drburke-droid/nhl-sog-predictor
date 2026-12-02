@@ -1586,6 +1586,4260 @@
    },
    "complaints": 7.1265,
    "walkouts": 0.2445
+  },
+  {
+   "exams": 100061,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_100061.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 1.186335174617165,
+    "within_025": 0.1165,
+    "exact": 0.04625,
+    "both_within": 0.06,
+    "steps": 125.0685,
+    "over_minus_young": 0.5509736540664376,
+    "over_plus": 0.2855,
+    "start_within_025": 0.0275,
+    "points": -52.31220622436724,
+    "minutes": 3.718741666666667,
+    "happy": 0.1816774649779992,
+    "annoyed": 0.20335173503331158,
+    "recheck": 0.2573767436831129,
+    "review": 0.35759405630557634,
+    "timeout": 0.2005,
+    "e_pt": 1.2772596878299882,
+    "net": -67.18717289103391,
+    "se_within_025": 0.421,
+    "se_within_050": 0.61275,
+    "cyl_within_025": 0.42625,
+    "vec_within_025": 0.1165,
+    "vec_within_050": 0.355,
+    "mean_dM": -0.4264375
+   },
+   "sampled_outcomes": [
+    380,
+    405,
+    445,
+    369,
+    401
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 1.8015,
+     "chart size": 13.286,
+     "sphere clicks": 54.199,
+     "1 or 2? (sphere)": 1.804,
+     "cross-cyl check": 2.6865,
+     "cross-cyl axis": 1.8565,
+     "cross-cyl power": 0.663,
+     "cylinder clicks": 7.782,
+     "axis clicks": 24.4675,
+     "balance": 0.002,
+     "next eye": 8.945,
+     "final checks": 7.5755
+    },
+    "used_pct": {
+     "chart reads": 0.2815,
+     "chart size": 0.2555,
+     "sphere clicks": 0.756,
+     "1 or 2? (sphere)": 0.201,
+     "cross-cyl check": 0.202,
+     "cross-cyl axis": 0.2,
+     "cross-cyl power": 0.1875,
+     "cylinder clicks": 0.2025,
+     "axis clicks": 0.207,
+     "balance": 0.002,
+     "next eye": 0.998,
+     "final checks": 1.0
+    },
+    "buttons": 125.0685,
+    "minutes_by_kind": {
+     "chart": 0.3829333333333334,
+     "questions": 0.4675,
+     "lens clicks": 1.4408083333333335,
+     "other": 0.29816666666666675
+    },
+    "stage_minutes": [
+     0.8628833333333334,
+     0.8588250000000001,
+     0.8677
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.7405
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.2415
+     ],
+     [
+      "Next eye > Next eye > Prescribe > Prescribe",
+      0.0065
+     ],
+     [
+      "Prescribe > Next eye > Next eye > -0.25 both eyes",
+      0.003
+     ],
+     [
+      "Prescribe",
+      0.002
+     ],
+     [
+      "Next eye > Prescribe > Next eye > -0.25 both eyes",
+      0.0015
+     ]
+    ],
+    "visit_orders": [
+     [
+      "B",
+      0.473
+     ],
+     [
+      "",
+      0.244
+     ],
+     [
+      "B R B",
+      0.0685
+     ],
+     [
+      "B R B R B",
+      0.0075
+     ],
+     [
+      "B R B R L B R L B R L B R L B R L B R L B R L B R L B R L B R L B R",
+      0.0025
+     ],
+     [
+      "B R B R L B R L B R L B R L B R L B R L B R L B R L",
+      0.0015
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 90.0,
+    "within_5": 0.02600780234070221,
+    "within_10": 0.053315994798439535,
+    "off_10": 0.9466840052015605
+   },
+   "complaints": 6.776,
+   "walkouts": 0.2005
+  },
+  {
+   "exams": 200164,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_200164.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 1.1013031838808156,
+    "within_025": 0.116,
+    "exact": 0.045,
+    "both_within": 0.054,
+    "steps": 100.301,
+    "over_minus_young": 0.5435280641466208,
+    "over_plus": 0.27975,
+    "start_within_025": 0.0275,
+    "points": -51.953768164311626,
+    "minutes": 3.568025,
+    "happy": 0.17851748125308278,
+    "annoyed": 0.20720550798294385,
+    "recheck": 0.2724889222873262,
+    "review": 0.34178808847664716,
+    "timeout": 0.19,
+    "e_pt": 1.184457481532965,
+    "net": -66.22586816431162,
+    "se_within_025": 0.4265,
+    "se_within_050": 0.62875,
+    "cyl_within_025": 0.42975,
+    "vec_within_025": 0.116,
+    "vec_within_050": 0.35525,
+    "mean_dM": -0.43721875
+   },
+   "sampled_outcomes": [
+    373,
+    406,
+    463,
+    378,
+    380
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 4.5815,
+     "chart size": 6.093,
+     "sphere clicks": 44.616,
+     "1 or 2? (sphere)": 3.738,
+     "cross-cyl check": 3.1755,
+     "cross-cyl axis": 1.364,
+     "cross-cyl power": 1.1905,
+     "cylinder clicks": 5.8995,
+     "axis clicks": 14.3925,
+     "balance": 0.5965,
+     "next eye": 8.0655,
+     "final checks": 6.5885
+    },
+    "used_pct": {
+     "chart reads": 0.395,
+     "chart size": 0.2205,
+     "sphere clicks": 0.746,
+     "1 or 2? (sphere)": 0.2015,
+     "cross-cyl check": 0.192,
+     "cross-cyl axis": 0.1915,
+     "cross-cyl power": 0.1925,
+     "cylinder clicks": 0.191,
+     "axis clicks": 0.193,
+     "balance": 0.179,
+     "next eye": 0.9995,
+     "final checks": 1.0
+    },
+    "buttons": 100.301,
+    "minutes_by_kind": {
+     "chart": 0.5733833333333335,
+     "questions": 0.6809083333333333,
+     "lens clicks": 1.0818,
+     "other": 0.26885000000000003
+    },
+    "stage_minutes": [
+     0.9781749999999999,
+     0.7469333333333332,
+     0.8798333333333334
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.7455
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.2535
+     ],
+     [
+      "Prescribe",
+      0.0005
+     ],
+     [
+      "Prescribe > Next eye > Next eye > -0.25 both eyes",
+      0.0005
+     ]
+    ],
+    "visit_orders": [
+     [
+      "B",
+      0.3495
+     ],
+     [
+      "",
+      0.254
+     ],
+     [
+      "B R B",
+      0.157
+     ],
+     [
+      "B R B R B",
+      0.032
+     ],
+     [
+      "B R B R B R B",
+      0.01
+     ],
+     [
+      "B R B R L B R L B R L B R L B R",
+      0.0025
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 90.0,
+    "within_5": 0.014304291287386216,
+    "within_10": 0.031209362808842653,
+    "off_10": 0.9687906371911573
+   },
+   "complaints": 5.7785,
+   "walkouts": 0.19
+  },
+  {
+   "exams": 300026,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_300026.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 1.2601462640021182,
+    "within_025": 0.12075,
+    "exact": 0.0485,
+    "both_within": 0.0605,
+    "steps": 92.976,
+    "over_minus_young": 0.5836197021764032,
+    "over_plus": 0.2305,
+    "start_within_025": 0.0275,
+    "points": -50.6999894556127,
+    "minutes": 3.3701416666666666,
+    "happy": 0.18650936801488524,
+    "annoyed": 0.20408889462893712,
+    "recheck": 0.2590369228782588,
+    "review": 0.35036481447791884,
+    "timeout": 0.161,
+    "e_pt": 1.354515737189686,
+    "net": -64.18055612227937,
+    "se_within_025": 0.4335,
+    "se_within_050": 0.6165,
+    "cyl_within_025": 0.4315,
+    "vec_within_025": 0.12075,
+    "vec_within_050": 0.3625,
+    "mean_dM": -0.7114375
+   },
+   "sampled_outcomes": [
+    387,
+    401,
+    462,
+    428,
+    322
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 4.2465,
+     "chart size": 5.3095,
+     "sphere clicks": 40.583,
+     "1 or 2? (sphere)": 2.7645,
+     "cross-cyl check": 3.287,
+     "cross-cyl axis": 1.266,
+     "cross-cyl power": 1.2175,
+     "cylinder clicks": 6.042,
+     "axis clicks": 14.692,
+     "balance": 0.336,
+     "next eye": 6.4135,
+     "final checks": 6.8185
+    },
+    "used_pct": {
+     "chart reads": 0.419,
+     "chart size": 0.2075,
+     "sphere clicks": 0.7525,
+     "1 or 2? (sphere)": 0.19,
+     "cross-cyl check": 0.1875,
+     "cross-cyl axis": 0.1835,
+     "cross-cyl power": 0.1815,
+     "cylinder clicks": 0.192,
+     "axis clicks": 0.1935,
+     "balance": 0.1455,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 92.976,
+    "minutes_by_kind": {
+     "chart": 0.540825,
+     "questions": 0.597,
+     "lens clicks": 1.0219500000000001,
+     "other": 0.21378333333333335
+    },
+    "stage_minutes": [
+     0.9241916666666667,
+     0.7142999999999999,
+     0.7350666666666668
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.742
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.2475
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.0105
+     ]
+    ],
+    "visit_orders": [
+     [
+      "B",
+      0.331
+     ],
+     [
+      "",
+      0.2475
+     ],
+     [
+      "B R B",
+      0.196
+     ],
+     [
+      "B R B R B",
+      0.021
+     ],
+     [
+      "B R B R L B R L B R L B R L B R",
+      0.01
+     ],
+     [
+      "B R B R L B R L B R L B R",
+      0.0075
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 90.0,
+    "within_5": 0.033810143042912875,
+    "within_10": 0.06306892067620286,
+    "off_10": 0.9369310793237972
+   },
+   "complaints": 5.9795,
+   "walkouts": 0.161
+  },
+  {
+   "exams": 500244,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_500244.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 1.1683343559674297,
+    "within_025": 0.1215,
+    "exact": 0.04925,
+    "both_within": 0.0605,
+    "steps": 93.97,
+    "over_minus_young": 0.5876288659793815,
+    "over_plus": 0.2195,
+    "start_within_025": 0.0275,
+    "points": -48.06116051412166,
+    "minutes": 2.977516666666667,
+    "happy": 0.18885203013685914,
+    "annoyed": 0.21138070489001062,
+    "recheck": 0.2677420057091199,
+    "review": 0.3320252592640103,
+    "timeout": 0.1255,
+    "e_pt": 1.2436672125867274,
+    "net": -59.971227180788325,
+    "se_within_025": 0.44875,
+    "se_within_050": 0.63425,
+    "cyl_within_025": 0.43625,
+    "vec_within_025": 0.1215,
+    "vec_within_050": 0.36625,
+    "mean_dM": -0.64959375
+   },
+   "sampled_outcomes": [
+    400,
+    407,
+    493,
+    449,
+    251
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 2.3245,
+     "chart size": 6.613,
+     "sphere clicks": 35.7435,
+     "1 or 2? (sphere)": 0.5755,
+     "cross-cyl check": 3.922,
+     "cross-cyl axis": 0.346,
+     "cross-cyl power": 0.1985,
+     "cylinder clicks": 6.5185,
+     "axis clicks": 22.9925,
+     "balance": 0.2375,
+     "next eye": 8.6075,
+     "final checks": 5.891
+    },
+    "used_pct": {
+     "chart reads": 0.4285,
+     "chart size": 0.2025,
+     "sphere clicks": 0.755,
+     "1 or 2? (sphere)": 0.116,
+     "cross-cyl check": 0.1975,
+     "cross-cyl axis": 0.1045,
+     "cross-cyl power": 0.083,
+     "cylinder clicks": 0.2035,
+     "axis clicks": 0.203,
+     "balance": 0.102,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 93.97,
+    "minutes_by_kind": {
+     "chart": 0.41101666666666664,
+     "questions": 0.35592499999999994,
+     "lens clicks": 1.087575,
+     "other": 0.2869166666666667
+    },
+    "stage_minutes": [
+     0.9587749999999999,
+     0.6181666666666666,
+     0.5644916666666667
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.437
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.3175
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.245
+     ],
+     [
+      "Next eye > Next eye > -0.25 both eyes > Prescribe",
+      0.0005
+     ]
+    ],
+    "visit_orders": [
+     [
+      "B",
+      0.2995
+     ],
+     [
+      "",
+      0.245
+     ],
+     [
+      "B R B",
+      0.2155
+     ],
+     [
+      "B R B R B",
+      0.025
+     ],
+     [
+      "B R L",
+      0.013
+     ],
+     [
+      "B R B R L",
+      0.006
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 90.0,
+    "within_5": 0.0799739921976593,
+    "within_10": 0.13459037711313393,
+    "off_10": 0.8654096228868661
+   },
+   "complaints": 5.0165,
+   "walkouts": 0.1255
+  },
+  {
+   "exams": 750479,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_750479.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 1.1365507460563682,
+    "within_025": 0.12375,
+    "exact": 0.05125,
+    "both_within": 0.0625,
+    "steps": 83.476,
+    "over_minus_young": 0.5652920962199313,
+    "over_plus": 0.22475,
+    "start_within_025": 0.0275,
+    "points": -45.43276535821384,
+    "minutes": 2.791166666666667,
+    "happy": 0.19511068832753956,
+    "annoyed": 0.21520458983496063,
+    "recheck": 0.26914075126285686,
+    "review": 0.3205439705746429,
+    "timeout": 0.105,
+    "e_pt": 1.210617964659208,
+    "net": -56.59743202488051,
+    "se_within_025": 0.46375,
+    "se_within_050": 0.64625,
+    "cyl_within_025": 0.4405,
+    "vec_within_025": 0.12375,
+    "vec_within_050": 0.38375,
+    "mean_dM": -0.59765625
+   },
+   "sampled_outcomes": [
+    406,
+    427,
+    483,
+    474,
+    210
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 3.085,
+     "chart size": 6.7425,
+     "sphere clicks": 27.598,
+     "1 or 2? (sphere)": 1.013,
+     "cross-cyl check": 2.4685,
+     "cross-cyl axis": 0.278,
+     "cross-cyl power": 1.193,
+     "cylinder clicks": 6.7755,
+     "axis clicks": 23.0485,
+     "balance": 0.0765,
+     "next eye": 5.25,
+     "final checks": 5.9475
+    },
+    "used_pct": {
+     "chart reads": 0.442,
+     "chart size": 0.2115,
+     "sphere clicks": 0.7565,
+     "1 or 2? (sphere)": 0.115,
+     "cross-cyl check": 0.205,
+     "cross-cyl axis": 0.0935,
+     "cross-cyl power": 0.1205,
+     "cylinder clicks": 0.203,
+     "axis clicks": 0.203,
+     "balance": 0.048,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 83.476,
+    "minutes_by_kind": {
+     "chart": 0.4805083333333333,
+     "questions": 0.33654166666666663,
+     "lens clicks": 0.9570333333333333,
+     "other": 0.175
+    },
+    "stage_minutes": [
+     0.7140916666666667,
+     0.8258000000000001,
+     0.4091916666666667
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.434
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.3225
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.2435
+     ]
+    ],
+    "visit_orders": [
+     [
+      "B",
+      0.314
+     ],
+     [
+      "",
+      0.2435
+     ],
+     [
+      "B R B",
+      0.2135
+     ],
+     [
+      "B R L",
+      0.0325
+     ],
+     [
+      "B R B R B",
+      0.0165
+     ],
+     [
+      "B R",
+      0.0105
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 90.0,
+    "within_5": 0.08972691807542263,
+    "within_10": 0.1508452535760728,
+    "off_10": 0.8491547464239272
+   },
+   "complaints": 5.0525,
+   "walkouts": 0.105
+  },
+  {
+   "exams": 1000428,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_1000428.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 1.0478161268793962,
+    "within_025": 0.12425,
+    "exact": 0.05075,
+    "both_within": 0.064,
+    "steps": 72.8795,
+    "over_minus_young": 0.584192439862543,
+    "over_plus": 0.2185,
+    "start_within_025": 0.0275,
+    "points": -41.93877036066523,
+    "minutes": 2.4897833333333335,
+    "happy": 0.19817960133662738,
+    "annoyed": 0.2267044131069069,
+    "recheck": 0.2792050257476114,
+    "review": 0.2959109598088544,
+    "timeout": 0.0725,
+    "e_pt": 1.1151177627111413,
+    "net": -51.897903693998565,
+    "se_within_025": 0.47725,
+    "se_within_050": 0.6625,
+    "cyl_within_025": 0.44325,
+    "vec_within_025": 0.12425,
+    "vec_within_050": 0.385,
+    "mean_dM": -0.56671875
+   },
+   "sampled_outcomes": [
+    406,
+    444,
+    527,
+    478,
+    145
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 3.324,
+     "chart size": 4.862,
+     "sphere clicks": 25.767,
+     "1 or 2? (sphere)": 1.867,
+     "cross-cyl check": 2.089,
+     "cross-cyl axis": 0.032,
+     "cross-cyl power": 0.61,
+     "cylinder clicks": 4.1735,
+     "axis clicks": 18.3995,
+     "balance": 0.051,
+     "next eye": 6.891,
+     "final checks": 4.8135
+    },
+    "used_pct": {
+     "chart reads": 0.4665,
+     "chart size": 0.257,
+     "sphere clicks": 0.759,
+     "1 or 2? (sphere)": 0.1425,
+     "cross-cyl check": 0.2785,
+     "cross-cyl axis": 0.024,
+     "cross-cyl power": 0.079,
+     "cylinder clicks": 0.2565,
+     "axis clicks": 0.26,
+     "balance": 0.0295,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 72.8795,
+    "minutes_by_kind": {
+     "chart": 0.4959666666666667,
+     "questions": 0.31078333333333336,
+     "lens clicks": 0.8056666666666668,
+     "other": 0.22970000000000002
+    },
+    "stage_minutes": [
+     0.7468916666666666,
+     0.6943583333333333,
+     0.40086666666666665
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.485
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.274
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.241
+     ]
+    ],
+    "visit_orders": [
+     [
+      "B",
+      0.2925
+     ],
+     [
+      "",
+      0.241
+     ],
+     [
+      "B R B",
+      0.1695
+     ],
+     [
+      "B R L",
+      0.064
+     ],
+     [
+      "B R B R B",
+      0.018
+     ],
+     [
+      "B R L R",
+      0.0155
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 90.0,
+    "within_5": 0.1352405721716515,
+    "within_10": 0.23732119635890767,
+    "off_10": 0.7626788036410923
+   },
+   "complaints": 3.886,
+   "walkouts": 0.0725
+  },
+  {
+   "exams": 1500131,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_1500131.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.9886047417655481,
+    "within_025": 0.12875,
+    "exact": 0.05725,
+    "both_within": 0.0625,
+    "steps": 71.0925,
+    "over_minus_young": 0.584192439862543,
+    "over_plus": 0.191,
+    "start_within_025": 0.0275,
+    "points": -32.8090187806949,
+    "minutes": 2.396325,
+    "happy": 0.21853602315776924,
+    "annoyed": 0.2423448250088615,
+    "recheck": 0.2758950738128829,
+    "review": 0.2632240780204863,
+    "timeout": 0.0235,
+    "e_pt": 1.056793983719845,
+    "net": -42.3943187806949,
+    "se_within_025": 0.5005,
+    "se_within_050": 0.677,
+    "cyl_within_025": 0.4525,
+    "vec_within_025": 0.12875,
+    "vec_within_050": 0.42075,
+    "mean_dM": -0.58334375
+   },
+   "sampled_outcomes": [
+    437,
+    496,
+    537,
+    483,
+    47
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 4.0715,
+     "chart size": 3.568,
+     "sphere clicks": 23.883,
+     "1 or 2? (sphere)": 0.9765,
+     "cross-cyl check": 3.2195,
+     "cross-cyl axis": 0.0115,
+     "cross-cyl power": 0.008,
+     "cylinder clicks": 4.103,
+     "axis clicks": 21.302,
+     "balance": 0.0385,
+     "next eye": 5.997,
+     "final checks": 3.914
+    },
+    "used_pct": {
+     "chart reads": 0.527,
+     "chart size": 0.3655,
+     "sphere clicks": 0.7595,
+     "1 or 2? (sphere)": 0.3085,
+     "cross-cyl check": 0.427,
+     "cross-cyl axis": 0.0055,
+     "cross-cyl power": 0.0055,
+     "cylinder clicks": 0.3565,
+     "axis clicks": 0.3825,
+     "balance": 0.009,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 71.0925,
+    "minutes_by_kind": {
+     "chart": 0.6011333333333333,
+     "questions": 0.28424166666666667,
+     "lens clicks": 0.8214666666666667,
+     "other": 0.19990000000000002
+    },
+    "stage_minutes": [
+     0.8600583333333333,
+     0.7608833333333334,
+     0.28579999999999994
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.443
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.3165
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.2405
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.2405
+     ],
+     [
+      "B",
+      0.2325
+     ],
+     [
+      "B R B",
+      0.0915
+     ],
+     [
+      "B R L",
+      0.076
+     ],
+     [
+      "B R B R L",
+      0.0515
+     ],
+     [
+      "B R B R B R L",
+      0.0425
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 17.0,
+    "within_5": 0.19375812743823148,
+    "within_10": 0.35955786736020806,
+    "off_10": 0.6404421326397919
+   },
+   "complaints": 2.9375,
+   "walkouts": 0.0235
+  },
+  {
+   "exams": 1750490,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_1750490.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.9952528009384582,
+    "within_025": 0.14275,
+    "exact": 0.063,
+    "both_within": 0.069,
+    "steps": 82.893,
+    "over_minus_young": 0.5698739977090492,
+    "over_plus": 0.20775,
+    "start_within_025": 0.0275,
+    "points": -30.018675720850485,
+    "minutes": 2.75975,
+    "happy": 0.23365595385389282,
+    "annoyed": 0.24421814704294473,
+    "recheck": 0.2578375267432099,
+    "review": 0.2642883723599525,
+    "timeout": 0.034,
+    "e_pt": 1.0649940547140344,
+    "net": -41.05767572085048,
+    "se_within_025": 0.51075,
+    "se_within_050": 0.68675,
+    "cyl_within_025": 0.46125,
+    "vec_within_025": 0.14275,
+    "vec_within_050": 0.44525,
+    "mean_dM": -0.55221875
+   },
+   "sampled_outcomes": [
+    484,
+    501,
+    489,
+    458,
+    68
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 4.9545,
+     "chart size": 5.0535,
+     "sphere clicks": 26.605,
+     "1 or 2? (sphere)": 1.865,
+     "cross-cyl check": 4.353,
+     "cross-cyl axis": 0.0335,
+     "cross-cyl power": 0.0685,
+     "cylinder clicks": 4.25,
+     "axis clicks": 24.751,
+     "balance": 0.0165,
+     "next eye": 7.453,
+     "final checks": 3.4895
+    },
+    "used_pct": {
+     "chart reads": 0.5125,
+     "chart size": 0.4275,
+     "sphere clicks": 0.759,
+     "1 or 2? (sphere)": 0.423,
+     "cross-cyl check": 0.475,
+     "cross-cyl axis": 0.0115,
+     "cross-cyl power": 0.0155,
+     "cylinder clicks": 0.397,
+     "axis clicks": 0.456,
+     "balance": 0.007,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 82.893,
+    "minutes_by_kind": {
+     "chart": 0.7412583333333334,
+     "questions": 0.42270833333333335,
+     "lens clicks": 0.9267666666666666,
+     "other": 0.24843333333333337
+    },
+    "stage_minutes": [
+     1.0643666666666667,
+     0.9848083333333334,
+     0.28999166666666665
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.4595
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.2995
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.241
+     ]
+    ],
+    "visit_orders": [
+     [
+      "B",
+      0.2465
+     ],
+     [
+      "",
+      0.241
+     ],
+     [
+      "B R L",
+      0.0335
+     ],
+     [
+      "B R B",
+      0.031
+     ],
+     [
+      "B R L R L",
+      0.028
+     ],
+     [
+      "B R B R L",
+      0.023
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 17.0,
+    "within_5": 0.20156046814044212,
+    "within_10": 0.3634590377113134,
+    "off_10": 0.6365409622886866
+   },
+   "complaints": 2.5235,
+   "walkouts": 0.034
+  },
+  {
+   "exams": 2000196,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_2000196.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.9176032476348128,
+    "within_025": 0.148,
+    "exact": 0.07125,
+    "both_within": 0.07,
+    "steps": 98.3105,
+    "over_minus_young": 0.5767468499427262,
+    "over_plus": 0.18225,
+    "start_within_025": 0.0275,
+    "points": -26.593408000508425,
+    "minutes": 3.1539916666666667,
+    "happy": 0.24612642321573086,
+    "annoyed": 0.2448602390456685,
+    "recheck": 0.25989621158850673,
+    "review": 0.24911712615009396,
+    "timeout": 0.023,
+    "e_pt": 0.9817227516750171,
+    "net": -39.20937466717509,
+    "se_within_025": 0.512,
+    "se_within_050": 0.68575,
+    "cyl_within_025": 0.48325,
+    "vec_within_025": 0.148,
+    "vec_within_050": 0.46175,
+    "mean_dM": -0.52953125
+   },
+   "sampled_outcomes": [
+    502,
+    490,
+    496,
+    466,
+    46
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 6.296,
+     "chart size": 4.782,
+     "sphere clicks": 31.527,
+     "1 or 2? (sphere)": 2.62,
+     "cross-cyl check": 4.3305,
+     "cross-cyl axis": 0.0135,
+     "cross-cyl power": 0.043,
+     "cylinder clicks": 4.452,
+     "axis clicks": 33.1785,
+     "balance": 0.006,
+     "next eye": 7.995,
+     "final checks": 3.067
+    },
+    "used_pct": {
+     "chart reads": 0.544,
+     "chart size": 0.5035,
+     "sphere clicks": 0.755,
+     "1 or 2? (sphere)": 0.5205,
+     "cross-cyl check": 0.52,
+     "cross-cyl axis": 0.0055,
+     "cross-cyl power": 0.0075,
+     "cylinder clicks": 0.448,
+     "axis clicks": 0.5215,
+     "balance": 0.0045,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 98.3105,
+    "minutes_by_kind": {
+     "chart": 0.9188999999999999,
+     "questions": 0.46763333333333335,
+     "lens clicks": 1.152625,
+     "other": 0.2665
+    },
+    "stage_minutes": [
+     1.1935166666666668,
+     1.3270583333333335,
+     0.28508333333333336
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.4055
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.3495
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.245
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.245
+     ],
+     [
+      "B",
+      0.211
+     ],
+     [
+      "B R B R L R L",
+      0.055
+     ],
+     [
+      "B R B R B R L R L",
+      0.0535
+     ],
+     [
+      "B R B R L R L R L",
+      0.04
+     ],
+     [
+      "B R B R B R L R L R L",
+      0.0365
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 14.0,
+    "within_5": 0.23146944083224968,
+    "within_10": 0.4011703511053316,
+    "off_10": 0.5988296488946684
+   },
+   "complaints": 2.09,
+   "walkouts": 0.023
+  },
+  {
+   "exams": 2250200,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_2250200.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.7364955530024285,
+    "within_025": 0.17375,
+    "exact": 0.094,
+    "both_within": 0.072,
+    "steps": 121.7565,
+    "over_minus_young": 0.5687285223367697,
+    "over_plus": 0.16625,
+    "start_within_025": 0.0275,
+    "points": -11.723051215022666,
+    "minutes": 4.001783333333333,
+    "happy": 0.2985178874472526,
+    "annoyed": 0.26403413173666196,
+    "recheck": 0.23893629842239056,
+    "review": 0.19851168239369482,
+    "timeout": 0.0195,
+    "e_pt": 0.7974081235271533,
+    "net": -27.730184548356,
+    "se_within_025": 0.58075,
+    "se_within_050": 0.7335,
+    "cyl_within_025": 0.51225,
+    "vec_within_025": 0.17375,
+    "vec_within_050": 0.53575,
+    "mean_dM": -0.39659375
+   },
+   "sampled_outcomes": [
+    623,
+    527,
+    449,
+    362,
+    39
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 9.4185,
+     "chart size": 6.6005,
+     "sphere clicks": 35.5415,
+     "1 or 2? (sphere)": 3.558,
+     "cross-cyl check": 7.0205,
+     "cross-cyl axis": 0.011,
+     "cross-cyl power": 0.021,
+     "cylinder clicks": 6.234,
+     "axis clicks": 40.503,
+     "balance": 0.0,
+     "next eye": 10.655,
+     "final checks": 2.1935
+    },
+    "used_pct": {
+     "chart reads": 0.7145,
+     "chart size": 0.6765,
+     "sphere clicks": 0.759,
+     "1 or 2? (sphere)": 0.6885,
+     "cross-cyl check": 0.692,
+     "cross-cyl axis": 0.002,
+     "cross-cyl power": 0.0025,
+     "cylinder clicks": 0.617,
+     "axis clicks": 0.6915,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 121.7565,
+    "minutes_by_kind": {
+     "chart": 1.3657750000000002,
+     "questions": 0.7073666666666667,
+     "lens clicks": 1.3713083333333334,
+     "other": 0.35516666666666663
+    },
+    "stage_minutes": [
+     1.6235083333333333,
+     1.8264666666666667,
+     0.34964166666666663
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.664
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.241
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.095
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.241
+     ],
+     [
+      "B R B R L R L",
+      0.0595
+     ],
+     [
+      "B R B R L R L R",
+      0.0585
+     ],
+     [
+      "B R B R B R L R L",
+      0.05
+     ],
+     [
+      "B R B R L R L R L",
+      0.0475
+     ],
+     [
+      "B",
+      0.0445
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 11.0,
+    "within_5": 0.2886866059817945,
+    "within_10": 0.49349804941482445,
+    "off_10": 0.5065019505851756
+   },
+   "complaints": 1.213,
+   "walkouts": 0.0195
+  },
+  {
+   "exams": 2500474,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_2500474.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.6896347513915356,
+    "within_025": 0.189,
+    "exact": 0.099,
+    "both_within": 0.0835,
+    "steps": 136.0635,
+    "over_minus_young": 0.5034364261168385,
+    "over_plus": 0.191,
+    "start_within_025": 0.0275,
+    "points": -4.037018350120282,
+    "minutes": 4.473933333333333,
+    "happy": 0.32426602091123247,
+    "annoyed": 0.27447130298861533,
+    "recheck": 0.22826831668863876,
+    "review": 0.17299435941151348,
+    "timeout": 0.016,
+    "e_pt": 0.7459864788673504,
+    "net": -21.932751683453613,
+    "se_within_025": 0.61025,
+    "se_within_050": 0.7755,
+    "cyl_within_025": 0.5255,
+    "vec_within_025": 0.189,
+    "vec_within_050": 0.571,
+    "mean_dM": -0.33196875
+   },
+   "sampled_outcomes": [
+    670,
+    546,
+    432,
+    320,
+    32
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 11.578,
+     "chart size": 9.2185,
+     "sphere clicks": 44.1105,
+     "1 or 2? (sphere)": 3.299,
+     "cross-cyl check": 6.4265,
+     "cross-cyl axis": 0.006,
+     "cross-cyl power": 0.015,
+     "cylinder clicks": 6.9035,
+     "axis clicks": 40.225,
+     "balance": 0.0005,
+     "next eye": 12.0755,
+     "final checks": 2.2055
+    },
+    "used_pct": {
+     "chart reads": 0.736,
+     "chart size": 0.708,
+     "sphere clicks": 0.757,
+     "1 or 2? (sphere)": 0.713,
+     "cross-cyl check": 0.7165,
+     "cross-cyl axis": 0.002,
+     "cross-cyl power": 0.0035,
+     "cylinder clicks": 0.661,
+     "axis clicks": 0.7165,
+     "balance": 0.0005,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 136.0635,
+    "minutes_by_kind": {
+     "chart": 1.697375,
+     "questions": 0.6498083333333333,
+     "lens clicks": 1.52065,
+     "other": 0.40251666666666663
+    },
+    "stage_minutes": [
+     1.833391666666667,
+     2.0567166666666665,
+     0.3802416666666667
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.6895
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.243
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.0675
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.243
+     ],
+     [
+      "B R B R L R L R",
+      0.0635
+     ],
+     [
+      "B R B R L R L R L R",
+      0.055
+     ],
+     [
+      "B R B R L R L R L",
+      0.0495
+     ],
+     [
+      "B R B R L R L R L R L",
+      0.039
+     ],
+     [
+      "B R B R L R L R L R L R",
+      0.036
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 10.0,
+    "within_5": 0.3127438231469441,
+    "within_10": 0.5162548764629389,
+    "off_10": 0.4837451235370611
+   },
+   "complaints": 1.2215,
+   "walkouts": 0.016
+  },
+  {
+   "exams": 2750093,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_2750093.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.6416206402132348,
+    "within_025": 0.20475,
+    "exact": 0.1045,
+    "both_within": 0.0935,
+    "steps": 150.9545,
+    "over_minus_young": 0.4238258877434135,
+    "over_plus": 0.1915,
+    "start_within_025": 0.0275,
+    "points": 2.1675792449819036,
+    "minutes": 4.846925,
+    "happy": 0.3508602463856711,
+    "annoyed": 0.27828880705402625,
+    "recheck": 0.2172914560364276,
+    "review": 0.1535594905238751,
+    "timeout": 0.018,
+    "e_pt": 0.6934413121402165,
+    "net": -17.220120755018094,
+    "se_within_025": 0.64925,
+    "se_within_050": 0.8,
+    "cyl_within_025": 0.5375,
+    "vec_within_025": 0.20475,
+    "vec_within_050": 0.60125,
+    "mean_dM": -0.28428125
+   },
+   "sampled_outcomes": [
+    701,
+    589,
+    392,
+    282,
+    36
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 11.7135,
+     "chart size": 11.3875,
+     "sphere clicks": 56.286,
+     "1 or 2? (sphere)": 3.316,
+     "cross-cyl check": 7.664,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0095,
+     "cylinder clicks": 5.899,
+     "axis clicks": 37.253,
+     "balance": 0.0,
+     "next eye": 15.2645,
+     "final checks": 2.1615
+    },
+    "used_pct": {
+     "chart reads": 0.7495,
+     "chart size": 0.701,
+     "sphere clicks": 0.751,
+     "1 or 2? (sphere)": 0.7265,
+     "cross-cyl check": 0.7255,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0015,
+     "cylinder clicks": 0.655,
+     "axis clicks": 0.7275,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 150.9545,
+    "minutes_by_kind": {
+     "chart": 1.7515916666666667,
+     "questions": 0.7326333333333334,
+     "lens clicks": 1.6573000000000002,
+     "other": 0.5088166666666666
+    },
+    "stage_minutes": [
+     2.091991666666667,
+     2.165033333333333,
+     0.39331666666666665
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.699
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.249
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.051
+     ],
+     [
+      "Next eye > Next eye > Next eye > Read the smallest line you can",
+      0.001
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.249
+     ],
+     [
+      "B R B R L R L R L R L R",
+      0.0425
+     ],
+     [
+      "B R B R L R L R L R L",
+      0.0395
+     ],
+     [
+      "B R B R L R L R L R",
+      0.0395
+     ],
+     [
+      "B R B R L R L R L R L R L R",
+      0.036
+     ],
+     [
+      "B R B R L R L R L R L R L R L",
+      0.03
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 9.0,
+    "within_5": 0.33550065019505854,
+    "within_10": 0.5513654096228868,
+    "off_10": 0.4486345903771131
+   },
+   "complaints": 1.1795,
+   "walkouts": 0.018
+  },
+  {
+   "exams": 3000038,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_3000038.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.6282633661303753,
+    "within_025": 0.2135,
+    "exact": 0.1215,
+    "both_within": 0.0975,
+    "steps": 139.5005,
+    "over_minus_young": 0.39461626575028635,
+    "over_plus": 0.20675,
+    "start_within_025": 0.0275,
+    "points": 4.883156445160845,
+    "minutes": 4.494091666666667,
+    "happy": 0.3593146817168108,
+    "annoyed": 0.2821269604882147,
+    "recheck": 0.21354315042750097,
+    "review": 0.1450152073674736,
+    "timeout": 0.013,
+    "e_pt": 0.6826290122081636,
+    "net": -13.093210221505823,
+    "se_within_025": 0.669,
+    "se_within_050": 0.81225,
+    "cyl_within_025": 0.541,
+    "vec_within_025": 0.2135,
+    "vec_within_050": 0.61125,
+    "mean_dM": -0.27328125
+   },
+   "sampled_outcomes": [
+    739,
+    556,
+    402,
+    277,
+    26
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 11.2515,
+     "chart size": 8.698,
+     "sphere clicks": 47.226,
+     "1 or 2? (sphere)": 2.8445,
+     "cross-cyl check": 6.623,
+     "cross-cyl axis": 0.001,
+     "cross-cyl power": 0.0015,
+     "cylinder clicks": 5.697,
+     "axis clicks": 41.0575,
+     "balance": 0.0,
+     "next eye": 14.0075,
+     "final checks": 2.093
+    },
+    "used_pct": {
+     "chart reads": 0.7505,
+     "chart size": 0.7215,
+     "sphere clicks": 0.751,
+     "1 or 2? (sphere)": 0.736,
+     "cross-cyl check": 0.7355,
+     "cross-cyl axis": 0.001,
+     "cross-cyl power": 0.001,
+     "cylinder clicks": 0.6415,
+     "axis clicks": 0.736,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 139.5005,
+    "minutes_by_kind": {
+     "chart": 1.6451666666666667,
+     "questions": 0.6313333333333333,
+     "lens clicks": 1.5663416666666667,
+     "other": 0.46691666666666665
+    },
+    "stage_minutes": [
+     1.8606916666666666,
+     2.08555,
+     0.36351666666666665
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.695
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.249
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.056
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.249
+     ],
+     [
+      "B R B R L R L R L R L R",
+      0.0605
+     ],
+     [
+      "B R B R L R L R L R",
+      0.047
+     ],
+     [
+      "B R B R L R L R L R L R L R",
+      0.0395
+     ],
+     [
+      "B R B R L R L R",
+      0.0385
+     ],
+     [
+      "B R B R L R L R L",
+      0.037
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 8.5,
+    "within_5": 0.3550065019505852,
+    "within_10": 0.5656697009102731,
+    "off_10": 0.4343302990897269
+   },
+   "complaints": 1.106,
+   "walkouts": 0.013
+  },
+  {
+   "exams": 3250400,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_3250400.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.6132798683492562,
+    "within_025": 0.2305,
+    "exact": 0.12825,
+    "both_within": 0.101,
+    "steps": 132.8695,
+    "over_minus_young": 0.436426116838488,
+    "over_plus": 0.152,
+    "start_within_025": 0.0275,
+    "points": 7.359204754279172,
+    "minutes": 4.3597,
+    "happy": 0.37112226086461053,
+    "annoyed": 0.281835063517333,
+    "recheck": 0.208194264776571,
+    "review": 0.13884841084148553,
+    "timeout": 0.0145,
+    "e_pt": 0.6668309662458787,
+    "net": -10.079595245720828,
+    "se_within_025": 0.68525,
+    "se_within_050": 0.81625,
+    "cyl_within_025": 0.55525,
+    "vec_within_025": 0.2305,
+    "vec_within_050": 0.62725,
+    "mean_dM": -0.2876875
+   },
+   "sampled_outcomes": [
+    745,
+    584,
+    384,
+    258,
+    29
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 10.909,
+     "chart size": 5.4455,
+     "sphere clicks": 51.449,
+     "1 or 2? (sphere)": 2.3655,
+     "cross-cyl check": 8.4765,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.005,
+     "cylinder clicks": 6.275,
+     "axis clicks": 33.9485,
+     "balance": 0.0,
+     "next eye": 12.037,
+     "final checks": 1.9585
+    },
+    "used_pct": {
+     "chart reads": 0.7545,
+     "chart size": 0.6885,
+     "sphere clicks": 0.7555,
+     "1 or 2? (sphere)": 0.7395,
+     "cross-cyl check": 0.7405,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.002,
+     "cylinder clicks": 0.6475,
+     "axis clicks": 0.7405,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 132.8695,
+    "minutes_by_kind": {
+     "chart": 1.5452916666666665,
+     "questions": 0.7231333333333333,
+     "lens clicks": 1.527875,
+     "other": 0.40123333333333333
+    },
+    "stage_minutes": [
+     1.7505500000000003,
+     2.1238083333333333,
+     0.32317500000000005
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.69
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.2445
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.056
+     ],
+     [
+      "Next eye > Next eye > Prescribe > Next eye",
+      0.0085
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 right eye",
+      0.0005
+     ],
+     [
+      "Next eye > Next eye > Prescribe > Line smaller",
+      0.0005
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.2445
+     ],
+     [
+      "B R B R L R L R",
+      0.1005
+     ],
+     [
+      "B R B R L R L R L R",
+      0.0965
+     ],
+     [
+      "B R B R L R L R L R L R",
+      0.068
+     ],
+     [
+      "B R B R L R",
+      0.0395
+     ],
+     [
+      "B R B R B R L R L R",
+      0.033
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 8.0,
+    "within_5": 0.3680104031209363,
+    "within_10": 0.5949284785435631,
+    "off_10": 0.40507152145643693
+   },
+   "complaints": 0.973,
+   "walkouts": 0.0145
+  },
+  {
+   "exams": 3500241,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_3500241.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.5772211289694422,
+    "within_025": 0.24175,
+    "exact": 0.12875,
+    "both_within": 0.108,
+    "steps": 119.8955,
+    "over_minus_young": 0.4117983963344788,
+    "over_plus": 0.1765,
+    "start_within_025": 0.0275,
+    "points": 12.09476534287178,
+    "minutes": 3.9468,
+    "happy": 0.3900084191275079,
+    "annoyed": 0.28309633291393876,
+    "recheck": 0.19852235447888375,
+    "review": 0.12837289347966968,
+    "timeout": 0.006,
+    "e_pt": 0.6272216790545355,
+    "net": -3.6924346571282207,
+    "se_within_025": 0.6985,
+    "se_within_050": 0.83425,
+    "cyl_within_025": 0.5625,
+    "vec_within_025": 0.24175,
+    "vec_within_050": 0.6515,
+    "mean_dM": -0.25090625
+   },
+   "sampled_outcomes": [
+    796,
+    589,
+    350,
+    253,
+    12
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 10.3145,
+     "chart size": 6.0595,
+     "sphere clicks": 46.464,
+     "1 or 2? (sphere)": 1.7505,
+     "cross-cyl check": 6.9245,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.001,
+     "cylinder clicks": 5.939,
+     "axis clicks": 29.3915,
+     "balance": 0.0,
+     "next eye": 11.1045,
+     "final checks": 1.9465
+    },
+    "used_pct": {
+     "chart reads": 0.7535,
+     "chart size": 0.721,
+     "sphere clicks": 0.754,
+     "1 or 2? (sphere)": 0.738,
+     "cross-cyl check": 0.74,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.001,
+     "cylinder clicks": 0.656,
+     "axis clicks": 0.7395,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 119.8955,
+    "minutes_by_kind": {
+     "chart": 1.4762583333333332,
+     "questions": 0.5784,
+     "lens clicks": 1.3632416666666667,
+     "other": 0.37015
+    },
+    "stage_minutes": [
+     1.6200166666666669,
+     1.8689500000000003,
+     0.2990833333333333
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.6965
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.246
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.0575
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.246
+     ],
+     [
+      "B R B R L R L R L R",
+      0.1035
+     ],
+     [
+      "B R B R L R L R",
+      0.098
+     ],
+     [
+      "B R B R L R",
+      0.05
+     ],
+     [
+      "B R B R L R L R L R L R",
+      0.048
+     ],
+     [
+      "B R B R L R L R L",
+      0.0335
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 8.0,
+    "within_5": 0.3992197659297789,
+    "within_10": 0.6007802340702211,
+    "off_10": 0.3992197659297789
+   },
+   "complaints": 0.9525,
+   "walkouts": 0.006
+  },
+  {
+   "exams": 3750171,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_3750171.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.5770005017064611,
+    "within_025": 0.2465,
+    "exact": 0.138,
+    "both_within": 0.114,
+    "steps": 122.0115,
+    "over_minus_young": 0.40492554410080184,
+    "over_plus": 0.1665,
+    "start_within_025": 0.0275,
+    "points": 12.3362332387954,
+    "minutes": 4.066141666666667,
+    "happy": 0.39307141631889525,
+    "annoyed": 0.2816790315968542,
+    "recheck": 0.195971220442476,
+    "review": 0.12927833164177457,
+    "timeout": 0.009,
+    "e_pt": 0.6272102780528244,
+    "net": -3.9283334278712676,
+    "se_within_025": 0.70725,
+    "se_within_050": 0.8315,
+    "cyl_within_025": 0.56975,
+    "vec_within_025": 0.2465,
+    "vec_within_050": 0.65,
+    "mean_dM": -0.2614375
+   },
+   "sampled_outcomes": [
+    801,
+    572,
+    360,
+    249,
+    18
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 11.08,
+     "chart size": 6.29,
+     "sphere clicks": 50.776,
+     "1 or 2? (sphere)": 2.0675,
+     "cross-cyl check": 6.623,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0005,
+     "cylinder clicks": 5.9815,
+     "axis clicks": 26.439,
+     "balance": 0.0,
+     "next eye": 10.819,
+     "final checks": 1.935
+    },
+    "used_pct": {
+     "chart reads": 0.748,
+     "chart size": 0.71,
+     "sphere clicks": 0.749,
+     "1 or 2? (sphere)": 0.7275,
+     "cross-cyl check": 0.73,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0005,
+     "cylinder clicks": 0.641,
+     "axis clicks": 0.73,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 122.0115,
+    "minutes_by_kind": {
+     "chart": 1.5821666666666665,
+     "questions": 0.5794000000000001,
+     "lens clicks": 1.3866083333333334,
+     "other": 0.36063333333333336
+    },
+    "stage_minutes": [
+     1.6936583333333335,
+     1.8985999999999998,
+     0.31655
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.6905
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.251
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.052
+     ],
+     [
+      "Next eye > Next eye > Prescribe > Next eye",
+      0.004
+     ],
+     [
+      "Next eye > Next eye > Prescribe > Line larger",
+      0.001
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 right eye",
+      0.0005
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.251
+     ],
+     [
+      "B R B R L R L R",
+      0.156
+     ],
+     [
+      "B R B R L R L R L R",
+      0.116
+     ],
+     [
+      "B R B R L R",
+      0.064
+     ],
+     [
+      "B R B R L R L R L R L R",
+      0.046
+     ],
+     [
+      "B R B R B R L R",
+      0.033
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 7.0,
+    "within_5": 0.4102730819245774,
+    "within_10": 0.6150845253576073,
+    "off_10": 0.38491547464239273
+   },
+   "complaints": 0.944,
+   "walkouts": 0.009
+  },
+  {
+   "exams": 4000491,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_4000491.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.5653598637610594,
+    "within_025": 0.2575,
+    "exact": 0.13825,
+    "both_within": 0.118,
+    "steps": 114.592,
+    "over_minus_young": 0.40263459335624285,
+    "over_plus": 0.16125,
+    "start_within_025": 0.0275,
+    "points": 15.266598666030182,
+    "minutes": 3.8781000000000003,
+    "happy": 0.40632932276187034,
+    "annoyed": 0.2810837347022295,
+    "recheck": 0.18860477045436563,
+    "review": 0.12398217208153452,
+    "timeout": 0.003,
+    "e_pt": 0.6148739608559525,
+    "net": -0.24580133396981907,
+    "se_within_025": 0.7115,
+    "se_within_050": 0.835,
+    "cyl_within_025": 0.578,
+    "vec_within_025": 0.2575,
+    "vec_within_050": 0.67225,
+    "mean_dM": -0.26309375
+   },
+   "sampled_outcomes": [
+    817,
+    575,
+    356,
+    246,
+    6
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 10.8965,
+     "chart size": 3.8995,
+     "sphere clicks": 47.326,
+     "1 or 2? (sphere)": 1.7765,
+     "cross-cyl check": 6.175,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 5.568,
+     "axis clicks": 26.1325,
+     "balance": 0.0,
+     "next eye": 10.9285,
+     "final checks": 1.8895
+    },
+    "used_pct": {
+     "chart reads": 0.7555,
+     "chart size": 0.7085,
+     "sphere clicks": 0.756,
+     "1 or 2? (sphere)": 0.7365,
+     "cross-cyl check": 0.741,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.6295,
+     "axis clicks": 0.742,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 114.592,
+    "minutes_by_kind": {
+     "chart": 1.5178583333333333,
+     "questions": 0.5300999999999999,
+     "lens clicks": 1.3171083333333333,
+     "other": 0.3642833333333333
+    },
+    "stage_minutes": [
+     1.5412083333333335,
+     1.8933833333333336,
+     0.29475833333333334
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.699
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.244
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.052
+     ],
+     [
+      "Next eye > Next eye > Prescribe > Line larger",
+      0.0025
+     ],
+     [
+      "Next eye > Next eye > Prescribe > Next eye",
+      0.002
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 right eye",
+      0.0005
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.244
+     ],
+     [
+      "B R B R L R L R",
+      0.174
+     ],
+     [
+      "B R B R L R L R L R",
+      0.1035
+     ],
+     [
+      "B R B R L R",
+      0.077
+     ],
+     [
+      "B R B R B R L R L R",
+      0.0385
+     ],
+     [
+      "B R B R B R L R",
+      0.0355
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 7.0,
+    "within_5": 0.42002600780234073,
+    "within_10": 0.6371911573472041,
+    "off_10": 0.36280884265279584
+   },
+   "complaints": 0.8925,
+   "walkouts": 0.003
+  },
+  {
+   "exams": 5000325,
+   "run": "p",
+   "ckpt": "runs/p/ckpt/exams_5000325.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.5680207797359894,
+    "within_025": 0.2725,
+    "exact": 0.1525,
+    "both_within": 0.1315,
+    "steps": 118.7045,
+    "over_minus_young": 0.41809851088201605,
+    "over_plus": 0.14225,
+    "start_within_025": 0.0275,
+    "points": 17.53974955367585,
+    "minutes": 3.93125,
+    "happy": 0.42189956224582703,
+    "annoyed": 0.2754604959024625,
+    "recheck": 0.18074722695477538,
+    "review": 0.12189271489693508,
+    "timeout": 0.0055,
+    "e_pt": 0.6187594007155421,
+    "net": 1.814749553675851,
+    "se_within_025": 0.7225,
+    "se_within_050": 0.8385,
+    "cyl_within_025": 0.59175,
+    "vec_within_025": 0.2725,
+    "vec_within_050": 0.675,
+    "mean_dM": -0.24734375
+   },
+   "sampled_outcomes": [
+    861,
+    563,
+    328,
+    237,
+    11
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 10.476,
+     "chart size": 5.109,
+     "sphere clicks": 50.6345,
+     "1 or 2? (sphere)": 1.7555,
+     "cross-cyl check": 7.3535,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 5.37,
+     "axis clicks": 26.5015,
+     "balance": 0.0,
+     "next eye": 9.6355,
+     "final checks": 1.869
+    },
+    "used_pct": {
+     "chart reads": 0.7495,
+     "chart size": 0.7075,
+     "sphere clicks": 0.751,
+     "1 or 2? (sphere)": 0.7385,
+     "cross-cyl check": 0.742,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.6305,
+     "axis clicks": 0.742,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 118.7045,
+    "minutes_by_kind": {
+     "chart": 1.48195,
+     "questions": 0.6072666666666666,
+     "lens clicks": 1.3751,
+     "other": 0.3211833333333333
+    },
+    "stage_minutes": [
+     1.6039916666666667,
+     1.8631666666666666,
+     0.3183416666666667
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.605
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.249
+     ],
+     [
+      "Next eye > Next eye > Prescribe > Next eye",
+      0.0965
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.047
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 right eye",
+      0.0025
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.249
+     ],
+     [
+      "B R B R L R L R",
+      0.1455
+     ],
+     [
+      "B R B R L R",
+      0.0915
+     ],
+     [
+      "B R B R B R L R",
+      0.077
+     ],
+     [
+      "B R L R",
+      0.054
+     ],
+     [
+      "B R B R L R L R L R",
+      0.0525
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 6.0,
+    "within_5": 0.44018205461638493,
+    "within_10": 0.6501950585175552,
+    "off_10": 0.34980494148244473
+   },
+   "complaints": 0.8745,
+   "walkouts": 0.0055
+  },
+  {
+   "exams": 5130379,
+   "run": "p_paused",
+   "ckpt": "runs/p/ckpt/paused_8400.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.5592861590588175,
+    "within_025": 0.267,
+    "exact": 0.1505,
+    "both_within": 0.129,
+    "steps": 125.5535,
+    "over_minus_young": 0.39690721649484534,
+    "over_plus": 0.152,
+    "start_within_025": 0.0275,
+    "points": 17.406668876760413,
+    "minutes": 4.090041666666667,
+    "happy": 0.4213252472787161,
+    "annoyed": 0.27517290840446823,
+    "recheck": 0.1817417741099153,
+    "review": 0.12176007020690034,
+    "timeout": 0.0035,
+    "e_pt": 0.6072622069603749,
+    "net": 1.0465022100937453,
+    "se_within_025": 0.7235,
+    "se_within_050": 0.839,
+    "cyl_within_025": 0.59175,
+    "vec_within_025": 0.267,
+    "vec_within_050": 0.6795,
+    "mean_dM": -0.25034375
+   },
+   "sampled_outcomes": [
+    840,
+    583,
+    334,
+    236,
+    7
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 10.658,
+     "chart size": 7.469,
+     "sphere clicks": 50.611,
+     "1 or 2? (sphere)": 2.006,
+     "cross-cyl check": 7.356,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 5.569,
+     "axis clicks": 29.9185,
+     "balance": 0.0,
+     "next eye": 10.0715,
+     "final checks": 1.8945
+    },
+    "used_pct": {
+     "chart reads": 0.752,
+     "chart size": 0.726,
+     "sphere clicks": 0.753,
+     "1 or 2? (sphere)": 0.741,
+     "cross-cyl check": 0.743,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.63,
+     "axis clicks": 0.743,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 125.5535,
+    "minutes_by_kind": {
+     "chart": 1.5455500000000002,
+     "questions": 0.6241333333333333,
+     "lens clicks": 1.434975,
+     "other": 0.3357166666666667
+    },
+    "stage_minutes": [
+     1.6962833333333336,
+     1.9170750000000003,
+     0.3270166666666667
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.557
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.247
+     ],
+     [
+      "Next eye > Next eye > Prescribe > Next eye",
+      0.141
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.0385
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 right eye",
+      0.016
+     ],
+     [
+      "Next eye > Next eye > Prescribe > Line larger",
+      0.0005
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.247
+     ],
+     [
+      "B R B R L R L R",
+      0.1225
+     ],
+     [
+      "B R B R L R",
+      0.089
+     ],
+     [
+      "B R B R B R L R",
+      0.0545
+     ],
+     [
+      "R B R L R L R",
+      0.043
+     ],
+     [
+      "B R B R L R L R L R",
+      0.0395
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 7.0,
+    "within_5": 0.42912873862158646,
+    "within_10": 0.6280884265279584,
+    "off_10": 0.3719115734720416
+   },
+   "complaints": 0.898,
+   "walkouts": 0.0035
+  },
+  {
+   "exams": 5130379,
+   "run": "q_nudged",
+   "ckpt": "runs/q/ckpt/fork_from.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.4712794187172157,
+    "within_025": 0.28275,
+    "exact": 0.15925,
+    "both_within": 0.125,
+    "steps": 140.1395,
+    "over_minus_young": 0.3797250859106529,
+    "over_plus": 0.14375,
+    "start_within_025": 0.0275,
+    "points": 27.59358666726377,
+    "minutes": 4.559866666666666,
+    "happy": 0.45483407094230716,
+    "annoyed": 0.291170379264113,
+    "recheck": 0.16768215936484437,
+    "review": 0.08631339042873548,
+    "timeout": 0.004,
+    "e_pt": 0.5214757131695046,
+    "net": 9.354120000597106,
+    "se_within_025": 0.7765,
+    "se_within_050": 0.884,
+    "cyl_within_025": 0.58975,
+    "vec_within_025": 0.28275,
+    "vec_within_050": 0.733,
+    "mean_dM": -0.194375
+   },
+   "sampled_outcomes": [
+    911,
+    586,
+    328,
+    167,
+    8
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 12.1015,
+     "chart size": 8.5155,
+     "sphere clicks": 52.5855,
+     "1 or 2? (sphere)": 2.3315,
+     "cross-cyl check": 8.66,
+     "cross-cyl axis": 0.0005,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 6.546,
+     "axis clicks": 35.909,
+     "balance": 0.0,
+     "next eye": 11.9605,
+     "final checks": 1.5295
+    },
+    "used_pct": {
+     "chart reads": 0.8805,
+     "chart size": 0.852,
+     "sphere clicks": 0.883,
+     "1 or 2? (sphere)": 0.866,
+     "cross-cyl check": 0.8715,
+     "cross-cyl axis": 0.0005,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.7335,
+     "axis clicks": 0.8705,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 0.9975
+    },
+    "buttons": 140.1395,
+    "minutes_by_kind": {
+     "chart": 1.7554583333333333,
+     "questions": 0.7328,
+     "lens clicks": 1.5840083333333332,
+     "other": 0.39868333333333333
+    },
+    "stage_minutes": [
+     1.9849499999999998,
+     2.1323333333333334,
+     0.35366666666666663
+    ],
+    "openings": [
+     [
+      "Next eye > Next eye > Next eye > Read the smallest line you can",
+      0.3355
+     ],
+     [
+      "Next eye > Next eye > Prescribe > +0.25 both eyes",
+      0.286
+     ],
+     [
+      "Next eye > Next eye > Next eye > Next eye",
+      0.152
+     ],
+     [
+      "Next eye > Next eye > Prescribe",
+      0.117
+     ],
+     [
+      "Next eye > Next eye > Prescribe > Next eye",
+      0.079
+     ],
+     [
+      "Next eye > Next eye > Prescribe > -0.25 both eyes",
+      0.0255
+     ]
+    ],
+    "visit_orders": [
+     [
+      "",
+      0.117
+     ],
+     [
+      "R B R L R L R",
+      0.0945
+     ],
+     [
+      "R B R L R",
+      0.079
+     ],
+     [
+      "B R B R L R L R",
+      0.065
+     ],
+     [
+      "B R B R L R",
+      0.057
+     ],
+     [
+      "B R L R L R",
+      0.0435
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 6.0,
+    "within_5": 0.46033810143042914,
+    "within_10": 0.6846553966189857,
+    "off_10": 0.3153446033810143
+   },
+   "complaints": 0.5335,
+   "walkouts": 0.004
+  },
+  {
+   "exams": 6000084,
+   "run": "q",
+   "ckpt": "runs/q/ckpt/exams_6000084.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.30687026345286256,
+    "within_025": 0.3595,
+    "exact": 0.21325,
+    "both_within": 0.184,
+    "steps": 156.4165,
+    "over_minus_young": 0.24627720504009165,
+    "over_plus": 0.16625,
+    "start_within_025": 0.0275,
+    "points": 50.703906320542885,
+    "minutes": 4.988408333333334,
+    "happy": 0.5527458245963369,
+    "annoyed": 0.29996077227857293,
+    "recheck": 0.12648682400587968,
+    "review": 0.020806579119210612,
+    "timeout": 0.0035,
+    "e_pt": 0.3511711158576935,
+    "net": 30.75027298720955,
+    "se_within_025": 0.89275,
+    "se_within_050": 0.979,
+    "cyl_within_025": 0.633,
+    "vec_within_025": 0.3595,
+    "vec_within_050": 0.84625,
+    "mean_dM": -0.03203125
+   },
+   "sampled_outcomes": [
+    1114,
+    589,
+    264,
+    26,
+    7
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 14.083,
+     "chart size": 7.744,
+     "sphere clicks": 70.8815,
+     "1 or 2? (sphere)": 2.262,
+     "cross-cyl check": 9.29,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 6.1685,
+     "axis clicks": 35.2795,
+     "balance": 0.0,
+     "next eye": 9.5945,
+     "final checks": 1.1135
+    },
+    "used_pct": {
+     "chart reads": 1.0,
+     "chart size": 0.9585,
+     "sphere clicks": 1.0,
+     "1 or 2? (sphere)": 0.9905,
+     "cross-cyl check": 0.992,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.837,
+     "axis clicks": 0.9915,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 156.4165,
+    "minutes_by_kind": {
+     "chart": 2.0068,
+     "questions": 0.7701333333333333,
+     "lens clicks": 1.8721583333333334,
+     "other": 0.3198166666666667
+    },
+    "stage_minutes": [
+     1.9972083333333333,
+     2.5126916666666665,
+     0.45900833333333335
+    ],
+    "openings": [
+     [
+      "Read the smallest line you can > Next eye > Next eye > -0.25 both eyes",
+      0.778
+     ],
+     [
+      "Read the smallest line you can > Next eye > Next eye > +0.25 both eyes",
+      0.091
+     ],
+     [
+      "Read the smallest line you can > Cross-cylinder at 180 or 90: 1 or 2? > Axis -15\u00b0 > Axis -15\u00b0",
+      0.0075
+     ],
+     [
+      "Read the smallest line you can > Cross-cylinder at 180 or 90: 1 or 2? > Axis +15\u00b0 > Axis +15\u00b0",
+      0.007
+     ],
+     [
+      "Read the smallest line you can > Next eye > Next eye > Next eye",
+      0.0035
+     ],
+     [
+      "Read the smallest line you can > Cross-cylinder at 180 or 90: 1 or 2? > Next eye > Next eye",
+      0.003
+     ]
+    ],
+    "visit_orders": [
+     [
+      "R B R L R L R",
+      0.2585
+     ],
+     [
+      "R B R L R",
+      0.141
+     ],
+     [
+      "R B R B R L R",
+      0.092
+     ],
+     [
+      "R B R B R L R L R",
+      0.08
+     ],
+     [
+      "R L R",
+      0.069
+     ],
+     [
+      "R B R L R L R L R",
+      0.0565
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 6.0,
+    "within_5": 0.4960988296488947,
+    "within_10": 0.7373211963589077,
+    "off_10": 0.2626788036410923
+   },
+   "complaints": 0.117,
+   "walkouts": 0.0035
+  },
+  {
+   "exams": 7000229,
+   "run": "q",
+   "ckpt": "runs/q/ckpt/exams_7000229.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.2925882780877387,
+    "within_025": 0.38025,
+    "exact": 0.22925,
+    "both_within": 0.1935,
+    "steps": 156.1295,
+    "over_minus_young": 0.1849942726231386,
+    "over_plus": 0.16575,
+    "start_within_025": 0.0275,
+    "points": 54.4213948727363,
+    "minutes": 4.969675,
+    "happy": 0.5787780437952283,
+    "annoyed": 0.2902397169576043,
+    "recheck": 0.11257567586109989,
+    "review": 0.018406563386067536,
+    "timeout": 0.0045,
+    "e_pt": 0.3361176234714145,
+    "net": 34.542694872736305,
+    "se_within_025": 0.91225,
+    "se_within_050": 0.98025,
+    "cyl_within_025": 0.65375,
+    "vec_within_025": 0.38025,
+    "vec_within_050": 0.86875,
+    "mean_dM": -0.014625
+   },
+   "sampled_outcomes": [
+    1172,
+    571,
+    221,
+    27,
+    9
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 13.916,
+     "chart size": 8.175,
+     "sphere clicks": 73.65,
+     "1 or 2? (sphere)": 2.702,
+     "cross-cyl check": 9.397,
+     "cross-cyl axis": 0.0005,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 7.1145,
+     "axis clicks": 31.719,
+     "balance": 0.0,
+     "next eye": 8.3505,
+     "final checks": 1.105
+    },
+    "used_pct": {
+     "chart reads": 1.0,
+     "chart size": 0.949,
+     "sphere clicks": 1.0,
+     "1 or 2? (sphere)": 0.9825,
+     "cross-cyl check": 0.9835,
+     "cross-cyl axis": 0.0005,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.8385,
+     "axis clicks": 0.984,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 0.998
+    },
+    "buttons": 156.1295,
+    "minutes_by_kind": {
+     "chart": 1.9917166666666668,
+     "questions": 0.8066333333333333,
+     "lens clicks": 1.874725,
+     "other": 0.27835000000000004
+    },
+    "stage_minutes": [
+     1.8838583333333332,
+     2.6183,
+     0.44926666666666665
+    ],
+    "openings": [
+     [
+      "Read the smallest line you can > Next eye > Next eye > -0.25 both eyes",
+      0.754
+     ],
+     [
+      "Read the smallest line you can > Next eye > Next eye > +0.25 both eyes",
+      0.064
+     ],
+     [
+      "Read the smallest line you can > Next eye > Next eye > +0.25 right eye",
+      0.0315
+     ],
+     [
+      "Read the smallest line you can > Cross-cylinder at 180 or 90: 1 or 2? > Axis -15\u00b0 > Axis -15\u00b0",
+      0.0065
+     ],
+     [
+      "Read the smallest line you can > Cross-cylinder at 180 or 90: 1 or 2? > Axis +15\u00b0 > Axis +15\u00b0",
+      0.006
+     ],
+     [
+      "Read the smallest line you can > Axis -15\u00b0 > Cross-cylinder at 180 or 90: 1 or 2? > Axis -15\u00b0",
+      0.004
+     ]
+    ],
+    "visit_orders": [
+     [
+      "R B R L R L R",
+      0.285
+     ],
+     [
+      "R B R L R",
+      0.181
+     ],
+     [
+      "R L R",
+      0.09
+     ],
+     [
+      "R B R B R L R",
+      0.082
+     ],
+     [
+      "R B R L R L R L R",
+      0.044
+     ],
+     [
+      "R B R B R L",
+      0.035
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 5.0,
+    "within_5": 0.5364109232769831,
+    "within_10": 0.782184655396619,
+    "off_10": 0.217815344603381
+   },
+   "complaints": 0.1095,
+   "walkouts": 0.0045
+  },
+  {
+   "exams": 8000369,
+   "run": "q",
+   "ckpt": "runs/q/ckpt/exams_8000369.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.28048284592342393,
+    "within_025": 0.4105,
+    "exact": 0.25225,
+    "both_within": 0.228,
+    "steps": 154.6895,
+    "over_minus_young": 0.19072164948453607,
+    "over_plus": 0.15575,
+    "start_within_025": 0.0275,
+    "points": 56.91463226690607,
+    "minutes": 4.796491666666666,
+    "happy": 0.5950926362382001,
+    "annoyed": 0.28316496164315574,
+    "recheck": 0.10478534196742204,
+    "review": 0.016957060151222256,
+    "timeout": 0.0025,
+    "e_pt": 0.3228257734077877,
+    "net": 37.7286656002394,
+    "se_within_025": 0.9185,
+    "se_within_050": 0.98525,
+    "cyl_within_025": 0.661,
+    "vec_within_025": 0.4105,
+    "vec_within_050": 0.88525,
+    "mean_dM": -0.0095625
+   },
+   "sampled_outcomes": [
+    1181,
+    599,
+    192,
+    23,
+    5
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 12.7565,
+     "chart size": 6.864,
+     "sphere clicks": 73.519,
+     "1 or 2? (sphere)": 2.2715,
+     "cross-cyl check": 9.587,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 6.9925,
+     "axis clicks": 33.199,
+     "balance": 0.0,
+     "next eye": 8.412,
+     "final checks": 1.088
+    },
+    "used_pct": {
+     "chart reads": 1.0,
+     "chart size": 0.936,
+     "sphere clicks": 1.0,
+     "1 or 2? (sphere)": 0.986,
+     "cross-cyl check": 0.9865,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.8495,
+     "axis clicks": 0.9855,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 0.9995
+    },
+    "buttons": 154.6895,
+    "minutes_by_kind": {
+     "chart": 1.8152666666666666,
+     "questions": 0.7905666666666666,
+     "lens clicks": 1.895175,
+     "other": 0.28040000000000004
+    },
+    "stage_minutes": [
+     1.9202249999999998,
+     2.433733333333333,
+     0.42745000000000005
+    ],
+    "openings": [
+     [
+      "Read the smallest line you can > Next eye > Next eye > -0.25 both eyes",
+      0.789
+     ],
+     [
+      "Read the smallest line you can > Next eye > Next eye > +0.25 both eyes",
+      0.055
+     ],
+     [
+      "Read the smallest line you can > Next eye > Next eye > +0.25 right eye",
+      0.006
+     ],
+     [
+      "Read the smallest line you can > Cross-cylinder at 180 or 90: 1 or 2? > Axis +15\u00b0 > Axis +15\u00b0",
+      0.0045
+     ],
+     [
+      "Read the smallest line you can > Sphere +1.00 > Sphere -1.00 > Sphere -0.25",
+      0.004
+     ],
+     [
+      "Read the smallest line you can > Cross-cylinder at 180 or 90: 1 or 2? > Axis -15\u00b0 > Axis -15\u00b0",
+      0.003
+     ]
+    ],
+    "visit_orders": [
+     [
+      "R B R L R L R",
+      0.316
+     ],
+     [
+      "R B R L R",
+      0.187
+     ],
+     [
+      "R B R B R L R",
+      0.0725
+     ],
+     [
+      "R L R",
+      0.0695
+     ],
+     [
+      "R B R L R L R L R",
+      0.046
+     ],
+     [
+      "R L R L R",
+      0.0455
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 5.0,
+    "within_5": 0.5487646293888166,
+    "within_10": 0.7906371911573472,
+    "off_10": 0.2093628088426528
+   },
+   "complaints": 0.0905,
+   "walkouts": 0.0025
+  },
+  {
+   "exams": 9080950,
+   "run": "q",
+   "ckpt": "runs/q/ckpt/exams_9080950.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.2650059155537207,
+    "within_025": 0.43975,
+    "exact": 0.26775,
+    "both_within": 0.2465,
+    "steps": 156.239,
+    "over_minus_young": 0.16895761741122567,
+    "over_plus": 0.155,
+    "start_within_025": 0.0275,
+    "points": 60.306079454670694,
+    "minutes": 4.89125,
+    "happy": 0.6178076216106528,
+    "annoyed": 0.27521743242690605,
+    "recheck": 0.0940003343190821,
+    "review": 0.012974611643358967,
+    "timeout": 0.003,
+    "e_pt": 0.3060421476333666,
+    "net": 40.7410794546707,
+    "se_within_025": 0.933,
+    "se_within_050": 0.99,
+    "cyl_within_025": 0.68925,
+    "vec_within_025": 0.43975,
+    "vec_within_050": 0.898,
+    "mean_dM": -0.00946875
+   },
+   "sampled_outcomes": [
+    1249,
+    540,
+    185,
+    20,
+    6
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 13.172,
+     "chart size": 5.7335,
+     "sphere clicks": 81.095,
+     "1 or 2? (sphere)": 2.288,
+     "cross-cyl check": 9.7925,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 6.992,
+     "axis clicks": 27.0815,
+     "balance": 0.0,
+     "next eye": 9.0,
+     "final checks": 1.0845
+    },
+    "used_pct": {
+     "chart reads": 1.0,
+     "chart size": 0.8415,
+     "sphere clicks": 1.0,
+     "1 or 2? (sphere)": 0.9885,
+     "cross-cyl check": 0.995,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.839,
+     "axis clicks": 0.988,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 0.9995
+    },
+    "buttons": 156.239,
+    "minutes_by_kind": {
+     "chart": 1.851825,
+     "questions": 0.8053666666666666,
+     "lens clicks": 1.9194749999999998,
+     "other": 0.3
+    },
+    "stage_minutes": [
+     1.9274749999999998,
+     2.478325,
+     0.47086666666666666
+    ],
+    "openings": [
+     [
+      "Read the smallest line you can > Next eye > Next eye > -0.25 both eyes",
+      0.7765
+     ],
+     [
+      "Read the smallest line you can > Next eye > Next eye > +0.25 both eyes",
+      0.0515
+     ],
+     [
+      "Read the smallest line you can > Sphere +1.00 > Sphere -1.00 > Cross-cylinder at 180 or 90: 1 or 2?",
+      0.007
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Cross-cylinder at 180 or 90: 1 or 2? > Axis -15\u00b0",
+      0.0065
+     ],
+     [
+      "Read the smallest line you can > Axis +15\u00b0 > Sphere -1.00 > Axis +15\u00b0",
+      0.0065
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere +1.00 > Sphere -0.25",
+      0.006
+     ]
+    ],
+    "visit_orders": [
+     [
+      "R B R L R L R",
+      0.3255
+     ],
+     [
+      "R B R L R",
+      0.1395
+     ],
+     [
+      "R B R L R L R L R",
+      0.091
+     ],
+     [
+      "R L R",
+      0.0765
+     ],
+     [
+      "R L R L R",
+      0.066
+     ],
+     [
+      "R B R B R L R",
+      0.05
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 5.0,
+    "within_5": 0.5533159947984395,
+    "within_10": 0.8003901170351105,
+    "off_10": 0.19960988296488946
+   },
+   "complaints": 0.0875,
+   "walkouts": 0.003
+  },
+  {
+   "exams": 10000280,
+   "run": "q",
+   "ckpt": "runs/q/ckpt/exams_10000280.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.2641749063380675,
+    "within_025": 0.4405,
+    "exact": 0.27425,
+    "both_within": 0.246,
+    "steps": 144.403,
+    "over_minus_young": 0.1729667812142039,
+    "over_plus": 0.148,
+    "start_within_025": 0.0275,
+    "points": 60.75260511196504,
+    "minutes": 4.480383333333333,
+    "happy": 0.6207860997407755,
+    "annoyed": 0.2736239641048353,
+    "recheck": 0.09192019749585682,
+    "review": 0.01366973865853235,
+    "timeout": 0.001,
+    "e_pt": 0.3052798623275442,
+    "net": 42.83107177863171,
+    "se_within_025": 0.936,
+    "se_within_050": 0.989,
+    "cyl_within_025": 0.68425,
+    "vec_within_025": 0.4405,
+    "vec_within_050": 0.9025,
+    "mean_dM": -0.0143125
+   },
+   "sampled_outcomes": [
+    1242,
+    565,
+    174,
+    17,
+    2
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 12.0075,
+     "chart size": 5.087,
+     "sphere clicks": 75.4765,
+     "1 or 2? (sphere)": 2.109,
+     "cross-cyl check": 8.706,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 6.5175,
+     "axis clicks": 25.0845,
+     "balance": 0.0005,
+     "next eye": 8.3525,
+     "final checks": 1.062
+    },
+    "used_pct": {
+     "chart reads": 1.0,
+     "chart size": 0.9035,
+     "sphere clicks": 1.0,
+     "1 or 2? (sphere)": 0.983,
+     "cross-cyl check": 0.991,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.826,
+     "axis clicks": 0.987,
+     "balance": 0.0005,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 144.403,
+    "minutes_by_kind": {
+     "chart": 1.6857833333333334,
+     "questions": 0.7210416666666667,
+     "lens clicks": 1.7846416666666667,
+     "other": 0.27841666666666665
+    },
+    "stage_minutes": [
+     1.7841999999999998,
+     2.2344,
+     0.4512833333333333
+    ],
+    "openings": [
+     [
+      "Read the smallest line you can > Next eye > Next eye > -0.25 both eyes",
+      0.7795
+     ],
+     [
+      "Read the smallest line you can > Next eye > Next eye > +0.25 both eyes",
+      0.059
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Cross-cylinder at 180 or 90: 1 or 2? > Axis +15\u00b0",
+      0.008
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Cross-cylinder at 180 or 90: 1 or 2? > Axis -15\u00b0",
+      0.006
+     ],
+     [
+      "Read the smallest line you can > Sphere -0.25 > Sphere -0.25 > Cross-cylinder at 180 or 90: 1 or 2?",
+      0.0045
+     ],
+     [
+      "Read the smallest line you can > Sphere -0.25 > Sphere +1.00 > Sphere -1.00",
+      0.0045
+     ]
+    ],
+    "visit_orders": [
+     [
+      "R B R L R L R",
+      0.305
+     ],
+     [
+      "R B R L R",
+      0.1835
+     ],
+     [
+      "R L R",
+      0.081
+     ],
+     [
+      "R B R B R L R",
+      0.0715
+     ],
+     [
+      "R B R L R L R L R",
+      0.0675
+     ],
+     [
+      "R L R L R",
+      0.0575
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 5.0,
+    "within_5": 0.5656697009102731,
+    "within_10": 0.8146944083224967,
+    "off_10": 0.18530559167750324
+   },
+   "complaints": 0.063,
+   "walkouts": 0.001
+  },
+  {
+   "exams": 12000265,
+   "run": "q",
+   "ckpt": "runs/q/ckpt/exams_12000265.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.2481074439731957,
+    "within_025": 0.47275,
+    "exact": 0.309,
+    "both_within": 0.2725,
+    "steps": 138.9735,
+    "over_minus_young": 0.1660939289805269,
+    "over_plus": 0.154,
+    "start_within_025": 0.0275,
+    "points": 63.59918736775074,
+    "minutes": 4.371758333333333,
+    "happy": 0.6428186421272246,
+    "annoyed": 0.2615406007417183,
+    "recheck": 0.08421143337770329,
+    "review": 0.011429323753353884,
+    "timeout": 0.001,
+    "e_pt": 0.28695534007671614,
+    "net": 46.1121540344174,
+    "se_within_025": 0.94625,
+    "se_within_050": 0.9905,
+    "cyl_within_025": 0.70075,
+    "vec_within_025": 0.47275,
+    "vec_within_050": 0.908,
+    "mean_dM": -0.000625
+   },
+   "sampled_outcomes": [
+    1338,
+    465,
+    178,
+    17,
+    2
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 12.046,
+     "chart size": 6.5625,
+     "sphere clicks": 75.281,
+     "1 or 2? (sphere)": 2.0165,
+     "cross-cyl check": 8.5355,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 6.5355,
+     "axis clicks": 19.0325,
+     "balance": 0.0,
+     "next eye": 7.9165,
+     "final checks": 1.0475
+    },
+    "used_pct": {
+     "chart reads": 1.0,
+     "chart size": 0.9495,
+     "sphere clicks": 1.0,
+     "1 or 2? (sphere)": 0.988,
+     "cross-cyl check": 1.0,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.8515,
+     "axis clicks": 0.9915,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 0.9995
+    },
+    "buttons": 138.9735,
+    "minutes_by_kind": {
+     "chart": 1.7155083333333332,
+     "questions": 0.7034666666666667,
+     "lens clicks": 1.6808166666666666,
+     "other": 0.2638833333333333
+    },
+    "stage_minutes": [
+     1.7896999999999998,
+     2.1192333333333337,
+     0.45474166666666666
+    ],
+    "openings": [
+     [
+      "Read the smallest line you can > Next eye > Next eye > -0.25 both eyes",
+      0.7815
+     ],
+     [
+      "Read the smallest line you can > Next eye > Next eye > +0.25 both eyes",
+      0.027
+     ],
+     [
+      "Read the smallest line you can > Axis +15\u00b0 > Sphere -1.00 > Axis +15\u00b0",
+      0.007
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Cross-cylinder at 180 or 90: 1 or 2? > Axis -15\u00b0",
+      0.006
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Cross-cylinder at 180 or 90: 1 or 2? > Axis +15\u00b0",
+      0.006
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Axis +15\u00b0",
+      0.005
+     ]
+    ],
+    "visit_orders": [
+     [
+      "R B R L R L R",
+      0.292
+     ],
+     [
+      "R B R L R",
+      0.227
+     ],
+     [
+      "R L R",
+      0.112
+     ],
+     [
+      "R B R B R L R",
+      0.061
+     ],
+     [
+      "R L R L R",
+      0.054
+     ],
+     [
+      "R B R L R L R L R",
+      0.0395
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 5.0,
+    "within_5": 0.5851755526657998,
+    "within_10": 0.834850455136541,
+    "off_10": 0.16514954486345904
+   },
+   "complaints": 0.0485,
+   "walkouts": 0.001
+  },
+  {
+   "exams": 15000428,
+   "run": "q",
+   "ckpt": "runs/q/ckpt/exams_15000428.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.2353390133306794,
+    "within_025": 0.497,
+    "exact": 0.32575,
+    "both_within": 0.303,
+    "steps": 131.4465,
+    "over_minus_young": 0.17124856815578465,
+    "over_plus": 0.1295,
+    "start_within_025": 0.0275,
+    "points": 66.54222672637836,
+    "minutes": 4.192008333333333,
+    "happy": 0.6618469332955529,
+    "annoyed": 0.2550139172314354,
+    "recheck": 0.07446703412368554,
+    "review": 0.008672115349326279,
+    "timeout": 0.0005,
+    "e_pt": 0.2745163731696135,
+    "net": 49.774193393045024,
+    "se_within_025": 0.9525,
+    "se_within_050": 0.993,
+    "cyl_within_025": 0.718,
+    "vec_within_025": 0.497,
+    "vec_within_050": 0.92625,
+    "mean_dM": -0.00890625
+   },
+   "sampled_outcomes": [
+    1344,
+    504,
+    139,
+    12,
+    1
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 11.8305,
+     "chart size": 2.3,
+     "sphere clicks": 73.996,
+     "1 or 2? (sphere)": 1.8345,
+     "cross-cyl check": 8.1045,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 6.4155,
+     "axis clicks": 17.891,
+     "balance": 0.0,
+     "next eye": 8.029,
+     "final checks": 1.0455
+    },
+    "used_pct": {
+     "chart reads": 1.0,
+     "chart size": 0.77,
+     "sphere clicks": 1.0,
+     "1 or 2? (sphere)": 0.9885,
+     "cross-cyl check": 0.9995,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.843,
+     "axis clicks": 0.974,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 131.4465,
+    "minutes_by_kind": {
+     "chart": 1.6157333333333332,
+     "questions": 0.6626000000000002,
+     "lens clicks": 1.638375,
+     "other": 0.26763333333333333
+    },
+    "stage_minutes": [
+     1.8044333333333333,
+     1.9432416666666668,
+     0.4366666666666667
+    ],
+    "openings": [
+     [
+      "Read the smallest line you can > Next eye > Next eye > -0.25 both eyes",
+      0.794
+     ],
+     [
+      "Read the smallest line you can > Next eye > Next eye > +0.25 both eyes",
+      0.045
+     ],
+     [
+      "Read the smallest line you can > Sphere +1.00 > Sphere -1.00 > Sphere -1.00",
+      0.016
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Axis +15\u00b0",
+      0.0075
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Axis -5\u00b0",
+      0.007
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Line larger",
+      0.006
+     ]
+    ],
+    "visit_orders": [
+     [
+      "R B R L R L R",
+      0.2955
+     ],
+     [
+      "R B R L R",
+      0.245
+     ],
+     [
+      "R L R",
+      0.1015
+     ],
+     [
+      "R B R B R L R",
+      0.0835
+     ],
+     [
+      "R B R L R L R L R",
+      0.05
+     ],
+     [
+      "R L R L R",
+      0.043
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 4.0,
+    "within_5": 0.6131339401820546,
+    "within_10": 0.8556566970091027,
+    "off_10": 0.14434330299089726
+   },
+   "complaints": 0.046,
+   "walkouts": 0.0005
+  },
+  {
+   "exams": 20000131,
+   "run": "q",
+   "ckpt": "runs/q/ckpt/exams_20000131.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.22309112322004304,
+    "within_025": 0.525,
+    "exact": 0.35425,
+    "both_within": 0.336,
+    "steps": 132.01,
+    "over_minus_young": 0.14261168384879724,
+    "over_plus": 0.11,
+    "start_within_025": 0.0275,
+    "points": 68.96235199864589,
+    "minutes": 4.220875,
+    "happy": 0.68327172518039,
+    "annoyed": 0.24108139399781506,
+    "recheck": 0.06828137999951422,
+    "review": 0.0073655008222807215,
+    "timeout": 0.0005,
+    "e_pt": 0.25998930624996014,
+    "net": 52.07885199864589,
+    "se_within_025": 0.96375,
+    "se_within_050": 0.99575,
+    "cyl_within_025": 0.72975,
+    "vec_within_025": 0.525,
+    "vec_within_050": 0.935,
+    "mean_dM": -0.00696875
+   },
+   "sampled_outcomes": [
+    1374,
+    488,
+    130,
+    7,
+    1
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 11.9025,
+     "chart size": 3.12,
+     "sphere clicks": 77.4785,
+     "1 or 2? (sphere)": 1.9495,
+     "cross-cyl check": 8.241,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 6.4215,
+     "axis clicks": 13.7845,
+     "balance": 0.0,
+     "next eye": 8.083,
+     "final checks": 1.0295
+    },
+    "used_pct": {
+     "chart reads": 1.0,
+     "chart size": 0.8705,
+     "sphere clicks": 1.0,
+     "1 or 2? (sphere)": 0.98,
+     "cross-cyl check": 1.0,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.86,
+     "axis clicks": 0.9735,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 132.01,
+    "minutes_by_kind": {
+     "chart": 1.639,
+     "questions": 0.6793666666666666,
+     "lens clicks": 1.628075,
+     "other": 0.26943333333333336
+    },
+    "stage_minutes": [
+     1.8400916666666667,
+     1.8819833333333333,
+     0.4938
+    ],
+    "openings": [
+     [
+      "Read the smallest line you can > Next eye > Next eye > -0.25 both eyes",
+      0.825
+     ],
+     [
+      "Read the smallest line you can > Next eye > Next eye > +0.25 both eyes",
+      0.021
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Cross-cylinder at 180 or 90: 1 or 2?",
+      0.011
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Line larger",
+      0.0105
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Axis +15\u00b0 > Sphere -1.00",
+      0.0105
+     ],
+     [
+      "Read the smallest line you can > Axis +15\u00b0 > Sphere -1.00 > Sphere -1.00",
+      0.0085
+     ]
+    ],
+    "visit_orders": [
+     [
+      "R B R L R L R",
+      0.334
+     ],
+     [
+      "R B R L R",
+      0.2455
+     ],
+     [
+      "R L R",
+      0.095
+     ],
+     [
+      "R B R B R L R",
+      0.0705
+     ],
+     [
+      "R B R L R L R L R",
+      0.0475
+     ],
+     [
+      "R L R L R",
+      0.047
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 4.0,
+    "within_5": 0.6300390117035111,
+    "within_10": 0.8647594278283485,
+    "off_10": 0.1352405721716515
+   },
+   "complaints": 0.03,
+   "walkouts": 0.0005
+  },
+  {
+   "exams": 25000138,
+   "run": "q",
+   "ckpt": "runs/q/ckpt/exams_25000138.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.2141013870909381,
+    "within_025": 0.561,
+    "exact": 0.3695,
+    "both_within": 0.3645,
+    "steps": 131.0895,
+    "over_minus_young": 0.14719358533791524,
+    "over_plus": 0.103,
+    "start_within_025": 0.0275,
+    "points": 70.31752537962919,
+    "minutes": 4.2137,
+    "happy": 0.6962946240014976,
+    "annoyed": 0.2329554166910092,
+    "recheck": 0.06366418535469955,
+    "review": 0.0070857739527936964,
+    "timeout": 0.001,
+    "e_pt": 0.2512769891550462,
+    "net": 53.46272537962919,
+    "se_within_025": 0.96825,
+    "se_within_050": 0.99725,
+    "cyl_within_025": 0.75275,
+    "vec_within_025": 0.561,
+    "vec_within_050": 0.93725,
+    "mean_dM": -0.0115625
+   },
+   "sampled_outcomes": [
+    1410,
+    467,
+    110,
+    11,
+    2
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 12.0095,
+     "chart size": 2.004,
+     "sphere clicks": 79.6,
+     "1 or 2? (sphere)": 1.8135,
+     "cross-cyl check": 8.4695,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 6.1935,
+     "axis clicks": 12.3685,
+     "balance": 0.0,
+     "next eye": 7.609,
+     "final checks": 1.022
+    },
+    "used_pct": {
+     "chart reads": 1.0,
+     "chart size": 0.747,
+     "sphere clicks": 1.0,
+     "1 or 2? (sphere)": 0.9825,
+     "cross-cyl check": 1.0,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.851,
+     "axis clicks": 0.9565,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 131.0895,
+    "minutes_by_kind": {
+     "chart": 1.6346666666666665,
+     "questions": 0.6855333333333333,
+     "lens clicks": 1.6360333333333332,
+     "other": 0.2536333333333334
+    },
+    "stage_minutes": [
+     1.8639166666666664,
+     1.8405250000000002,
+     0.505425
+    ],
+    "openings": [
+     [
+      "Read the smallest line you can > Next eye > Next eye > -0.25 both eyes",
+      0.829
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Axis +15\u00b0",
+      0.021
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Cross-cylinder at 180 or 90: 1 or 2?",
+      0.0135
+     ],
+     [
+      "Read the smallest line you can > Sphere -0.25 > Sphere -1.00 > Sphere +1.00",
+      0.013
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Line larger",
+      0.011
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Axis -15\u00b0",
+      0.009
+     ]
+    ],
+    "visit_orders": [
+     [
+      "R B R L R L R",
+      0.3205
+     ],
+     [
+      "R B R L R",
+      0.3085
+     ],
+     [
+      "R L R",
+      0.1145
+     ],
+     [
+      "R B R L R L R L R",
+      0.0625
+     ],
+     [
+      "R L R L R",
+      0.036
+     ],
+     [
+      "R B R L R L",
+      0.028
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 4.0,
+    "within_5": 0.635890767230169,
+    "within_10": 0.8738621586475943,
+    "off_10": 0.12613784135240572
+   },
+   "complaints": 0.023,
+   "walkouts": 0.001
+  },
+  {
+   "exams": 30000159,
+   "run": "q",
+   "ckpt": "runs/q/ckpt/exams_30000159.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.21224739421693192,
+    "within_025": 0.5525,
+    "exact": 0.373,
+    "both_within": 0.367,
+    "steps": 124.4275,
+    "over_minus_young": 0.12485681557846506,
+    "over_plus": 0.11775,
+    "start_within_025": 0.0275,
+    "points": 70.86384460672585,
+    "minutes": 4.030841666666666,
+    "happy": 0.6981184238835243,
+    "annoyed": 0.23390767766754578,
+    "recheck": 0.061459146703875873,
+    "review": 0.006514751745054035,
+    "timeout": 0.001,
+    "e_pt": 0.24953507082797374,
+    "net": 54.74047794005918,
+    "se_within_025": 0.96625,
+    "se_within_050": 0.99475,
+    "cyl_within_025": 0.7465,
+    "vec_within_025": 0.5525,
+    "vec_within_050": 0.94475,
+    "mean_dM": 0.0003125
+   },
+   "sampled_outcomes": [
+    1417,
+    458,
+    113,
+    10,
+    2
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 11.714,
+     "chart size": 1.3095,
+     "sphere clicks": 75.017,
+     "1 or 2? (sphere)": 1.6615,
+     "cross-cyl check": 7.8945,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 6.1015,
+     "axis clicks": 12.1825,
+     "balance": 0.0,
+     "next eye": 7.522,
+     "final checks": 1.025
+    },
+    "used_pct": {
+     "chart reads": 1.0,
+     "chart size": 0.705,
+     "sphere clicks": 1.0,
+     "1 or 2? (sphere)": 0.9745,
+     "cross-cyl check": 1.0,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.858,
+     "axis clicks": 0.9685,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 124.4275,
+    "minutes_by_kind": {
+     "chart": 1.5836916666666665,
+     "questions": 0.6370666666666666,
+     "lens clicks": 1.5550166666666667,
+     "other": 0.25073333333333336
+    },
+    "stage_minutes": [
+     1.819825,
+     1.6881583333333332,
+     0.5185250000000001
+    ],
+    "openings": [
+     [
+      "Read the smallest line you can > Next eye > Next eye > -0.25 both eyes",
+      0.831
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Axis +15\u00b0",
+      0.042
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Line larger",
+      0.035
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Axis -15\u00b0",
+      0.0155
+     ],
+     [
+      "Read the smallest line you can > Sphere -0.25 > Sphere -1.00 > Sphere +1.00",
+      0.01
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere +1.00 > Sphere -1.00",
+      0.008
+     ]
+    ],
+    "visit_orders": [
+     [
+      "R B R L R",
+      0.378
+     ],
+     [
+      "R B R L R L R",
+      0.2705
+     ],
+     [
+      "R L R",
+      0.109
+     ],
+     [
+      "R B R L R L R L R",
+      0.06
+     ],
+     [
+      "R B R B R L R",
+      0.042
+     ],
+     [
+      "R L R L R",
+      0.0415
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 4.0,
+    "within_5": 0.6631989596879063,
+    "within_10": 0.8777633289986996,
+    "off_10": 0.1222366710013004
+   },
+   "complaints": 0.026,
+   "walkouts": 0.001
+  },
+  {
+   "exams": 35000294,
+   "run": "q",
+   "ckpt": "runs/q/ckpt/exams_35000294.pt",
+   "sampled": {
+    "exams": 2000,
+    "eyes": 4000,
+    "mean_err": 0.2132223214256149,
+    "within_025": 0.54875,
+    "exact": 0.373,
+    "both_within": 0.349,
+    "steps": 125.643,
+    "over_minus_young": 0.12886597938144329,
+    "over_plus": 0.111,
+    "start_within_025": 0.0275,
+    "points": 70.8431647941228,
+    "minutes": 4.027191666666666,
+    "happy": 0.6978514473630462,
+    "annoyed": 0.23407422267915526,
+    "recheck": 0.06146695853664091,
+    "review": 0.006607371421157553,
+    "timeout": 0.0005,
+    "e_pt": 0.2507484280333635,
+    "net": 54.73439812745613,
+    "se_within_025": 0.9695,
+    "se_within_050": 0.99675,
+    "cyl_within_025": 0.745,
+    "vec_within_025": 0.54875,
+    "vec_within_050": 0.94375,
+    "mean_dM": -0.00403125
+   },
+   "sampled_outcomes": [
+    1399,
+    479,
+    112,
+    9,
+    1
+   ],
+   "habits": {
+    "mean_count": {
+     "chart reads": 11.5865,
+     "chart size": 1.247,
+     "sphere clicks": 77.271,
+     "1 or 2? (sphere)": 1.7645,
+     "cross-cyl check": 7.6705,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 6.3905,
+     "axis clicks": 11.348,
+     "balance": 0.0,
+     "next eye": 7.339,
+     "final checks": 1.026
+    },
+    "used_pct": {
+     "chart reads": 1.0,
+     "chart size": 0.6925,
+     "sphere clicks": 1.0,
+     "1 or 2? (sphere)": 0.9815,
+     "cross-cyl check": 1.0,
+     "cross-cyl axis": 0.0,
+     "cross-cyl power": 0.0,
+     "cylinder clicks": 0.8635,
+     "axis clicks": 0.96,
+     "balance": 0.0,
+     "next eye": 1.0,
+     "final checks": 1.0
+    },
+    "buttons": 125.643,
+    "minutes_by_kind": {
+     "chart": 1.56565,
+     "questions": 0.629,
+     "lens clicks": 1.5834916666666667,
+     "other": 0.24463333333333334
+    },
+    "stage_minutes": [
+     1.830975,
+     1.7185833333333334,
+     0.4732166666666667
+    ],
+    "openings": [
+     [
+      "Read the smallest line you can > Next eye > Next eye > -0.25 both eyes",
+      0.834
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Line larger",
+      0.04
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Axis +15\u00b0",
+      0.0335
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Sphere -1.00",
+      0.023
+     ],
+     [
+      "Read the smallest line you can > Sphere -0.25 > Sphere -1.00 > Sphere +1.00",
+      0.013
+     ],
+     [
+      "Read the smallest line you can > Sphere -1.00 > Sphere -1.00 > Cross-cylinder at 180 or 90: 1 or 2?",
+      0.01
+     ]
+    ],
+    "visit_orders": [
+     [
+      "R B R L R",
+      0.399
+     ],
+     [
+      "R B R L R L R",
+      0.278
+     ],
+     [
+      "R L R",
+      0.1195
+     ],
+     [
+      "R B R L R L R L R",
+      0.0535
+     ],
+     [
+      "R B R B R L R",
+      0.0315
+     ],
+     [
+      "R L R L R",
+      0.028
+     ]
+    ]
+   },
+   "axis": {
+    "eyes": 1538,
+    "median": 4.0,
+    "within_5": 0.6404421326397919,
+    "within_10": 0.8797139141742523,
+    "off_10": 0.12028608582574772
+   },
+   "complaints": 0.0265,
+   "walkouts": 0.0005
   }
  ]
 }

@@ -293,3 +293,77 @@ held update 69,820 (35,009,243 patients) and was copied to `runs/q/ckpt/stopped_
 on 35 million patients over about 4.3 days (14:22 UTC Nov 28 to 21:15 UTC Dec 2): 5.13M in `runs/p` before the
 fork, the rest in `runs/q`. Net gain per
 5M patients, by test: +1.9/+3.1 (15M → 20M), +1.4/+1.3 (20M → 25M), +1.7/+1.7 (25M → 30M), +0.4/−0.1 (30M → 35M).
+
+## 5. The trained AI against the textbook (`clinicians7.py`, `evaluate7.py`)
+
+**The textbook as a script.** `clinicians7.borish` is the Borish sequence of the earlier videos
+(`clinicians5.borish`: trial lenses for a starting sphere, monocular MPMVA with fog, the power search, cross-cylinder
+axis and power, a second MPMVA, the "+0.25: 1 or 2?" maximum-plus check, then binocular balance with prism and a
+binocular MPMVA) on env7's buttons. env7's phoropter does nothing by itself, so after a power-search preference the
+script turns the axis knob there (15°, 5° and 1° clicks, the short way round), and after each cross-cylinder axis
+answer it turns the knob toward the clearer side (15° then 5° for 0.50 D or less, 5° for 0.75 D, 5° then 2° for
+1.00 D or more). It ignores the unasked remarks: they aren't part of the textbook sequence.
+
+**The test** (`python evaluate7.py`, `data/results_q.json`): the same 5,000 new patients for each examiner, typical
+reliability (dial 1), plano start. The AI is `exams_30000159.pt`, greedy.
+
+| | AI (30M) | Borish script | Plano | AI before the nudge (5.13M) |
+|---|---|---|---|---|
+| Glasses points | +71.0 | +43.2 | −107.4 | +17.9 |
+| Net, after chair time | **+54.8** | +3.7 | −107.4 | +3.3 |
+| Minutes in the chair | 4.05 | 9.89 | 0 | 3.65 |
+| Happy | 70% | 61% | 5% | 43% |
+| Walked out at 15 minutes | 0.04% | 8.3% | 0 | 0.2% |
+| Spherical equivalent within ¼ D (every eye) | **97%** | 79% | 12% | 73% |
+| Spherical equivalent within ½ D | 99.6% | 91% | | |
+| Whole prescription within ¼ D (power vector) | 55% | 46% | 3% | 27% |
+| Mean error (D) | 0.21 | 0.32 | 1.91 | 0.54 |
+| Axis within 10° (eyes with 0.75 D or more) | 88% | **95%** | | 64% |
+
+The script's 79% within ¼ D for the spherical equivalent is close to the published 81% for optometrists against
+benchmark refractions (Shah et al. 2009, PUBLISHED.md), which suggests it is a fair stand-in for the textbook. It is
+slow because it reads the chart after every quarter-dioptre step (51 readings an exam, 6.9 of its 9.9 minutes) and
+the patients who don't fog walk out; real optometrists are quicker. The AI's prescriptions are better centred on the
+spherical equivalent; the script is better on the astigmatism axis.
+
+**Consistency**: each of 2,000 patients examined twice (fresh answers), spherical equivalents agreeing within ¼ D:
+
+| Reliability dial | AI | Borish script |
+|---|---|---|
+| 0.5 (steady) | 94% | 75% |
+| 1 (typical) | 94% | 70% |
+| 2 (unsure) | 92% | 61% |
+
+**What the AI does** (per exam, the same 5,000 patients):
+
+| | AI | Borish script |
+|---|---|---|
+| Buttons | 126 | 172 |
+| "Read the smallest line" / "Read this line" | 11.6 | 51.0 |
+| "1 or 2?" with ±0.25 sphere | 1.7 | 3.3 |
+| Cross-cylinder check (180/90, 45/135) | 7.9 | 2.5 |
+| Cross-cylinder axis and power questions | 0 (never, in 5,000 exams) | 11.6 |
+| Prism balance | 0 (never) | 2.2 |
+| Axis clicks / cylinder clicks | 11.8 / 6.3 | 13.2 / 6.4 |
+
+Its opening (81% of exams): "Read the smallest line you can" (right eye, no lenses), Next eye twice (both eyes open),
+minus on both eyes; then each eye with the occluder, usually right, left, right again. Its astigmatism method is the
+fixed-orientation check asked again and again while it turns the knob and adds cylinder, never the cross-cylinder
+refinement questions. It never balances.
+
+**Chart readings through practice** (2,000 patients per checkpoint, sampling, as in practice): 0.1 an exam at 20,000
+patients, 1.8 at 100,000, 3.3 at 1M, 6.3 at 2M, 11.6 at 2.5M, 10.7 when paused at 5.13M, 14.1 at 6M (after the nudge,
+with the chart moved to the first button), 11.7 at 30M. Net points at the same checkpoints: −84 (20,000), −52 (1M),
+−22 (2.5M), +1 (5.13M, before the nudge), +9 (the nudged network, no further practice), +31 (6M), +43 (10M), +52
+(20M), +55 (30M and 35M).
+
+## 6. The film (`film8.py`)
+
+`python film8.py all` → `out/ai_eye_exam_v7.mp4`, the standalone eye-exam film (film7.py) for this AI. Data:
+`evaluate7.py` (`data/results_q.json`), `traces7.py` (patient A: the AI's first practice patient, the trained AI, the
+Borish script; buttons stored in the version-5 slots the exam scenes draw, 1° axis clicks in the 2° slots),
+`montage8.py` (patient A at 13 checkpoints). New scenes: the chart as part of the examiner's kit; the seven remarks;
+**the nudge, disclosed** (what the AI did before it, the one choice we changed and why, what practice did with it,
+and the points before and after); whether it learned to ask what the patient can see (chart readings through
+practice, and per exam against the script); the AI and the script side by side on the same 5,000 patients, and
+their consistency. Thumbnails: `thumbs8.py`.
