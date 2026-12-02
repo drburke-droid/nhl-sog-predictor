@@ -111,8 +111,7 @@ def caption_plan(a, b, seq):
     want = [(1.0, "The shaker throws the paint up and down the can, 11 times a second."),
             (8.5, "The tint goes in on top. The whisk spreads it across the top of the can first."),
             (16.5, "Cut open down the middle: the flat face is the inside of the can."),
-            (23.0, "Pink speckles are colour not yet mixed in. Evenly pink means mixed."),
-            (REALTIME + 0.1, f"From here, shown at {ff} times speed.")]
+            (23.0, "Pink speckles are colour not yet mixed in. Evenly pink means mixed.")]
     if b.even is not None:
         want.append((b.even, "The shaker's paint is evenly coloured. It stops here."))
     if a.even is not None:
@@ -369,7 +368,7 @@ def compose(args):
         emit(match_frame(a, b, seq[-1], pic(last_i), ff, win, (k + 1) / 12))
     emit(match_frame(a, b, seq[-1], pic(last_i), ff, win, 1.0), int(3.0 * F.FPS))
     end()
-    fmt = lambda s: "not within the run" if s is None else f"{s:.0f} s"
+    fmt = lambda s: "not within the run" if s is None else (f"{s:.0f} s" if s < 90 else f"{s:.0f} s ({int(s // 60)} min {int(round(s % 60))} s)")
     lines = [("RESULT", 18, "Bold", F.MUTED, 14),
              (f"Evenly coloured: paint shaker in {fmt(b.even)}, whisk in {fmt(a.even)}.", 34, "Bold", F.INK, 26),
              (f"90% mixed (2 cm cubes): shaker in {fmt(t90b)}, whisk in {fmt(t90a)}.", 22, "Medium", F.MUTED, 0)]
@@ -411,7 +410,8 @@ def takeaways(a, b):
         [("1. Tint goes in on top, and has to get to the bottom", 36, "Bold", F.INK, 20),
          ("The shaker rolled the colour down the wall and through the whole can.", 22, "Medium", F.MUTED, 8),
          (f"When the shaker's paint was evenly coloured ({t:.0f} s), the whisk's top 2 cm", 22, "Medium", F.MUTED, 8),
-         (f"still held {r:.1f} times the colour of its bottom 2 cm.", 22, "Medium", F.MUTED, 0)],
+         (f"still held {r:.0f} times the colour of its bottom 2 cm." if r >= 10 else
+          f"still held {r:.1f} times the colour of its bottom 2 cm.", 22, "Medium", F.MUTED, 0)],
         [("2. The machine moves all of the paint at once", 36, "Bold", F.INK, 20),
          ("A whisk only moves the paint near its wires. The shaker moves the whole can,", 22, "Medium", F.MUTED, 8),
          ("at up to 6 g, so every part of the paint is pushed around from the first second.", 22, "Medium", F.MUTED, 0)]]
