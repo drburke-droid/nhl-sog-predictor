@@ -1,6 +1,6 @@
 # YouTube copy: an AI learns the eye exam from scratch, with the full phoropter (v7)
 
-Upload `ai_eye_exam_v7_LENGTH.mp4`: LENGTH, 1920×1080, 30 fps, caption-only, with an original synthesized score.
+Upload `ai_eye_exam_v7_13m19s.mp4`: 13:19, 1920×1080, 30 fps, caption-only, with an original synthesized score.
 A standalone video, like `ai_eye_exam_10m40s.mp4` (the AI before this one), for the AI trained from random weights
 on the full phoropter: any lens power, the axis dial a degree at a time, the cross-cylinder as questions only, the
 chart (read the smallest line, isolate a line, smaller or bigger letters), and patients who only say something now
@@ -44,7 +44,27 @@ On the same 5,000 new simulated patients (where the true prescription is known),
 
 Dr. Borish built his sequence from years of teaching and practice. The AI needed 30 million simulated patients, and one nudge from us, to find one of its own. Nobody told it to read the chart. It learned to start there.
 
-CHAPTERS
+0:00 Which is clearer: 1 or 2?
+0:14 An optometrist hires an AI
+0:30 The phoropter and the chart
+1:01 The textbook sequence (Borish)
+1:43 How well the textbook works
+2:04 Patients aren't perfect
+2:46 What patients say, unasked
+3:09 The AI starts with nothing
+3:21 Its score
+3:50 How it learns
+4:30 Patient #1
+5:11 Learning from mistakes
+6:22 One nudge from us
+7:05 After the nudge
+7:48 Did it learn to read the chart?
+8:28 After 30 million practice patients
+9:58 The textbook, same patient
+11:29 Side by side: the textbook's steps and the AI's
+12:08 How close did they get?
+12:38 When patients are less sure
+13:01 Borish and the AI
 
 The optics are real (power vectors, accommodation, a wave-optics model of the blur); the patients' answers are a model and the scorecard is made up. The AI is reinforcement learning (PPO) on a 4-core computer, no GPU. This is a demonstration of machine learning, not a clinical tool, and nothing here is advice about your own eyes. If your vision changes, see your optometrist.
 

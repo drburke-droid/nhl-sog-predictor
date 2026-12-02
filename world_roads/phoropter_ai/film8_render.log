@@ -45,3 +45,7 @@
   reliability   757.87 +  24.00
   outro         781.37 +  18.00
 total 799.37 s (13:19.4)
+/home/user/nhl-sog-predictor/world_roads/flights/score.py:135: RuntimeWarning: overflow encountered in exp
+  env *= np.where(t > dur, np.exp(-(t - dur) / 0.02), 1.0)
+wrote /home/user/nhl-sog-predictor/world_roads/phoropter_ai/out/score8.wav
+wrote /home/user/nhl-sog-predictor/world_roads/phoropter_ai/out/ai_eye_exam_v7.mp4
