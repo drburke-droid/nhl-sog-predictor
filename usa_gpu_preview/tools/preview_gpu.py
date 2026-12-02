@@ -9,7 +9,8 @@ Options (all optional):
   --samples N         Cycles samples per pixel (default 6, denoised)
   --workers W         Blender processes sharing the GPU (default 2; 1 if memory runs short)
   --out DIR           where the frames go (default frames)
-  --check             only test for a GPU: exit code 3 if none is found (use --python-exit-code 3)
+  --check             only test for a GPU: exit code 3 if none is found (use --python-exit-code 3),
+                      4 if this Blender is older than 5.3
 
 Frames are saved as DIR/00000.png, 00001.png, ... (one per rendered film frame, numbered in order, so
 ffmpeg can read them directly). Finished frames are skipped, so a stopped render carries on where it
@@ -58,6 +59,10 @@ def enable_gpu():
     return None
 
 
+if CHECK and bpy.app.version < (5, 3, 0):
+    # the scene is saved in Blender 5.3: an older Blender opens it with "expect loss of data"
+    log('Blender %s is older than 5.3, which the scene needs' % bpy.app.version_string)
+    raise SystemExit(4)
 gpu = enable_gpu()
 if CHECK:
     if gpu:

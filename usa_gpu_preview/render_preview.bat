@@ -38,11 +38,17 @@ if not exist "%SCENE%" (
   goto :end_fail
 )
 
-rem ---- 1. find Blender: BLENDER variable, then Blender 5.3, PATH, newest install, Steam
+rem ---- 1. find Blender: BLENDER variable, then Blender 5.3 (installed, or unzipped in
+rem      your user folder, Downloads or Desktop), PATH, newest install, Steam
 if defined BLENDER set "BLENDER=%BLENDER:"=%"
 if defined BLENDER if exist "%BLENDER%" goto :have_blender
 set "BLENDER="
 if exist "%ProgramFiles%\Blender Foundation\Blender 5.3\blender.exe" set "BLENDER=%ProgramFiles%\Blender Foundation\Blender 5.3\blender.exe"
+if defined BLENDER goto :have_blender
+for /d %%D in ("%USERPROFILE%\Blender*5.3*" "%USERPROFILE%\Downloads\blender-5.3*" "%USERPROFILE%\Desktop\blender-5.3*" "%LOCALAPPDATA%\Programs\Blender*5.3*") do (
+  if exist "%%~D\blender.exe" set "BLENDER=%%~D\blender.exe"
+  for /d %%E in ("%%~D\blender-5.3*") do if exist "%%~E\blender.exe" set "BLENDER=%%~E\blender.exe"
+)
 if defined BLENDER goto :have_blender
 for /f "delims=" %%B in ('where blender.exe 2^>nul') do if not defined BLENDER set "BLENDER=%%B"
 if defined BLENDER goto :have_blender
@@ -61,8 +67,17 @@ echo Blender: "%BLENDER%"
 rem ---- 2. make sure the GPU is used ---------------------------------------------
 echo Checking the GPU...
 "%BLENDER%" -b --factory-startup --python-exit-code 3 --python "%~dp0tools\preview_gpu.py" -- --check
+if errorlevel 4 goto :old_blender
 if errorlevel 3 goto :no_gpu
 goto :gpu_ok
+:old_blender
+echo.
+echo  This Blender is older than 5.3, the version the scene was saved in, and it could
+echo  drop parts of the scene. Install Blender 5.3 from blender.org, or open a command
+echo  window here and run
+echo      set BLENDER=C:\path\to\blender-5.3\blender.exe
+echo      render_preview.bat
+goto :end_fail
 :no_gpu
 echo.
 echo  WARNING: Blender cannot see an NVIDIA, AMD or Intel GPU, so it would render on the
