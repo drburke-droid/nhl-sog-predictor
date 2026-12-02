@@ -89,11 +89,12 @@ def chart(a, b, t, w=320, h=118):
     return im.resize((F.spx(w), F.spx(h)), Image.LANCZOS)
 
 
-CAPTIONS = [(2.0, 9.0, "The shaker throws the whole can's worth of paint against the lid and back, 11 times a second."),
-            (10.0, 18.0, "The whisk sweeps the whole can, but thick paint barely moves beyond the wires."),
-            (19.0, 28.0, "Cut open down the middle: what you see on the flat face is the inside of the can."),
+CAPTIONS = [(2.0, 9.0, "The shaker throws the paint up and down the can, 11 times a second."),
+            (10.0, 18.0, "The tint goes in on top. The whisk spreads it across the top of the can first."),
+            (19.0, 28.0, "Cut open down the middle: the flat face is the inside of the can."),
             (30.5, 38.0, "The shaker stops at 30 seconds."),
-            (40.0, 70.0, "The whisk keeps going, shown at six times speed.")]
+            (40.0, 70.0, "The whisk keeps going, shown at six times speed."),
+            (76.0, 110.0, "Much of the colour is still in the top few centimetres.")]
 
 
 def match_frame(a, b, t, pic, ff=False, winner=None, badge=0.0):
@@ -299,7 +300,7 @@ def compose(args):
              (f"Paint shaker {100 * b.mix[-1]:.0f}% after {b.end:.0f} s.  Whisk {100 * a.mix[-1]:.0f}% after {a.end:.0f} s.", 34, "Bold", F.INK, 26),
              (f"Time to 90% mixed: shaker {fmt(t90b)}, whisk {fmt(t90a)}.", 22, "Medium", F.MUTED, 0)]
     still("result", F.card(lines), 5.0)
-    for k, card in enumerate(TAKEAWAYS):
+    for k, card in enumerate(takeaways(args.whisk, a)):
         still(f"takeaway{k + 1}", F.card(card), 5.0)
     still("caveats", F.card(CAVEATS), 5.0)
     still("end", F.card([("THE MIX-OFF  ·  PART 2", 60, "Black", F.INK, 20),
@@ -314,18 +315,33 @@ def compose(args):
     print(f"wrote {out}: {st['n'] / F.FPS:.1f} s")
 
 
-TAKEAWAYS = [
-    [("1. Thick paint has to be moved, not stirred", 40, "Bold", F.INK, 20),
-     ("A whisk only moves the paint between its wires. The shaker moves all of it,", 22, "Medium", F.MUTED, 8),
-     ("slamming the whole can's contents into the lid and back.", 22, "Medium", F.MUTED, 0)],
-    [("2. Mixed is a matter of scale", 40, "Bold", F.INK, 20),
-     ("Even 2 cm cubes are coarse for paint: streaks show up on a wall at a fraction of a millimetre.", 22, "Medium", F.MUTED, 8),
-     ("On 1 cm cubes both took longer, and a store shakes for minutes, not seconds.", 22, "Medium", F.MUTED, 0)],
-]
+def band_ratio(d):
+    """Colourant share in the top 2 cm of paint against the bottom 2 cm, in a run's last frame."""
+    m = json.load(open(os.path.join(d, "meta.json")))
+    z = np.load(os.path.join(d, "meta.npz"))
+    raw = np.memmap(os.path.join(d, "positions.u16"), dtype="<u2", mode="r", shape=(m["frames"], m["n"], 3))
+    P = z["box_lo"] + raw[-1].astype(float) / 65535.0 * (z["box_hi"] - z["box_lo"])
+    col = z["colourant"]
+    top = np.percentile(P[:, 2], 99.5)
+    share = lambda sel: col[sel].mean()
+    return share(P[:, 2] > top - 0.02) / max(share(P[:, 2] < 0.02), 1e-9)
+
+
+def takeaways(whisk_dir, a):
+    r = band_ratio(whisk_dir)
+    return [
+        [("1. Tint goes in on top, and has to get to the bottom", 36, "Bold", F.INK, 20),
+         ("The shaker rolled the colour down the wall and through the whole can.", 22, "Medium", F.MUTED, 8),
+         (f"After {a.end:.0f} seconds of whisking, the top 2 cm still held {r:.0f} times the colour of the bottom 2 cm.", 22, "Medium", F.MUTED, 0)],
+        [("2. The machine moves all of the paint at once", 36, "Bold", F.INK, 20),
+         ("A whisk only moves the paint near its wires. The shaker moves the whole can,", 22, "Medium", F.MUTED, 8),
+         ("at up to 6 g, so every part of the paint is pushed around from the first second.", 22, "Medium", F.MUTED, 0)]]
+
+
 CAVEATS = [("What this is, and is not", 34, "Bold", F.INK, 18),
-           ("Paint is simulated as a liquid with measured, shear-thinning thickness, as 56,000 drops 4 mm across.", 19, "Medium", F.MUTED, 8),
-           ("The shaker's 660 shakes a minute comes from retail listings; its 24 mm stroke is our assumption.", 19, "Medium", F.MUTED, 8),
-           ("No air bubbles, no pigment chemistry. Left untouched, the simulated can does not mix itself.", 19, "Medium", F.MUTED, 0)]
+           ("Paint is a liquid with measured, shear-thinning thickness, simulated as 56,000 drops 4 mm across.", 19, "Medium", F.MUTED, 8),
+           ("The shaker's 660 shakes a minute is from retail listings; its 24 mm stroke is our assumption.", 19, "Medium", F.MUTED, 8),
+           ("Colour on screen is averaged over 2 cm, the scoring scale. Left untouched, the simulated can stays at 0%.", 19, "Medium", F.MUTED, 0)]
 
 
 if __name__ == "__main__":
