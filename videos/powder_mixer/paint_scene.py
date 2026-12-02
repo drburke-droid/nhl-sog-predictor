@@ -368,6 +368,9 @@ def main():
     ap.add_argument("--still", type=float, nargs="*", help="times (s) to render as stills")
     ap.add_argument("--sequence", choices=("film",), help="render the film's frame list")
     ap.add_argument("--start", type=int, default=0)
+    ap.add_argument("--worker", type=int, default=0, help="this process renders frames with index % workers == worker")
+    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--threads", type=int, default=0, help="render threads (0 = all cores)")
     ap.add_argument("--end", type=int)
     ap.add_argument("--out", default=os.path.join(HERE, "renders", "paint"))
     ap.add_argument("--elev", type=float, default=16.0)
@@ -385,6 +388,9 @@ def main():
     ap.add_argument("--save")
     a = ap.parse_args(argv)
     scene, st = build(a)
+    if a.threads:
+        scene.render.threads_mode = "FIXED"
+        scene.render.threads = a.threads
     os.makedirs(a.out, exist_ok=True)
     if a.save:
         pose(st, 0.0)
@@ -399,10 +405,11 @@ def main():
         fd = os.path.join(a.out, "frames")
         os.makedirs(fd, exist_ok=True)
         for i in range(a.start, min(a.end or len(seq), len(seq))):
+            if i % a.workers != a.worker:               # several processes split the frames between them
+                continue
             p = os.path.join(fd, f"f_{i + 1:04d}.png")
             if os.path.exists(p) and os.path.getsize(p) > 0:
                 continue
-            open(p, "wb").close()                       # claim it (several processes can share the job)
             pose(st, seq[i])
             scene.render.filepath = p
             bpy.ops.render.render(write_still=True)
