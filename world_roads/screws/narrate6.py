@@ -8,6 +8,7 @@ their start times; the score ducks under the voice.
     python narrate6.py speak --budget 600     # speak lines in order until the next would pass the budget
     python narrate6.py speak --until 18       # speak only the lines that start before 18 s
     python narrate6.py fit                    # each spoken line against the time it has before the next
+    python narrate6.py balance                # the voice against the music under it
     python narrate6.py mix                    # out/camout6_narrated.mp4 (lines not yet spoken are left silent)
     python narrate6.py mix --preview 0 24     # just that stretch, for listening
 
@@ -100,40 +101,119 @@ def speak(L, budget=None, until=None):
     print("characters spent this run:", spent)
 
 
-def fit(L, total):
-    tight = 0
+GAP = 0.2            # s of quiet between one line and the next
+EARLY = 0.6          # s a line may start before its cue, if the line before has finished (never before its section)
+TEMPO = 1.08         # the most a line is sped up, if starting early isn't enough (8% is hard to hear)
+
+
+def section_starts():
+    import assemble6  # noqa: F401  (sets the running order)
+    import assemble4 as A4
+    return A4.timeline()[0]
+
+
+def layout(L, total):
+    """when each spoken line starts and how fast it plays, so none runs into the next: a line that would overrun
+    starts up to EARLY s before its cue (after the line before, and not before its section), then plays up to
+    TEMPO times faster; anything left over pushes the next line back a little"""
+    S = section_starts()
+    out, prev_end = [], 0.0
     for k, l in enumerate(L):
         p = path(l["text"])
         if not os.path.exists(p):
+            out.append(None)
             continue
-        end = l["t"] + dur(p)
+        d = dur(p)
         nxt = L[k + 1]["t"] if k + 1 < len(L) else total
-        if end > nxt - 0.15:
-            tight += 1
-            print(f"  overruns by {end - nxt + 0.15:4.1f} s at {l['t']:6.1f} ({l['section']}): {l['text'][:60]}")
-    print("lines that overrun:", tight)
+        deadline = nxt - GAP
+        earliest = max(prev_end + GAP, S[l["section"]] + 0.15, l["t"] - EARLY)
+        start = max(l["t"], prev_end + GAP)
+        if start + d > deadline:
+            start = max(min(start, deadline - d), earliest)
+        tempo = 1.0
+        if start + d > deadline:
+            tempo = min(TEMPO, d / max(deadline - start, 1e-3))
+        prev_end = start + d / tempo
+        out.append((start, tempo, prev_end))
+    return out
 
 
-def mix(L, t0=None, t1=None):
-    spoken = [l for l in L if os.path.exists(path(l["text"]))]
+def fit(L, total):
+    lay = layout(L, total)
+    moved = 0
+    for k, (l, x) in enumerate(zip(L, lay)):
+        if x is None:
+            continue
+        start, tempo, end = x
+        nxt = L[k + 1]["t"] if k + 1 < len(L) else total
+        late = end + GAP - nxt
+        if abs(start - l["t"]) > 0.01 or tempo > 1.001 or late > 0.01:
+            moved += 1
+            print(f"  {l['t']:6.1f} ({l['section']:10s}) starts {start - l['t']:+.2f} s, x{tempo:.3f} speed"
+                  + (f", pushes the next line {late:.2f} s later" if late > 0.01 else "") + f": {l['text'][:50]}")
+    print("lines adjusted:", moved)
+
+
+# the balance: the voice about 12 dB above the music under it, the music between lines a little below the voice
+VOICE_GAIN = 2.5      # ElevenLabs clips come in quiet (about -26 dB RMS): +8 dB
+SCORE_GAIN = 0.72     # the score and effects, -2.9 dB before ducking
+DUCK = "threshold=0.022:ratio=4:attack=30:release=500:makeup=1"   # about 10 dB down while she speaks
+
+
+def graph(L):
+    """the inputs and filter graph: [duck] the ducked score, [vo2] the voice, both the film's length"""
+    total = dur(FILM)
+    lay = layout(L, total)
+    spoken = [dict(l, t=x[0], tempo=x[1]) for l, x in zip(L, lay) if x is not None]
     if not spoken:
         raise SystemExit("nothing spoken yet")
-    out = os.path.join(OUT, "camout6_narrated.mp4")
-    args = ["ffmpeg", "-v", "error", "-y", "-i", FILM, "-i", SCORE]
+    ins = ["-i", FILM, "-i", SCORE]
     for l in spoken:
-        args += ["-i", path(l["text"])]
+        ins += ["-i", path(l["text"])]
     fc = []
     for k, l in enumerate(spoken):
         ms = int(round(l["t"] * 1000))
-        fc.append(f"[{k + 2}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume=1.0[v{k}]")
-    fc.append("".join(f"[v{k}]" for k in range(len(spoken))) + f"amix=inputs={len(spoken)}:normalize=0:dropout_transition=0[vo]")
-    fc.append("[vo]asplit=2[vo1][vo2]")
-    # the score ducks under the voice (about 9 dB), recovering over half a second when it stops
-    fc.append(f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={0.9 if SCORE != FILM else 1.0}[sc]")
-    fc.append("[sc][vo1]sidechaincompress=threshold=0.02:ratio=8:attack=30:release=500:makeup=1[duck]")
-    fc.append("[duck][vo2]amix=inputs=2:normalize=0:weights=1 1.15,loudnorm=I=-15:TP=-1.5:LRA=11[a]")
+        tempo = f"atempo={l['tempo']:.4f}," if l["tempo"] > 1.001 else ""
+        fc.append(f"[{k + 2}:a]aresample=48000,aformat=channel_layouts=stereo,{tempo}adelay={ms}|{ms}[v{k}]")
+    fc.append("".join(f"[v{k}]" for k in range(len(spoken))) + f"amix=inputs={len(spoken)}:normalize=0:dropout_transition=0,"
+              f"volume={VOICE_GAIN}[vo]")
+    # the voice padded with silence to the film's length, or the ducking (which stops with its key) cuts the end off
+    fc.append(f"[vo]apad=whole_dur={total:.3f},asplit=2[vo1][vo2]")
+    # the score ducks under the voice, recovering over half a second when it stops
+    fc.append(f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={SCORE_GAIN}[sc]")
+    fc.append(f"[sc][vo1]sidechaincompress={DUCK}[duck]")
+    return ins, fc, lay, total
+
+
+def balance(L):
+    """the voice against the music under it, and the music between lines (dB RMS, before the final loudness)"""
+    import tempfile, wave
+    import numpy as np
+    ins, fc, lay, total = graph(L)
+    with tempfile.TemporaryDirectory() as d:
+        a, b = os.path.join(d, "duck.wav"), os.path.join(d, "voice.wav")
+        subprocess.run(["ffmpeg", "-v", "error", "-y"] + ins + ["-filter_complex", ";".join(fc), "-map", "[duck]", "-ac", "1",
+                        "-ar", "8000", a, "-map", "[vo2]", "-ac", "1", "-ar", "8000", b], check=True)
+        rd = lambda p: np.frombuffer((w := wave.open(p)).readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+        m, v = rd(a), rd(b)
+    db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
+    cut = lambda x, t0, t1: x[int(t0 * 8000):int(t1 * 8000)]
+    spans = [(x[0], x[2]) for x in lay if x]
+    margin = [db(cut(v, s, e)) - db(cut(m, s, e)) for s, e in spans]
+    gaps = [(spans[k][1] + 0.6, spans[k + 1][0] - 0.1) for k in range(len(spans) - 1) if spans[k + 1][0] - spans[k][1] > 1.5]
+    print(f"voice {np.median([db(cut(v, s, e)) for s, e in spans]):.1f} dB, music under it "
+          f"{np.median([db(cut(m, s, e)) for s, e in spans]):.1f} dB: voice {np.median(margin):.1f} dB above "
+          f"(lowest {min(margin):.1f}); music between lines {np.median([db(cut(m, a, b)) for a, b in gaps]):.1f} dB")
+
+
+def mix(L, t0=None, t1=None):
+    ins, fc, lay, total = graph(L)
+    out = os.path.join(OUT, "camout6_narrated.mp4")
+    fc.append("[duck][vo2]amix=inputs=2:normalize=0,loudnorm=I=-14.5:TP=-1.5:LRA=11,"
+              "alimiter=limit=0.72:level=false:attack=5:release=80:asc=1,aresample=48000[a]")
+    args = ["ffmpeg", "-v", "error", "-y"] + ins
     args += ["-filter_complex", ";".join(fc), "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k"]
-    args += ["-shortest", "-movflags", "+faststart", out]
+    args += ["-t", f"{total:.3f}", "-movflags", "+faststart", out]
     subprocess.run(args, check=True)
     print("wrote", out)
     if t0 is not None:                               # a stretch to listen to, cut from the whole mix
@@ -146,7 +226,7 @@ def mix(L, t0=None, t1=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["status", "speak", "fit", "mix"])
+    ap.add_argument("cmd", choices=["status", "speak", "fit", "balance", "mix"])
     ap.add_argument("--budget", type=int)
     ap.add_argument("--until", type=float)
     ap.add_argument("--preview", type=float, nargs=2)
@@ -158,5 +238,7 @@ if __name__ == "__main__":
         speak(L, a.budget, a.until)
     elif a.cmd == "fit":
         fit(L, dur(FILM))
+    elif a.cmd == "balance":
+        balance(L)
     else:
         mix(L, *(a.preview or (None, None)))
