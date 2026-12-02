@@ -5,6 +5,16 @@ paint particles become 0 (white base) or 1 (colourant); where the two have been
 folded together finely the value is in between, which renders as the mixed
 shade.  Written next to the run as conc.u8 (one byte per particle per frame).
 
+The averaging radius is 5 particle spacings (20 mm), the size of the scoring
+cube, so the picture shows mixing at the scale that is scored.  The simulated
+drops are 4 mm across and the colourant is about 1,760 of them; even shuffled
+perfectly, that few drops clump by chance at the centimetre scale, so a finer
+average shows a perfectly mixed can as pink speckles.  Real colourant is
+billions of pigment particles and has no such graininess.
+
+Incremental: frames already in conc.u8 are kept, so it can follow a running
+simulation.
+
     python paint_post.py cache/paint/whisk cache/paint/shaker
 """
 import json
@@ -53,16 +63,24 @@ def smooth(P, col, h, out):
         out[i] = sc / sw
 
 
-def run(d, radius=1.6):
+def run(d, radius=5.0):
     m = json.load(open(os.path.join(d, "meta.json")))
     z = np.load(os.path.join(d, "meta.npz"))
     N, F = m["n"], m["frames"]
     lo, hi = z["box_lo"], z["box_hi"]
-    raw = np.memmap(os.path.join(d, "positions.u16"), dtype="<u2", mode="r").reshape(F, N, 3)
+    raw = np.memmap(os.path.join(d, "positions.u16"), dtype="<u2", mode="r", shape=(F, N, 3))
     col = z["colourant"].astype(np.bool_)
     out = np.zeros(N)
-    with open(os.path.join(d, "conc.u8"), "wb") as f:
-        for k in range(F):
+    cp = os.path.join(d, "conc.u8")
+    have = os.path.getsize(cp) // N if os.path.exists(cp) else 0
+    rp = os.path.join(d, "conc_radius.txt")
+    if have and (not os.path.exists(rp) or float(open(rp).read()) != radius):
+        have = 0                                        # made with another radius: redo
+    open(rp, "w").write(str(radius))
+    with open(cp, "r+b" if have else "wb") as f:
+        f.truncate(min(have, F) * N)
+        f.seek(0, 2)
+        for k in range(min(have, F), F):
             P = lo + raw[k].astype(np.float64) / 65535.0 * (hi - lo)
             smooth(P, col, radius * m["dx"], out)
             f.write(np.round(255 * out).astype(np.uint8).tobytes())

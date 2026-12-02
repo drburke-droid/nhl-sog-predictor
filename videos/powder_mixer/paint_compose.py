@@ -23,7 +23,7 @@ from paint_scene import film_sequence
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHAKER = (235, 104, 52)                 # #eb6834, the machine's accent
 WHISK = F.tool_rgb("whisk")
-REALTIME, TOTAL, FF = 30.0, 120.0, 4
+REALTIME, TOTAL, FF = 30.0, 120.0, 6
 
 
 class Side:
@@ -93,7 +93,7 @@ CAPTIONS = [(2.0, 9.0, "The shaker throws the whole can's worth of paint against
             (10.0, 18.0, "The whisk sweeps the whole can, but thick paint barely moves beyond the wires."),
             (19.0, 28.0, "Cut open down the middle: what you see on the flat face is the inside of the can."),
             (30.5, 38.0, "The shaker stops at 30 seconds."),
-            (44.0, 70.0, "The whisk keeps going, at four times speed.")]
+            (40.0, 70.0, "The whisk keeps going, shown at six times speed.")]
 
 
 def match_frame(a, b, t, pic, ff=False, winner=None, badge=0.0):

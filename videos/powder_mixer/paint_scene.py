@@ -42,9 +42,9 @@ class PaintRun:
         self.meta = json.load(open(os.path.join(d, "meta.json")))
         self.z = np.load(os.path.join(d, "meta.npz"))
         self.N, self.F = self.meta["n"], self.meta["frames"]
-        self.pos = np.memmap(os.path.join(d, "positions.u16"), dtype="<u2", mode="r").reshape(self.F, self.N, 3)
+        self.pos = np.memmap(os.path.join(d, "positions.u16"), dtype="<u2", mode="r", shape=(self.F, self.N, 3))
         cp = os.path.join(d, "conc.u8")
-        self.conc = np.memmap(cp, dtype=np.uint8, mode="r").reshape(self.F, self.N) if os.path.exists(cp) else None
+        self.conc = np.memmap(cp, dtype=np.uint8, mode="r", shape=(self.F, self.N)) if os.path.exists(cp) else None
         self.lo, self.hi = self.z["box_lo"], self.z["box_hi"]
         self.t = self.z["t"]
 
@@ -348,7 +348,7 @@ def pose(st, t):
             s["tool"].rotation_euler = (0, 0, phi)
 
 
-def film_sequence(runs, realtime=30.0, total=120.0, ff=4):
+def film_sequence(runs, realtime=30.0, total=120.0, ff=6):
     """(output frame, time) pairs: real time to `realtime`, then `ff` times faster to `total`."""
     seq = [k / 24 for k in range(int(realtime * 24) + 1)]
     t = realtime
