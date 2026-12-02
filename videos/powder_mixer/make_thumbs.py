@@ -82,5 +82,29 @@ def main(still, still_c, tiles):
     print("wrote 3 thumbnails to", out)
 
 
+def part2(still, t=30.0):
+    """Part 2: the whisk and the paint shaker at the same moment.  The still is
+    paint_scene.py --left cache/paint/whisk --right cache/paint/shaker --still 30 --res 1920x1080 --samples 24
+                   --elev 10 --dist 1120 --target 0,0,262"""
+    import numpy as np
+    out = os.path.join(HERE, "thumbnails")
+    os.makedirs(out, exist_ok=True)
+    score = {}
+    for name in ("whisk", "shaker"):
+        z = np.load(os.path.join(HERE, "cache", "paint", name, "meta.npz"))
+        score[name] = 100 * float(z["mix"][int(np.searchsorted(z["t"], t - 1e-6))])
+    im = Image.open(still).convert("RGB").resize((W, H), Image.LANCZOS)
+    d = ImageDraw.Draw(im)
+    headline(d, (W // 2, 14), "WHISK vs PAINT SHAKER", 84, anchor="ma")
+    pill(d, (60, 612), f"{score['whisk']:.0f}% MIXED", 44, F.tool_rgb("whisk"))
+    pill(d, (W - 60, 612), f"{score['shaker']:.0f}% MIXED", 44, (235, 104, 52), anchor="r")
+    pill(d, (W // 2, 520), f"BOTH AT {t:.0f} SECONDS", 30, INK, anchor="m")
+    im.save(os.path.join(out, "mix_off_part2_thumb.png"))
+    print("wrote", os.path.join(out, "mix_off_part2_thumb.png"))
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    if sys.argv[1] == "--part2":
+        part2(sys.argv[2])
+    else:
+        main(*sys.argv[1:4])
