@@ -240,3 +240,34 @@ the 4.2 billion steps of the schedule end at about 31.9M patients, `final.pt`, a
 exams got about 0.03 minutes shorter, worth only about 0.1 points. The gain per 5M patients is shrinking (net
 +1.9/+3.1 from 15M to 20M, +1.4/+1.3 from 20M to 25M), as expected with the learning rate falling toward its
 floor at about 27M; if 30M still clearly beats 25M, the run will be extended with the learning rate held there.
+
+**Decision at 30M: continue, with the learning rate held at its floor.** `exams_30000159.pt` (saved 07:05 UTC on
+Dec 2) against `exams_25000138.pt` (B − A, paired, the same 3,000 patients; full output in
+`runs/q/compare_25M_30M.txt`):
+
+| Mode | Glasses points | Net points | Minutes (A → B) | Error, D (A → B) | Within 0.25 D (A → B) |
+|---|---|---|---|---|---|
+| greedy | +1.10 ± 0.53 | +1.65 ± 0.55 (3.0 SE) | 4.10 → 3.97 | 0.212 → 0.209 | 56.1% → 56.9% |
+| sampling | +0.97 ± 0.52 | +1.71 ± 0.55 (3.1 SE) | 4.17 → 3.98 | 0.211 → 0.209 | 56.5% → 56.7% |
+
+Both modes clear two standard errors on the first run. This time the gain is part accuracy, part speed: glasses
+points are up about 1 (about two standard errors on their own; error down 0.003 D, one more patient in every
+hundred happy), and exams got 0.13–0.19 minutes shorter, worth another 0.5–0.8 points. So roughly two-thirds of
+the greedy gain and just over half of the sampling gain is better glasses. The net gain per 5M patients held steady
+(+1.4/+1.3 from 20M to 25M, +1.7/+1.7 from 25M to 30M) rather than shrinking further.
+
+*Container restart.* The cloud container restarted at about 01:53 UTC on Dec 2, killing the run; it resumed at
+01:54 from `latest.pt` (update 56,421, 27,977,582 patients), losing only the few updates since the last save.
+
+*Extension.* The schedule's 4.2 billion steps would have ended at about 31.9M patients, with the learning rate
+already at its floor (1.3339e-5 since about 28.6M) and the entropy weight almost there. At 07:14 UTC the run was
+stopped (`runs/q/STOP`, then the trainer killed; `latest.pt` held update 60,320, 30,006,357 patients) and restarted
+from `latest.pt` with the new `--hold` flag (commit d1b50c6): learning rate fixed at 1.3339e-5 and entropy weight
+fixed at 5.9095e-4 (the floors), and a longer step budget (`STEPS=5.6e9`, 85,449 updates, about 43M patients if it
+ran to the end). The weights, optimizer state and update counter carry over unchanged:
+
+    OUT=runs/q FROM=runs/p STEPS=5.6e9 EXTRA="--lr 1.3339e-05 --ent 5.9095e-04 --hold" ./run_fork7.sh
+
+The next test is 30M against 35M (`exams_35*.pt`, about 19:45 UTC on Dec 2), with the same rule: continue if the
+net gain clears two standard errors in either mode, re-run on 6,000 patients if it is between one and two,
+otherwise stop and keep the last checkpoint tested.

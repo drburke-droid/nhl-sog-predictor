@@ -1,0 +1,8 @@
+greedy   exams_25000138.pt      (25,000,138 patients): glasses +71.1  net +54.6  min 4.10  happy 0.699  err 0.212  within 0.561
+greedy   exams_30000159.pt      (30,000,159 patients): glasses +72.1  net +56.3  min 3.97  happy 0.708  err 0.209  within 0.569
+greedy   B - A glasses: +1.10 ± 0.53 (paired SE, n=3000)
+greedy   B - A net: +1.65 ± 0.55 (paired SE, n=3000)
+sampling exams_25000138.pt      (25,000,138 patients): glasses +70.9  net +54.2  min 4.17  happy 0.698  err 0.211  within 0.565
+sampling exams_30000159.pt      (30,000,159 patients): glasses +71.9  net +55.9  min 3.98  happy 0.705  err 0.209  within 0.567
+sampling B - A glasses: +0.97 ± 0.52 (paired SE, n=3000)
+sampling B - A net: +1.71 ± 0.55 (paired SE, n=3000)
