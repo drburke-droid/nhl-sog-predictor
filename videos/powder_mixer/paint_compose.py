@@ -340,7 +340,7 @@ def takeaways(whisk_dir, a):
 
 CAVEATS = [("What this is, and is not", 34, "Bold", F.INK, 18),
            ("Paint is a liquid with measured, shear-thinning thickness, simulated as 56,000 drops 4 mm across.", 19, "Medium", F.MUTED, 8),
-           ("The shaker's 660 shakes a minute is from retail listings; its 24 mm stroke is our assumption.", 19, "Medium", F.MUTED, 8),
+           ("The shaker's 660 shakes a minute is just under retail listings (680 to 710); its 24 mm stroke is our assumption.", 19, "Medium", F.MUTED, 8),
            ("Colour on screen is averaged over 2 cm, the scoring scale. Left untouched, the simulated can stays at 0%.", 19, "Medium", F.MUTED, 0)]
 
 

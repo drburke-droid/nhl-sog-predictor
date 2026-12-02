@@ -29,6 +29,7 @@ the percentage is measured from the simulated grains.
 | `make_short.py`, `make_thumbs.py` | The vertical Short and the three thumbnails. |
 | `make_chase.py`, `render_chase.sh` | The single-mixer "Can it reach 100% mixed?" segment and its vertical Short. |
 | `the_chase_for_100_1080p.mp4`, `can_it_reach_100_SHORT.mp4` | That segment, 16:9 and vertical (38 s each). |
+| `paint_fluid.py`, `paint_sim.py`, `paint_post.py`, `paint_scene.py`, `paint_compose.py`, `render_paint.sh` | Part 2: paint as a shear-thinning liquid, the whisk against a paint shaker. |
 | `reverse_experiment.py`, `plot_reverse.py` | Stir forward, then exactly backwards: does it un-mix? Runs and charts. |
 | `make_master.py` | Builds the Blender sequencer file that assembles the final film. |
 | `make_lettering.py` | Writes the generic "Kitchen Inc" lettering for the mixer's trim band. |
@@ -575,6 +576,105 @@ What is and is not final about the preview:
   the contestants. The first match starts at 0:19.
 - The preview is encoded with `--crf 23` (68 MB); GitHub refuses files over
   100 MB, so check the size before committing a longer or sharper cut.
+
+## Part 2: the whisk against a paint shaker
+
+`the_mix_off_part2_1080p.mp4`: the Mix-Off's champion, the whisk, against a
+store paint shaker, tinting a gallon of paint. Both cans are cut open down the
+middle so the colour can be seen moving inside.
+
+```bash
+python paint_sim.py --mode whisk  --seconds 120 --out cache/paint/whisk     # about 6 h on 2 cores
+```
+
+```bash
+python paint_sim.py --mode shaker --seconds 30  --out cache/paint/shaker    # about 5 h on 2 cores
+```
+
+```bash
+python paint_sim.py --mode still  --seconds 30  --out cache/paint/still     # control: nothing touches the paint
+```
+
+```bash
+python paint_post.py cache/paint/whisk cache/paint/shaker && ./render_paint.sh 2 2
+```
+
+```bash
+python paint_compose.py --scale 1.5 --out mix_off_part2_silent.mp4 && python make_film.py finish --out mix_off_part2_silent.mp4 --final the_mix_off_part2_1080p.mp4
+```
+
+The simulations write a checkpoint every minute and resume with `--resume`.
+
+### Paint is not powder
+
+Powder is a pile of grains with friction (`pbd.py`); paint is a liquid whose
+thickness depends on how hard it is being worked. `paint_fluid.py` is a
+separate solver: an incompressible position-based fluid (Macklin & Mueller
+2013) with an implicit, shear-thinning viscosity and boundary particles for the
+can and the whisk that the paint sticks to (Akinci et al. 2012).
+
+The paint's thickness comes from Hester & Squire, "Rheology of Waterborne
+Coatings", *J. Coatings Technol.* 69 (864), 1997, Table 1: what a latex paint
+is formulated to be at each step. Storage (shear rate 0.1 /s) over 500 poise;
+loading a brush (20 /s) over 25 poise; brushing on (10,000 /s) 1 to 3 poise;
+levelling on the wall (1 /s) 50 to 100 poise. The model is a power law through
+the middle of those, η = 7.5 Pa·s × (shear rate)^(0.61 − 1), capped at 20 Pa·s.
+
+Checks:
+
+- **Viscosity.** A swirl spinning down in a cylinder has an exact solution.
+  The solver's effective viscosity came out at 0.79, 0.85 and 1.11 times the
+  set value at 1, 0.3 and 5 Pa·s (`paint_validate_spindown.py`).
+- **No mixing by itself.** The untouched can (`--mode still`) stayed between
+  −0.8% and +0.5% mixed for 30 seconds.
+- **Incompressible.** Density stayed within 2.5% of rest in 99% of the paint.
+
+### The test
+
+- **The can:** a 1-gallon paint can, 166 mm across and 195 mm tall inside.
+  3.67 L of white base and 4 oz (118 mL) of colourant, placed as a dollop in
+  the middle of the top, as a store dispenses it. 56,000 particles 4 mm apart;
+  1,760 of them are colourant.
+- **The whisk:** the film's whisk at full size (56 mm wide, 96 mm of wire),
+  1.5 strokes a second in the same breathing spiral, plus a slow up-and-down
+  between the bottom and just under the surface every two strokes. Open can.
+- **The shaker:** clamps the sealed can and moves it, without turning it, round
+  a flat ellipse, 24 mm up and down and 12 mm side to side, 660 times a minute.
+  Retail listings we found give 680 to 710 shakes a minute for gallon-size
+  shakers (and 1,400 for one small air-driven model); 660 is a little under
+  that. None gives the stroke, so 24 mm is an assumption (`--stroke`). Peak
+  acceleration is 5.8 g. Simulated in the can's own frame, where the shaking
+  is gravity that swings in size and direction.
+- **Score:** the Lacey-type index on 2 cm cubes through the whole can, scaled
+  so the can as loaded is 0% and a perfect shuffle is 100%. On 1 cm cubes the
+  scores run a little higher, not lower, because the random-shuffle floor is
+  higher for smaller samples.
+
+### Result
+
+| | 50% | 80% | 90% | 95% | Final |
+|---|---|---|---|---|---|
+| Paint shaker | 5.1 s (56 shakes) | 12.0 s | 17.2 s (189 shakes) | 20.4 s | 98.3% at 30 s |
+| Whisk | 11.4 s (17 strokes) | 64.7 s | 106 s (159 strokes) | not reached | 91.5% at 120 s |
+
+- **The tint has to travel down.** The colourant goes in on top. The whisk
+  spread it across the top of the can within seconds and then moved it down
+  slowly: after two minutes the top 2 cm of paint held 5 times the colourant of
+  the bottom 2 cm (10 times after 90 s). The shaker rolled the colour down the
+  wall and round the whole can; after 30 s the share at every height was within
+  30% of the average.
+- **The shaker moves all of the paint at once.** The whisk moves the paint near
+  its wires; the shaker accelerates the whole can at up to 5.8 g.
+
+Limits: one run each, at one stroke and one whisk motion; a person could lift
+the whisk to the surface more often than this one does. 4 mm particles cannot
+show mixing finer than about a centimetre, which is why the picture's colour is
+averaged over 2 cm (`paint_post.py`) and why even a perfect shuffle of 1,760
+colourant drops looks faintly mottled. No air, no pigment chemistry, no
+temperature. Both runs were interrupted by machine restarts and resumed from
+their last saved frame with the paint at rest (whisk at 52.3 s, shaker at
+22.9 s, listed in each run's `meta.json`); thick paint regains its flow within
+about a tenth of a second.
 
 ## What the literature says
 

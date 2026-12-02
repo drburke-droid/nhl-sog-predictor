@@ -14,8 +14,8 @@ The can: a standard 1-gallon paint can, 166 mm across and 195 mm tall inside.
 
 The shaker clamps the can and moves it, without turning it, round a flat
 ellipse: 12 mm up and down and 6 mm side to side, 660 times a minute (11 Hz).
-Retail listings give 650 to 710 shakes a minute; none gives the stroke, so the
-24 mm stroke is an assumption (see --stroke).  The simulation runs in the
+Retail listings for gallon-size shakers give 680 to 710 shakes a minute; none
+gives the stroke, so the 24 mm stroke is an assumption (see --stroke).  The simulation runs in the
 can's own frame, where the shaking appears as gravity that swings in size and
 direction: g_eff = g - a_can.
 
