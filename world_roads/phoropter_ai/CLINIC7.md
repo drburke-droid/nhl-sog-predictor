@@ -271,3 +271,25 @@ ran to the end). The weights, optimizer state and update counter carry over unch
 The next test is 30M against 35M (`exams_35*.pt`, about 19:45 UTC on Dec 2), with the same rule: continue if the
 net gain clears two standard errors in either mode, re-run on 6,000 patients if it is between one and two,
 otherwise stop and keep the last checkpoint tested.
+
+**Decision at 35M: stop. Performance has plateaued; the trained AI is `exams_30000159.pt`.** `exams_35000294.pt`
+(saved 21:08 UTC on Dec 2) against `exams_30000159.pt` (B − A, paired, the same 3,000 patients; full output in
+`runs/q/compare_30M_35M.txt`):
+
+| Mode | Glasses points | Net points | Minutes (A → B) | Error, D (A → B) | Within 0.25 D (A → B) |
+|---|---|---|---|---|---|
+| greedy | +0.32 ± 0.53 | +0.41 ± 0.56 (0.7 SE) | 3.97 → 3.94 | 0.209 → 0.209 | 56.9% → 57.0% |
+| sampling | −0.27 ± 0.50 | −0.11 ± 0.52 (−0.2 SE) | 4.03 → 3.99 | 0.208 → 0.206 | 56.6% → 57.6% |
+
+Neither mode reaches even one standard error, so by the rule no re-run on 6,000 patients was needed: training
+stopped. Five million more patients at the held learning rate changed nothing measurable. The glasses are the same
+(average error 0.21 D, 57% within 0.25 D, 71% of patients happy), and exams are only about 0.03–0.04 minutes
+shorter, worth about 0.15 points. The 35M AI is not worse, only no better, so the last checkpoint that won a test,
+`exams_30000159.pt` (30,000,159 patients), is the trained AI. Its scores on the 3,000 test patients: net +56.3
+greedy / +56.5 sampling, glasses +72.1 / +72.6, 3.97 / 4.03 minutes per patient.
+
+*Stop.* At 21:15 UTC on Dec 2 `runs/q/STOP` was created and the trainer killed; the supervisor exited. `latest.pt`
+held update 69,820 (35,009,243 patients) and was copied to `runs/q/ckpt/stopped_69820.pt`. In all, the AI practised
+on 35 million patients over about 4.3 days (14:22 UTC Nov 28 to 21:15 UTC Dec 2): 5.13M in `runs/p` before the
+fork, the rest in `runs/q`. Net gain per
+5M patients, by test: +1.9/+3.1 (15M → 20M), +1.4/+1.3 (20M → 25M), +1.7/+1.7 (25M → 30M), +0.4/−0.1 (30M → 35M).
