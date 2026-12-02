@@ -18,12 +18,22 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import film_compose as F
-from paint_scene import film_sequence
+from paint_scene import REALTIME, fast_forward, film_sequence
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHAKER = (235, 104, 52)                 # #eb6834, the machine's accent
 WHISK = F.tool_rgb("whisk")
-REALTIME, TOTAL, FF = 30.0, 120.0, 6
+EVEN = 0.10                              # "evenly coloured": colour strength varies by under 10% (std / mean)
+READ_WPS, READ_LEAD = 3.0, 1.5           # text stays up for 1.5 s plus 3 words a second
+
+
+def read_time(*texts, minimum=4.0):
+    words = sum(len(str(x).split()) for x in texts)
+    return max(minimum, READ_LEAD + words / READ_WPS)
+
+
+def card_time(lines, extra=()):
+    return read_time(*[l[0] for l in lines], *extra)
 
 
 class Side:
@@ -34,6 +44,11 @@ class Side:
         self.count = z["strokes"]
         self.label, self.unit, self.col = label, unit, col
         self.end = float(self.t[-1])
+        c = np.load(os.path.join(d, "colour.npz"))
+        self.cv = np.interp(self.t, c["t"], c["cv"])
+        above = np.where(self.cv >= EVEN)[0]
+        self.even = float(self.t[above[-1] + 1]) if len(above) and above[-1] + 1 < len(self.t) else (
+            float(self.t[0]) if not len(above) else None)     # from here on it stays evenly coloured
 
     def at(self, t):
         k = int(np.clip(np.searchsorted(self.t, t - 1e-6), 0, len(self.t) - 1))
@@ -89,15 +104,32 @@ def chart(a, b, t, w=320, h=118):
     return im.resize((F.spx(w), F.spx(h)), Image.LANCZOS)
 
 
-CAPTIONS = [(2.0, 9.0, "The shaker throws the paint up and down the can, 11 times a second."),
-            (10.0, 18.0, "The tint goes in on top. The whisk spreads it across the top of the can first."),
-            (19.0, 28.0, "Cut open down the middle: the flat face is the inside of the can."),
-            (30.5, 38.0, "The shaker stops at 30 seconds."),
-            (40.0, 70.0, "The whisk keeps going, shown at six times speed."),
-            (76.0, 110.0, "Much of the colour is still in the top few centimetres.")]
+def caption_plan(a, b, seq):
+    """[(first frame, last frame, text)] in output frames: each caption starts at a moment in the run and stays up
+    long enough to read; one at a time."""
+    ff = fast_forward(seq[-1])
+    want = [(1.0, "The shaker throws the paint up and down the can, 11 times a second."),
+            (8.5, "The tint goes in on top. The whisk spreads it across the top of the can first."),
+            (16.5, "Cut open down the middle: the flat face is the inside of the can."),
+            (23.0, "Pink speckles are colour not yet mixed in. Evenly pink means mixed."),
+            (REALTIME + 0.1, f"From here, shown at {ff} times speed.")]
+    if b.even is not None:
+        want.append((b.even, "The shaker's paint is evenly coloured. It stops here."))
+    if a.even is not None:
+        mid = (max(b.even or 0, REALTIME) + a.even) / 2
+        if band_ratio(a.dir, mid) > 1.5:
+            want.append((mid, "The whisk's colour is still strongest near the top."))
+        want.append((a.even, "The whisk's paint is evenly coloured too."))
+    plan, free = [], 0
+    for t, text in sorted(want):
+        i0 = max(int(np.searchsorted(seq, t - 1e-6)), free)
+        i1 = i0 + int(round(read_time(text, minimum=3.0) * 24))
+        plan.append((i0, i1, text))
+        free = i1 + 6
+    return plan
 
 
-def match_frame(a, b, t, pic, ff=False, winner=None, badge=0.0):
+def match_frame(a, b, t, pic, ff=0, winner=None, badge=0.0, caption=None):
     canvas = F.new_canvas()
     canvas.paste(pic, (0, 0))
     d = F.Draw(canvas)
@@ -112,12 +144,12 @@ def match_frame(a, b, t, pic, ff=False, winner=None, badge=0.0):
     F.text(d, (px + 20 + tw + 14, 37), sub, F.font(14, "Medium"), F.MUTED, "lm")
     F.text(d, (px + pw - 20, 37), clock, F.font(17, "SemiBold"), F.INK, "rm")
     if ff:
-        lab = f"{FF}x speed"
+        lab = f"{ff}x speed"
         lw_ = d.textlength(lab, F.font(17, "Bold"))
         d.rounded_rectangle((24, 18, 24 + lw_ + 36, 56), 19, fill=(255, 255, 255), outline=F.HAIR)
         F.text(d, (42, 37), lab, F.font(17, "Bold"), F.INK, "lm")
-    for t0, t1, cap in CAPTIONS:
-        if t0 <= t <= t1 and winner is None:
+    for cap in ([caption] if caption and winner is None else []):
+        if True:
             cw = int(d.textlength(cap, font=F.font(17, "Medium")))
             d.rounded_rectangle(((F.W - cw) // 2 - 18, F.PIC_H - 52, (F.W + cw) // 2 + 18, F.PIC_H - 16), 18,
                                 fill=(255, 255, 255), outline=F.HAIR)
@@ -141,8 +173,9 @@ def match_frame(a, b, t, pic, ff=False, winner=None, badge=0.0):
         d.rounded_rectangle((bx0, F.PIC_H + 110, bx0 + max(int(bw * s.mix[k]), 8), F.PIC_H + 118), 4,
                             fill=s.col if not (lose and badge > 0.5) else (170, 168, 162))
         n = int(np.floor(s.count[k]))
-        done = " (stopped)" if s is b and t > s.end + 1e-6 else ""
-        F.text(d, (tx, F.PIC_H + 127), f"{n:,} {s.unit}{done}", F.font(14, "Medium"), F.MUTED, anc + "a")
+        done = " (stopped)" if t > s.end + 1e-6 else ""
+        even = f"   ·   evenly coloured at {s.even:.0f} s" if s.even is not None and t >= s.even - 1e-6 else ""
+        F.text(d, (tx, F.PIC_H + 127), f"{n:,} {s.unit}{done}{even}", F.font(14, "Medium"), F.MUTED if not even else F.INK, anc + "a")
         if winner == side_i and badge > 0:
             wx = tx + (170 if side_i == 0 else -170)
             lab = "WINNER"
@@ -195,13 +228,46 @@ def viscosity_card():
     F.text(cd, (lx(1e4) - 14 * q, ly(300) - 14 * q), "brushing on", lab, F.INK, "rb")
     im.paste(cim.resize((F.spx(w), F.spx(h)), Image.LANCZOS), (F.spx(60), F.spx(146)))
     x = 740
-    for i, (head, body) in enumerate((("Thicker than water", "Viscosity, as a multiple of water's."),
-                                      ("Black: what latex paint is made to be", "Hester & Squire, Journal of Coatings\nTechnology, 1997, Table 1."),
-                                      ("Blue: the simulation's paint", "A shear-thinning law through those\nvalues. Checked against an exact\nsolution to within 20%."))):
+    for i, (head, body) in enumerate(VISC_TEXT):
         F.text(d, (x, 190 + i * 110), head, F.font(20, "Bold"), F.INK, "la")
         for j, line in enumerate(body.split("\n")):
             F.text(d, (x, 222 + i * 110 + j * 24), line, F.font(17, "Medium"), F.MUTED, "la")
     return im
+
+
+VISC_TEXT = (("Thicker than water", "Shown as a multiple of water's thickness."),
+             ("Black: latex paint as it is made", "Hester & Squire, Journal of Coatings\nTechnology, 1997."),
+             ("Blue: the simulation's paint", "Follows those values. Checked against\nan exact solution."))
+VISC_WORDS = ["Paint is not powder", "It is a thick liquid that gets thinner the harder it is worked.",
+              "in the can", "levelling on the wall", "loading the brush", "brushing on"] + [x for r in VISC_TEXT for x in r]
+TEST_ROWS = [("A gallon can", "White base, plus 4 oz of colourant in the middle of the top,\nthe way a paint store tints it."),
+             ("The whisk", "Part 1's champion, full size: 1.5 strokes a second,\nsweeping the whole can and moving up and down."),
+             ("The paint shaker", "Clamps the sealed can and shakes it\n660 times a minute.")]
+JUDGE_ROWS = [("% mixed", "Cut the can into 2 cm cubes and count the colourant in each.\n100% means every cube matches a perfect shuffle."),
+              ("Evenly coloured", "The colour's strength varies by less than 10%\nfrom place to place. This is the finish line.")]
+
+
+def rows_card(title, rows, icons=()):
+    im = F.new_canvas()
+    d = F.Draw(im)
+    F.text(d, (F.W // 2, 90), title, F.font(40, "Bold", True), F.INK, "mm")
+    y = 200 if len(rows) == 3 else 250
+    for head, body in rows:
+        F.text(d, (170, y), head, F.font(24, "Bold"), F.INK, "la")
+        for j, line in enumerate(body.split("\n")):
+            F.text(d, (450, y + 2 + j * 30), line, F.font(21, "Medium"), F.MUTED, "la")
+        y += 130
+    for tool, yy in icons:
+        if tool == "shaker":
+            ic = shaker_icon(44)
+            im.paste(ic, (F.spx(108), F.spx(yy)), ic)
+        else:
+            F.paste_icon(im, tool, 44, 108, yy)
+    return im
+
+
+def rows_time(title, rows):
+    return read_time(title, *[x for r in rows for x in r])
 
 
 def setup_card():
@@ -228,7 +294,8 @@ def compose(args):
     F.set_scale(args.scale)
     a = Side(args.whisk, "Whisk", "strokes", WHISK)
     b = Side(args.shaker, "Paint shaker", "shakes", SHAKER)
-    seq = film_sequence(None, REALTIME, TOTAL, FF)
+    a.dir, b.dir = args.whisk, args.shaker
+    seq = film_sequence(max(a.end, b.end))
     out = args.out
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{F.spx(F.W)}x{F.spx(F.H)}",
            "-r", str(F.FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264",
@@ -276,72 +343,85 @@ def compose(args):
         F.text(d, (F.W // 2, F.PIC_H + 58), "The Mix-Off's champion against a paint shaker", F.font(40, "Bold", True), F.INK, "mm")
         F.text(d, (F.W // 2, F.PIC_H + 114), "Part 2: tinting a gallon of paint.", F.font(22, "Medium"), F.MUTED, "mm")
         return im
+    n_open = int(round(read_time("The Mix-Off's champion against a paint shaker", "Part 2: tinting a gallon of paint.") * F.FPS))
     begin("cold_open", teaser(24))
-    for i in range(24, 120):
+    for i in range(24, 24 + n_open):
         emit(teaser(i))
     end()
-    still("paint", viscosity_card(), 6.0)
-    still("setup", setup_card(), 6.5)
+    still("paint", viscosity_card(), read_time(*VISC_WORDS))
+    still("setup", rows_card("The test", TEST_ROWS, (("whisk", 330), ("shaker", 460))), rows_time("The test", TEST_ROWS))
+    still("judging", rows_card("How it is judged", JUDGE_ROWS), rows_time("How it is judged", JUDGE_ROWS))
     # the match
     t90a, t90b = a.reach(0.9), b.reach(0.9)
-    win = 1 if (b.mix[-1] > a.mix[-1]) else 0
+    win = 1 if (a.even is None or (b.even is not None and b.even < a.even)) else 0
+    ff = fast_forward(seq[-1])
+    caps = caption_plan(a, b, seq)
+    cap_at = lambda i: next((txt for i0, i1, txt in caps if i0 <= i < i1), None)
     first = match_frame(a, b, 0.0, pic(0))
     begin("F1", first)
     emit(first, 18)
-    for i, t in enumerate(seq):
-        emit(match_frame(a, b, t, pic(i), ff=t > REALTIME + 1e-6))
+    n_seq = max(len(seq), max(i1 for _, i1, _ in caps))        # hold the last picture if a caption runs past it
+    for i in range(n_seq):
+        j = min(i, len(seq) - 1)
+        emit(match_frame(a, b, seq[j], pic(j), ff=ff if seq[j] > REALTIME + 1e-6 else 0, caption=cap_at(i)))
     last_i = len(seq) - 1
     for k in range(12):
-        emit(match_frame(a, b, seq[-1], pic(last_i), True, win, (k + 1) / 12))
-    emit(match_frame(a, b, seq[-1], pic(last_i), True, win, 1.0), int(2.2 * F.FPS))
+        emit(match_frame(a, b, seq[-1], pic(last_i), ff, win, (k + 1) / 12))
+    emit(match_frame(a, b, seq[-1], pic(last_i), ff, win, 1.0), int(3.0 * F.FPS))
     end()
-    fmt = lambda s: "never" if s is None else f"{s:.0f} s"
+    fmt = lambda s: "not within the run" if s is None else f"{s:.0f} s"
     lines = [("RESULT", 18, "Bold", F.MUTED, 14),
-             (f"Paint shaker {100 * b.mix[-1]:.0f}% after {b.end:.0f} s.  Whisk {100 * a.mix[-1]:.0f}% after {a.end:.0f} s.", 34, "Bold", F.INK, 26),
-             (f"Time to 90% mixed: shaker {fmt(t90b)}, whisk {fmt(t90a)}.", 22, "Medium", F.MUTED, 0)]
-    still("result", F.card(lines), 5.0)
-    for k, card in enumerate(takeaways(args.whisk, a)):
-        still(f"takeaway{k + 1}", F.card(card), 5.0)
-    still("caveats", F.card(CAVEATS), 5.0)
-    still("end", F.card([("THE MIX-OFF  ·  PART 2", 60, "Black", F.INK, 20),
-                         ("Method, code and data are linked in the description.", 22, "Medium", F.MUTED, 0)],
-                        footer="The paint shaker is a generic design, not a real model."), 3.0)
+             (f"Evenly coloured: paint shaker in {fmt(b.even)}, whisk in {fmt(a.even)}.", 34, "Bold", F.INK, 26),
+             (f"90% mixed (2 cm cubes): shaker in {fmt(t90b)}, whisk in {fmt(t90a)}.", 22, "Medium", F.MUTED, 0)]
+    still("result", F.card(lines), card_time(lines))
+    for k, card in enumerate(takeaways(a, b)):
+        still(f"takeaway{k + 1}", F.card(card), card_time(card))
+    still("caveats", F.card(CAVEATS), card_time(CAVEATS))
+    end_lines = [("THE MIX-OFF  ·  PART 2", 60, "Black", F.INK, 20),
+                 ("Method, code and data are linked in the description.", 22, "Medium", F.MUTED, 0)]
+    still("end", F.card(end_lines, footer="The paint shaker is a generic design, not a real model."),
+          card_time(end_lines, ["The paint shaker is a generic design, not a real model."]))
     enc.stdin.close()
     enc.wait()
     json.dump(dict(fps=F.FPS, seconds=round(st["n"] / F.FPS, 2), segments=timeline,
-                   whisk=dict(final=float(a.mix[-1]), t90=t90a, t90_fine=a.reach(0.9, True)),
-                   shaker=dict(final=float(b.mix[-1]), t90=t90b, t90_fine=b.reach(0.9, True))),
+                   whisk=dict(final=float(a.mix[-1]), t90=t90a, even=a.even, end=a.end),
+                   shaker=dict(final=float(b.mix[-1]), t90=t90b, even=b.even, end=b.end), captions=caps),
               open(os.path.splitext(out)[0] + "_timeline.json", "w"), indent=1)
     print(f"wrote {out}: {st['n'] / F.FPS:.1f} s")
 
 
-def band_ratio(d):
-    """Colourant share in the top 2 cm of paint against the bottom 2 cm, in a run's last frame."""
+def band_ratio(d, t=None):
+    """Colour in the top 2 cm of paint against the bottom 2 cm at time t (default: the end), from the
+    per-particle colour the picture is made from."""
     m = json.load(open(os.path.join(d, "meta.json")))
     z = np.load(os.path.join(d, "meta.npz"))
     raw = np.memmap(os.path.join(d, "positions.u16"), dtype="<u2", mode="r", shape=(m["frames"], m["n"], 3))
-    P = z["box_lo"] + raw[-1].astype(float) / 65535.0 * (z["box_hi"] - z["box_lo"])
-    col = z["colourant"]
+    k = m["frames"] - 1 if t is None else int(np.clip(np.searchsorted(z["t"], t - 1e-6), 0, m["frames"] - 1))
+    P = z["box_lo"] + raw[k].astype(float) / 65535.0 * (z["box_hi"] - z["box_lo"])
+    col = np.memmap(os.path.join(d, "conc.u8"), dtype=np.uint8, mode="r", shape=(m["frames"], m["n"]))[k].astype(float)
     top = np.percentile(P[:, 2], 99.5)
     share = lambda sel: col[sel].mean()
     return share(P[:, 2] > top - 0.02) / max(share(P[:, 2] < 0.02), 1e-9)
 
 
-def takeaways(whisk_dir, a):
-    r = band_ratio(whisk_dir)
+def takeaways(a, b):
+    t = b.even if b.even is not None else b.end
+    r = band_ratio(a.dir, t)
     return [
         [("1. Tint goes in on top, and has to get to the bottom", 36, "Bold", F.INK, 20),
          ("The shaker rolled the colour down the wall and through the whole can.", 22, "Medium", F.MUTED, 8),
-         (f"After {a.end:.0f} seconds of whisking, the top 2 cm still held {r:.0f} times the colour of the bottom 2 cm.", 22, "Medium", F.MUTED, 0)],
+         (f"When the shaker's paint was evenly coloured ({t:.0f} s), the whisk's top 2 cm", 22, "Medium", F.MUTED, 8),
+         (f"still held {r:.1f} times the colour of its bottom 2 cm.", 22, "Medium", F.MUTED, 0)],
         [("2. The machine moves all of the paint at once", 36, "Bold", F.INK, 20),
          ("A whisk only moves the paint near its wires. The shaker moves the whole can,", 22, "Medium", F.MUTED, 8),
          ("at up to 6 g, so every part of the paint is pushed around from the first second.", 22, "Medium", F.MUTED, 0)]]
 
 
 CAVEATS = [("What this is, and is not", 34, "Bold", F.INK, 18),
-           ("Paint is a liquid with measured, shear-thinning thickness, simulated as 56,000 drops 4 mm across.", 19, "Medium", F.MUTED, 8),
-           ("The shaker's 660 shakes a minute is just under retail listings (680 to 710); its 24 mm stroke is our assumption.", 19, "Medium", F.MUTED, 8),
-           ("Colour on screen is averaged over 2 cm, the scoring scale. Left untouched, the simulated can stays at 0%.", 19, "Medium", F.MUTED, 0)]
+           ("Paint is a liquid with measured thickness, simulated as 56,000 drops 4 mm across.", 21, "Medium", F.MUTED, 10),
+           ("Finer than 4 mm, mixing is modelled: neighbouring drops share colour as the paint between them is sheared.", 21, "Medium", F.MUTED, 10),
+           ("The shaker's 660 shakes a minute is just under retail listings; its 24 mm stroke is our assumption.", 21, "Medium", F.MUTED, 10),
+           ("Left untouched, the simulated can stays unmixed.", 21, "Medium", F.MUTED, 0)]
 
 
 if __name__ == "__main__":

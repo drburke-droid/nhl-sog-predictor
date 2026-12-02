@@ -348,8 +348,18 @@ def pose(st, t):
             s["tool"].rotation_euler = (0, 0, phi)
 
 
-def film_sequence(runs, realtime=30.0, total=120.0, ff=6):
-    """(output frame, time) pairs: real time to `realtime`, then `ff` times faster to `total`."""
+REALTIME, FF_SECONDS = 30.0, 24.0       # real time for the first 30 s, then the rest squeezed into about 24 s
+
+
+def fast_forward(total, realtime=REALTIME):
+    """Speed-up for the part after `realtime`: a whole number, so the rest of the run fits in about FF_SECONDS."""
+    return max(4, int(round((total - realtime) / FF_SECONDS)))
+
+
+def film_sequence(total, realtime=REALTIME, ff=None):
+    """Simulation time shown on each output frame: real time to `realtime`, then `ff` times faster to `total`.
+    Shared by the renderer and the compositor, so their frame numbers agree."""
+    ff = ff or fast_forward(total, realtime)
     seq = [k / 24 for k in range(int(realtime * 24) + 1)]
     t = realtime
     while t < total - 1e-9:
@@ -401,7 +411,7 @@ def main():
         bpy.ops.render.render(write_still=True)
         print("rendered", scene.render.filepath, flush=True)
     if a.sequence:
-        seq = film_sequence([s["run"] for s in st])
+        seq = film_sequence(max(float(s["run"].t[-1]) for s in st))
         fd = os.path.join(a.out, "frames")
         os.makedirs(fd, exist_ok=True)
         for i in range(a.start, min(a.end or len(seq), len(seq))):
