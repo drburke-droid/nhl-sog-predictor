@@ -7,6 +7,7 @@ their start times; the score ducks under the voice.
     python narrate6.py status                 # what's cached, what's left, the characters (credits) it would take
     python narrate6.py speak --budget 600     # speak lines in order until the next would pass the budget
     python narrate6.py speak --until 18       # speak only the lines that start before 18 s
+    python narrate6.py rerecord               # all of it again on a paid plan (checks the plan first)
     python narrate6.py fit                    # each spoken line against the time it has before the next
     python narrate6.py balance                # the voice against the music under it
     python narrate6.py mix                    # out/camout6_narrated.mp4 (lines not yet spoken are left silent)
@@ -25,7 +26,8 @@ SCORE = os.path.join(OUT, "score4.wav")            # the score and effects assem
 # in git and its own soundtrack: the same score and effects, already mastered
 if not os.path.exists(FILM):
     import glob as _g
-    _films = sorted(_g.glob(os.path.join(HERE, "..", "..", "videos", "screws", "camout_canada_vs_usa_screws_*.mp4")))
+    _films = sorted(f for f in _g.glob(os.path.join(HERE, "..", "..", "videos", "screws", "camout_canada_vs_usa_screws_*.mp4"))
+                    if "_narrated" not in f)
     FILM = _films[-1] if _films else FILM
 if not os.path.exists(SCORE):
     SCORE = FILM
@@ -35,10 +37,19 @@ SETTINGS = dict(stability=0.5, similarity_boost=0.8, style=0.15, use_speaker_boo
 API = "https://api.elevenlabs.io/v1/text-to-speech/{}?output_format=mp3_44100_128"
 
 
+TIMING = os.path.join(HERE, "narration6_timing.json")   # in git: the lines and section starts, for a fresh machine
+
+
 def lines():
-    import narration6
-    narration6.build()                              # keeps out/narration6.json in step with the cut
-    return json.load(open(os.path.join(OUT, "narration6.json")))
+    try:
+        import narration6
+        narration6.build()                          # keeps out/narration6.json in step with the cut
+        L = json.load(open(os.path.join(OUT, "narration6.json")))
+    except Exception as e:                          # a machine without the film's Python stack: use the copy in git
+        print("using", os.path.basename(TIMING), f"({type(e).__name__}: {e})")
+        return json.load(open(TIMING))["lines"]
+    json.dump({"lines": L, "sections": section_starts()}, open(TIMING, "w"), indent=1)
+    return L
 
 
 def key(text):
@@ -107,9 +118,12 @@ TEMPO = 1.08         # the most a line is sped up, if starting early isn't enoug
 
 
 def section_starts():
-    import assemble6  # noqa: F401  (sets the running order)
-    import assemble4 as A4
-    return A4.timeline()[0]
+    try:
+        import assemble6  # noqa: F401  (sets the running order)
+        import assemble4 as A4
+        return A4.timeline()[0]
+    except Exception:
+        return json.load(open(TIMING))["sections"]
 
 
 def layout(L, total):
@@ -152,6 +166,56 @@ def fit(L, total):
             print(f"  {l['t']:6.1f} ({l['section']:10s}) starts {start - l['t']:+.2f} s, x{tempo:.3f} speed"
                   + (f", pushes the next line {late:.2f} s later" if late > 0.01 else "") + f": {l['text'][:50]}")
     print("lines adjusted:", moved)
+
+
+def account():
+    """the plan and characters left on the key the proxy sends, or None if the key may not read them"""
+    req = urllib.request.Request("https://api.elevenlabs.io/v1/user/subscription", headers={"xi-api-key": "set-by-proxy"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            d = json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403) and "user_read" in e.read().decode(errors="replace"):
+            return None
+        raise
+    return dict(tier=d.get("tier"), left=d["character_limit"] - d["character_count"],
+                reset=d.get("next_character_count_reset_unix"))
+
+
+def rerecord(L, allow_unverified=False):
+    """record every line again on a paid ElevenLabs plan (the free plan's clips can't be used commercially).
+    Refuses on a free-plan key or without enough characters, before spending anything. The free-plan clips are
+    moved to out/vo_free (the cache doesn't know which account made a clip). Safe to run again: it carries on
+    where it stopped."""
+    import shutil, datetime
+    need = sum(len(l["text"]) for l in L)
+    marker = os.path.join(VO, "PAID_PLAN")
+    # characters still to record: all of it, unless a paid re-record already started (then only what's missing)
+    left = sum(len(l["text"]) for l in L if not os.path.exists(path(l["text"]))) if os.path.exists(marker) else need
+    acct = account()
+    if acct is None:
+        if not allow_unverified:
+            raise SystemExit("the key in use may not read its plan (no user_read permission), so I can't check it's the "
+                             "paid account; run with --unverified if you're sure")
+        print("plan not readable with this key; going ahead (--unverified)")
+    else:
+        when = datetime.datetime.utcfromtimestamp(acct["reset"]).strftime("%Y-%m-%d %H:%M UTC") if acct["reset"] else "?"
+        print(f"plan {acct['tier']}, {acct['left']} characters left (resets {when}); this needs {left}")
+        if acct["tier"] == "free":
+            raise SystemExit("the key in use is on the free plan: nothing recorded")
+        if acct["left"] < left:
+            raise SystemExit(f"not enough characters yet ({acct['left']} of {left}): nothing recorded")
+    if not os.path.exists(marker):
+        if os.path.isdir(VO) and os.listdir(VO):
+            dst = os.path.join(OUT, "vo_free")
+            if os.path.exists(dst):
+                dst += datetime.datetime.now().strftime("_%Y%m%d%H%M%S")
+            shutil.move(VO, dst)
+            print("free-plan clips moved to", dst)
+        os.makedirs(VO, exist_ok=True)
+        open(marker, "w").write(f"recorded on a paid plan, from {datetime.date.today()}\n")
+    speak(L)
+    status(L)
 
 
 # the balance: the voice about 12 dB above the music under it, the music between lines a little below the voice
@@ -226,7 +290,8 @@ def mix(L, t0=None, t1=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["status", "speak", "fit", "balance", "mix"])
+    ap.add_argument("cmd", choices=["status", "speak", "rerecord", "fit", "balance", "mix"])
+    ap.add_argument("--unverified", action="store_true")
     ap.add_argument("--budget", type=int)
     ap.add_argument("--until", type=float)
     ap.add_argument("--preview", type=float, nargs=2)
@@ -236,6 +301,8 @@ if __name__ == "__main__":
         status(L)
     elif a.cmd == "speak":
         speak(L, a.budget, a.until)
+    elif a.cmd == "rerecord":
+        rerecord(L, a.unverified)
     elif a.cmd == "fit":
         fit(L, dur(FILM))
     elif a.cmd == "balance":

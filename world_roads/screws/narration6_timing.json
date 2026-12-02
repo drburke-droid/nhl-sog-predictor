@@ -1,0 +1,393 @@
+{
+ "lines": [
+  {
+   "t": 0.4,
+   "section": "open6",
+   "text": "Two screws. Both sold at Home Depot."
+  },
+  {
+   "t": 4.2,
+   "section": "open6",
+   "text": "In Canada, the driver for one of them outsells all the others combined."
+  },
+  {
+   "t": 10.0,
+   "section": "open6",
+   "text": "Cross the border, and the other one takes over."
+  },
+  {
+   "t": 13.9,
+   "section": "open6",
+   "text": "Which is which?"
+  },
+  {
+   "t": 15.7,
+   "section": "open6",
+   "text": "The square one is Canada's; the cross is America's."
+  },
+  {
+   "t": 19.6,
+   "section": "open6",
+   "text": "Every screw needs a matching screwdriver. They sell together."
+  },
+  {
+   "t": 24.6,
+   "section": "open6",
+   "text": "Robertson: over half of Home Depot's screwdriver sales in Canada, under five percent in the US. Phillips flips it."
+  },
+  {
+   "t": 33.7,
+   "section": "others6",
+   "text": "But those two aren't the only screws. Slotted, Pozidriv, hex and Torx each take a share, and the split changes at the border."
+  },
+  {
+   "t": 45.2,
+   "section": "shelf6",
+   "text": "Here's every wood screw on Home Depot's websites, by drive. Canada: eighty-two percent square. The US: Phillips, with Torx close behind. Same store. Completely different shelves."
+  },
+  {
+   "t": 59.9,
+   "section": "mystery6",
+   "text": "Why? What could split one hardware aisle in two?"
+  },
+  {
+   "t": 64.5,
+   "section": "mystery6",
+   "text": "Four suspects: performance, durability, cost, and ease of making."
+  },
+  {
+   "t": 69.4,
+   "section": "ask_perf",
+   "text": "Suspect one: performance. Does one simply work better?"
+  },
+  {
+   "t": 73.7,
+   "section": "why6",
+   "text": "Here's a Phillips screw and its bit, cut in half."
+  },
+  {
+   "t": 79.0,
+   "section": "why6",
+   "text": "Closer: the bit's tip sits in one arm of the cross."
+  },
+  {
+   "t": 83.5,
+   "section": "why6",
+   "text": "And the walls of that slot aren't upright. They lean."
+  },
+  {
+   "t": 88.9,
+   "section": "why6",
+   "text": "Twist, and the leaning wall pushes back, partly upward: it lifts the bit."
+  },
+  {
+   "t": 94.6,
+   "section": "why6",
+   "text": "Push too little, and it climbs out. That's cam-out."
+  },
+  {
+   "t": 99.0,
+   "section": "cutwalls6",
+   "text": "Here are the real walls, cut in half right where the bit pushes."
+  },
+  {
+   "t": 104.5,
+   "section": "cutwalls6",
+   "text": "Phillips's walls lean about four degrees: just enough for the bit to ride up."
+  },
+  {
+   "t": 111.5,
+   "section": "cutwalls6",
+   "text": "Torx's stand straight up. There's nothing to climb."
+  },
+  {
+   "t": 122.4,
+   "section": "race6",
+   "text": "Now the race. Six screws, straight from the box, and a drill twisting harder and harder."
+  },
+  {
+   "t": 136.2,
+   "section": "race6",
+   "text": "Pozidriv pops first, then Phillips, then slotted."
+  },
+  {
+   "t": 140.1,
+   "section": "race6",
+   "text": "Robertson and hex hang on longer, but only by chewing up their heads."
+  },
+  {
+   "t": 145.9,
+   "section": "race6",
+   "text": "Torx is still holding, at twice what a strong hand can twist."
+  },
+  {
+   "t": 150.6,
+   "section": "side6",
+   "text": "Slotted came second. But a slot has walls on two sides only."
+  },
+  {
+   "t": 155.7,
+   "section": "side6",
+   "text": "Push sideways along the slot, and nothing but friction holds the blade."
+  },
+  {
+   "t": 165.4,
+   "section": "side6",
+   "text": "A small nudge slid it out."
+  },
+  {
+   "t": 168.0,
+   "section": "side6",
+   "text": "A slip like that sent Robertson to invent his screw."
+  },
+  {
+   "t": 171.9,
+   "section": "rank6",
+   "text": "Here's the ranking, and what people buy."
+  },
+  {
+   "t": 174.9,
+   "section": "rank6",
+   "text": "Torx won, but it isn't either country's favourite. America's favourite came fifth."
+  },
+  {
+   "t": 181.9,
+   "section": "rank6",
+   "text": "Partly on purpose: Phillips's 1949 design kept a little throw-out, so power drivers kick out."
+  },
+  {
+   "t": 190.0,
+   "section": "ruled_perf",
+   "text": "The best performer isn't the best seller. Ruled out."
+  },
+  {
+   "t": 194.8,
+   "section": "ask_dur",
+   "text": "Suspect two: durability. Does one last longer?"
+  },
+  {
+   "t": 199.0,
+   "section": "durable6",
+   "text": "Bits wear out. Every screw wears its bit a little: a drywaller goes through a Phillips bit every five to seven hundred screws."
+  },
+  {
+   "t": 208.9,
+   "section": "durable6",
+   "text": "The tip wears down the most, so its sides end up more sloped. And the more slope, the more easily the bit rides up and out."
+  },
+  {
+   "t": 218.4,
+   "section": "durable6",
+   "text": "A new Phillips bit slipped at five; worn out, at under two and a half. Half the twist. Torx never slipped, new or worn."
+  },
+  {
+   "t": 228.3,
+   "section": "durable6",
+   "text": "Keep twisting, and something breaks. But which part?"
+  },
+  {
+   "t": 232.5,
+   "section": "durable6",
+   "text": "With Phillips, the screw: its head gets chewed up. With Torx, the bit breaks instead. A broken bit, you just replace."
+  },
+  {
+   "t": 242.2,
+   "section": "ruled_dur",
+   "text": "Torx lasts longest; Phillips wears out first. Ruled out."
+  },
+  {
+   "t": 247.0,
+   "section": "ask_cost",
+   "text": "Suspect three: cost. Maybe one is cheaper."
+  },
+  {
+   "t": 251.1,
+   "section": "cost6",
+   "text": "Same seller, same screw, only the drive changed. The price moves five to thirty percent, in no fixed direction."
+  },
+  {
+   "t": 263.7,
+   "section": "cost6",
+   "text": "And the matching bits? DeWalt charges exactly the same for Phillips, square or Torx, in both countries. Cost can't explain it."
+  },
+  {
+   "t": 275.4,
+   "section": "ruled_cost",
+   "text": "No drive is reliably cheaper. Cost: ruled out."
+  },
+  {
+   "t": 280.2,
+   "section": "ask_make",
+   "text": "Suspect four: is one easier to make?"
+  },
+  {
+   "t": 284.3,
+   "section": "made6",
+   "text": "Screws start as wire. A header cuts a short slug for each."
+  },
+  {
+   "t": 289.3,
+   "section": "made6",
+   "text": "A ram hammers it: each hit is a blow. The first makes a rough head."
+  },
+  {
+   "t": 294.7,
+   "section": "made6",
+   "text": "A second blow, with a punch on the ram shaped like the bit, finishes the head and presses the recess in."
+  },
+  {
+   "t": 304.9,
+   "section": "made6",
+   "text": "Same machine, same two hammer blows, for all six."
+  },
+  {
+   "t": 313.5,
+   "section": "made6",
+   "text": "The fussiest punch to keep alive? Phillips's. One can be worn out after ten to twenty thousand heads."
+  },
+  {
+   "t": 323.6,
+   "section": "taper6",
+   "text": "Why do recesses have sloping walls? In the factory, the punch has to get back out."
+  },
+  {
+   "t": 330.2,
+   "section": "taper6",
+   "text": "With a straight punch, the steel falls away from it, and the recess comes out the wrong size."
+  },
+  {
+   "t": 338.6,
+   "section": "taper6",
+   "text": "Squeezed steel grips the punch, like a cork in a bottle."
+  },
+  {
+   "t": 343.4,
+   "section": "taper6",
+   "text": "A straight punch rubs the whole way out. A tapered punch lets go the moment it lifts."
+  },
+  {
+   "t": 352.4,
+   "section": "taper6",
+   "text": "So the recess walls taper: enough for the punch to get out, not so much that your screwdriver's bit climbs out later."
+  },
+  {
+   "t": 361.9,
+   "section": "taper6",
+   "text": "Torx gets its straight walls with a trick: rounded lobes that steer the steel outward."
+  },
+  {
+   "t": 369.0,
+   "section": "ruled_make",
+   "text": "All six are punched the same way. Ruled out."
+  },
+  {
+   "t": 373.8,
+   "section": "ask_hist",
+   "text": "So what was it? A man, a car company, and a patent."
+  },
+  {
+   "t": 379.5,
+   "section": "canada6",
+   "text": "The answer isn't in the metal. It's in a business deal that never happened."
+  },
+  {
+   "t": 389.5,
+   "section": "canada6",
+   "text": "Peter Robertson cut his hand when a screwdriver slipped out of a slotted screw. His answer: a square socket, punched into the head. Patented in 1909."
+  },
+  {
+   "t": 401.5,
+   "section": "canada6",
+   "text": "In 1908 he opened the world's first socket-screw factory, in Milton, Ontario. The taper holds the screw on the bit, so you can drive it one-handed."
+  },
+  {
+   "t": 413.5,
+   "section": "canada6",
+   "text": "Carmakers loved it. Ford's Canadian plants were said to save two dollars and sixty cents a car."
+  },
+  {
+   "t": 424.5,
+   "section": "canada6",
+   "text": "But Ford wanted a big say in how and where the screws were made. Robertson refused. So the square screw stayed Canadian."
+  },
+  {
+   "t": 435.5,
+   "section": "canada6",
+   "text": "Phillips did the opposite: it licensed everyone. GM put Phillips screws in the 1936 Cadillac, and the US went Phillips."
+  },
+  {
+   "t": 446.5,
+   "section": "canada6",
+   "text": "Then the tools followed. Every toolbox, every bit set, every assembly line. A century later, the border is still there in the hardware aisle."
+  },
+  {
+   "t": 457.2,
+   "section": "solved",
+   "text": "Not the metal, the price or the factory: history. Case closed."
+  },
+  {
+   "t": 462.0,
+   "section": "ask_torx",
+   "text": "But if Torx is the best, why isn't it number one?"
+  },
+  {
+   "t": 466.2,
+   "section": "torx6",
+   "text": "It showed up late. Torx arrived sixty years after Robertson, and stayed under patent until 1988. By then, every toolbox already had a Phillips screwdriver."
+  },
+  {
+   "t": 478.5,
+   "section": "torx6",
+   "text": "It wants the exact bit for each size. And big buyers stick with what they know: tradition tends to be the deciding factor."
+  },
+  {
+   "t": 489.1,
+   "section": "torx6",
+   "text": "But it's winning, one job at a time. US car makers switched from the late eighties. And on deck screws, star drive is already number one, on both sides of the border."
+  },
+  {
+   "t": 501.6,
+   "section": "verdict6",
+   "text": "So which screw head is best? Torx, overall. Robertson when you drive straight, and it's Canada's pick."
+  },
+  {
+   "t": 515.1,
+   "section": "verdict6",
+   "text": "Pozidriv grips well if you keep it straight. Hex is strong but pushes out. Slotted slips sideways. Phillips pops out easiest."
+  },
+  {
+   "t": 525.1,
+   "section": "verdict6",
+   "text": "Whatever the head: the right size bit, a firm straight push, and a fresh bit."
+  }
+ ],
+ "sections": {
+  "open6": 0.0,
+  "others6": 33.4,
+  "shelf6": 44.8,
+  "mystery6": 59.699999999999996,
+  "ask_perf": 69.1,
+  "why6": 73.1,
+  "cutwalls6": 98.5,
+  "race6": 121.9,
+  "side6": 150.3,
+  "rank6": 171.3,
+  "ruled_perf": 189.70000000000002,
+  "ask_dur": 194.50000000000003,
+  "durable6": 198.50000000000003,
+  "ruled_dur": 241.90000000000003,
+  "ask_cost": 246.70000000000005,
+  "cost6": 250.70000000000005,
+  "ruled_cost": 275.1,
+  "ask_make": 279.9,
+  "made6": 283.9,
+  "taper6": 323.29999999999995,
+  "ruled_make": 368.69999999999993,
+  "ask_hist": 373.4999999999999,
+  "canada6": 377.4999999999999,
+  "solved": 456.89999999999986,
+  "ask_torx": 461.6999999999998,
+  "torx6": 465.6999999999998,
+  "verdict6": 501.0999999999998
+ }
+}
