@@ -582,14 +582,15 @@ What is and is not final about the preview:
 
 `the_mix_off_part2_1080p.mp4`: the Mix-Off's champion, the whisk, against a
 store paint shaker, tinting a gallon of paint. Both cans are cut open down the
-middle so the colour can be seen moving inside.
+middle so the colour can be seen moving inside, and each keeps going until its
+paint is evenly coloured.
 
 ```bash
-python paint_sim.py --mode whisk  --seconds 120 --out cache/paint/whisk     # about 6 h on 2 cores
+python paint_sim.py --mode whisk  --seconds 360 --out cache/paint/whisk     # stopped at 279.5 s; about 18 h on 2 cores
 ```
 
 ```bash
-python paint_sim.py --mode shaker --seconds 30  --out cache/paint/shaker    # about 5 h on 2 cores
+python paint_sim.py --mode shaker --seconds 90  --out cache/paint/shaker    # stopped at 53.2 s; about 8 h on 2 cores
 ```
 
 ```bash
@@ -604,7 +605,11 @@ python paint_post.py cache/paint/whisk cache/paint/shaker && ./render_paint.sh 2
 python paint_compose.py --scale 1.5 --out mix_off_part2_silent.mp4 && python make_film.py finish --out mix_off_part2_silent.mp4 --final the_mix_off_part2_1080p.mp4
 ```
 
-The simulations write a checkpoint every minute and resume with `--resume`.
+The simulations write a checkpoint every minute and resume with `--resume`;
+a finished run can be continued the same way with a larger `--seconds`. Each
+was stopped by hand a few seconds after its paint became evenly coloured
+(`python paint_post.py <run>` reports the mottling; `--finalize` rebuilds a
+run's summary from what is on disk).
 
 ### Paint is not powder
 
@@ -646,33 +651,60 @@ Checks:
   that. None gives the stroke, so 24 mm is an assumption (`--stroke`). Peak
   acceleration is 5.8 g. Simulated in the can's own frame, where the shaking
   is gravity that swings in size and direction.
-- **Score:** the Lacey-type index on 2 cm cubes through the whole can, scaled
+- **% mixed:** the Lacey-type index on 2 cm cubes through the whole can, scaled
   so the can as loaded is 0% and a perfect shuffle is 100%. On 1 cm cubes the
   scores run a little higher, not lower, because the random-shuffle floor is
   higher for smaller samples.
+- **Evenly coloured (the finish line):** the colour shown, averaged over 1 cm,
+  varies by less than 10% from place to place (standard deviation over mean,
+  across all the paint), and stays that way.
+
+### Colour finer than a drop
+
+The simulated drops are 4 mm across, and the colourant is about 1,760 of them.
+Shuffled perfectly, that few drops still clump by chance, so the picture would
+stay speckled however long the paint was mixed. Real tint is billions of
+pigment particles: the flow stretches each streak of it thinner and thinner
+until it is too fine to see. In simple shear a streak thins in proportion to
+the strain (Ottino, *The Kinematics of Mixing*, 1989), so a strain of about 40
+takes a 4 mm streak down to 0.1 mm.
+
+`paint_post.py` models that: neighbouring drops share colour in proportion to
+how much the paint between them has been sheared, measured from their relative
+movement over the previous half second (longer than a shaker cycle, so
+back-and-forth shaking that undoes itself does not count). The rate is
+calibrated on a simple-shear test so that a strain of 40 evens out drop-scale
+colour by 90% (`calibrate()`). The sharing is symmetric, so the total colourant
+is conserved exactly. Paint that is not moving shares nothing: in the untouched
+control can the mottling went only from 5.17 to 5.00 in 30 s. The model changes
+the picture and the "evenly coloured" finish line; % mixed is still counted
+from the drops themselves.
 
 ### Result
 
-| | 50% | 80% | 90% | 95% | Final |
+| | 50% | 80% | 90% | 95% | Evenly coloured |
 |---|---|---|---|---|---|
-| Paint shaker | 5.1 s (56 shakes) | 12.0 s | 17.2 s (189 shakes) | 20.4 s | 98.3% at 30 s |
-| Whisk | 11.4 s (17 strokes) | 64.7 s | 106 s (159 strokes) | not reached | 91.5% at 120 s |
+| Paint shaker | 5.1 s (56 shakes) | 12.0 s | 17.2 s (189 shakes) | 20.4 s | **50.5 s** (555 shakes) |
+| Whisk | 11.4 s (17 strokes) | 64.7 s | 106 s (159 strokes) | 146 s | **275.7 s** (413 strokes) |
+
+Mottling (std / mean of the colour shown): shaker 0.29 at 30 s, 0.10 at 50 s;
+whisk 1.90 at 30 s, 0.61 at 120 s, 0.24 at 200 s, 0.10 at 276 s.
 
 - **The tint has to travel down.** The colourant goes in on top. The whisk
   spread it across the top of the can within seconds and then moved it down
-  slowly: after two minutes the top 2 cm of paint held 5 times the colourant of
-  the bottom 2 cm (10 times after 90 s). The shaker rolled the colour down the
+  slowly: when the shaker's paint was evenly coloured (50 s), the whisk's top
+  2 cm held 22 times the colour of its bottom 2 cm (with the colour as shown;
+  counting colourant drops, 5 times after two minutes). The shaker rolled the colour down the
   wall and round the whole can; after 30 s the share at every height was within
   30% of the average.
 - **The shaker moves all of the paint at once.** The whisk moves the paint near
   its wires; the shaker accelerates the whole can at up to 5.8 g.
 
 Limits: one run each, at one stroke and one whisk motion; a person could lift
-the whisk to the surface more often than this one does. 4 mm particles cannot
-show mixing finer than about a centimetre, which is why the picture's colour is
-averaged over 2 cm (`paint_post.py`) and why even a perfect shuffle of 1,760
-colourant drops looks faintly mottled. No air, no pigment chemistry, no
-temperature. Both runs were interrupted by machine restarts and resumed from
+the whisk to the surface more often than this one does. Mixing finer than the
+4 mm drops is a model, calibrated as above, not simulated; the finish-line
+times depend on its rate. No air, no pigment chemistry,
+no temperature. Both runs were interrupted by machine restarts and resumed from
 their last saved frame with the paint at rest (whisk at 52.3 s, shaker at
 22.9 s, listed in each run's `meta.json`); thick paint regains its flow within
 about a tenth of a second.

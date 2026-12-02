@@ -5,17 +5,15 @@ paint particles become 0 (white base) or 1 (colourant); where the two have been
 folded together finely the value is in between, which renders as the mixed
 shade.  Written next to the run as conc.u8 (one byte per particle per frame).
 
-The averaging radius is 5 particle spacings (20 mm), the size of the scoring
-cube, so the picture shows mixing at the scale that is scored.  The simulated
-drops are 4 mm across and the colourant is about 1,760 of them; even shuffled
-perfectly, that few drops clump by chance at the centimetre scale, so a finer
-average shows a perfectly mixed can as pink speckles.  Real colourant is
-billions of pigment particles and has no such graininess.
+Below the drops' 4 mm, mixing is modelled (exchange(), calibrate()): neighbouring
+drops share colour in proportion to the strain between them, so the colour
+evens out as the paint is worked, and untouched paint keeps its colour.  The
+picture then blends that colour over 2.5 particle spacings (10 mm).
 
 Incremental: frames already in conc.u8 are kept, so it can follow a running
 simulation.
 
-    python paint_post.py cache/paint/whisk cache/paint/shaker
+    python paint_post.py cache/paint/whisk cache/paint/shaker      # writes conc.u8, colour.npz
 """
 import json
 import math
