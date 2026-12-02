@@ -305,7 +305,7 @@ def compose(args):
     still("caveats", F.card(CAVEATS), 5.0)
     still("end", F.card([("THE MIX-OFF  ·  PART 2", 60, "Black", F.INK, 20),
                          ("Method, code and data are linked in the description.", 22, "Medium", F.MUTED, 0)],
-                        footer="Kitchen Inc is a made-up brand. The shaker is a generic design, not a real model."), 3.0)
+                        footer="The paint shaker is a generic design, not a real model."), 3.0)
     enc.stdin.close()
     enc.wait()
     json.dump(dict(fps=F.FPS, seconds=round(st["n"] / F.FPS, 2), segments=timeline,

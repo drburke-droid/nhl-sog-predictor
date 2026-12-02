@@ -1,6 +1,6 @@
 # YouTube copy: The Mix-Off, Part 2 (whisk vs paint shaker)
 
-File: `powder_mixer/the_mix_off_part2_1080p.mp4` (16:9, 1920×1080). Thumbnail: `powder_mixer/thumbnails/mix_off_part2_thumb.png`.
+File: `powder_mixer/the_mix_off_part2_1080p.mp4` (16:9, 1920×1080, 1:31, with music). Thumbnail: `powder_mixer/thumbnails/mix_off_part2_thumb.png`.
 
 **Title options**
 
@@ -30,7 +30,11 @@ What it shows
 What this is, and is not
 A physics simulation of paint as a liquid with measured, shear-thinning thickness. The shaker runs at 660 shakes a minute, just under the 680 to 710 in retail listings; its 24 mm stroke is our assumption, because no listing we found gives one. The whisk is the Part 1 whisk at full size, with a slow up-and-down added; a person could lift it to the surface more often. The colour on screen is averaged over 2 cm, the scoring scale. Left untouched, the simulated can stays at 0%, so all the mixing you see comes from the whisk or the shaker. No air bubbles, no pigment chemistry. The shaker is a generic design, not a real model.
 
-[chapters]
+0:00 The question
+0:04 Paint is not powder
+0:10 The test
+0:17 Whisk vs paint shaker
+1:06 The result, and what it shows
 
 Part 1, eight ways to mix dry ingredients: [link to The Mix-Off]
 Code, data and method: https://github.com/drburke-droid/nhl-sog-predictor/tree/claude/charming-dijkstra-sd3q1f/videos/powder_mixer
@@ -45,6 +49,6 @@ Music: an original score, synthesized for this video (no samples).
 **Pinned comment idea:** "Does your paint store shake for longer than 30 seconds? We'd love to know what their timer is set to."
 
 **Before uploading**
-* Replace `[chapters]` and `[link to The Mix-Off]`.
+* Replace `[link to The Mix-Off]` with Part 1's URL.
 * The repository link points at the working branch; delete that line if the repository is private.
 * Nobody has listened to the music.
