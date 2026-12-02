@@ -43,3 +43,27 @@ being proficient at refraction in the span of 35 million exams.
   sorts each eye out (patient A); it needed the nudge to escape the empty-final-check habit.
 * "Wrong number more often near the endpoint": true of the patient model (the difference between the two lenses
   gets smaller than the patient's noise). Answers are "1", "2" or "they look the same" (no separate "neither").
+
+## Has it been done before? (web search, Dec 2; not a systematic review)
+
+No published example found of an AI learning subjective refraction by trial and error (reinforcement learning)
+against simulated patients. Closest:
+* Reinforcement learning with simulated patients for **perimetry**: ViFT (Medical Image Analysis 2025,
+  PubMed 40684487); PASS (Medical Image Analysis 2019, policy gradients).
+* **Rule-based** automated subjective refraction: algorithm routines on motorized phoropters (Vision-R 800, J Clin
+  Med 2020), SiviewExam (J Ophthalmol 2026), patents (e.g. US11779202B2). The rules are written by people.
+* **Prediction** of the subjective result from objective data (autorefraction, keratometry) with machine learning.
+* Stanford Acuity Test (PNAS 2020): a Bayesian acuity test checked on 1,000 simulated patients.
+* Possibly related to the AI's astigmatism method: Albero Moreno et al., subjective quasi-vector-based refraction
+  with a conventional phoropter (Ophthalmic Physiol Opt 2024/25): M, J0 and J45 found separately, with the
+  cross-cylinder at fixed orientations. Read it before claiming a link.
+
+Wording for the video: "as far as we could find", not "never been done".
+
+## "Generations"
+
+Decided to discuss, not to retrain for this cut. Evolution (a population, the best copied with mutations) learns
+only from each candidate's final score: far slower than PPO on a 4-core machine. Population-based training (several
+PPO learners, the worst periodically replaced by a mutated copy of the best) could be a separate experiment, mainly
+to see whether it finds the chart-first opening without the nudge; 4 learners on 4 cores is about 2 weeks to 35M
+exams each. In the video: "updated about 70,000 times, each version built on the last".
