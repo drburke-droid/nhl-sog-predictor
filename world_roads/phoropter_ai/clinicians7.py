@@ -319,6 +319,118 @@ def plano(env, i):
     yield RX
 
 
+# ---------------------------------------------------------------- the quasi-vector method (Albero Moreno et al. 2025)
+def neutralise(env, i, chk, rounds=24, bracket=False):
+    """Albero Moreno et al. steps 8-11 (J0, chk = CHK_180) or 16-19 (J45, chk = CHK_45): the cross-cylinder at the
+    two fixed orientations, "which is clearer, or are they equal?"; at a preference, -0.25 D of cylinder with its
+    axis at the preferred orientation, +0.25 D of sphere for every -0.50 D of cylinder, and ask again until the two
+    look equal. (If the preference flips, the last step overshot: take it back and stop.) Returns (cylinder, axis)."""
+    e = int(env.cur[i])
+    code, *_ = yield chk
+    if code not in (0, 1):
+        return 0.0, 0.0
+    beta = CHK_ORIENT[chk][code]
+    yield from turn_to(env, i, beta)
+    n = 0
+    for _ in range(rounds):
+        yield CYL_MORE
+        n += 1
+        if n % 2 == 0:
+            yield SP25
+        code2, *_ = yield chk
+        if code2 == 2 and bracket:                       # bracketing (the paper's suggestion): one more step to confirm
+            yield CYL_MORE
+            n += 1
+            if n % 2 == 0:
+                yield SP25
+            code2, *_ = yield chk
+            if code2 == code:                            # still the same preference: keep neutralising
+                continue
+            yield CYL_LESS                               # equal or reversed: the endpoint was the step before
+            if n % 2 == 0:
+                yield SM25
+            n -= 1
+            break
+        if code2 == 2:
+            break
+        if code2 != code:                                # flipped: one step too far
+            yield CYL_LESS
+            if n % 2 == 0:
+                yield SM25
+            n -= 1
+            break
+    return -0.25 * n, float(beta)
+
+
+def clear_cyl(env, i):
+    """Back to M on the sphere wheel: take the cylinder out, and the sphere compensation with it."""
+    e = int(env.cur[i])
+    n = int(round(-env.C[i, e] / 0.25))
+    for k in range(n):
+        yield CYL_LESS
+        if (n - k) % 2 == 0:
+            yield SM25
+
+
+def vector_mono(env, i, bracket=False):
+    """One eye: M by trial lenses and MPMVA (no autorefractor here); J0 at 180/90; J45 at 45/135 (from M again);
+    the sphero-cylinder from M, J0, J45 (sphere and cylinder to 0.25 D, axis to 5°, as in the paper), dialled in."""
+    e = int(env.cur[i])
+    if env.C[i, e] < 0:                                  # (a redo after "still blurry": start again from no cylinder)
+        yield from clear_cyl(env, i)
+    yield from find_sphere(env, i)
+    yield from mpmva(env, i, big=SP100)
+    M = float(env.S[i, e])
+    yield LINE_LG                                        # one line larger than the best acuity with M
+    C0, b0 = yield from neutralise(env, i, CHK_180, bracket=bracket)
+    J0 = -0.5 * C0 * np.cos(np.deg2rad(2 * b0))
+    yield from clear_cyl(env, i)
+    C45, b45 = yield from neutralise(env, i, CHK_45, bracket=bracket)
+    J45 = -0.5 * C45 * np.sin(np.deg2rad(2 * b45))
+    yield from clear_cyl(env, i)
+    # back to sphero-cylinder (minus cylinder): C = -2 |J|, axis = atan2(J45, J0) / 2, S = M - C / 2
+    r = float(np.hypot(J0, J45))
+    C = -0.25 * round(2 * r / 0.25)
+    if C < 0:
+        ax = (0.5 * np.degrees(np.arctan2(J45, J0))) % 180
+        ax = int(5 * round(ax / 5)) % 180 or 180
+        S = 0.25 * round((M - C / 2) / 0.25)
+        for _ in range(int(round((S - float(env.S[i, e])) / 0.25))):
+            yield SP25
+        yield from turn_to(env, i, ax)
+        for _ in range(int(round(-C / 0.25))):
+            yield CYL_MORE
+
+
+def vector(env, i, bracket=False):
+    """Each eye by the quasi-vector method, then both eyes as in the Borish script (balance, binocular MPMVA,
+    maximum plus); "still blurry" at the final check: that eye again, then both eyes (twice at most)."""
+    for eye in (0, 1):
+        if eye == 1:
+            yield NEXT
+        yield from vector_mono(env, i, bracket)
+    yield NEXT
+    yield from bino(env, i)
+    for _ in range(2):
+        code, *_ = yield RX
+        eyes = {7: (0,), 8: (1,)}.get(code, (0, 1))
+        ph = 2
+        for e in eyes:
+            while ph != e:
+                yield NEXT
+                ph = (ph + 1) % 3
+            yield from vector_mono(env, i, bracket)
+        while ph != 2:
+            yield NEXT
+            ph = (ph + 1) % 3
+        yield from bino(env, i)
+    yield RX
+
+
+def vector_bracket(env, i):
+    return vector(env, i, bracket=True)
+
+
 def run7(**kw):
     """clinicians5.run3 in the version-7 exam room (typical reliability unless dial= is given)."""
     kw.setdefault("dial", 1.0)

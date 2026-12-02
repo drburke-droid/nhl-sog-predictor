@@ -367,3 +367,37 @@ Borish script; buttons stored in the version-5 slots the exam scenes draw, 1° a
 and the points before and after); whether it learned to ask what the patient can see (chart readings through
 practice, and per exam against the script); the AI and the script side by side on the same 5,000 patients, and
 their consistency. Thumbnails: `thumbs8.py`.
+
+## 7. The AI's astigmatism routine and the quasi-vector method
+
+Albero Moreno JR, Albarrán-Diego C, Micó V (2025). Subjective quasi-vector-based refraction with a conventional
+phoropter. Ophthalmic Physiol Opt 45(1): 200–209 (open access, PMC11629858). M by fogging and MPMVA; then **J0**:
+the ±0.25 D cross-cylinder with its minus axis at 0° vs 90°, "which is clearer, or are they equal?", −0.25 D of
+cylinder at the preferred axis (×180 or ×90) and +0.25 D sphere per −0.50 D, until the two look equal; then **J45**
+the same at 45°/135° (from M again); the sphero-cylinder computed from M, J0 and J45. No cross-cylinder axis
+refinement: the directions are fixed. 40 eyes: no difference from conventional refraction for any component
+(p > 0.21), visual acuity the same (p = 0.85); repeatability not yet tested.
+
+**The AI found the J0 half on its own.** In 300 recorded exams it asks the 180/90 check 8.0 times an exam (100% of
+exams), adding cylinder between answers, and **never** asks the 45/135 check (0 of 300 exams), nor the cross-cylinder
+axis or power questions. Instead of measuring J45 it turns the axis dial (15° and 5° clicks, about 11 an exam) and
+reads the chart. Component errors on 1,000 patients (both eyes; standard deviation of prescribed − true):
+
+| | J0 (180/90) | J45 (oblique) | J within ¼ D | M within ¼ D | Cylinder (prescribed − true) |
+|---|---|---|---|---|---|
+| AI | **0.06 D** | 0.11 D | 73% | **97%** | −0.05 D |
+| Borish script | 0.10 D | **0.09 D** | **81%** | 78% | −0.07 D |
+| Quasi-vector script (`clinicians7.vector`) | 0.16 D | 0.13 D | 69% | 78% | −0.15 D |
+
+So the AI is most precise on the component it measures directly, less so on the one it doesn't; for oblique
+astigmatism (0.75 D or more) its whole prescription is within ¼ D for 28% of eyes (45% with-the-rule, 44%
+against-the-rule; the script: 32–35% for all three).
+
+**The quasi-vector method as a script** (`clinicians7.vector`: trial lenses and MPMVA for M, then J0 and J45 as in
+the paper, sphere and cylinder to 0.25 D and the axis to 5°, then the Borish script's binocular steps): 1,000
+patients, glasses +33.4 (Borish script +43), 8.7 minutes, mean error 0.40 D (0.32), M within ¼ D 78% (78%). It
+loses on the cylinder: the first "they look the same" ends each component early (cylinder 0.15 D short), and each
+fixed-orientation comparison shows a smaller difference than a check along the actual axis, so our simulated
+patients call it equal sooner. Bracketing past the first "same" (the paper's suggestion; `vector_bracket`) did not
+help (+31.8). The paper found no difference with real patients, so this may say more about our patient model's
+"same" band than about the method.

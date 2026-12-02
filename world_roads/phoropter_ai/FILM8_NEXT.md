@@ -67,3 +67,15 @@ only from each candidate's final score: far slower than PPO on a 4-core machine.
 PPO learners, the worst periodically replaced by a mutated copy of the best) could be a separate experiment, mainly
 to see whether it finds the chart-first opening without the nudge; 4 learners on 4 cores is about 2 weeks to 35M
 exams each. In the video: "updated about 70,000 times, each version built on the last".
+
+## The quasi-vector paper in the video (proposal)
+
+See CLINIC7.md section 7. A scene after "side by side", for the optometrists: the AI's astigmatism routine is the
+J0 half of a published method (Albero Moreno, Albarrán-Diego, Micó, Ophthalmic Physiol Opt 2025): the
+cross-cylinder fixed at 180°/90°, cylinder added at 180 or 90 until the two look equal, no axis refinement. It
+never found the 45°/135° half: it turns the dial and reads the chart instead. Result: its 180/90 component is the
+most precise of any examiner here (error spread 0.06 D vs 0.10 D for the textbook script), its oblique component
+less so (0.11 D vs 0.09 D); oblique astigmatism is where it falls behind. A J0-J45 scatter of prescription errors
+(AI vs script) would show it at a glance; for the general public: "straight (up-down, side-to-side) astigmatism"
+vs "diagonal astigmatism". The scripted quasi-vector method itself did worse than the Borish script in our
+simulation (caveat: the paper found no difference with real patients); probably one line at most, with the caveat.
