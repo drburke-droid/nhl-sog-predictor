@@ -227,6 +227,7 @@ def main():
                   f"[{time.time() - t0:.0f}s]", flush=True)
     fpos.close()
     finalize(a.out)
+    open(os.path.join(a.out, "done.txt"), "w").write(f"{len(times)} frames\n")
 
 
 _M0 = {}

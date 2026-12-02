@@ -92,7 +92,7 @@ def chart(a, b, t, w=320, h=118):
 CAPTIONS = [(2.0, 9.0, "The shaker throws the whole can's worth of paint against the lid and back, 11 times a second."),
             (10.0, 18.0, "The whisk sweeps the whole can, but thick paint barely moves beyond the wires."),
             (19.0, 28.0, "Cut open down the middle: what you see on the flat face is the inside of the can."),
-            (31.0, 40.0, "Shaker: stops at 40 seconds."),
+            (30.5, 38.0, "The shaker stops at 30 seconds."),
             (44.0, 70.0, "The whisk keeps going, at four times speed.")]
 
 
