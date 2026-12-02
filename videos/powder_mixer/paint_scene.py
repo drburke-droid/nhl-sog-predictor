@@ -40,7 +40,7 @@ class PaintRun:
     def __init__(self, d):
         self.d = d
         self.meta = json.load(open(os.path.join(d, "meta.json")))
-        self.z = np.load(os.path.join(d, "meta.npz"))
+        self.z = dict(np.load(os.path.join(d, "meta.npz")))      # read now: the file may be rewritten later
         self.N, self.F = self.meta["n"], self.meta["frames"]
         self.pos = np.memmap(os.path.join(d, "positions.u16"), dtype="<u2", mode="r", shape=(self.F, self.N, 3))
         cp = os.path.join(d, "conc.u8")

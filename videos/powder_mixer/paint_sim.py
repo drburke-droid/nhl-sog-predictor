@@ -283,7 +283,9 @@ def finalize(out):
             z["w_phi"], z["w_e"], z["w_z"], z["strokes"] = p[:, 0], p[:, 1], p[:, 2], p[:, 3]
         else:
             z["w_phi"] = z["w_e"] = z["w_z"] = z["strokes"] = np.zeros(F_)
-    np.savez_compressed(os.path.join(out, "meta.npz"), colourant=col, box_lo=lo, box_hi=hi, tool0=st["tool0"], **z)
+    tmp = os.path.join(out, "meta.tmp.npz")         # replace atomically: renderers may be reading the old one
+    np.savez_compressed(tmp, colourant=col, box_lo=lo, box_hi=hi, tool0=st["tool0"], **z)
+    os.replace(tmp, os.path.join(out, "meta.npz"))
     meta = dict(js)
     meta.update(frames=int(F_), seconds_done=float(t[-1]), final_mix=float(z["mix"][-1]))
     rp = os.path.join(out, "resumed.txt")
