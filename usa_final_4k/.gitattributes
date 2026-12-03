@@ -1,0 +1,5 @@
+*.bat text eol=crlf
+*.txt text eol=crlf
+*.blend binary
+*.flac.* binary
+*.ttf binary

@@ -1,0 +1,23 @@
+# v13: preview frames whose picture changed from v12 (frames\NNNNN.png = film frame 2N+1).
+# One range per line: first and last FILM frame, for preview_gpu.py --start S --end E.
+# 20 ranges, 852 preview frames.
+1 43
+111 205
+1139 1155
+1959 1959
+4047 4051
+6871 6901
+8157 8277
+8653 8663
+8871 8941
+10415 10485
+11237 11237
+12553 12553
+12927 13097
+13541 13689
+15259 15275
+15363 15457
+16645 16709
+17653 17779
+19133 19133
+19237 19827
