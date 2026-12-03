@@ -7,3 +7,4 @@ blk_032 frames 3200-3299 worker 2 657s 6.6 s/frame done 13:39Z
 blk_038 frames 3800-3899 worker 2 709s 7.1 s/frame done 13:51Z
 blk_044 frames 4400-4499 worker 2 790s 7.9 s/frame done 14:04Z
 blk_050 frames 5000-5099 worker 2 667s 6.7 s/frame done 14:15Z
+blk_056 frames 5600-5699 worker 2 692s 6.9 s/frame done 14:27Z
