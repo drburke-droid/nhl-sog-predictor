@@ -10,6 +10,11 @@ OUT = argv[0] if argv else os.path.join(HERE, 'r_test')
 RX, RY = (int(argv[1]), int(argv[2])) if len(argv) > 2 else (960, 540)
 SPP = int(argv[3]) if len(argv) > 3 else 16
 FONTS = os.environ.get('TH_FONTS', os.path.join(HERE, '..', 'usa_final_4k', 'fonts'))
+BAND_DIR = os.environ.get('TH_BAND_DIR', HERE)              # band_height.png, band_mask.png, h_grid.npy
+TITLE = os.environ.get('TH_TITLE', 'UNITED STATES')
+SUBTITLE = os.environ.get('TH_SUB', 'FROM SEA TO SHINING SEA')
+TITLE_TRACK = float(os.environ.get('TH_TRACK', 1.06))
+TITLE_CAP = float(os.environ.get('TH_CAP', 0))               # >0: size the title by cap height instead of width
 
 D = float(os.environ.get('TH_D', 13.0))      # camera to the band's front at the centre
 R = 14.0                                     # the band is an arc of a ring of this radius
@@ -107,9 +112,9 @@ def gold_mat(name, base=(0.92, 0.64, 0.27), rough=0.26, patina=0.35, nscale=6.0,
 def band_mat():
     m, nt, out = node_mat('band')
     uv = nt.nodes.new('ShaderNodeUVMap')
-    hi = nt.nodes.new('ShaderNodeTexImage'); hi.image = bpy.data.images.load(os.path.join(HERE, 'band_height.png'))
+    hi = nt.nodes.new('ShaderNodeTexImage'); hi.image = bpy.data.images.load(os.path.join(BAND_DIR, 'band_height.png'))
     hi.image.colorspace_settings.name = 'Non-Color'; hi.interpolation = 'Cubic'
-    mk = nt.nodes.new('ShaderNodeTexImage'); mk.image = bpy.data.images.load(os.path.join(HERE, 'band_mask.png'))
+    mk = nt.nodes.new('ShaderNodeTexImage'); mk.image = bpy.data.images.load(os.path.join(BAND_DIR, 'band_mask.png'))
     mk.image.colorspace_settings.name = 'Non-Color'
     for t in (hi, mk):
         nt.links.new(uv.outputs['UV'], t.inputs['Vector'])
@@ -154,7 +159,7 @@ M_DARK.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 0.8
 M_DARK.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.35
 
 # ---------------------------------------------------------------- the band
-hg = np.load(os.path.join(HERE, 'h_grid.npy'))
+hg = np.load(os.path.join(BAND_DIR, 'h_grid.npy'))
 NV1, NU1 = hg.shape
 u = np.linspace(0, 1, NU1); v = np.linspace(0, 1, NV1)
 U, V = np.meshgrid(u, v)
@@ -186,21 +191,22 @@ def text_mesh(body, font, size, track=1.0):
     return me
 
 
-def place_on_band(me, width, hc, name, mat, lift=0.004):
+def place_on_band(me, width, hc, name, mat, lift=0.004, cap=0.0):
     co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
-    sc_ = width / (co[:, 0].max() - co[:, 0].min())
+    sc_ = (cap / (co[:, 1].max() - co[:, 1].min())) if cap > 0 else width / (co[:, 0].max() - co[:, 0].min())
     x = co[:, 0] * sc_; y = co[:, 1] * sc_; z = co[:, 2] * sc_
     zoff = z - z.min() + lift
     w = arc(x, y + hc, zoff)
     me.vertices.foreach_set('co', w.astype(np.float32).ravel()); me.update()
     ob = bpy.data.objects.new(name, me); col.objects.link(ob); ob.data.materials.append(mat)
-    print(name, 'cap height approx', round(float((y.max() - y.min())), 3))
+    print(name, 'cap height approx', round(float((y.max() - y.min())), 3), 'width', round(float(x.max() - x.min()), 3))
     return ob
 
 
 TITLE_W = float(os.environ.get('TH_TW', 7.0))
-place_on_band(text_mesh('UNITED STATES', 'Cinzel-Bold.ttf', 1.0, 1.06), TITLE_W, 0.17, 'title', M_TITLE)
-place_on_band(text_mesh('FROM SEA TO SHINING SEA', 'Cinzel-SemiBold.ttf', 1.0, 1.22), TITLE_W * 0.64, -0.47, 'subtitle', M_TITLE)
+place_on_band(text_mesh(TITLE, 'Cinzel-Bold.ttf', 1.0, TITLE_TRACK), TITLE_W, float(os.environ.get('TH_TY', 0.17)), 'title', M_TITLE, cap=TITLE_CAP)
+place_on_band(text_mesh(SUBTITLE, 'Cinzel-SemiBold.ttf', 1.0, float(os.environ.get('TH_SUBTRACK', 1.22))),
+              float(os.environ.get('TH_SUBW', TITLE_W * 0.64)), float(os.environ.get('TH_SY', -0.47)), 'subtitle', M_TITLE)
 
 # ---------------------------------------------------------------- the sun and the armillary rings behind
 SUN_R = float(os.environ.get('TH_SUN', 3.8))
@@ -269,7 +275,7 @@ for k in range(72):
            (b + 2, b + 3, b + 7, b + 6), (b + 3, b, b + 4, b + 7)]
 tk = mesh_obj('ticks', ticks, tf, M_GOLD, smooth=False); tk.matrix_world = mwA
 
-MOTTO = 'E PLURIBUS UNUM · ANNUIT COEPTIS · NOVUS ORDO SECLORUM · MDCCLXXVI · '
+MOTTO = os.environ.get('TH_MOTTO', 'E PLURIBUS UNUM · ANNUIT COEPTIS · NOVUS ORDO SECLORUM · MDCCLXXVI · ')
 font = bpy.data.fonts.load(os.path.join(FONTS, 'Cinzel-SemiBold.ttf'))
 rm = 6.45
 step = 2 * math.pi / len(MOTTO)

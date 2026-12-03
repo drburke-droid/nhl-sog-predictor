@@ -1,6 +1,6 @@
 """Render one view of the USA diorama for the thumbnail.  blender -b anim91.blend -P render_dio.py -- OUTBASE RX RY SPP
 env: DIO_FRAME, DIO_T (x,y,z), DIO_DIST, DIO_AZ (0 = from the south, + = from the east), DIO_EL, DIO_LENS,
-     DIO_SUN_AZ / DIO_SUN_EL (optional: where the sun shines from), DIO_SHIFTY"""
+     DIO_SUN_AZ / DIO_SUN_EL (optional: where the sun shines from), DIO_SHIFTY, DIO_HIDE (objects to leave out)"""
 import bpy, sys, os, math
 import numpy as np
 from mathutils import Vector
@@ -27,6 +27,11 @@ cam = bpy.data.objects.new('thumbcam', cd); sc.collection.objects.link(cam)
 cam.location = pos
 cam.rotation_euler = (T - pos).to_track_quat('-Z', 'Y').to_euler()
 sc.camera = cam
+for nm in [n for n in E('DIO_HIDE', '').split(',') if n]:     # e.g. the table beyond the board's frame; 'Jet_*' = a prefix
+    hits = [o for o in bpy.data.objects if (o.name.startswith(nm[:-1]) if nm.endswith('*') else o.name == nm)]
+    for o in hits:
+        for oo in [o] + list(o.children_recursive):
+            oo.animation_data_clear(); oo.hide_render = True
 if E('DIO_SUN_AZ'):
     sun = bpy.data.objects['Sun']
     saz, sel = math.radians(float(E('DIO_SUN_AZ'))), math.radians(float(E('DIO_SUN_EL', 20)))
