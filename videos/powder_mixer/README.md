@@ -35,7 +35,7 @@ the percentage is measured from the simulated grains.
 | `make_lettering.py` | Writes the generic "Kitchen Inc" lettering for the mixer's trim band. |
 | `blender/` | Render-ready 4K project: nine shot files, the master file, overlay videos and music. Start with `blender/README.md`. |
 | `patterns.py` | Squares and 16x16 pixel art for loading a bowl. The film's closing section uses four of them. |
-| `the_mix_off_part2_1080p.mp4` | **Part 2** (2:18, 1080p): the whisk against a paint shaker, tinting a gallon of paint. See "Part 2" below. |
+| `the_mix_off_part2_1080p.mp4` | **Part 2** (2:36, 1080p): the whisk against a paint shaker, tinting a gallon of paint. See "Part 2" below. |
 | `the_mix_off_1080p.mp4` | **The knockout film at 1080p** (3:48), rendered on a CPU from the `blender/` shot files at half size, 16 samples: the current look (realistic metal, "Kitchen Inc" bands). Encoded small to fit GitHub; the upload-quality copy (280 MB) was sent separately. |
 | `the_mix_off_1080p_HEVC.mp4` | The same 1080p film as HEVC (H.265), 99 MiB: the best quality that fits GitHub's file limit. Use this one if the 280 MB upload copy is not to hand. |
 | `render_shot.py`, `render_hd.sh` | Render the `blender/` shot files on a CPU at 1920 wide (four workers per shot, resumable). |
@@ -631,7 +631,9 @@ On screen this is one caption: paint is like ketchup, thick when still and
 runny when worked hard (ketchup is 50,000 to 70,000 times as thick as water
 at rest, in viscosity reference charts; brushed-on paint is 100 to 300).
 The film starts on the race; the set-up and how it is judged are captions
-over its first 30 seconds.
+over its first 30 seconds. Near the end, "The science" lists the paint's
+numbers (thickness, the rule, density, the checks) beside the test's (can,
+whisk, shaker, judging).
 
 Checks:
 

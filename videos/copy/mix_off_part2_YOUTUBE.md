@@ -1,6 +1,6 @@
 # YouTube copy: The Mix-Off, Part 2 (whisk vs paint shaker)
 
-File: `powder_mixer/the_mix_off_part2_1080p.mp4` (2:18, 16:9, 1920×1080, with music). Thumbnail: `powder_mixer/thumbnails/mix_off_part2_thumb.png`.
+File: `powder_mixer/the_mix_off_part2_1080p.mp4` (2:36, 16:9, 1920×1080, with music). Thumbnail: `powder_mixer/thumbnails/mix_off_part2_thumb.png`.
 
 **Title options**
 
@@ -33,7 +33,7 @@ A physics simulation of paint as a liquid with measured, shear-thinning thicknes
 0:00 Whisk vs paint shaker
 1:02 Result
 1:15 What it shows
-1:50 What this is, and is not
+1:50 The science: the paint and the test, in numbers
 
 Part 1, eight ways to mix dry ingredients: [link to The Mix-Off]
 Code, data and method: https://github.com/drburke-droid/nhl-sog-predictor/tree/claude/charming-dijkstra-sd3q1f/videos/powder_mixer

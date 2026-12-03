@@ -189,6 +189,44 @@ def match_frame(a, b, t, pic, ff=0, winner=None, badge=0.0, caption=None):
     return canvas
 
 
+SCIENCE_PAINT = [("Thickness", "0.2 Pa\u00b7s brushed on, up to 20 Pa\u00b7s barely moving.", "Water is 0.001 Pa\u00b7s."),
+                 ("Rule", "7.5 Pa\u00b7s \u00d7 (shear rate)^\u22120.39", "Latex paint as it is made: Hester & Squire, 1997."),
+                 ("Density", "1,300 kg/m\u00b3", None),
+                 ("Simulated", "56,000 drops, 4 mm across, that stick to the can", "and whisk. Mixing finer than a drop is modelled."),
+                 ("Checked", "Viscosity within 0.8\u20131.1\u00d7 of an exact solution.", "Left untouched, the can stays unmixed.")]
+SCIENCE_TEST = [("Can", "1 gallon: 166 mm across, 195 mm tall.", "3.67 L white base, 4 oz (118 mL) of tint on top."),
+                ("Whisk", "56 mm wide, 96 mm tall, 1.5 strokes a second,", "in a spiral round the can and up and down."),
+                ("Shaker", "660 shakes a minute, up to 5.8 g:", "24 mm up and down (assumed), 12 mm side to side."),
+                ("Judged", "% mixed: 2 cm cubes against a perfect shuffle.", "Finish line: the colour varies by under 10%.")]
+
+
+def science_card(test=True):
+    """The numbers behind the film: the paint (left) and the test (right)."""
+    im = F.new_canvas()
+    d = F.Draw(im)
+    F.text(d, (F.W // 2, 84), "The science", F.font(40, "Bold", True), F.INK, "mm")
+    lab, val, sup = F.font(17, "Bold"), F.font(17, "Medium"), F.font(12, "Medium")
+    cols = [(70, "THE PAINT", SCIENCE_PAINT)] + ([(670, "THE TEST", SCIENCE_TEST)] if test else [])
+    for x, head, rows in cols:
+        F.text(d, (x, 158), head, F.font(14, "Bold"), F.MUTED, "la")
+        d.line((x, 182, x + 540, 182), fill=F.HAIR, width=1)
+        y = 202
+        for name, a1, a2 in rows:
+            F.text(d, (x, y), name, lab, F.INK, "la")
+            base, _, exp = a1.partition("^")
+            F.text(d, (x + 110, y), base, val, F.INK, "la")
+            if exp:
+                F.text(d, (x + 110 + d.textlength(base, val) + 2, y - 5), exp, sup, F.INK, "la")
+            if a2:
+                F.text(d, (x + 110, y + 25), a2, val, F.MUTED, "la")
+            y += 25 * (2 if a2 else 1) + 26
+    return im
+
+
+SKIM = 0.7                # a reference table is scanned, not read word by word: 70% of the reading time
+SCIENCE_WORDS = ["The science"] + [w for r in SCIENCE_PAINT + SCIENCE_TEST for w in r if w]
+
+
 def compose(args):
     F.set_scale(args.scale)
     a = Side(args.whisk, "Whisk", "strokes", WHISK)
@@ -278,7 +316,16 @@ def compose(args):
     still("result", F.card(lines), card_time(lines))
     for k, card in enumerate(takeaways(a, b)):
         still(f"takeaway{k + 1}", F.card(card), card_time(card))
-    still("caveats", F.card(CAVEATS), card_time(CAVEATS))
+    # the science: the paint first, then the test joins it
+    t_all = SKIM * read_time(*SCIENCE_WORDS)
+    t_paint = SKIM * read_time("The science", *[w for r in SCIENCE_PAINT for w in r if w])
+    half, full = science_card(test=False), science_card(test=True)
+    begin("science", half)
+    emit(half, int(round(t_paint * F.FPS)))
+    for k in range(10):
+        emit(Image.blend(half, full, (k + 1) / 11))
+    emit(full, int(round((t_all - t_paint) * F.FPS)))
+    end()
     end_lines = [("THE MIX-OFF", 60, "Black", F.INK, 20),
                  ("Missed the first one? Eight ways to mix dry ingredients.", 24, "Medium", F.INK, 10),
                  ("Linked in the description, with the method, code and data.", 22, "Medium", F.MUTED, 0)]
@@ -319,13 +366,6 @@ def takeaways(a, b):
         [("2. The machine moves all of the paint at once", 36, "Bold", F.INK, 20),
          ("A whisk only moves the paint near its wires. The shaker moves the whole can,", 22, "Medium", F.MUTED, 8),
          ("at up to 6 g, so every part of the paint is pushed around from the first second.", 22, "Medium", F.MUTED, 0)]]
-
-
-CAVEATS = [("What this is, and is not", 34, "Bold", F.INK, 18),
-           ("A physics simulation: 56,000 drops of paint with measured thickness.", 21, "Medium", F.MUTED, 10),
-           ("Mixing finer than a drop (4 mm) is modelled, not simulated.", 21, "Medium", F.MUTED, 10),
-           ("The shaker's 24 mm stroke is our assumption; its speed is just under retail models.", 21, "Medium", F.MUTED, 10),
-           ("Left untouched, the simulated can stays unmixed.", 21, "Medium", F.MUTED, 0)]
 
 
 if __name__ == "__main__":
