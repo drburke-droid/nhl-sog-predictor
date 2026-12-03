@@ -1,61 +1,105 @@
 {
  "fps": 24,
- "seconds": 91.29,
+ "seconds": 213.25,
  "segments": [
   [
    "cold_open",
    0.0,
-   4.0
+   6.17
   ],
   [
    "paint",
-   4.42,
-   6.0
+   6.58,
+   23.5
   ],
   [
    "setup",
-   10.83,
-   6.5
+   30.5,
+   21.17
+  ],
+  [
+   "judging",
+   52.08,
+   16.84
   ],
   [
    "F1",
-   17.75,
-   48.46
+   69.33,
+   62.67
   ],
   [
    "result",
-   66.62,
-   5.0
+   132.42,
+   12.5
   ],
   [
    "takeaway1",
-   72.04,
-   5.0
+   145.33,
+   18.5
   ],
   [
    "takeaway2",
-   77.46,
-   5.0
+   164.25,
+   15.83
   ],
   [
    "caveats",
-   82.88,
-   5.0
+   180.5,
+   22.5
   ],
   [
    "end",
-   88.29,
-   3.0
+   203.42,
+   9.83
   ]
  ],
  "whisk": {
-  "final": 0.914671267524869,
+  "final": 0.985112826614942,
   "t90": 106.33333333333333,
-  "t90_fine": 77.0
+  "even": 275.66666666666663,
+  "end": 279.5
  },
  "shaker": {
-  "final": 0.983008447571626,
+  "final": 1.0,
   "t90": 17.166666666666668,
-  "t90_fine": 15.75
- }
+  "even": 50.5,
+  "end": 53.16666666666667
+ },
+ "captions": [
+  [
+   24,
+   172,
+   "The shaker throws the paint up and down the can, 11 times a second."
+  ],
+  [
+   204,
+   376,
+   "The tint goes in on top. The whisk spreads it across the top of the can first."
+  ],
+  [
+   396,
+   544,
+   "Cut open down the middle: the flat face is the inside of the can."
+  ],
+  [
+   552,
+   684,
+   "Pink streaks are colour not yet mixed in. Evenly pink means mixed."
+  ],
+  [
+   770,
+   878,
+   "The shaker's paint is evenly coloured. It stops here."
+  ],
+  [
+   1040,
+   1148,
+   "The whisk's paint is still pinker near the top."
+  ],
+  [
+   1310,
+   1402,
+   "The whisk's paint is evenly coloured too."
+  ]
+ ]
 }

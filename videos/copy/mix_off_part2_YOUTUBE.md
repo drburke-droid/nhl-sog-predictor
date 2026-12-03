@@ -1,6 +1,6 @@
 # YouTube copy: The Mix-Off, Part 2 (whisk vs paint shaker)
 
-File: `powder_mixer/the_mix_off_part2_1080p.mp4` (16:9, 1920×1080, with music). Thumbnail: `powder_mixer/thumbnails/mix_off_part2_thumb.png`.
+File: `powder_mixer/the_mix_off_part2_1080p.mp4` (3:33, 16:9, 1920×1080, with music). Thumbnail: `powder_mixer/thumbnails/mix_off_part2_thumb.png`.
 
 **Title options**
 
@@ -30,7 +30,13 @@ What it shows
 What this is, and is not
 A physics simulation of paint as a liquid with measured, shear-thinning thickness. The shaker runs at 660 shakes a minute, just under the 680 to 710 in retail listings; its 24 mm stroke is our assumption, because no listing we found gives one. The whisk is the Part 1 whisk at full size, with a slow up-and-down added; a person could lift it to the surface more often. The simulated drops are 4 mm across; mixing finer than that is modelled, with neighbouring drops sharing colour as the paint between them is sheared (calibrated so a strain of 40, which thins a 4 mm streak to 0.1 mm, evens out the colour). Left untouched, the simulated can stays at 0%, so all the mixing you see comes from the whisk or the shaker. No air bubbles, no pigment chemistry. The shaker is a generic design, not a real model.
 
-[chapters]
+0:00 Paint is not powder
+0:30 The test
+0:52 How it is judged
+1:09 Whisk vs paint shaker
+2:12 Result
+2:25 What it shows
+3:00 What this is, and is not
 
 Part 1, eight ways to mix dry ingredients: [link to The Mix-Off]
 Code, data and method: https://github.com/drburke-droid/nhl-sog-predictor/tree/claude/charming-dijkstra-sd3q1f/videos/powder_mixer
@@ -42,7 +48,7 @@ Music: an original score, synthesized for this video (no samples).
 
 **Tags:** paint, paint shaker, tinting paint, mixing, whisk, fluid simulation, viscosity, non-Newtonian, physics simulation, Blender, satisfying, home improvement, science
 
-**Pinned comment idea:** "Does your paint store shake for longer than 30 seconds? We'd love to know what their timer is set to."
+**Pinned comment idea:** "How long does your paint store run its shaker? In the simulation, 50 seconds got the colour even. We'd love to know what their timer is set to."
 
 **Before uploading**
 * Replace `[link to The Mix-Off]` with Part 1's URL.

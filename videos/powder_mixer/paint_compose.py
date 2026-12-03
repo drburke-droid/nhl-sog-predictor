@@ -113,13 +113,13 @@ def caption_plan(a, b, seq):
     want = [(1.0, "The shaker throws the paint up and down the can, 11 times a second."),
             (8.5, "The tint goes in on top. The whisk spreads it across the top of the can first."),
             (16.5, "Cut open down the middle: the flat face is the inside of the can."),
-            (23.0, "Pink speckles are colour not yet mixed in. Evenly pink means mixed.")]
+            (23.0, "Pink streaks are colour not yet mixed in. Evenly pink means mixed.")]
     if b.even is not None:
         want.append((b.even, "The shaker's paint is evenly coloured. It stops here."))
     if a.even is not None:
         mid = (max(b.even or 0, REALTIME) + a.even) / 2
         if band_ratio(a.dir, mid) > 1.5:
-            want.append((mid, "The whisk's colour is still strongest near the top."))
+            want.append((mid, "The whisk's paint is still pinker near the top."))
         want.append((a.even, "The whisk's paint is evenly coloured too."))
     plan, free = [], 0
     for t, text in sorted(want):
