@@ -85,14 +85,16 @@ def chart(a, b, t, w=320, h=118):
     d = ImageDraw.Draw(im)
     lw = max(1, int(round(q)))
     x0, x1, y0, y1 = 34 * q, (w - 14) * q, 8 * q, (h - 20) * q
-    X = lambda s: x0 + (x1 - x0) * min(s / TOTAL, 1.0)
+    total = max(a.end, b.end)
+    step = 30 if total <= 150 else 60
+    X = lambda s: x0 + (x1 - x0) * min(s / total, 1.0)
     Y = lambda v: y1 - (y1 - y0) * v
     d.rectangle((X(REALTIME), y0, x1, y1), fill=(244, 242, 237))       # the fast-forwarded part
     for v, lab in ((0, "0"), (0.5, "50"), (0.9, "90"), (1.0, "")):
         d.line((x0, Y(v), x1, Y(v)), fill=F.HAIR if v != 0.9 else (190, 187, 180), width=lw)
         if lab:
             F.text(d, (x0 - 6 * q, Y(v)), lab, F.font(10 * ss, "Medium"), F.MUTED, "rm")
-    for s in (0, 30, 60, 90, 120):
+    for s in range(0, int(total) + 1, step):
         F.text(d, (X(s), y1 + 5 * q), f"{s} s", F.font(10 * ss, "Medium"), F.MUTED, "ma")
     for side in (a, b):
         k = side.at(min(t, side.end))
