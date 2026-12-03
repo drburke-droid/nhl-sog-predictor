@@ -8,25 +8,27 @@ THE THREE PAIRS  (each thumbnail 1280 x 720; 1920 x 1080 copies are in the 1920x
            Angle: names the inspiration, and the thumbnail is the title card itself.
 
   Pair 2   2_spinning-band.jpg
-           1,000 Years of American History in 14 Minutes                    (45 characters)
-           Angle: scope and pace; the band caught mid-spin suggests the years turning.
+           1,000 Years of American History, Game of Thrones Style           (54 characters)
+           Angle: the scope of the story, with the inspiration named; the band caught mid-spin
+           suggests the years turning.
 
   Pair 3   3_diorama.jpg
            The History of the USA on a Clockwork Wooden Map                 (48 characters)
            Angle: what the film actually is; the thumbnail shows the board itself.
+           This is the one pair without the Game of Thrones name, so the test also shows
+           whether naming it earns more watch time than describing the diorama.
 
 feed_preview.jpg shows the three pairs side by side, with the 13:46 running time.
-All three titles are short enough not to be cut off in search results or the feed.
+All three titles are under 60 characters, which usually shows in full in search and the feed.
 
 ACCURACY NOTES
   - "1,000 years": the film opens with Cahokia (c. 1050) and the Polynesian settlement of Hawaii
     (c. 1000 - 1200) and ends in 2026, so 1,000 is a round figure. For an exact title use
-    "Nearly 1,000 Years of American History in 14 Minutes" (52 characters).
-  - "14 minutes": the film runs 13:46.
-  - Game of Thrones is HBO's trademark. Naming it in a title as a style reference is common, but it is
-    your call. Without the name, pair 1 could be:
-    "From Sea to Shining Sea: America's Story as a Clockwork Diorama" (63 characters).
-    The thumbnails themselves carry no Game of Thrones name, logo, house sigils or font.
+    "Nearly 1,000 Years of American History, Game of Thrones Style" (61 characters).
+  - The film runs 13:46.
+  - Game of Thrones is HBO's trademark. Pairs 1 and 2 name it as a style reference in the title text,
+    and the description says the film is not affiliated with HBO. The thumbnails themselves carry no
+    Game of Thrones name, logo, house sigils or font.
 
 DESCRIPTION (shared by all three; the description is not part of the test)
 
