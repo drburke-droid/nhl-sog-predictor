@@ -35,10 +35,32 @@ The film: 826.1 s (13:46) at 24 fps = 19,828 frames, 3840 x 2160, Cycles on the 
    To switch, run once:
      blender -b usa_diorama.blend --python tools\set_preset.py -- Q
 
+4. Two PCs: one from the start, one from the end
+   A second PC can render from the end of the film back toward the start while the first
+   PC carries on with render_all.bat. They meet somewhere in the middle; the faster card
+   simply covers more of the film.
+   - Copy this whole folder to the second PC (without frames\). Install the same Blender
+     version as on the first PC (its splash screen shows it) and a current NVIDIA driver.
+   - Double-click render_from_end.bat there. It renders the same 50-frame blocks as
+     render_all.bat, last block first (19801-19828, then 19751-19800 ...), into its own
+     frames\ folder, and shows the time each block starts.
+   - When they meet: if the second PC can see the first PC's frames folder over the
+     network, it stops by itself (set OTHER_FRAMES=\\FIRST-PC\usa_final_4k\frames, then
+     run render_from_end.bat from that command window). Otherwise close both windows once
+     the second PC's frame numbers have dropped below the first PC's (let the first PC
+     finish the block it is on).
+   - Put the halves together on one PC: close both render windows, then run
+       merge_frames.bat \\OTHER-PC\usa_final_4k\frames      or      merge_frames.bat E:\frames
+     It copies only the frames that are missing. Copy the smaller half (usually the first
+     PC's frames onto the faster PC). Then double-click render_all.bat: it renders any
+     frame still missing and makes the films. That PC needs ffmpeg (winget install Gyan.FFmpeg).
+   - Disk: the frames total about 150 GB; each PC needs room for its own share.
+
 Files
   usa_diorama.blend        the scene (v13), everything packed in
   render_all.bat           the render (resumable)       finish.bat / finish.sh   frames -> films
   bench_4k.bat             the timing test               tools\                   scripts it uses
+  render_from_end.bat      a second PC, from the end     merge_frames.bat         joins the two halves
   soundtrack.flac.001/.002 the soundtrack in two parts (GitHub takes files up to 100 MB);
                            finish.bat joins them into soundtrack.flac (48 kHz / 24-bit, 826.1 s)
   captions.ass, .srt       styled captions (burned in) and plain subtitles (for YouTube upload)
