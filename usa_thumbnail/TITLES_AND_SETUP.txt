@@ -1,0 +1,47 @@
+UNITED STATES - FROM SEA TO SHINING SEA
+Title + thumbnail A/B test (YouTube Studio: Test & Compare)
+
+THE THREE PAIRS  (each thumbnail 1280 x 720; 1920 x 1080 copies are in the 1920x1080 folder)
+
+  Pair 1   1_title-card.jpg
+           The United States, Told Like a Game of Thrones Opening          (54 characters)
+           Angle: names the inspiration, and the thumbnail is the title card itself.
+
+  Pair 2   2_spinning-band.jpg
+           1,000 Years of American History in 14 Minutes                    (45 characters)
+           Angle: scope and pace; the band caught mid-spin suggests the years turning.
+
+  Pair 3   3_diorama.jpg
+           The History of the USA on a Clockwork Wooden Map                 (48 characters)
+           Angle: what the film actually is; the thumbnail shows the board itself.
+
+feed_preview.jpg shows the three pairs side by side, with the 13:46 running time.
+All three titles are short enough not to be cut off in search results or the feed.
+
+ACCURACY NOTES
+  - "1,000 years": the film opens with Cahokia (c. 1050) and the Polynesian settlement of Hawaii
+    (c. 1000 - 1200) and ends in 2026, so 1,000 is a round figure. For an exact title use
+    "Nearly 1,000 Years of American History in 14 Minutes" (52 characters).
+  - "14 minutes": the film runs 13:46.
+  - Game of Thrones is HBO's trademark. Naming it in a title as a style reference is common, but it is
+    your call. Without the name, pair 1 could be:
+    "From Sea to Shining Sea: America's Story as a Clockwork Diorama" (63 characters).
+    The thumbnails themselves carry no Game of Thrones name, logo, house sigils or font.
+
+DESCRIPTION (shared by all three; the description is not part of the test)
+
+  The story of the United States as a clockwork wooden diorama, from the mound city of Cahokia
+  around 1050 to 2026. Landmarks rise out of a tabletop map piece by piece as the years turn:
+  Jamestown and Plymouth, the Revolution, the Louisiana Purchase and the westward trails,
+  the Civil War, two world wars, the Moon landing and the country today, from sea to shining sea.
+
+  Inspired by the opening titles of Game of Thrones. Not affiliated with or endorsed by HBO.
+
+SETTING UP THE TEST  (from YouTube's help page "A/B test titles & thumbnails")
+  - Upload the film first; the test is set up on the video's details page in YouTube Studio
+    on a computer. It works on long-form videos, not Shorts.
+  - Choose "Title and thumbnail" and add the three pairs above.
+  - Title testing needs YouTube's advanced features turned on (account verification).
+  - YouTube shows the pairs to different viewers and picks the winner by watch time, not
+    clicks; a test can run for up to two weeks.
+  - Don't change the title or thumbnail while the test runs: that stops it.
