@@ -3,3 +3,4 @@ blk_010 frames 1000-1099 worker 4 1281s 12.8 s/frame done 13:15Z
 blk_016 frames 1600-1699 worker 4 1149s 11.5 s/frame done 13:34Z
 blk_022 frames 2200-2299 worker 4 1257s 12.6 s/frame done 13:55Z
 blk_028 frames 2800-2899 worker 4 934s 9.3 s/frame done 14:10Z
+blk_034 frames 3400-3499 worker 4 1157s 11.6 s/frame done 14:30Z
