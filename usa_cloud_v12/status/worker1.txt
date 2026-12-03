@@ -5,3 +5,4 @@ blk_019 frames 1900-1999 worker 1 946s 9.5 s/frame done 13:36Z
 blk_025 frames 2500-2599 worker 1 972s 9.7 s/frame done 13:52Z
 blk_031 frames 3100-3199 worker 1 1138s 11.4 s/frame done 14:11Z
 blk_037 frames 3700-3799 worker 1 1049s 10.5 s/frame done 14:29Z
+blk_043 frames 4300-4399 worker 1 1112s 11.1 s/frame done 14:47Z
