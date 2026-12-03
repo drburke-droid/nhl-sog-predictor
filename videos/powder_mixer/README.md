@@ -35,7 +35,7 @@ the percentage is measured from the simulated grains.
 | `make_lettering.py` | Writes the generic "Kitchen Inc" lettering for the mixer's trim band. |
 | `blender/` | Render-ready 4K project: nine shot files, the master file, overlay videos and music. Start with `blender/README.md`. |
 | `patterns.py` | Squares and 16x16 pixel art for loading a bowl. The film's closing section uses four of them. |
-| `the_mix_off_part2_1080p.mp4` | **Part 2** (3:33, 1080p): the whisk against a paint shaker, tinting a gallon of paint. See "Part 2" below. |
+| `the_mix_off_part2_1080p.mp4` | **Part 2** (3:19, 1080p): the whisk against a paint shaker, tinting a gallon of paint. See "Part 2" below. |
 | `the_mix_off_1080p.mp4` | **The knockout film at 1080p** (3:48), rendered on a CPU from the `blender/` shot files at half size, 16 samples: the current look (realistic metal, "Kitchen Inc" bands). Encoded small to fit GitHub; the upload-quality copy (280 MB) was sent separately. |
 | `the_mix_off_1080p_HEVC.mp4` | The same 1080p film as HEVC (H.265), 99 MiB: the best quality that fits GitHub's file limit. Use this one if the 280 MB upload copy is not to hand. |
 | `render_shot.py`, `render_hd.sh` | Render the `blender/` shot files on a CPU at 1920 wide (four workers per shot, resumable). |
@@ -625,6 +625,11 @@ is formulated to be at each step. Storage (shear rate 0.1 /s) over 500 poise;
 loading a brush (20 /s) over 25 poise; brushing on (10,000 /s) 1 to 3 poise;
 levelling on the wall (1 /s) 50 to 100 poise. The model is a power law through
 the middle of those, η = 7.5 Pa·s × (shear rate)^(0.61 − 1), capped at 20 Pa·s.
+On screen these are compared with kitchen liquids of the same thickness
+(typical room-temperature values from viscosity reference charts): ketchup
+50,000 to 70,000 times water, honey 2,000 to 10,000, maple syrup 150 to 200.
+The cap means the simulated paint at rest is 20,000 times water, thinner than
+paint sitting in the can; paint that is not being worked barely moves either way.
 
 Checks:
 

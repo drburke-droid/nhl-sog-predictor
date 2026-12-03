@@ -192,58 +192,51 @@ def match_frame(a, b, t, pic, ff=0, winner=None, badge=0.0, caption=None):
 
 
 def viscosity_card():
-    """Paint's thickness against how hard it is worked: Hester & Squire (1997) Table 1 and the model's power law."""
+    """How thick paint is at three moments, as a multiple of water, with an everyday liquid of the same thickness.
+    Latex paint as it is made (Hester & Squire 1997, Table 1); dots: the simulation's paint at the same shear rate."""
     im = F.new_canvas()
     d = F.Draw(im)
-    F.text(d, (F.W // 2, 60), "Paint is not powder", F.font(40, "Bold", True), F.INK, "mm")
-    F.text(d, (F.W // 2, 104), "It is a thick liquid that gets thinner the harder it is worked.", F.font(21, "Medium"), F.MUTED, "mm")
-    ss = 2
-    q = ss * F.K
-    w, h = 640, 420
-    cim = Image.new("RGB", (int(w * q), int(h * q)), F.PAPER)
-    cd = ImageDraw.Draw(cim)
-    x0, x1, y0, y1 = 96 * q, (w - 24) * q, 16 * q, (h - 64) * q
-    lx = lambda r: x0 + (x1 - x0) * (math.log10(r) + 1) / 5          # 0.1 .. 10,000 /s
-    ly = lambda v: y1 - (y1 - y0) * (math.log10(v) - 2) / 3.2         # times water, 100 .. ~160,000
-    for v in (1e2, 1e3, 1e4, 1e5):
-        cd.line((x0, ly(v), x1, ly(v)), fill=F.HAIR, width=max(1, int(q)))
-        F.text(cd, (x0 - 8 * q, ly(v)), f"{int(v):,}x", F.font(12 * ss, "Medium"), F.MUTED, "rm")
-    for r, lab in ((0.1, "0.1"), (1, "1"), (10, "10"), (100, "100"), (1000, "1,000"), (1e4, "10,000")):
-        F.text(cd, (lx(r), y1 + 8 * q), lab, F.font(12 * ss, "Medium"), F.MUTED, "ma")
-    F.text(cd, ((x0 + x1) / 2, y1 + 32 * q), "How fast the paint is being sheared (per second)", F.font(13 * ss, "Medium"), F.MUTED, "ma")
-    rs = np.logspace(-1, 4, 60)                       # the simulation's paint, as times water (1 mPa s)
-    eta = np.clip(7.5 * rs ** (0.61 - 1), 0.1, 20.0) / 1e-3
-    cd.line([(lx(r), ly(e)) for r, e in zip(rs, eta)], fill=WHISK, width=int(3 * q), joint="curve")
-    for r, lo, hi in ((1, 5000, 10000), (1e4, 100, 300)):          # ranges (1 poise = 100x water)
-        cd.line((lx(r), ly(lo), lx(r), ly(hi)), fill=F.INK, width=int(3 * q))
-        for v in (lo, hi):
-            cd.line((lx(r) - 6 * q, ly(v), lx(r) + 6 * q, ly(v)), fill=F.INK, width=int(2 * q))
-    for r, v in ((0.1, 50000), (20, 2500)):                          # "more than": dot with an arrow up
-        cd.ellipse((lx(r) - 5 * q, ly(v) - 5 * q, lx(r) + 5 * q, ly(v) + 5 * q), fill=F.INK)
-        cd.line((lx(r), ly(v), lx(r), ly(v) - 24 * q), fill=F.INK, width=int(2 * q))
-        cd.polygon([(lx(r) - 5 * q, ly(v) - 20 * q), (lx(r) + 5 * q, ly(v) - 20 * q), (lx(r), ly(v) - 30 * q)], fill=F.INK)
-    lab = F.font(12 * ss, "SemiBold")
-    F.text(cd, (lx(0.1) + 12 * q, ly(50000) - 10 * q), "in the can", lab, F.INK, "lm")
-    F.text(cd, (lx(1) + 12 * q, ly(10000) - 4 * q), "levelling on the wall", lab, F.INK, "lm")
-    F.text(cd, (lx(20) + 12 * q, ly(2500) - 22 * q), "loading the brush", lab, F.INK, "lm")
-    F.text(cd, (lx(1e4) - 14 * q, ly(300) - 14 * q), "brushing on", lab, F.INK, "rb")
-    im.paste(cim.resize((F.spx(w), F.spx(h)), Image.LANCZOS), (F.spx(60), F.spx(146)))
-    x = 740
-    for i, (head, body) in enumerate(VISC_TEXT):
-        F.text(d, (x, 190 + i * 110), head, F.font(20, "Bold"), F.INK, "la")
-        for j, line in enumerate(body.split("\n")):
-            F.text(d, (x, 222 + i * 110 + j * 24), line, F.font(17, "Medium"), F.MUTED, "la")
+    F.text(d, (F.W // 2, 58), VISC_TITLE[0], F.font(40, "Bold", True), F.INK, "mm")
+    F.text(d, (F.W // 2, 102), VISC_TITLE[1], F.font(22, "Medium"), F.MUTED, "mm")
+    base, top, full = 530, 316, 50000.0                  # bar baseline, height of "50,000x" (linear scale)
+    yv = lambda v: base - (base - top) * min(v, full * 1.04) / full
+    bar, light, dot = (150, 145, 136), (205, 201, 193), (214, 58, 112)
+    for k, (head, how, lo, hi, value, like, rate) in enumerate(VISC_COLS):
+        x = 260 + 380 * k
+        F.text(d, (x, 146), head, F.font(26, "Bold"), F.INK, "ma")
+        F.text(d, (x, 180), how, F.font(19, "Medium"), F.MUTED, "ma")
+        if hi > lo:                                          # a range: solid to the low end, lighter to the high end
+            d.rounded_rectangle((x - 60, yv(hi), x + 60, base), 3, fill=light)
+        d.rounded_rectangle((x - 60, min(yv(lo), base - 3), x + 60, base), 3, fill=bar)
+        if lo >= full:                                       # "or more": fade the top out
+            for j in range(10):
+                c = tuple(int(bar[q] + (F.PAPER[q] - bar[q]) * (j + 1) / 11) for q in range(3))
+                d.rounded_rectangle((x - 60, top - 4 * (j + 1), x + 60, top - 4 * j), 0, fill=c)
+        F.text(d, (x, min(yv(hi), base) - (50 if lo >= full else 12)), value, F.font(20, "Bold"), F.INK, "mb")
+        sim = min(7.5 * rate ** (0.61 - 1), 20.0) / 1e-3     # the simulation's paint, times water
+        d.rounded_rectangle((x - 8, yv(sim) - 8, x + 8, yv(sim) + 8), 8, fill=dot, outline=F.PAPER, width=2)
+        F.text(d, (x, base + 18), like, F.font(28, "Bold", True), F.INK, "ma")
+    d.line((120, base, 1160, base), fill=F.HAIR, width=2)
+    F.text(d, (F.W // 2, 616), VISC_FOOT, F.font(18, "Medium"), F.MUTED, "ma")
+    w = d.textlength("the simulated paint", F.font(18, "Medium"))
+    F.text(d, (F.W // 2 + 12, 648), "the simulated paint", F.font(18, "Medium"), F.MUTED, "ma")
+    xd = F.W // 2 + 12 - w / 2 - 16
+    d.rounded_rectangle((xd - 7, 659 - 7, xd + 7, 659 + 7), 7, fill=dot, outline=F.PAPER, width=2)
+    F.text(d, (F.W // 2, 700), "Latex paint as it is made: Hester & Squire, Journal of Coatings Technology, 1997.",
+           F.font(13, "Medium"), F.MUTED, "mb")
     return im
 
 
-VISC_TEXT = (("Thicker than water", "Shown as a multiple of water's thickness."),
-             ("Black: latex paint as it is made", "Hester & Squire, Journal of Coatings\nTechnology, 1997."),
-             ("Blue: the simulation's paint", "Follows those values. Checked against\nan exact solution."))
-VISC_WORDS = ["Paint is not powder", "It is a thick liquid that gets thinner the harder it is worked.",
-              "in the can", "levelling on the wall", "loading the brush", "brushing on"] + [x for r in VISC_TEXT for x in r]
-TEST_ROWS = [("A gallon can", "White base, plus 4 oz of colourant in the middle of the top,\nthe way a paint store tints it."),
-             ("The whisk", "Part 1's champion, full size: 1.5 strokes a second,\nsweeping the whole can and moving up and down."),
-             ("The paint shaker", "Clamps the sealed can and shakes it\n660 times a minute.")]
+VISC_TITLE = ("Paint is not powder", "It is a thick liquid that gets runnier the harder it is worked.")
+#            heading,        how hard it is worked, times water (low, high), label,          like,                shear rate /s
+VISC_COLS = (("In the can", "sitting still", 50000, 50000, "50,000\u00d7 or more", "Like ketchup", 0.1),
+             ("Brushing on", "worked hard", 100, 300, "100\u2013300\u00d7", "Like maple syrup", 1e4),
+             ("On the wall", "levelling out", 5000, 10000, "5,000\u201310,000\u00d7", "Like honey", 1.0))
+VISC_FOOT = "Thickness as a multiple of water's."
+VISC_WORDS = [*VISC_TITLE, VISC_FOOT, "the simulated paint"] + [x for c in VISC_COLS for x in (c[0], c[1], c[4], c[5])]
+TEST_ROWS = [("A gallon can", "White base, 4 oz of tint on top."),
+             ("The whisk", "Part 1's winner, 1.5 strokes a second."),
+             ("The paint shaker", "660 shakes a minute.")]
 JUDGE_ROWS = [("% mixed", "Cut the can into 2 cm cubes and count the colourant in each.\n100% means every cube matches a perfect shuffle."),
               ("Evenly coloured", "The colour's strength varies by less than 10%\nfrom place to place. This is the finish line.")]
 
