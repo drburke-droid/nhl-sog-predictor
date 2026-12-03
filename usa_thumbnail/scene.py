@@ -120,7 +120,7 @@ def band_mat():
     nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.0; nz.inputs['Detail'].default_value = 10
     nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = (0.012, 0.008, 0.005, 1); ramp.color_ramp.elements[1].color = (0.05, 0.032, 0.018, 1)
+    ramp.color_ramp.elements[0].color = (0.008, 0.005, 0.003, 1); ramp.color_ramp.elements[1].color = (0.03, 0.019, 0.011, 1)
     nt.links.new(nz.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], dark.inputs['Base Color'])
     mix = nt.nodes.new('ShaderNodeMixShader')
     nt.links.new(mk.outputs['Color'], mix.inputs['Fac'])
@@ -146,7 +146,7 @@ def emit_mat(name, colr, strength):
 
 M_BAND = band_mat()
 M_GOLD = gold_mat('gold')
-M_TITLE = gold_mat('title', base=(1.0, 0.74, 0.34), rough=0.2, patina=0.15)
+M_TITLE = gold_mat('title', base=(1.0, 0.57, 0.15), rough=0.22, patina=0.12)
 M_RING = gold_mat('ring', base=(0.66, 0.42, 0.18), rough=0.36, patina=0.45, nscale=0.35, ndetail=3)
 M_DARK = bpy.data.materials.new('edge'); M_DARK.use_nodes = True
 M_DARK.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.06, 0.04, 0.025, 1)
@@ -166,6 +166,12 @@ for (hh, flip) in ((HB / 2, False), (-HB / 2, True)):
     fr = arc(s, np.full_like(s, hh), np.zeros_like(s)); bk = arc(s, np.full_like(s, hh), np.full_like(s, -0.28))
     f = grid_faces(NU1 - 1, 1)
     mesh_obj('band_edge', np.concatenate([bk, fr]), f[:, ::-1] if flip else f, M_DARK, smooth=False)
+
+NB = 1600
+sb = np.linspace(L / 2, 2 * math.pi * R - L / 2, NB + 1)
+Ub, Vb = np.meshgrid(sb / L + 0.5, np.array([0.0, 1.0]))
+Pb = arc(Ub * L - L / 2, (Vb - 0.5) * HB, np.zeros_like(Ub)).reshape(-1, 3)
+mesh_obj('band_back', Pb, grid_faces(NB, 1), M_BAND, uvs=np.stack([Ub.ravel(), Vb.ravel()], 1))
 
 # ---------------------------------------------------------------- the title on the panel
 def text_mesh(body, font, size, track=1.0):
@@ -193,8 +199,8 @@ def place_on_band(me, width, hc, name, mat, lift=0.004):
 
 
 TITLE_W = float(os.environ.get('TH_TW', 7.0))
-place_on_band(text_mesh('UNITED STATES', 'Cinzel-SemiBold.ttf', 1.0, 1.08), TITLE_W, 0.17, 'title', M_TITLE)
-place_on_band(text_mesh('FROM SEA TO SHINING SEA', 'Cinzel-Regular.ttf', 1.0, 1.25), TITLE_W * 0.62, -0.47, 'subtitle', M_TITLE)
+place_on_band(text_mesh('UNITED STATES', 'Cinzel-Bold.ttf', 1.0, 1.06), TITLE_W, 0.17, 'title', M_TITLE)
+place_on_band(text_mesh('FROM SEA TO SHINING SEA', 'Cinzel-SemiBold.ttf', 1.0, 1.22), TITLE_W * 0.64, -0.47, 'subtitle', M_TITLE)
 
 # ---------------------------------------------------------------- the sun and the armillary rings behind
 SUN_R = float(os.environ.get('TH_SUN', 3.8))
@@ -307,7 +313,7 @@ def area(name, loc, target, size, energy, colr, sy=None):
 
 
 key = area('key', (-8.5, D - 6, 7.0), (0, D + 0.5, 0), 3.0, float(os.environ.get('TH_KEY', 2600)), (1.0, 0.84, 0.64))
-fill = area('fill', (0, -3.0, 0.6), (0, D, 0), 9.0, float(os.environ.get('TH_FILL', 900)), (1.0, 0.80, 0.58), sy=3.0)
+fill = area('fill', (0, -3.0, 0.6), (0, D, 0), 46.0, float(os.environ.get('TH_FILL', 170)) * 46 * 7 / 27, (1.0, 0.80, 0.58), sy=7.0)
 lk = bpy.data.collections.new('fill_targets')
 for nm in ('title', 'subtitle'):
     lk.objects.link(bpy.data.objects[nm])
@@ -316,7 +322,7 @@ fill.light_linking.receiver_collection = lk
 ringfill = area('ringfill', (0, -3.0, 0.6), (0, D, 0), 9.0, float(os.environ.get('TH_RFILL', 50)), (1.0, 0.80, 0.58), sy=3.0)
 rk = bpy.data.collections.new('ring_targets')
 for o in bpy.data.objects:
-    if o.type == 'MESH' and o.name not in ('title', 'subtitle', 'sun'):
+    if o.type == 'MESH' and o.name not in ('title', 'subtitle', 'sun') and not o.name.startswith('band'):
         rk.objects.link(o)
 ringfill.light_linking.receiver_collection = rk
 bk = bpy.data.collections.new('band_targets')
@@ -328,6 +334,35 @@ ringkey = area('ringkey', (-8.5, D - 6, 7.0), (0, D + 0.5, 0), 3.0, float(os.env
 ringkey.light_linking.receiver_collection = rk
 area('kick', (7.0, D - 4, -4.5), (0, D, 0), 3.0, float(os.environ.get('TH_KICK', 700)), (1.0, 0.70, 0.42))
 
+ROLL = float(os.environ.get('TH_ROLL', 0.0)); PITCH = float(os.environ.get('TH_PITCH', 0.0)); SPIN = float(os.environ.get('TH_SPIN', 0.0))
+
+
+def pivot(name, objs):
+    e = bpy.data.objects.new(name, None); e.location = C; col.objects.link(e)
+    inv = Matrix.Translation(C).inverted()
+    for o in objs:
+        mw_ = o.matrix_basis.copy()          # (matrix_world is stale until the depsgraph updates)
+        o.parent = e; o.matrix_parent_inverse = inv
+        o.matrix_basis = mw_
+    return e
+
+
+bandp = pivot('band_pivot', [o for o in bpy.data.objects if o.name.startswith(('band', 'title', 'subtitle'))] + [fill])
+bandp.rotation_euler = (math.radians(PITCH), math.radians(ROLL), 0)
+if SPIN:
+    ringsA = [o for o in bpy.data.objects if o.name.startswith(('ringA', 'lip', 'ticks', 'm'))]
+    hoops = [o for o in bpy.data.objects if o.name.startswith(('meridian', 'ecliptic'))]
+    pa = pivot('ringA_pivot', ringsA); ph = pivot('hoop_pivot', hoops)
+    for (pv, ax_, d_) in ((pa, 1, SPIN), (ph, 2, SPIN * 0.8)):
+        for (fr_, sg) in ((0, -1), (2, 1)):
+            rot = [0.0, 0.0, 0.0]; rot[ax_] = math.radians(sg * d_)
+            pv.rotation_euler = rot; pv.keyframe_insert('rotation_euler', frame=fr_)
+        for fc in (pv.animation_data.action.fcurves if hasattr(pv.animation_data.action, 'fcurves') else []):
+            for kp in fc.keyframe_points:
+                kp.interpolation = 'LINEAR'
+    sc.frame_set(1)
+    sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 1.0
+
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
 bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (0.012, 0.007, 0.004, 1); bg.inputs['Strength'].default_value = 1.0
 
@@ -335,6 +370,7 @@ cd = bpy.data.cameras.new('cam'); cd.lens = float(os.environ.get('TH_LENS', 35))
 cam = bpy.data.objects.new('cam', cd); col.objects.link(cam); sc.camera = cam
 cam.location = (0, 0, float(os.environ.get('TH_CZ', 0.0)))
 cam.rotation_euler = (math.radians(90 + float(os.environ.get('TH_TILT', 0.0))), 0, 0)
+cd.shift_y = float(os.environ.get('TH_SHIFTY', 0.0))
 cd.clip_end = 200
 
 r = sc.render
@@ -353,16 +389,17 @@ for lk in ('AgX - Medium High Contrast', 'Medium High Contrast'):
         sc.view_settings.look = lk; break
     except Exception:
         pass
-r.film_transparent = False
+r.film_transparent = os.environ.get('TH_TRANSP', '0') == '1'
 r.threads_mode = 'AUTO'
 
 bpy.ops.render.render(write_still=False)
 img = bpy.data.images['Render Result']
-r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '16'
+r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA' if r.film_transparent else 'RGB'; r.image_settings.color_depth = '16'
 img.save_render(OUT + '.png', scene=sc)
-r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '32'
+r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '32'
 img.save_render(OUT + '.exr', scene=sc)
 ex = bpy.data.images.load(OUT + '.exr')
 px = np.empty(ex.size[0] * ex.size[1] * 4, np.float32); ex.pixels.foreach_get(px)
 np.save(OUT + '_lin.npy', px.reshape(ex.size[1], ex.size[0], 4)[::-1, :, :3].copy())
+np.save(OUT + '_alpha.npy', px.reshape(ex.size[1], ex.size[0], 4)[::-1, :, 3].copy())
 print('DONE', OUT)

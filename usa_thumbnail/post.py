@@ -37,7 +37,7 @@ lum = lin @ np.array([0.2126, 0.7152, 0.0722], np.float32)
 bright = np.clip(lin - 3.0, 0, None)
 bright = bright * (np.minimum(lum, 40.0) / np.maximum(lum, 1e-6))[..., None]      # cap the sun so it doesn't swamp
 # glow: several widths
-glow = sum(wt * blur(bright, s * W / 1920) for (s, wt) in ((6, 0.30), (22, 0.30), (70, 0.25), (200, 0.15)))
+glow = sum(wt * blur(bright, s * W / 1920) for (s, wt) in ((6, 0.36), (22, 0.32), (70, 0.22), (200, 0.10)))
 
 # rays: break the bright pass into streaks by angle, then radial zoom-blur them outward
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -55,7 +55,7 @@ for k in range(8):
 rays = blur(rays, 1.5 * W / 1920)
 
 warm = np.array([1.0, 0.72, 0.40], np.float32)
-add = glow * float(__import__('os').environ.get('TH_GLOW', 0.22)) + rays * float(__import__('os').environ.get('TH_RAYS', 0.9))
+add = glow * float(__import__('os').environ.get('TH_GLOW', 0.17)) + rays * float(__import__('os').environ.get('TH_RAYS', 0.9))
 addd = 1.0 - np.exp(-add * warm)                                             # glow into display range
 img = 1.0 - (1.0 - disp) * (1.0 - addd)                                     # screen
 # vignette, gentle
