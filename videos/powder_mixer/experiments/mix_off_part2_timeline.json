@@ -1,56 +1,41 @@
 {
  "fps": 24,
- "seconds": 198.58,
+ "seconds": 137.5,
  "segments": [
   [
    "cold_open",
    0.0,
-   6.17
-  ],
-  [
-   "paint",
-   6.58,
-   18.84
-  ],
-  [
-   "setup",
-   25.83,
-   11.17
-  ],
-  [
-   "judging",
-   37.42,
-   16.83
+   6.5
   ],
   [
    "F1",
-   54.67,
-   62.66
+   6.5,
+   55.42
   ],
   [
    "result",
-   117.75,
+   62.33,
    12.5
   ],
   [
    "takeaway1",
-   130.67,
+   75.25,
    18.5
   ],
   [
    "takeaway2",
-   149.58,
-   15.84
+   94.17,
+   15.83
   ],
   [
    "caveats",
-   165.83,
-   22.5
+   110.42,
+   17.83
   ],
   [
    "end",
-   188.75,
-   9.83
+   128.67,
+   8.83
   ]
  ],
  "whisk": {
@@ -67,24 +52,24 @@
  },
  "captions": [
   [
-   24,
-   172,
-   "The shaker throws the paint up and down the can, 11 times a second."
+   168,
+   324,
+   "Pink tint on top of white paint. Both cans are cut open down the middle."
   ],
   [
-   204,
-   376,
-   "The tint goes in on top. The whisk spreads it across the top of the can first."
+   330,
+   454,
+   "Paint is like ketchup: thick when still, runny when worked hard."
   ],
   [
-   396,
-   544,
-   "Cut open down the middle: the flat face is the inside of the can."
+   460,
+   600,
+   "% mixed: how close every 2 cm cube is to a perfect mix."
   ],
   [
-   552,
-   684,
-   "Pink streaks are colour not yet mixed in. Evenly pink means mixed."
+   606,
+   714,
+   "The finish line: the colour is even all through."
   ],
   [
    770,

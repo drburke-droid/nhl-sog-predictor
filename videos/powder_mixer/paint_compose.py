@@ -10,7 +10,6 @@ Writes <out>_timeline.json for film_score.py.
 """
 import argparse
 import json
-import math
 import os
 import subprocess
 
@@ -106,14 +105,13 @@ def chart(a, b, t, w=320, h=118):
     return im.resize((F.spx(w), F.spx(h)), Image.LANCZOS)
 
 
-def caption_plan(a, b, seq):
+def caption_plan(a, b, seq, start=0.0):
     """[(first frame, last frame, text)] in output frames: each caption starts at a moment in the run and stays up
     long enough to read; one at a time."""
-    ff = fast_forward(seq[-1])
-    want = [(1.0, "The shaker throws the paint up and down the can, 11 times a second."),
-            (8.5, "The tint goes in on top. The whisk spreads it across the top of the can first."),
-            (16.5, "Cut open down the middle: the flat face is the inside of the can."),
-            (23.0, "Pink streaks are colour not yet mixed in. Evenly pink means mixed.")]
+    want = [(start + 0.0, "Pink tint on top of white paint. Both cans are cut open down the middle."),
+            (start + 0.1, "Paint is like ketchup: thick when still, runny when worked hard."),
+            (start + 0.2, "% mixed: how close every 2 cm cube is to a perfect mix."),
+            (start + 0.3, "The finish line: the colour is even all through.")]
     if b.even is not None:
         want.append((b.even, "The shaker's paint is evenly coloured. It stops here."))
     if a.even is not None:
@@ -191,99 +189,6 @@ def match_frame(a, b, t, pic, ff=0, winner=None, badge=0.0, caption=None):
     return canvas
 
 
-def viscosity_card():
-    """How thick paint is at three moments, as a multiple of water, with an everyday liquid of the same thickness.
-    Latex paint as it is made (Hester & Squire 1997, Table 1); dots: the simulation's paint at the same shear rate."""
-    im = F.new_canvas()
-    d = F.Draw(im)
-    F.text(d, (F.W // 2, 58), VISC_TITLE[0], F.font(40, "Bold", True), F.INK, "mm")
-    F.text(d, (F.W // 2, 102), VISC_TITLE[1], F.font(22, "Medium"), F.MUTED, "mm")
-    base, top, full = 530, 316, 50000.0                  # bar baseline, height of "50,000x" (linear scale)
-    yv = lambda v: base - (base - top) * min(v, full * 1.04) / full
-    bar, light, dot = (150, 145, 136), (205, 201, 193), (214, 58, 112)
-    for k, (head, how, lo, hi, value, like, rate) in enumerate(VISC_COLS):
-        x = 260 + 380 * k
-        F.text(d, (x, 146), head, F.font(26, "Bold"), F.INK, "ma")
-        F.text(d, (x, 180), how, F.font(19, "Medium"), F.MUTED, "ma")
-        if hi > lo:                                          # a range: solid to the low end, lighter to the high end
-            d.rounded_rectangle((x - 60, yv(hi), x + 60, base), 3, fill=light)
-        d.rounded_rectangle((x - 60, min(yv(lo), base - 3), x + 60, base), 3, fill=bar)
-        if lo >= full:                                       # "or more": fade the top out
-            for j in range(10):
-                c = tuple(int(bar[q] + (F.PAPER[q] - bar[q]) * (j + 1) / 11) for q in range(3))
-                d.rounded_rectangle((x - 60, top - 4 * (j + 1), x + 60, top - 4 * j), 0, fill=c)
-        F.text(d, (x, min(yv(hi), base) - (50 if lo >= full else 12)), value, F.font(20, "Bold"), F.INK, "mb")
-        sim = min(7.5 * rate ** (0.61 - 1), 20.0) / 1e-3     # the simulation's paint, times water
-        d.rounded_rectangle((x - 8, yv(sim) - 8, x + 8, yv(sim) + 8), 8, fill=dot, outline=F.PAPER, width=2)
-        F.text(d, (x, base + 18), like, F.font(28, "Bold", True), F.INK, "ma")
-    d.line((120, base, 1160, base), fill=F.HAIR, width=2)
-    F.text(d, (F.W // 2, 616), VISC_FOOT, F.font(18, "Medium"), F.MUTED, "ma")
-    w = d.textlength("the simulated paint", F.font(18, "Medium"))
-    F.text(d, (F.W // 2 + 12, 648), "the simulated paint", F.font(18, "Medium"), F.MUTED, "ma")
-    xd = F.W // 2 + 12 - w / 2 - 16
-    d.rounded_rectangle((xd - 7, 659 - 7, xd + 7, 659 + 7), 7, fill=dot, outline=F.PAPER, width=2)
-    F.text(d, (F.W // 2, 700), "Latex paint as it is made: Hester & Squire, Journal of Coatings Technology, 1997.",
-           F.font(13, "Medium"), F.MUTED, "mb")
-    return im
-
-
-VISC_TITLE = ("Paint is not powder", "It is a thick liquid that gets runnier the harder it is worked.")
-#            heading,        how hard it is worked, times water (low, high), label,          like,                shear rate /s
-VISC_COLS = (("In the can", "sitting still", 50000, 50000, "50,000\u00d7 or more", "Like ketchup", 0.1),
-             ("Brushing on", "worked hard", 100, 300, "100\u2013300\u00d7", "Like maple syrup", 1e4),
-             ("On the wall", "levelling out", 5000, 10000, "5,000\u201310,000\u00d7", "Like honey", 1.0))
-VISC_FOOT = "Thickness as a multiple of water's."
-VISC_WORDS = [*VISC_TITLE, VISC_FOOT, "the simulated paint"] + [x for c in VISC_COLS for x in (c[0], c[1], c[4], c[5])]
-TEST_ROWS = [("A gallon can", "White base, 4 oz of tint on top."),
-             ("The whisk", "Part 1's winner, 1.5 strokes a second."),
-             ("The paint shaker", "660 shakes a minute.")]
-JUDGE_ROWS = [("% mixed", "Cut the can into 2 cm cubes and count the colourant in each.\n100% means every cube matches a perfect shuffle."),
-              ("Evenly coloured", "The colour's strength varies by less than 10%\nfrom place to place. This is the finish line.")]
-
-
-def rows_card(title, rows, icons=()):
-    im = F.new_canvas()
-    d = F.Draw(im)
-    F.text(d, (F.W // 2, 90), title, F.font(40, "Bold", True), F.INK, "mm")
-    y = 200 if len(rows) == 3 else 250
-    for head, body in rows:
-        F.text(d, (170, y), head, F.font(24, "Bold"), F.INK, "la")
-        for j, line in enumerate(body.split("\n")):
-            F.text(d, (450, y + 2 + j * 30), line, F.font(21, "Medium"), F.MUTED, "la")
-        y += 130
-    for tool, yy in icons:
-        if tool == "shaker":
-            ic = shaker_icon(44)
-            im.paste(ic, (F.spx(108), F.spx(yy)), ic)
-        else:
-            F.paste_icon(im, tool, 44, 108, yy)
-    return im
-
-
-def rows_time(title, rows):
-    return read_time(title, *[x for r in rows for x in r])
-
-
-def setup_card():
-    im = F.new_canvas()
-    d = F.Draw(im)
-    F.text(d, (F.W // 2, 64), "The test", F.font(40, "Bold", True), F.INK, "mm")
-    rows = [("A gallon can", "3.67 litres of white base, plus a 4 oz shot of colourant in the middle of the top,\nthe way a paint store tints it. About 56,000 simulated drops of paint."),
-            ("The whisk", "The Mix-Off's champion, full size. 1.5 strokes a second in a spiral that\nsweeps the whole can, and up and down from the bottom to the surface."),
-            ("The paint shaker", "Clamps the sealed can and shakes it 660 times a minute,\n24 mm up and down and 12 mm side to side."),
-            ("How it is scored", "The can is cut into 2 cm cubes and the colourant counted in each.\n100% means every cube matches a perfect shuffle.")]
-    y = 140
-    for head, body in rows:
-        F.text(d, (150, y), head, F.font(22, "Bold"), F.INK, "la")
-        for j, line in enumerate(body.split("\n")):
-            F.text(d, (430, y + 2 + j * 26), line, F.font(18, "Medium"), F.MUTED, "la")
-        y += 118
-    F.paste_icon(im, "whisk", 44, 92, 252)
-    ic = shaker_icon(44)
-    im.paste(ic, (F.spx(92), F.spx(370)), ic)
-    return im
-
-
 def compose(args):
     F.set_scale(args.scale)
     a = Side(args.whisk, "Whisk", "strokes", WHISK)
@@ -307,7 +212,7 @@ def compose(args):
         st["last"] = im
 
     def begin(name, first):
-        if st["last"] is not None:
+        if st["last"] is not None and first is not None:
             for k in range(10):
                 emit(Image.blend(st["last"], first, (k + 1) / 11))
         timeline.append([name, round(st["n"] / F.FPS, 2), 0.0])
@@ -328,36 +233,39 @@ def compose(args):
             return F.picture(p)
         return blank
 
-    # cold open: the first seconds of the shaker, under the question
+    # cold open: the race starts at once, with the title below it; then the data strip fades in and the race goes on
+    title = ("The Mix-Off champion vs a paint shaker", "Who can tint a gallon of paint faster?")
+
     def teaser(i):
         im = F.new_canvas()
         im.paste(pic(i), (0, 0))
         d = F.Draw(im)
         d.line((0, F.PIC_H, F.W, F.PIC_H), fill=F.HAIR, width=1)
-        F.text(d, (F.W // 2, F.PIC_H + 58), "The Mix-Off's champion against a paint shaker", F.font(40, "Bold", True), F.INK, "mm")
-        F.text(d, (F.W // 2, F.PIC_H + 114), "Part 2: tinting a gallon of paint.", F.font(22, "Medium"), F.MUTED, "mm")
+        F.text(d, (F.W // 2, F.PIC_H + 58), title[0], F.font(40, "Bold", True), F.INK, "mm")
+        F.text(d, (F.W // 2, F.PIC_H + 114), title[1], F.font(22, "Medium"), F.MUTED, "mm")
         return im
-    n_open = int(round(read_time("The Mix-Off's champion against a paint shaker", "Part 2: tinting a gallon of paint.") * F.FPS))
-    begin("cold_open", teaser(24))
-    for i in range(24, 24 + n_open):
-        emit(teaser(i))
-    end()
-    still("paint", viscosity_card(), read_time(*VISC_WORDS))
-    still("setup", rows_card("The test", TEST_ROWS, (("whisk", 330), ("shaker", 460))), rows_time("The test", TEST_ROWS))
-    still("judging", rows_card("How it is judged", JUDGE_ROWS), rows_time("How it is judged", JUDGE_ROWS))
-    # the match
+    n_open = int(round(read_time(*title) * F.FPS))
     t90a, t90b = a.reach(0.9), b.reach(0.9)
     win = 1 if (a.even is None or (b.even is not None and b.even < a.even)) else 0
     ff = fast_forward(seq[-1])
-    caps = caption_plan(a, b, seq)
+    caps = caption_plan(a, b, seq, start=(n_open + 12) / F.FPS)
     cap_at = lambda i: next((txt for i0, i1, txt in caps if i0 <= i < i1), None)
-    first = match_frame(a, b, 0.0, pic(0))
-    begin("F1", first)
-    emit(first, 18)
     n_seq = max(len(seq), max(i1 for _, i1, _ in caps))        # hold the last picture if a caption runs past it
+    fade = 10
     for i in range(n_seq):
         j = min(i, len(seq) - 1)
-        emit(match_frame(a, b, seq[j], pic(j), ff=ff if seq[j] > REALTIME + 1e-6 else 0, caption=cap_at(i)))
+        if i == 0:
+            begin("cold_open", teaser(0))
+        if i == n_open:
+            end()
+            begin("F1", None)
+        if i < n_open:
+            emit(teaser(i))
+            continue
+        im = match_frame(a, b, seq[j], pic(j), ff=ff if seq[j] > REALTIME + 1e-6 else 0, caption=cap_at(i))
+        if i < n_open + fade:
+            im = Image.blend(teaser(i), im, (i - n_open + 1) / (fade + 1))
+        emit(im)
     last_i = len(seq) - 1
     for k in range(12):
         emit(match_frame(a, b, seq[-1], pic(last_i), ff, win, (k + 1) / 12))
@@ -371,10 +279,11 @@ def compose(args):
     for k, card in enumerate(takeaways(a, b)):
         still(f"takeaway{k + 1}", F.card(card), card_time(card))
     still("caveats", F.card(CAVEATS), card_time(CAVEATS))
-    end_lines = [("THE MIX-OFF  ·  PART 2", 60, "Black", F.INK, 20),
-                 ("Method, code and data are linked in the description.", 22, "Medium", F.MUTED, 0)]
+    end_lines = [("THE MIX-OFF", 60, "Black", F.INK, 20),
+                 ("Missed the first one? Eight ways to mix dry ingredients.", 24, "Medium", F.INK, 10),
+                 ("Linked in the description, with the method, code and data.", 22, "Medium", F.MUTED, 0)]
     still("end", F.card(end_lines, footer="The paint shaker is a generic design, not a real model."),
-          card_time(end_lines, ["The paint shaker is a generic design, not a real model."]))
+          card_time(end_lines))                         # the footer is small print, not counted
     enc.stdin.close()
     enc.wait()
     json.dump(dict(fps=F.FPS, seconds=round(st["n"] / F.FPS, 2), segments=timeline,
@@ -413,9 +322,9 @@ def takeaways(a, b):
 
 
 CAVEATS = [("What this is, and is not", 34, "Bold", F.INK, 18),
-           ("Paint is a liquid with measured thickness, simulated as 56,000 drops 4 mm across.", 21, "Medium", F.MUTED, 10),
-           ("Finer than 4 mm, mixing is modelled: neighbouring drops share colour as the paint between them is sheared.", 21, "Medium", F.MUTED, 10),
-           ("The shaker's 660 shakes a minute is just under retail listings; its 24 mm stroke is our assumption.", 21, "Medium", F.MUTED, 10),
+           ("A physics simulation: 56,000 drops of paint with measured thickness.", 21, "Medium", F.MUTED, 10),
+           ("Mixing finer than a drop (4 mm) is modelled, not simulated.", 21, "Medium", F.MUTED, 10),
+           ("The shaker's 24 mm stroke is our assumption; its speed is just under retail models.", 21, "Medium", F.MUTED, 10),
            ("Left untouched, the simulated can stays unmixed.", 21, "Medium", F.MUTED, 0)]
 
 
