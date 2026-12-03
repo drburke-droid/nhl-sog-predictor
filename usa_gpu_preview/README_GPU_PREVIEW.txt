@@ -1,9 +1,9 @@
 UNITED STATES - review animatic on your GPU
 ===========================================
 
-What it makes: preview_animatic.mp4, the same 480p / 12 fps review animatic the cloud
-session renders on its CPU (every 2nd frame, 6 samples, denoised, soundtrack and
-burned-in captions), but rendered on the RTX 4060.
+What it makes: preview_animatic.mp4, the 12 fps review animatic (every 2nd frame, 6
+samples, denoised, soundtrack and burned-in captions), rendered on the RTX 4060 at
+960 x 540, the size of the video, so nothing is stretched.
 
 Run it
   Double-click render_preview.bat. Needs Blender 5.3 (found automatically) and ffmpeg
@@ -34,4 +34,11 @@ Files
 Settings (top of render_preview.bat)
   WORKERS=2  two Blender processes share the GPU so it is not idle while one prepares
              the next frame. Each needs about 2.5 GB of RAM; set 1 if the PC is short.
-  STEP=2, RES=480, SAMPLES=6  keep these to match the cloud previews.
+             Every 400 frames each process quits and a fresh one takes over (in the v11
+             run a process that had rendered for hours dropped three state plates for a
+             few seconds near the end; fresh processes draw them correctly).
+  RES=960    (v12; it was 480) at 480 pixels wide the peg figures, tents and wagon
+             covers are 3 to 6 pixels tall and shimmer as the camera moves - that
+             was most of the flicker in the v11 preview. 960 takes about 2-4 times as
+             long; set RES=480 for a quick look.
+  STEP=2, SAMPLES=6  keep these.

@@ -8,13 +8,17 @@ Options (all optional):
   --res R             width in pixels (default 480, height is 16:9)
   --samples N         Cycles samples per pixel (default 6, denoised)
   --workers W         Blender processes sharing the GPU (default 2; 1 if memory runs short)
+  --chunk N           frames each Blender process renders before a fresh one takes over (default 400)
   --out DIR           where the frames go (default frames)
   --check             only test for a GPU: exit code 3 if none is found (use --python-exit-code 3),
                       4 if this Blender is older than 5.3
 
 Frames are saved as DIR/00000.png, 00001.png, ... (one per rendered film frame, numbered in order, so
 ffmpeg can read them directly). Finished frames are skipped, so a stopped render carries on where it
-stopped. When the scene file or the settings change, the old frames are moved to DIR_previous and a
+stopped. The film is rendered in rounds: in each round W fresh Blender processes render the next W x N
+frames between them (frame by frame in turn) and then quit. (v12: in the v11 run one process that had
+rendered for hours stopped drawing three state plates for 28 frames, which flickered; a fresh process
+drew them correctly, so no process now lives longer than N frames.) When the scene file or the settings change, the old frames are moved to DIR_previous and a
 fresh set is started. At the end DIR/_result.txt says how many frames are still missing.
 """
 import bpy, sys, os, time, hashlib, shutil, subprocess
@@ -33,7 +37,8 @@ STEP = max(1, opt('--step', 2))
 RES = opt('--res', 480)
 SAMPLES = opt('--samples', 6)
 WORKERS = max(1, opt('--workers', 2))
-WORKER = opt('--worker', 0)
+CHUNK = max(20, opt('--chunk', 400))
+LIST = opt('--list', '', str)
 OUTNAME = opt('--out', 'frames', str)
 log = lambda *a: print('[gpu-preview]', *a, flush=True)
 
@@ -148,66 +153,60 @@ else:
         if os.path.exists(rp):
             os.remove(rp)
 
-        todo = [i for i in range_idx if not done(i)]
-        W = max(1, min(WORKERS, len(todo) // 50 + 1))
-        log('film frames %d-%d, every %d%s: %d to render, %d already done, %d worker(s)'
-            % (S, E, STEP, 'nd' if STEP == 2 else 'th', len(todo), len(range_idx) - len(todo), W))
-
-        # --- extra workers: more Blender processes sharing the GPU, so it is not idle while a
-        #     process prepares the next frame. They share this console, so closing it stops them.
-        kids = []
-        for k in range(1, W):
-            cmd = [bpy.app.binary_path, '-b', '--factory-startup', bpy.data.filepath,
-                   '--python', os.path.abspath(__file__), '--',
-                   '--child', '--worker', str(k), '--workers', str(W), '--start', str(S), '--end', str(E),
-                   '--step', str(STEP), '--res', str(RES), '--samples', str(SAMPLES), '--out', OUTNAME]
-            lf = open(os.path.join(OUT, '_worker%d.log' % k), 'w')
-            kids.append((subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT), lf))
-        WORKER = 0
-    else:
-        W = WORKERS
-
-    # --- render this worker's share ---------------------------------------------------------------
-    mine = [i for n, i in enumerate(range_idx) if n % W == WORKER]
-    t0 = time.time(); n0 = count_done() if not CHILD else 0; rendered = 0; failed = 0
-    for i in mine:
-        if done(i):
-            continue
-        f = FIRST + STEP * i
-        tmp = os.path.join(OUT, '%05d_tmp.png' % i)
-        sc.frame_set(f)
-        sc.render.filepath = tmp
-        try:
-            bpy.ops.render.render(write_still=True)
-        except Exception as ex:
-            log('frame %d failed: %s' % (f, ex))
-        if os.path.exists(tmp) and os.path.getsize(tmp) > 0:
-            os.replace(tmp, path_of(i))
-            rendered += 1
-        else:
-            failed += 1
-            log('frame %d was not saved' % f)
-            if failed >= 5:
-                log('stopping this worker after 5 failed frames')
-                break
-        if not CHILD and rendered % 25 == 0 and rendered:
+        def progress(t0, n0, extra=''):
             have = count_done(); el = time.time() - t0
             rate = (have - n0) / el if el > 0 else 0
             left = len(range_idx) - have
             eta = left / rate if rate > 0 else 0
-            msg = ('%d / %d frames  (%.2f s per frame overall, about %d h %02d min left)'
-                   % (have, len(range_idx), 1 / rate if rate else 0, eta // 3600, (eta % 3600) // 60))
+            msg = ('%d / %d frames  (%.2f s per frame overall, about %d h %02d min left)%s'
+                   % (have, len(range_idx), 1 / rate if rate else 0, eta // 3600, (eta % 3600) // 60, extra))
             log(msg)
             with open(os.path.join(OUT, '_progress.txt'), 'w') as fh:
                 fh.write(time.strftime('%Y-%m-%d %H:%M:%S  ') + msg + '\n')
 
-    if not CHILD:
-        while any(p.poll() is None for p, _ in kids):
-            time.sleep(20)
-            have = count_done(); el = time.time() - t0
-            log('%d / %d frames - waiting for the other worker(s)' % (have, len(range_idx)))
-        for p, lf in kids:
-            lf.close()
+        todo = [i for i in range_idx if not done(i)]
+        log('film frames %d-%d, every %d%s: %d to render, %d already done, up to %d worker(s), '
+            'a fresh process every %d frames'
+            % (S, E, STEP, 'nd' if STEP == 2 else 'th', len(todo), len(range_idx) - len(todo), WORKERS, CHUNK))
+        # --- rounds of fresh Blender processes sharing the GPU (this process only hands out the frames) ---
+        t0 = time.time(); n0 = count_done(); rnd = 0; stalls = 0
+        while True:
+            todo = [i for i in range_idx if not done(i)]
+            if not todo:
+                break
+            W = max(1, min(WORKERS, len(todo) // 50 + 1))
+            batch = todo[:W * CHUNK]
+            rnd += 1
+            log('round %d: film frames %d-%d in %d fresh process(es), %d frames after this round'
+                % (rnd, FIRST + STEP * batch[0], FIRST + STEP * batch[-1], W, len(todo) - len(batch)))
+            kids = []
+            for k in range(W):
+                share = batch[k::W]
+                if not share:
+                    continue
+                lp = os.path.join(OUT, '_list%d.txt' % k)
+                with open(lp, 'w') as fh:
+                    fh.write(' '.join(str(i) for i in share))
+                cmd = [bpy.app.binary_path, '-b', '--factory-startup', bpy.data.filepath,
+                       '--python', os.path.abspath(__file__), '--',
+                       '--child', '--list', lp, '--step', str(STEP), '--res', str(RES), '--samples', str(SAMPLES),
+                       '--out', OUTNAME]
+                lf = open(os.path.join(OUT, '_worker%d.log' % k), 'a')
+                lf.write('\n==== round %d ====\n' % rnd); lf.flush()
+                kids.append((subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT), lf))
+            before = count_done()
+            while any(p.poll() is None for p, _ in kids):
+                time.sleep(20)
+                progress(t0, n0)
+            for p, lf in kids:
+                lf.close()
+            if count_done() == before:
+                stalls += 1
+                log('round %d rendered nothing (see %s\\_worker0.log)' % (rnd, OUTNAME))
+                if stalls >= 2:
+                    break
+            else:
+                stalls = 0
         miss_r = [i for i in range_idx if not done(i)]
         miss_f = [i for i in film_idx if not done(i)]
         with open(os.path.join(OUT, '_result.txt'), 'w') as fh:
@@ -221,3 +220,32 @@ else:
         log(msg)
         with open(os.path.join(OUT, '_progress.txt'), 'w') as fh:
             fh.write(time.strftime('%Y-%m-%d %H:%M:%S  ') + msg + '\n')
+        for n in os.listdir(OUT):
+            if n.startswith('_list') and n.endswith('.txt'):
+                os.remove(os.path.join(OUT, n))
+
+    else:
+        # --- a worker: render the frames on its list, then quit (a fresh one takes the next round) ---
+        mine = [int(x) for x in open(LIST).read().split()] if LIST and os.path.exists(LIST) else []
+        rendered = 0; failed = 0
+        for i in mine:
+            if done(i):
+                continue
+            f = FIRST + STEP * i
+            tmp = os.path.join(OUT, '%05d_tmp.png' % i)
+            sc.frame_set(f)
+            sc.render.filepath = tmp
+            try:
+                bpy.ops.render.render(write_still=True)
+            except Exception as ex:
+                log('frame %d failed: %s' % (f, ex))
+            if os.path.exists(tmp) and os.path.getsize(tmp) > 0:
+                os.replace(tmp, path_of(i))
+                rendered += 1
+            else:
+                failed += 1
+                log('frame %d was not saved' % f)
+                if failed >= 5:
+                    log('stopping this worker after 5 failed frames')
+                    break
+        log('worker done: %d frames rendered, %d failed' % (rendered, failed))

@@ -273,12 +273,12 @@ Dialogue: 1,0:10:29.61,0:10:35.35,Sub,,0,0,0,,{\an1\pos(112,1000)\blur3\fad(600,
 Dialogue: 0,0:10:36.18,0:10:43.61,Rule,,0,0,0,,{\an7\pos(114,770)\fad(500,500)\p1}m 0 0 l 190 0 190 3 0 3{\p0}
 Dialogue: 1,0:10:36.18,0:10:43.61,Head,,0,0,0,,{\an1\pos(112,874)\blur3\fad(500,500)}JULY 16, 1969
 Dialogue: 1,0:10:36.43,0:10:43.61,Sub,,0,0,0,,{\an1\pos(112,1000)\blur3\fad(600,500)}Apollo 11 lifts off from Kennedy Space\NCenter on a Saturn V, bound for the Moon
-Dialogue: 0,0:10:44.05,0:10:52.79,Rule,,0,0,0,,{\an7\pos(114,770)\fad(500,500)\p1}m 0 0 l 190 0 190 3 0 3{\p0}
-Dialogue: 1,0:10:44.05,0:10:52.79,Head,,0,0,0,,{\an1\pos(112,874)\blur3\fad(500,500)}JULY 20, 1969
-Dialogue: 1,0:10:44.30,0:10:52.79,Sub,,0,0,0,,{\an1\pos(112,1000)\blur3\fad(600,500)}The Eagle lands on the Moon, and for the\Nfirst time people walk on another world
-Dialogue: 0,0:10:53.22,0:10:58.91,Rule,,0,0,0,,{\an7\pos(114,770)\fad(500,500)\p1}m 0 0 l 190 0 190 3 0 3{\p0}
-Dialogue: 1,0:10:53.22,0:10:58.91,Head,,0,0,0,,{\an1\pos(112,874)\blur3\fad(500,500)}JULY 24, 1969
-Dialogue: 1,0:10:53.47,0:10:58.91,Sub,,0,0,0,,{\an1\pos(112,1000)\blur3\fad(600,500)}Columbia splashes down in the Pacific,\Nand the crew is taken aboard USS Hornet
+Dialogue: 0,0:10:44.05,0:10:53.75,Rule,,0,0,0,,{\an7\pos(114,770)\fad(500,500)\p1}m 0 0 l 190 0 190 3 0 3{\p0}
+Dialogue: 1,0:10:44.05,0:10:53.75,Head,,0,0,0,,{\an1\pos(112,874)\blur3\fad(500,500)}JULY 20, 1969
+Dialogue: 1,0:10:44.30,0:10:53.75,Sub,,0,0,0,,{\an1\pos(112,1000)\blur3\fad(600,500)}The Eagle lands on the Moon, and for the\Nfirst time people walk on another world
+Dialogue: 0,0:10:54.19,0:10:58.91,Rule,,0,0,0,,{\an7\pos(114,770)\fad(500,500)\p1}m 0 0 l 190 0 190 3 0 3{\p0}
+Dialogue: 1,0:10:54.19,0:10:58.91,Head,,0,0,0,,{\an1\pos(112,874)\blur3\fad(500,500)}JULY 24, 1969
+Dialogue: 1,0:10:54.44,0:10:58.91,Sub,,0,0,0,,{\an1\pos(112,1000)\blur3\fad(600,500)}Columbia splashes down in the Pacific,\Nand the crew is taken aboard USS Hornet
 Dialogue: 0,0:10:59.73,0:11:06.11,Rule,,0,0,0,,{\an7\pos(114,770)\fad(500,500)\p1}m 0 0 l 190 0 190 3 0 3{\p0}
 Dialogue: 1,0:10:59.73,0:11:06.11,Head,,0,0,0,,{\an1\pos(112,874)\blur3\fad(500,500)}AUGUST 15 – 18, 1969
 Dialogue: 1,0:10:59.98,0:11:06.11,Sub,,0,0,0,,{\an1\pos(112,1000)\blur3\fad(600,500)}Some 400,000 people gather on a dairy\Nfarm near Bethel, New York, for Woodstock

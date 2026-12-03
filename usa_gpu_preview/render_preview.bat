@@ -4,7 +4,7 @@ rem  UNITED STATES - review animatic on the GPU (Windows)
 rem
 rem  Double-click it. It will:
 rem    1. find Blender 5.3 and check that it can see the NVIDIA GPU
-rem    2. render every 2nd film frame at 480p into frames\ - two Blender processes
+rem    2. render every 2nd film frame at 960p into frames\ - two Blender processes
 rem       share the GPU, and finished frames are kept, so it resumes after a stop
 rem    3. join the frames, soundtrack.m4a and captions.ass into preview_animatic.mp4
 rem       (the one before is kept as preview_animatic_previous.mp4)
@@ -22,7 +22,7 @@ title USA review animatic - GPU render
 
 set "SCENE=usa_preview.blend"
 set "STEP=2"
-set "RES=480"
+set "RES=960"
 set "SAMPLES=6"
 set "WORKERS=2"
 set "TRIES=3"
