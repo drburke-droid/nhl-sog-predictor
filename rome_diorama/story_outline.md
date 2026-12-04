@@ -1,4 +1,4 @@
-# ROME · The Eternal City — story outline (draft for approval)
+# ROME · The Eternal City — story outline (approved 4 Dec 2026)
 
 About **9½–10 minutes**, 1080p for the reviews and 4K for the final. It has the same house style as the
 Berlin, Canada and USA films: a carved wooden city on a clockwork board, set pieces rising through trap doors or
@@ -16,13 +16,13 @@ lowered on winches, a brass year dial, and captions sized for a TV across a wait
 - **A real room.** This time it is a room you can walk round, not a backdrop:
   - The board sits on a real table, with legs, a floor and shadows under it.
   - Around it, a photographed hall is mapped onto the walls and floor, so that wide shots show the whole room.
-  - I'll test two or three rooms and send stills; a library or a gallery with paintings would suit Rome.
+  - The room is a round, Pantheon-style chapel with Corinthian columns and statues in niches (the rotunda; chosen).
 - **The opening is wide.** It starts across the room at standing height, with the table under its lamps and the
   hall around it. The camera glides in over the frame, and the title card appears as it crosses the rail. The dial
   reads 753 B.C., and the camera drops into the valley.
   - The first building rises by about 0:15, since YouTube viewers decide in the first 15 seconds.
-- **The ending mirrors it.** The camera pulls back out over the rail, past the dial at A.D. 2026 and two real
-  objects on the board's edge (an ancient silver coin and a cup of espresso), into the room again.
+- **The ending mirrors it.** The camera pulls back out over the rail, past the dial at A.D. 2026, into the room again
+  (no props on the board's edge).
 - **The year dial** rolls through B.C. to A.D. with no year 0 (1 B.C. is followed by A.D. 1), as historians count.
 - **The empire map:** a brass plate on the frame engraved with the Mediterranean. A wash of colour grows on it as
   Rome's territory grows, peaks in A.D. 117 and shrinks after 400, so the empire's story is told without leaving the city.
@@ -102,6 +102,7 @@ Like Berlin, it is one continuous flight with no cuts. Moves between places foll
 | | ***Modern Rome · 1800 – 2026*** | |
 | 7:15 | **20 SEPTEMBER 1870** — Italian troops enter through a breach by Porta Pia; in 1871 Rome becomes Italy's capital | A gap opens in the wall; troops march in; the Italian flag rises once, slowly |
 | 7:25 | **1876 – 1926** — After the flood of 1870, high stone embankments tame the Tiber | The river walls rise; the riverside houses and floating mills go |
+| 7:29 | **1904** — The Great Synagogue opens by the Tiber, home to one of Europe's oldest Jewish communities | Its square dome rises on the riverbank where the old ghetto was cleared |
 | 7:33 | **1911** — The Victor Emmanuel II Monument rises on the Capitoline's north slope | The white monument rises, step by step |
 | 7:41 | **1929** — The Lateran Treaty makes Vatican City the world's smallest state | The Vatican flag rises over its walls |
 | 7:47 | **1932** — Under Fascist rule, an avenue is cut through old streets to the Colosseum | Rows of houses sink and the avenue appears; then houses are cleared before St Peter's (no Fascist symbols, no Mussolini) |
@@ -112,7 +113,7 @@ Like Berlin, it is one continuous flight with no cuts. Moves between places foll
 | 8:26 | **2000 · 2025** — Jubilee years bring millions of pilgrims; white smoke announces new popes | Crowds fill St Peter's Square; white smoke from the Sistine Chapel's chimney |
 | 8:34 | **TODAY** — More than 2.7 million Romans, and coins in the Trevi Fountain | Coins splash into the fountain |
 | 8:40–9:13 | **The night tour**: the Colosseum, the Forum, the Pantheon, Piazza Navona, St Peter's, Castel Sant'Angelo, the Trevi Fountain | Each lit in turn as the camera passes; city lights come on across the board |
-| 9:13 | **ROME** — The Eternal City | The camera rises to a top-down view, turns, and pulls out over the rail: the coin, the espresso, the dial at A.D. 2026, then the table in its room |
+| 9:13 | **ROME** — The Eternal City | The camera rises to a top-down view, turns, and pulls out over the rail: the dial at A.D. 2026, then the table in its room |
 | 9:40 | — | End |
 
 **Showpieces**, where the camera lingers: the Colosseum, the Pantheon, the obelisk and dome of St Peter's, the
@@ -159,21 +160,13 @@ colonnade. Each gets 12–20 s; the rest about 6–10 s.
 
 ---
 
-## Your call on these
+## Decided (4 Dec 2026)
 
-1. **Length.** About 9 minutes 40 seconds. A full 4K render on both PCs should take about 1¼ days, judging by the USA film.
-2. **Title.** "ROME · The Eternal City", or "ROME · Caput Mundi" ("capital of the world", an ancient phrase that became a medieval motto)?
-3. **Hard moments**, drafted as brief, factual and non-graphic:
-   - Caesar's assassination: caption only.
-   - The sacks of 390 B.C., A.D. 410 and 1527: haze and empty streets.
-   - The Fascist years: the avenues only, no symbols or likeness.
-
-   One gap to decide: the deportation of Rome's Jews in October 1943 is left out for the waiting room, as the memorial
-   was in Berlin. A gentler alternative is a beat for the Great Synagogue rising by the Tiber in 1904, after the
-   ghetto walls came down. Leave it out, or add the synagogue?
-4. **Religion.** The papacy is a large part of Rome's story. It is told plainly: buildings, dates and crowds, with no
-   preaching. Is that the right balance for your waiting room?
-5. **The two real objects at the end**: a silver denarius and an espresso cup? Other ideas: a Vespa key, a gelato
-   spoon, a little bronze she-wolf.
-6. **Anything missing?** For example a favourite church or piazza, a sports moment (the 1990 World Cup final was
-   played in Rome), or a film.
+1. **Length:** about 9 minutes 45 seconds (the timeline will be fine-tuned as the set pieces are built).
+2. **Title:** ROME · The Eternal City.
+3. **Hard moments:** as drafted (captions only, haze and empty streets, avenues without symbols). The 1943 deportation
+   is left out; the Great Synagogue (1904) is added instead.
+4. **Religion:** told plainly, with buildings, dates and crowds.
+5. **End props:** none.
+6. **Additions:** none beyond the synagogue.
+7. **Room:** the rotunda.
