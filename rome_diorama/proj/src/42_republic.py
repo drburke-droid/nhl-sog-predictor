@@ -73,6 +73,70 @@ def lm_appian():
     ab.build_anim('Via_Appia', parent=wr, c=wr.users_collection[0])
     mid = segs[len(segs) // 3][0]
     LMPTS['appia_mid'] = M(*mid, land_z(mid[0] * K, mid[1] * K))
+    appia_traffic(pts, Ls, t)
+
+def ox_cart(mb, xf, load='thatch_hut', driver='tunic_brown'):
+    """a pair of oxen pulling a two-wheeled cart (head at +x), the carter walking beside them"""
+    ox(mb, 2.7, -0.5, xf=xf); ox(mb, 2.7, 0.5, xf=xf)
+    mb.box(0.6, -0.06, 0.95, 1.7, 0.06, 1.05, 'wood_r', xf=xf)                     # the pole
+    mb.box(-2.2, -0.9, 0.75, 0.6, 0.9, 1.0, 'wood_r', xf=xf)                       # the bed
+    mb.box(-2.0, -0.75, 1.0, 0.4, 0.75, 1.7, load, xf=xf)                          # the load
+    for ly in (-1.0, 1.18):
+        mb.cyl(0, 0, 0, 0.62, 0.18, 'wood_r', seg=10, xf=_xf(xf, Matrix.Translation((-0.8, ly, 0.62)) @ Matrix.Rotation(pi / 2, 4, 'X')))
+    peg_figure(mb, 3.4, 1.15, 0.0, 1.8, body=driver, head='lime', xf=xf)
+
+def _appia_lane(pts, Ls, u0, u1, off, n=14):
+    """real-metre points along the road from fraction u0 to u1 (either way), off metres to the traveller's right"""
+    P = dict(pts=[(x, y, 0.0) for x, y in pts], L=Ls)
+    out = []
+    for i in range(n + 1):
+        s = (u0 + (u1 - u0) * i / n) * Ls[-1]
+        x, y, _ = _path_xy(P, s)
+        d = 4.0 if u1 >= u0 else -4.0
+        xa, ya, _ = _path_xy(P, s - d); xb, yb, _ = _path_xy(P, s + d)
+        tx, ty = xb - xa, yb - ya; tl = max(hypot(tx, ty), 1e-6)
+        out.append((x + ty / tl * off, y - tx / tl * off))
+    return out
+
+def appia_traffic(pts, Ls, t):
+    """once the basalt is down: ox-carts, walkers and a rider travel both ways along the road. Each rises through
+    the paving where it starts (like everything else on the board) and sinks again before the camera returns."""
+    c = coll('SetPieces')
+    X = Matrix.Scale(PEOPLE_SCALE * 1.15, 4)
+    XC = Matrix.Scale(PEOPLE_SCALE * 1.4, 4)           # (the carts a little larger, so they read from the camera)
+    zf = lambda x, y: (zloc(x, y) + 0.75) * VSET
+    #   kind,   u0,   u1,   t0,        t1,        lane
+    trips = [('cart', 0.05, 0.30, t + 4.3, t + 10.0, 4.0), ('walk', 0.10, 0.24, t + 4.4, t + 10.0, 4.5),
+             ('cart', 0.17, 0.40, t + 4.7, t + 10.0, 4.0), ('ride', 0.02, 0.42, t + 4.5, t + 9.6, 3.0),
+             ('cart', 0.46, 0.22, t + 5.6, t + 10.0, 4.0), ('walk', 0.38, 0.17, t + 5.3, t + 10.0, 4.5),
+             ('cart', 0.58, 0.40, t + 6.0, t + 10.0, 4.0)]
+    rr = rng(3120)
+    for i, (kind, u0, u1, t0, t1, lane) in enumerate(trips):
+        mb = MB()
+        if kind == 'cart':
+            ox_cart(mb, XC, load=('thatch_hut', 'travertine', 'earth')[i % 3], driver=('tunic_brown', 'tunic_ochre', 'tunic_green')[i % 3])
+        elif kind == 'walk':
+            for j in range(3):
+                peg_figure(mb, -j * 1.3, rr.uniform(-0.5, 0.5), 0.0, 1.8,
+                           body=rr.choice(['tunic_red', 'tunic_ochre', 'tunic_blue', 'tunic_brown']), head='lime', xf=X)
+        else:
+            horse(mb, 0.0, 0.0, xf=X)
+            peg_figure(mb, -0.2, 0.0, 1.45, 1.5, body='tunic_red', head='lime', xf=X)
+        o = mb.build('Appia_trip_%d' % i, c)
+        o.scale = (K, K, VSET)
+        lane_pts = _appia_lane(pts, Ls, u0, u1, lane)
+        bake_along(o, lane_pts, t0, t1, zf, ease=True)
+        # rise through the paving at the start, sink at the end (the z keys bake_along wrote are lowered at both ends)
+        fc = [f_ for f_ in fcurves_of(o) if f_.data_path == 'location' and f_.array_index == 2][0]
+        f0, f1 = F(t0), F(t1)
+        depth = 3.0 * VSET * PEOPLE_SCALE
+        for kp in fc.keyframe_points:
+            f = kp.co[0]
+            a = min(1.0, max(0.0, (f - f0) / 10.0)); b = min(1.0, max(0.0, (f1 - f) / 10.0))
+            kp.co[1] -= depth * (1.0 - min(a, b))
+        fc.update()
+        key_vis(o, F(t0) - 1, F(t1) + 1)
+    print('[appia] %d travellers' % len(trips))
 
 def plane_tree(mb, x, y, z, h=12.0, xf=None, m='paint_green'):
     mb.cyl(x, y, z, 0.5, h * 0.5, 'wood_r', seg=6, xf=xf)
