@@ -1,0 +1,106 @@
+# ROME · *The Eternal City*
+
+A clockwork tabletop diorama of Rome, built and animated entirely in code for **Blender 5.3 / Cycles**, in the same
+house style as the Berlin, Canada and USA films. It runs **9 min 47 s at 24 fps (14,088 frames)**, from the legendary
+founding in 753 B.C. to Rome today, then a night tour of the floodlit city.
+
+This time the film starts and ends **in a room**: the camera opens across a domed rotunda at standing height, finds the
+model on its table, and glides in over the rail. At the end it pulls back out past the brass dial to the room again.
+
+The board is a 1:2,800 model of central Rome (2.31 m × 1.94 m of table for 6.46 km × 5.45 km of city) made of
+laser-cut contour plates, with the Tiber in poured resin. The city grows and changes as the centuries pass: huts on the
+Palatine, the Republic's houses, the marble of the Empire, the medieval town shrinking to the river bend among ruins
+and vineyards, Baroque Rome and the modern capital. Set pieces rise through trap doors on lifts and assemble piece by
+piece. A brass dial on the front rail rolls from 753 B.C. to A.D. 2026, and a **brass map of the Mediterranean**
+beside it shows Rome's territory spreading and shrinking in red enamel.
+
+## What's in the kit
+
+| File | What it is |
+|---|---|
+| `rome_diorama.py` | **The whole film as one Python script.** Builds the board, city, set pieces, events, camera, lights and render settings. All map data is embedded |
+| `rome_diorama.blend` | The same scene, already built (fonts and room photograph packed). Open it and render |
+| `soundtrack.wav` | Original score + sound effects, exactly 587 s, 48 kHz/24-bit, −16 LUFS *(to follow: composed once music credits are available)* |
+| `captions.ass` / `captions.srt` | 60 timed history captions sized for a TV across a room (styled .ass for burning in; .srt for YouTube) |
+| `render_all.bat` | **One double-click does everything on Windows:** renders every frame on the GPU without opening Blender, resumes after a stop, then runs `finish.bat` |
+| `finish.bat` / `finish.sh` | Turns the rendered frames into the final MP4s: soundtrack, captions, vignette and light grain |
+| `fonts/` | Cinzel (SIL Open Font License) |
+| `preview_animatic.mp4` *(sent separately)* | Low-res, low-sample animatic of the whole film rendered on CPU. For timing and camera only, not for look |
+| `tools/` | Caption generator, `gpu_setup.py`, `camspeed.py` (checks the camera never whips) |
+
+---
+
+## Quick start (Windows, RTX 4060)
+
+1. **Unzip** the kit to a folder with plenty of space, e.g. `D:\Rome\`. At 1080p the frames take about 25 GB.
+2. **Install ffmpeg once**: open a command window and run `winget install Gyan.FFmpeg`.
+3. **Double-click `render_all.bat`.** It finds Blender, turns on the GPU (OptiX, else CUDA) and renders
+   `frames\0001.png … 14088.png` in the background, keeping Windows awake. A fresh Blender process takes over every 300
+   frames. When the last frame is done it makes `rome_the_eternal_city.mp4` (with captions) and
+   `rome_the_eternal_city_nocaptions.mp4`. If it stops, double-click it again: finished frames are kept.
+   **Try a test first:** `render_all.bat 1 600` renders the opening in the room.
+
+**Prefer the Blender window?** Open `rome_diorama.blend`, turn on the GPU in *Edit → Preferences → System → Cycles
+Render Devices → OptiX*, then *Render → Render Animation* (Ctrl+F12), and double-click `finish.bat` when it's done.
+
+### Render time and quality
+
+| Preset | Resolution | Samples | Est. RTX 4060 time per frame | Whole film |
+|---|---|---|---|---|
+| `draft` | 1280×720 | 48 + GPU denoise | ~3–5 s | ~12–20 h |
+| `final` *(default)* | 1920×1080 | 96 + GPU denoise, motion blur | ~10–18 s | ~40–70 h |
+
+These are estimates from CPU test renders here, not measurements on your card. Render chapter 1 first and multiply.
+The night chapters (the fire of 64, the walkway in 1277, the marathon, the night tour) and the haze of the sacks take
+a little longer. To change the preset, set `RENDER_PRESET` near the top of `rome_diorama.py` and rebuild, or change
+resolution and samples in the .blend.
+
+### Rendering chapter by chapter
+
+`render_all.bat <first> <last>` renders just that range; run it with no numbers to fill in whatever is missing.
+
+| # | Chapter | Film time | Frames |
+|---|---|---|---|
+| 1 | The seven hills and the kings | 0:00–0:33 | 1–792 |
+| 2 | The Republic | 0:33–1:36 | 793–2304 |
+| 3 | Augustus and the early Empire | 1:36–2:48 | 2305–4032 |
+| 4 | The high Empire | 2:48–4:10 | 4033–6000 |
+| 5 | The fall and the Middle Ages | 4:10–5:25 | 6001–7800 |
+| 6 | The Renaissance | 5:25–6:29 | 7801–9336 |
+| 7 | The Baroque | 6:29–7:15 | 9337–10440 |
+| 8 | Capital of Italy | 7:15–8:47 | 10441–12648 |
+| 9 | The night tour and the finale | 8:47–9:47 | 12649–14088 |
+
+---
+
+## The camera
+
+One continuous flight with no cuts. Between distant places the camera uses the move from the opening titles that
+inspired the style: it pushes in, tilts up to look straight down, pulls out and spins as it glides to the next place,
+then descends. Close beats use slow push-ins, cranes up tall pieces (Trajan's Column, the dome, the Vittoriano) and
+orbits (the Colosseum, the colonnade). Measured on-screen speed: mean 0.19, median 0.13 frame-widths per second; the
+fastest moment is 0.85 (the dive onto the brass map in A.D. 476).
+
+## Historical notes and choices
+
+- **753 B.C.** and the expulsion of the last king are given as tradition and legend, as in the captions.
+- **The brass map** uses modern coastlines and simplified provinces. Each province appears in the year range Rome took
+  it and sinks when it was lost (the West in the 5th century, the East in the 7th, Constantinople in 1453); dates are
+  rounded to fit the film's beats.
+- **Hard chapters** (the sacks of 390 B.C., 410, 1527) are told through a grey haze and captions, never violence. The
+  1932 avenue is shown without symbols or figures of the regime.
+- **People** are plain peg figures throughout; there are no portraits or likenesses.
+- **Vatican City (1929)** is marked by a brass inlay along its border rather than a flag, whose emblem is too fine to
+  read at this scale.
+- **Scale exaggerations** for legibility: heights are stretched 1.35×, and roads (the Appian Way, Sixtus V's streets)
+  and Aurelian's Walls are drawn about twice their real width so they read from the camera.
+
+## Credits and licences
+
+- Terrain: TINITALY digital elevation model, INGV (CC BY 4.0).
+- River, island and street outlines: © OpenStreetMap contributors (ODbL).
+- Brass map coastlines: Natural Earth (public domain).
+- Room photograph: *Sepulchral Chapel Rotunda* by Andreas Mischok, Poly Haven (CC0).
+- Font: Cinzel by Natanael Gama (SIL Open Font License).
+- The visual style is inspired by the title sequence of a well-known fantasy TV series; this film is not affiliated with
+  or endorsed by HBO.

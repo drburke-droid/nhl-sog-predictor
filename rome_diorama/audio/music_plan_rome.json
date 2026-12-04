@@ -1,0 +1,540 @@
+{
+ "composition_plan": {
+  "chunks": [
+   {
+    "text": "[Clockwork Overture]\n{instrumental}",
+    "duration_ms": 11000,
+    "positive_styles": [
+     "clockwork ticking percussion",
+     "brass gears turning",
+     "low cello drone",
+     "quiet echoing domed room",
+     "mysterious, opening up",
+     "audible from the first second",
+     "soft timpani swell at the end",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs"
+    ],
+    "context_adherence": "high"
+   },
+   {
+    "text": "[The Seven Hills]\n{instrumental}",
+    "duration_ms": 22000,
+    "positive_styles": [
+     "ancient pastoral",
+     "reed pipe melody over plucked lyre",
+     "warm low strings",
+     "river and morning light",
+     "a legend beginning",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "march",
+     "triumphant"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[The Republic]\n{instrumental}",
+    "duration_ms": 27000,
+    "positive_styles": [
+     "noble and measured",
+     "stately low brass",
+     "steady string pulse",
+     "civic dignity",
+     "a hushed grey passage two thirds through",
+     "resolve returns at the end",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "battle"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[Roads and the Sea]\n{instrumental}",
+    "duration_ms": 36000,
+    "positive_styles": [
+     "forward momentum",
+     "striding ostinato in the strings",
+     "horn calls",
+     "the map spreading",
+     "grows broader and grander",
+     "darkens to a quiet, uneasy close in the last six seconds",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[Marble]\n{instrumental}",
+    "duration_ms": 30000,
+    "positive_styles": [
+     "golden and majestic",
+     "warm brass chorale",
+     "harp arpeggios",
+     "gleaming, confident",
+     "an aqueduct theme striding in near the end",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "dark"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[The Fire]\n{instrumental}",
+    "duration_ms": 10000,
+    "positive_styles": [
+     "solemn night",
+     "low drums and deep strings",
+     "smouldering, restrained",
+     "not violent",
+     "turns to a fragile dawn at the end",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "action",
+     "epic battle"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[The Colosseum]\n{instrumental}",
+    "duration_ms": 32000,
+    "positive_styles": [
+     "a building theme",
+     "rising ostinato like stones being set",
+     "growing crescendo",
+     "festive frame drums and bright brass for the games in the second half",
+     "celebratory",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "dark"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[The Height of Empire]\n{instrumental}",
+    "duration_ms": 60000,
+    "positive_styles": [
+     "grand and spacious",
+     "awe-struck sustained strings under a dome",
+     "noble horn melody",
+     "a galloping rhythm for chariot races in the last third",
+     "warm afternoon ending",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "dark"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[Walls and a New Faith]\n{instrumental}",
+    "duration_ms": 22000,
+    "positive_styles": [
+     "sturdy, defensive rhythm",
+     "brick-by-brick ostinato",
+     "then a solemn brass chorale",
+     "reverent, luminous",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "battle"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[The Fall]\n{instrumental}",
+    "duration_ms": 22000,
+    "positive_styles": [
+     "sparse and mournful",
+     "solo cello",
+     "grey haze",
+     "long silences between phrases",
+     "a distant tolling bell",
+     "slow, quiet",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "action",
+     "battle",
+     "triumphant"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[The Middle Ages]\n{instrumental}",
+    "duration_ms": 53000,
+    "positive_styles": [
+     "modal melody like plainchant played on viola and recorder",
+     "church bells far away",
+     "a moonlit nocturne in the middle",
+     "a gentle pastoral passage for a cow field",
+     "humble, contemplative",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "triumphant",
+     "march"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[Rebirth]\n{instrumental}",
+    "duration_ms": 27000,
+    "positive_styles": [
+     "renaissance colour",
+     "lute and harpsichord with strings",
+     "flowing water",
+     "bright and hopeful",
+     "wonder at painted ceilings",
+     "grand foundation stone at the end",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "dark"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[Sack and Renewal]\n{instrumental}",
+    "duration_ms": 37000,
+    "positive_styles": [
+     "a brief tense grey opening",
+     "then a working rhythm of ropes and winches",
+     "building, effortful, many hands",
+     "a triumphant lift at the very end",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "battle"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[The Baroque]\n{instrumental}",
+    "duration_ms": 46000,
+    "positive_styles": [
+     "ornate and grand",
+     "baroque strings and harpsichord",
+     "sparkling fountains",
+     "a sweeping embrace",
+     "golden hour warmth at the end",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "dark"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[Capital of Italy]\n{instrumental}",
+    "duration_ms": 47000,
+    "positive_styles": [
+     "nineteenth-century romantic orchestra",
+     "a restrained, dignified march at the start",
+     "flowing river strings",
+     "a warm, tender passage",
+     "stately white marble grandeur",
+     "neutral, cool and sober in the last ten seconds",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "triumphal fanfare",
+     "military anthem"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[Modern Rome]\n{instrumental}",
+    "duration_ms": 45000,
+    "positive_styles": [
+     "a grey hush that brightens into hope",
+     "light-hearted 1950s colour with mandolin and pizzicato",
+     "warm optimism",
+     "a torchlit night pulse",
+     "bells and a joyful crowd feeling at the end",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "dark"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[Nocturne]\n{instrumental}",
+    "duration_ms": 33000,
+    "positive_styles": [
+     "a magical night",
+     "celesta and harp over soft strings",
+     "lights coming on one by one",
+     "tender and wondrous",
+     "slow",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs",
+     "action",
+     "dark"
+    ],
+    "context_adherence": "medium"
+   },
+   {
+    "text": "[The Eternal City]\n{instrumental}",
+    "duration_ms": 27000,
+    "positive_styles": [
+     "the main theme in full",
+     "rising at dawn",
+     "grand and warm",
+     "then settles",
+     "clockwork ticking returns and winds down",
+     "a final soft chord that rings out and ends",
+     "instrumental",
+     "orchestral",
+     "original cinematic score",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir",
+     "lyrics",
+     "spoken word",
+     "pop",
+     "EDM",
+     "electric guitar",
+     "drum kit",
+     "quoting national anthems, famous TV or film themes, or well-known Italian songs"
+    ],
+    "context_adherence": "medium"
+   }
+  ]
+ },
+ "model_id": "music_v2_5",
+ "seed": 753
+}
