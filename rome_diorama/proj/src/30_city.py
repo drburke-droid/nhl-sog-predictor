@@ -17,6 +17,7 @@ def _fab_keys():
         if ks and yr <= ks[-1][1]: continue
         if ks and t <= ks[-1][0]: continue
         ks.append((t, float(yr)))
+    ks[0] = (T['founding'] + 3.0, ks[0][1])        # (the valley stays empty until the founding)
     return ks
 FAB_KEYS = _fab_keys()
 
@@ -25,7 +26,7 @@ def fabric_t(year):
     spread over each beat instead of jumping with the dial"""
     if year >= 2999: return 1e7
     ks = FAB_KEYS
-    if year <= ks[0][1]: return ks[0][0] + (year - ks[0][1]) * 0.08
+    if year <= ks[0][1]: return T['founding'] + 0.6 + clamp((year + 800.0) / 47.0) * 2.4
     for (t0, y0), (t1, y1) in zip(ks, ks[1:]):
         if year <= y1:
             return t0 + (t1 - t0) * (year - y0) / (y1 - y0)

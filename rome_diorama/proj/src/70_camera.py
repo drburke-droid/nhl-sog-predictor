@@ -162,7 +162,20 @@ GOLD = (1.0, 0.86, 0.68); NOON = (1.0, 0.95, 0.88); COLD = (0.86, 0.9, 1.0)
 MOON = (0.55, 0.66, 1.0); DUSK = (1.0, 0.62, 0.40); HAZE = (1.0, 0.82, 0.62); GREY = (0.82, 0.84, 0.88)
 # (t, sun elevation, sun azimuth (from), sun energy, colour, world strength, night, fire)
 LIGHT_KEYS = [
-    (0, 24, -70, 2.4, GOLD, 0.85, 0.0, 0.0),
+    (0, 20, -62, 4.2, GOLD, 0.38, 0.0, 0.0),           # the room, late afternoon
+    (24, 24, -52, 4.4, GOLD, 0.38, 0.0, 0.0),          # the kings: early gold
+    (33, 32, -38, 4.6, NOON, 0.40, 0.0, 0.0),          # the Republic: clear day
+    (50.6, 30, -38, 2.4, GREY, 0.46, 0.0, 0.0),        # c. 390 B.C. the sack: grey
+    (53.8, 33, -34, 4.6, NOON, 0.40, 0.0, 0.0),
+    (89.6, 31, -28, 4.6, NOON, 0.40, 0.0, 0.0),
+    (90.8, 24, -24, 2.3, GREY, 0.46, 0.0, 0.0),        # the Ides of March: grey
+    (95.2, 24, -24, 2.3, GREY, 0.46, 0.0, 0.0),
+    (96.6, 30, -22, 4.9, GOLD, 0.38, 0.0, 0.0),        # Augustus: golden marble
+    (125.4, 28, -18, 4.8, GOLD, 0.38, 0.0, 0.0),
+    (126.4, 34, 40, 0.45, MOON, 0.10, 0.9, 1.0),       # July 64: the fire by night
+    (130.4, 34, 40, 0.45, MOON, 0.10, 0.9, 1.0),
+    (132.2, 14, -80, 3.0, DUSK, 0.28, 0.2, 0.25),      # dawn over the burnt valley
+    (134.2, 28, -40, 4.8, GOLD, 0.38, 0.0, 0.0),
 ]
 
 def _light_at(t):
@@ -192,6 +205,16 @@ def build_lights():
         mp.inputs['Rotation'].default_value = (0, 0, radians(ROOM_ROT))
         nt.links.new(tc.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outputs[0], env.inputs['Vector'])
         nt.links.new(env.outputs['Color'], bg.inputs['Color'])
+        # the camera sees the room at full strength; the board is lit by it only softly (the toy-diorama look
+        # needs the sun's shadows, not the room's flat fill)
+        bg2 = nt.nodes.new('ShaderNodeBackground'); bg2.inputs[1].default_value = ROOM_GAIN
+        nt.links.new(env.outputs['Color'], bg2.inputs['Color'])
+        lp = nt.nodes.new('ShaderNodeLightPath')
+        mx = nt.nodes.new('ShaderNodeMixShader')
+        nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0])
+        nt.links.new(bg.outputs[0], mx.inputs[1]); nt.links.new(bg2.outputs[0], mx.inputs[2])
+        wo = nt.nodes['World Output']
+        nt.links.new(mx.outputs[0], wo.inputs['Surface'])
     n = F(DURATION)
     frames = list(range(1, n + 1))
     se, sa, sen, sr, sg, sb, ws, ni, fi = ([] for _ in range(9))

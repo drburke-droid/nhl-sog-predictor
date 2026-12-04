@@ -16,16 +16,21 @@ NX, NY = int(round((X1 - X0) / RES)) + 1, int(round((Y1 - Y0) / RES)) + 1
 print('board %.0f x %.0f m, grid %d x %d' % (X1 - X0, Y1 - Y0, NX, NY))
 
 # ---- terrain
-dem = np.load('geo/fab.npy')   # FABDEM V1-2: Copernicus DEM with buildings and trees removed (Hawker et al. 2022, CC BY-NC-SA 4.0)
+# TINITALY 1.1 (INGV, CC BY 4.0): Tarquini et al. 2023, doi:10.13127/tinitaly/1.1. A 10 m bare-earth DEM of Italy, UTM 32N.
+import tifffile
+from pyproj import Transformer
+tin = tifffile.imread('geo/tin/w46075_s10/w46075_s10.tif')    # tie point: pixel (0,0) corner = E 749950, N 4650050; 10 m cells
 dsm_raw = np.load('geo/cop.npy')                       # pixel-is-point: (r, c) -> lat 42 - r/3600, lon 12 + c/3600
 xs = X0 + np.arange(NX) * RES; ys = Y0 + np.arange(NY) * RES
 gx, gy = np.meshgrid(xs, ys)                        # row 0 = south
 lat = LATC + gy / KY; lon = LONC + gx / KX
 r = (42.0 - lat) * 3600.0; c = (lon - 12.0) * 3600.0
 dsm = ndi.map_coordinates(dsm_raw, [r, c], order=1)
-fab = ndi.map_coordinates(dem, [r, c], order=1)
-# bare earth from FABDEM, lightly smoothed (its 30 m cells carry some noise)
-dtm = ndi.gaussian_filter(fab, 12 / RES)
+E, N = Transformer.from_crs('EPSG:4326', 'EPSG:32632', always_xy=True).transform(lon, lat)
+tr, tc = (4650050.0 - N) / 10.0 - 0.5, (E - 749950.0) / 10.0 - 0.5      # pixel centres
+bare = ndi.map_coordinates(tin.astype(float), [tr, tc], order=1)
+assert bare.min() > -50, bare.min()
+dtm = ndi.gaussian_filter(bare, 8 / RES)
 
 # ---- the Tiber
 nodes, ways, rels = pickle.load(open('geo/osm_corridor.pkl', 'rb'))
