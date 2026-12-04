@@ -16,6 +16,8 @@ rem      set OTHER_FRAMES=\\FIRST-PC\usa_final_4k\frames
 rem      render_from_end.bat
 rem  Without it, close this window once its frame numbers have dropped below the ones
 rem  in the first PC's window.
+rem  Or, through Google Drive: render_from_end_then_shutdown.bat sets OTHER_PROGRESS to a
+rem  file in which fetch_from_drive.bat on the first PC keeps writing how far it has got.
 rem
 rem  Then put all the frames in one folder with merge_frames.bat and run render_all.bat
 rem  there: it renders anything still missing and makes the films.
@@ -105,6 +107,11 @@ if exist "%OTHER_FRAMES%\" (
   set "OTHER_FRAMES="
 )
 :no_other
+if not defined OTHER_PROGRESS goto :no_progress
+set "OTHER_PROGRESS=%OTHER_PROGRESS:"=%"
+echo Reading how far the first PC has got from "%OTHER_PROGRESS%"
+echo   (checked before every block: this PC stops when the first PC gets there).
+:no_progress
 
 rem ---- keep Windows awake while Blender runs - no admin rights needed ------------
 start "keep-awake" /min powershell -NoProfile -WindowStyle Hidden -Command "Add-Type -Name P -Namespace W -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint f);'; [void][W.P]::SetThreadExecutionState([uint32]2147483649); Start-Sleep 120; while (Get-Process blender,ffmpeg -ErrorAction SilentlyContinue) { Start-Sleep 60 }" >nul 2>nul
@@ -124,11 +131,12 @@ set /a CS=((CE-1)/CHUNK)*CHUNK+1
 if %CS% LSS %LOW% set /a CS=%LOW%
 call :count %CS% %CE%
 if %MISSING% EQU 0 goto :chunk_next
-if not defined OTHER_FRAMES goto :own
-call :started "%OTHER_FRAMES%" %CS% %CE%
+set "STARTED="
+if defined OTHER_PROGRESS call :reached %CS%
+if not defined STARTED if defined OTHER_FRAMES call :started "%OTHER_FRAMES%" %CS% %CE%
 if defined STARTED goto :met
-:own
 echo ---- frames %CS%-%CE%   (started at %TIME:~0,5%) ----
+if defined P4 echo      the first PC has reached frame %P4%
 "%BLENDER%" -b --factory-startup "%SCENE%" --python "%~dp0tools\gpu_setup.py" -s %CS% -e %CE% -a
 call :clean
 :chunk_next
@@ -138,10 +146,10 @@ goto :pass_done
 
 :met
 echo.
-echo ---- The first PC has already started frames %CS%-%CE%: the two PCs have met. ----
+echo ---- The first PC has reached frames %CS%-%CE%: the two PCs have met. ----
 set /a LOW=CE+1
 set "MET=1"
-echo      Let the first PC finish frames %CS%-%CE%, then close its window.
+echo      The first PC renders everything up to frame %CE%; this one stops here.
 
 :pass_done
 if %LOW% GTR %E% goto :range_done
@@ -201,6 +209,17 @@ for /l %%i in (%1,1,%2) do (
 endlocal & set "MISSING=%M%" & set "FIRSTMISS=%FM%"
 goto :eof
 
+:reached
+rem  STARTED = 1 if the first PC has reached frame %1: OTHER_PROGRESS holds the first frame
+rem  it does not have yet (fetch_from_drive.bat writes it). P4 = that number.
+set "STARTED="
+set "P4="
+if not exist "%OTHER_PROGRESS%" goto :eof
+set /p P4=<"%OTHER_PROGRESS%"
+echo(%P4%| findstr /r /x "[0-9][0-9]*" >nul || (set "P4=" & goto :eof)
+if %P4% GEQ %1 set "STARTED=1"
+goto :eof
+
 :started
 rem  STARTED = 1 if the other PC has begun any of frames %2..%3 in folder %1
 rem  (a frame it is rendering right now shows as an empty placeholder file)
@@ -218,11 +237,11 @@ goto :eof
 :end_ok
 title United States - rendering from the end - finished
 echo.
-pause
+if not defined NO_PAUSE pause
 exit /b 0
 
 :end_fail
 title United States - rendering from the end - stopped
 echo.
-pause
+if not defined NO_PAUSE pause
 exit /b 1

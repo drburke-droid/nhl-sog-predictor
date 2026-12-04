@@ -65,6 +65,15 @@ The film: 826.1 s (13:46) at 24 fps = 19,828 frames, 3840 x 2160, Cycles on the 
      computers, the second PC's name, and drag its frames folder onto merge_frames.bat.
      It can run while the second PC is still rendering; run it again once that PC has
      stopped and Drive shows its backup is up to date, to fetch the last frames.
+   - Fully hands-off through Google Drive (both PCs with Drive for desktop, same account,
+     the second PC's frames folder backed up): on the first PC double-click
+     fetch_from_drive.bat and leave it open next to render_all.bat; on the second PC
+     double-click render_from_end_then_shutdown.bat instead of render_from_end.bat. The
+     first PC keeps writing how far it has got to My Drive\usa_4k_render and copies the
+     second PC's frames every 5 minutes. The second PC stops when the first one reaches
+     it, waits 30 minutes for Drive to upload its last frames, and shuts down (to cancel:
+     shutdown /a). render_all.bat on the first PC then renders what is left and makes
+     the films.
 
 Files
   usa_diorama.blend        the scene (v13), everything packed in
@@ -72,6 +81,7 @@ Files
   bench_4k.bat             the timing test               tools\                   scripts it uses
   render_from_end.bat      a second PC, from the end     merge_frames.bat         joins the two halves
   send_frames.bat          the second PC hands its frames over before it is shut down
+  fetch_from_drive.bat, render_from_end_then_shutdown.bat   the same, through Google Drive
   soundtrack.flac.001/.002 the soundtrack in two parts (GitHub takes files up to 100 MB);
                            finish.bat joins them into soundtrack.flac (48 kHz / 24-bit, 826.1 s)
   captions.ass, .srt       styled captions (burned in) and plain subtitles (for YouTube upload)
