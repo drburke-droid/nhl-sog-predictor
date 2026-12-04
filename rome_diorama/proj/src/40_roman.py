@@ -8,6 +8,7 @@
 #  city fabric's height scale (VSET), so they sit in the city at the right size.
 # =====================================================================
 ROT_X90 = Matrix.Rotation(pi / 2, 4, 'X')
+LMLOC = {}          # camera targets on set pieces: name -> (root, local point in real metres)
 
 def XF(x=0.0, y=0.0, z=0.0, rot_deg=0.0, s=1.0):
     m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(radians(rot_deg), 4, 'Z')

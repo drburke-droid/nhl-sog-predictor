@@ -19,6 +19,7 @@ def lm_servian():
     wall_line(ab, path_pts(SERVIAN_PTS), t0, t0 + 5.6, 10.0, 4.0, 'tufa', tower_every=0.0, death=T['claudia'] - 1.5,
               seg_len=14.0, gates=gates, dur=0.6)
     ab.build_anim('Servian_wall', parent=wr, c=wr.users_collection[0])
+    wall_clear(path_pts(SERVIAN_PTS), 6.0, F(t0), F(T['claudia'] - 1.0))
     LMPTS['servian_capena'] = M(*gates[0], land_z(gates[0][0] * K, gates[0][1] * K))
 
 @landmark

@@ -1459,12 +1459,25 @@ class MB:
 
     def build(self, name, c=None, parent=None, loc=(0, 0, 0), scale=None, rot=(0, 0, 0)):
         me = bpy.data.meshes.new(name)
-        me.from_pydata([tuple(p) for p in self.v], [], self.f)
+        # drop degenerate and repeated faces here (validate() would drop them too, silently, and the material
+        # list would no longer line up with the faces)
+        F_, MI, SM, seen = [], [], [], set()
+        for f, mi, sm in zip(self.f, self.mi, self.smooth):
+            ff = [f[0]] + [f[i] for i in range(1, len(f)) if f[i] != f[i - 1]]
+            while len(ff) > 1 and ff[-1] == ff[0]: ff.pop()
+            if len(ff) < 3 or len(set(ff)) != len(ff): continue
+            kf = frozenset(ff)
+            if kf in seen: continue
+            seen.add(kf)
+            F_.append(tuple(ff)); MI.append(mi); SM.append(sm)
+        me.from_pydata([tuple(p) for p in self.v], [], F_)
         me.validate(clean_customdata=False)
         for m in self.mats: me.materials.append(m)
-        if len(me.polygons) == len(self.mi):
-            me.polygons.foreach_set('material_index', self.mi)
-            me.polygons.foreach_set('use_smooth', self.smooth)
+        if len(me.polygons) == len(MI):
+            me.polygons.foreach_set('material_index', MI)
+            me.polygons.foreach_set('use_smooth', SM)
+        else:
+            print('[MB] %s: %d faces after validate, %d expected - materials not set' % (name, len(me.polygons), len(MI)))
         _metric_uv(me)
         obj = bpy.data.objects.new(name, me)
         if AUDIT and (self.figs or self.prims):

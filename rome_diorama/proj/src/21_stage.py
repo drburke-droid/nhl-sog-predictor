@@ -6,7 +6,7 @@
 #  Where the ground round the opening is lower, the platform stands proud as a podium; where it is higher, the
 #  opening's walls show the stacked plates.
 # =====================================================================
-STAGE_SHAPES = {'huts': ('r', 41.8889, 12.4848, 70, 55, 25), 'jupiter': ('r', 41.8924, 12.4817, 72, 84, 160), 'forum': ('r', 41.892, 12.486, 290, 112, 122), 'pompey': ('r', 41.8953, 12.4747, 380, 158, 95), 'caesar': ('r', 41.89372, 12.48525, 180, 78, 132), 'mausoleum': ('c', 41.90602, 12.47643, 52), 'pantheon': ('r', 41.8987, 12.4768, 100, 64, 176), 'golden': ('r', 41.8924, 12.4963, 250, 95, 80), 'colosseum': ('r', 41.89027, 12.49235, 212, 182, 80), 'stadium': ('r', 41.8989, 12.4731, 290, 112, 177), 'trajan': ('r', 41.8955, 12.4856, 300, 150, 143), 'hadrian': ('r', 41.9031, 12.4663, 104, 104, 0), 'circus': ('r', 41.88589, 12.4858, 615, 156, 126), 'caracalla': ('r', 41.87889, 12.4924, 336, 328, 134), 'stpeter': ('r', 41.9021, 12.4539, 320, 138, 89), 'piazza': ('r', 41.90223, 12.45765, 250, 250, 90), 'vittoriano': ('r', 41.89464, 12.483, 150, 150, 168), 'campidoglio': ('r', 41.8933, 12.48297, 80, 78, 122), 'synagogue': ('r', 41.89195, 12.478, 50, 44, 113), 'sistine': ('r', 41.90293, 12.4544, 50, 24, 89)}
+STAGE_SHAPES = {'huts': ('r', 41.8889, 12.4848, 70, 55, 25), 'jupiter': ('r', 41.8924, 12.4817, 72, 84, 160), 'forum': ('r', 41.892, 12.486, 290, 112, 122), 'pompey': ('r', 41.8953, 12.4747, 380, 158, 95), 'caesar': ('r', 41.89372, 12.48525, 180, 78, 132), 'mausoleum': ('c', 41.90602, 12.47643, 52), 'pantheon': ('r', 41.8987, 12.4768, 100, 64, 176), 'golden': ('r', 41.8924, 12.4963, 250, 95, 80), 'colosseum': ('r', 41.89027, 12.49235, 212, 182, 80), 'stadium': ('r', 41.8989, 12.4731, 290, 112, 177), 'trajan': ('r', 41.89541, 12.48510, 188, 144, 143), 'hadrian': ('r', 41.9031, 12.4663, 104, 104, 0), 'circus': ('r', 41.88589, 12.4858, 615, 156, 126), 'caracalla': ('r', 41.87889, 12.4924, 336, 328, 134), 'stpeter': ('r', 41.9021, 12.4539, 320, 138, 89), 'piazza': ('r', 41.90223, 12.45765, 250, 250, 90), 'vittoriano': ('r', 41.89464, 12.483, 150, 150, 168), 'campidoglio': ('r', 41.8933, 12.48297, 80, 78, 122), 'synagogue': ('r', 41.89195, 12.478, 50, 44, 113), 'sistine': ('r', 41.90293, 12.4544, 50, 24, 89)}
 STAGE_DATA = json.loads(zlib.decompress(base64.b64decode(STAGE_B64)).decode('utf-8'))
 SHAFT_FLOOR = -TRAY_D + 0.004
 STAGE_OBJ = {}          # name -> dict(plug, plat, z_pad, c (model Vector), foot (model loops), ...)
@@ -136,7 +136,62 @@ def stage_blocks(x, y, f_b, f_d, r=0.0):
         lives = [(lb, ld) for lb, ld in nl if ld - lb > 2]
     return lives
 
+WALL_GRID = {}
+WALL_CELL = 60.0
+def wall_clear(pts, hw, f0, f1=None):
+    """keep the city fabric off a wall line (real metres) while it stands: frames [f0, f1) are taken out of the life of
+    any fabric piece within hw metres of the line"""
+    f1 = 1e9 if f1 is None else f1
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        rec = (ax, ay, bx, by, hw, f0, f1)
+        cx0, cx1 = int((min(ax, bx) - hw) // WALL_CELL), int((max(ax, bx) + hw) // WALL_CELL)
+        cy0, cy1 = int((min(ay, by) - hw) // WALL_CELL), int((max(ay, by) + hw) // WALL_CELL)
+        for i in range(cx0, cx1 + 1):
+            for j in range(cy0, cy1 + 1):
+                WALL_GRID.setdefault((i, j), []).append(rec)
+
+def _seg_d(x, y, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy or 1.0
+    u = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / l2))
+    return math.hypot(x - ax - dx * u, y - ay - dy * u)
+
+def _wall_windows(pts):
+    """the (f0, f1) windows of the walls any of these points (or the polygon's centre) stands on"""
+    out = set()
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
+    for (x, y) in list(pts) + [(cx, cy)]:
+        for rec in WALL_GRID.get((int(x // WALL_CELL), int(y // WALL_CELL)), ()):
+            ax, ay, bx, by, hw, f0, f1 = rec
+            if (f0, f1) in out: continue
+            if _seg_d(x, y, ax, ay, bx, by) < hw: out.add((f0, f1))
+    # a long edge can straddle a thin wall with both ends clear of it
+    if not out and len(pts) > 2:
+        for (x0, y0), (x1, y1) in zip(pts, list(pts[1:]) + [pts[0]]):
+            mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+            for rec in WALL_GRID.get((int(mx // WALL_CELL), int(my // WALL_CELL)), ()):
+                ax, ay, bx, by, hw, f0, f1 = rec
+                if _seg_d(mx, my, ax, ay, bx, by) < hw: out.add((f0, f1))
+    return out
+
+def _cut(lives, a, b):
+    nl = []
+    for lb, ld in lives:
+        if ld <= a or lb >= b: nl.append((lb, ld)); continue
+        if lb < a: nl.append((lb, a))
+        if ld > b: nl.append((b, ld))
+    return [(lb, ld) for lb, ld in nl if ld - lb > 2]
+
 def stage_clip(pts, f_b, f_d):
+    lives = _stage_clip(pts, f_b, f_d)
+    if WALL_GRID and lives:
+        for (a, b) in _wall_windows(pts):
+            lives = _cut(lives, a, b)
+            if not lives: break
+    return lives
+
+def _stage_clip(pts, f_b, f_d):
     """the frames [f_b, f_d) of a fabric life with the time any of these points (real metres) stands in an open
     trap door taken out. Returns a list of (b, d)."""
     if not STAGE_CLEAR: return [(f_b, f_d)]

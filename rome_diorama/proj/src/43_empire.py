@@ -9,6 +9,8 @@ COL_TIERS = [(0.0, 10.5), (10.5, 22.3), (22.3, 33.9)]
 COL_TOP = 48.5
 COL_Z_ARENA = 4.0
 
+OBELISK_SWAP = 1.6          # (story s after T['obelisk'] when the Vatican obelisk is handed to the moving rig)
+
 def collapse_t(): return T['avignon'] + 3.2          # the 1349 earthquake (used by the medieval chapter too)
 
 def col_south(th):
@@ -57,7 +59,7 @@ def lm_augustan():
     stage_set_top('pantheon', 'paving')
     ab = AB()
     temple(ab, t + 4.0, 0.0, 0.0, 0.0, 40, 52, 12, nf=8, ns=3, podium=1.5, m_col='marble', m_wall='marble_warm',
-           rot=-90.0, pace=0.7, r_col=0.7, t1=T['pantheon'] + 0.6)
+           rot=90.0, pace=0.7, r_col=0.7, t1=T['pantheon'] + 0.6)
     ab.build_anim('Pantheon_Agrippa', parent=r, c=r.users_collection[0])
     # obelisks from Egypt (10 B.C.): the sundial pointer in the Campus Martius
     ro = site_root('Obelisk_Solare', 41.9014, 12.4789)
@@ -118,7 +120,7 @@ def build_circus_maximus(t):
     ab.life(t + 2.4, T['sixtus'] + 1.4, off=(0, 0, -30), dur=1.4, soff=(0, 0, -30))
     obelisk(ab, 0, 0, 1.6, 23.3, 2.5, 'granite_pink')
     ab.build_anim('Obelisk_Circus', parent=r, c=r.users_collection[0])
-    LMPTS['circus_track'] = (r, (0.0, -hw * 0.5, 0.0))
+    LMLOC['circus_track'] = (r, (0.0, -hw * 0.5, 0.0))
     CIRCUS.update(hw=hw, xs0=xs0, xs1=xs1, xc=xc, so=so, H=H, root=r)
 
 CIRCUS = {}
@@ -180,7 +182,7 @@ def lm_claudia():
     # Caligula's obelisk in his circus on the Vatican plain (it stays beside St Peter's until 1586)
     ro = site_root('Obelisk_Vatican', 41.90128, 12.45375)
     ab = AB()
-    ab.life(t + 5.6, T['obelisk'] + 1.0, off=(0, 0, -32), dur=1.4, soff=(0, 0, -32), sdur=1.2)
+    ab.life(t + 5.6, T['obelisk'] + OBELISK_SWAP, off=(0, 0, -32), dur=1.4, soff=(0, 0, 0), sdur=0.04)   # (then moved: 45_medieval)
     obelisk(ab, 0, 0, -1.0, 25.5, 2.6, 'granite_pink', base_m='granite_grey')
     ab.build_anim('Obelisk_Vatican', parent=ro, c=ro.users_collection[0])
     LM['obelisk_vatican'] = ro
@@ -314,9 +316,12 @@ def lm_colosseum():
             X = XF(x, y, 0, degrees(na) + 90.0)
             ab.box(-1.0, -1.35, z0 + 6.0, 1.0, -1.15, z0 + 8.4, 'dark_in', xf=X)
         X = XF(x, y, 0, degrees(na) + 90.0)
-        ab.cyl(0, -1.6, z1, 0.35, 7.5, 'wood_r', seg=5, xf=X)          # the masts
+        ab.life(ta + 1.2 * (i % 2) + 0.3, T['goths'] if dies is None else min(dies, T['goths']), off=(0, 0, 12.0), dur=0.6)
+        ab.cyl(0, -1.6, z1, 0.35, 7.5, 'wood_r', seg=5, xf=X)          # the masts (gone with the games)
     # inner ring (seen after the outer ring's fall)
-    for k, (z0, z1) in enumerate(COL_TIERS[:2]):
+    ab.life(tstart + 0.4, None, off=(0, 0, -40.0), dur=0.9)          # brick vaults behind (bare after the fall)
+    ring_band(ab, A - 12.5, B - 12.5, 0.0, 36.5, 1.2, 0.6, 'brick_r', n=nb_)
+    for k, (z0, z1) in enumerate(COL_TIERS):
         ab.life(tstart + 0.6 + k * 2.2, None, off=(0, 0, -(z1 + 3.0)), dur=0.7)
         for i in range(nb_):
             th = 2 * pi * (i + 0.5) / nb_
@@ -328,7 +333,9 @@ def lm_colosseum():
     tc = tstart + 3 * 2.2 + 1.2
     ab.life(tc, None, off=(0, 0, -40), dur=1.4)
     slope_ring(ab, 45.0, 29.0, COL_Z_ARENA + 1.6, A - 12.0, B - 12.0, 36.0, 'marble_warm', n=96, steps=14)
+    ab.life(tc, T['goths'], off=(0, 0, -40), dur=1.4, soff=(0, 0, -12), sdur=1.5)     # the timber top seats
     slope_ring(ab, A - 12.0, B - 12.0, 36.0, A - 1.0, B - 1.0, 45.0, 'wood_r', n=96, steps=5)
+    ab.life(tc, None, off=(0, 0, -40), dur=1.4)
     ab.life(tc + 0.4, None, off=(0, 0, -8), dur=0.8)
     ring_band(ab, 43.5, 27.5, 0.0, COL_Z_ARENA + 2.0, 1.5, 0.3, 'marble', n=72)
     # Domitian's hypogeum: walls under the arena floor (seen when the floor is opened in A.D. 86)

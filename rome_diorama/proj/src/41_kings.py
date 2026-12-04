@@ -151,6 +151,10 @@ def forum_place():
         julius=P(41.89196, 12.48640, 302), aemilia=P(41.89278, 12.48610, 122), julia=P(41.89182, 12.48505, 122),
         comitium=P(41.89262, 12.48515, 122), rostra=P(41.89248, 12.48495, 122), piazza=P(41.89221, 12.48565, 122))
 
+def forum_decay():
+    """the Forum's buildings fall to ruin and are buried under the cow field (only a few columns stand out)"""
+    return T['cowfield'] - 0.5
+
 def forum_wave_t(x):
     """the Augustan wave of marble sweeps the Forum from the Capitoline end"""
     t = T['augustus'] + 0.9
@@ -187,18 +191,18 @@ def lm_forum():
     temple(ab, T['republic'] + 3.2, x, y, zb, 22, 40, 11, nf=6, ns=3, podium=4.0, m_col='stucco', m_wall='tufa', rot=rot - 90,
            t1=wv, pace=0.7, r_col=0.75)
     temple(ab, wv, x, y, zb, 22, 40, 11, nf=6, ns=3, podium=4.0, m_col='granite_grey', m_wall='travertine', rot=rot - 90,
-           pace=0.35, r_col=0.75)
+           pace=0.35, r_col=0.75, t1=forum_decay())
     # Temple of Castor and Pollux (484 B.C.)
     x, y, rot = FORUM['castor']
     wv = forum_wave_t(x)
     temple(ab, T['spqr'] + 2.6, x, y, zb, 26, 38, 12, nf=8, ns=3, podium=5.0, m_col='stucco', m_wall='tufa', rot=rot - 90,
            t1=wv, pace=0.7, r_col=0.7, peripteral=True)
     temple(ab, wv, x, y, zb, 26, 38, 12, nf=8, ns=3, podium=5.0, m_col='marble', m_wall='marble_warm', rot=rot - 90, pace=0.35,
-           r_col=0.7, peripteral=True)
+           r_col=0.7, peripteral=True, t1=forum_decay())
     # Temple of Vesta (round)
     x, y, rot = FORUM['vesta']
     wv = forum_wave_t(x)
-    for k, (tb, td, mc) in enumerate(((T['spqr'] + 3.6, wv, 'stucco'), (wv, None, 'marble'))):
+    for k, (tb, td, mc) in enumerate(((T['spqr'] + 3.6, wv, 'stucco'), (wv, forum_decay(), 'marble'))):
         ab.life(tb, td, off=(0, 0, -12), dur=0.6 if k else 0.9)
         ab.cyl(x, y, zb, 8.0, 2.0, 'tufa' if not k else 'marble_warm', seg=20)
         ab.cyl(x, y, zb + 2.0, 5.2, 7.5, 'stucco' if not k else 'marble_warm', seg=18)
@@ -209,13 +213,13 @@ def lm_forum():
         ab.cyl(x, y, zb + 10.5, 7.8, 3.2, 'bronze' if k else 'roof_tile', seg=20, r1=1.0)
     # Comitium (stepped circle) and the Rostra with the ships' prows (338 B.C.)
     x, y, rot = FORUM['comitium']
-    ab.life(T['spqr'] + 0.6, None, off=(0, 0, -2.5), dur=0.8)
+    ab.life(T['spqr'] + 0.6, forum_decay(), off=(0, 0, -2.5), dur=0.8)
     for k in range(4):
         ab.cyl(x, y, zb, 18.0 - k * 2.6, 0.45 * (k + 1), 'tufa', seg=28)
     x, y, rot = FORUM['rostra']
-    ab.life(T['spqr'] + 1.0, None, off=(0, 0, -4.0), dur=0.8)
+    ab.life(T['spqr'] + 1.0, forum_decay(), off=(0, 0, -4.0), dur=0.8)
     ab.box(x - 12, y - 4, zb, x + 12, y + 4, zb + 3.2, 'tufa', xf=None)
-    ab.life(T['spqr'] + 1.6, None, off=(0, 0, 4.0), dur=0.6)
+    ab.life(T['spqr'] + 1.6, forum_decay(), off=(0, 0, 4.0), dur=0.6, soff=(0, 0, -6.0))
     for k in range(6):
         px = x - 10 + k * 4.0
         ab.cyl(px, y - 4.6, zb + 1.4, 0.55, 1.2, 'bronze', seg=6, r1=0.2,
@@ -224,7 +228,7 @@ def lm_forum():
     for nm, L, Wd, H, tb in (('aemilia', 92, 28, 15, T['carthage'] + 1.0), ('julia', 100, 46, 15, T['carthage'] + 2.4)):
         x, y, rot = FORUM[nm]
         wv = forum_wave_t(x)
-        for k, (b_, d_, mw) in enumerate(((tb, wv, 'stucco'), (wv, None, 'marble_warm'))):
+        for k, (b_, d_, mw) in enumerate(((tb, wv, 'stucco'), (wv, forum_decay(), 'marble_warm'))):
             ab.life(b_, d_, off=(0, 0, -(H + 2)), dur=0.5 if k else 1.0, soff=(0, 0, -(H + 2)))
             xf0 = XF(x, y, 0, rot)
             ab.box(-L / 2, -Wd / 2, zb, L / 2, Wd / 2, zb + H * 0.95, mw, xf=xf0)
@@ -239,7 +243,7 @@ def lm_forum():
     # Temple of the Deified Julius (29 B.C.), part of the wave
     x, y, rot = FORUM['julius']
     temple(ab, forum_wave_t(x) + 0.4, x, y, zb, 18, 26, 10, nf=6, ns=2, podium=4.5, m_col='marble', m_wall='marble_warm',
-           rot=rot - 90, pace=0.45, r_col=0.55)
+           rot=rot - 90, pace=0.45, r_col=0.55, t1=forum_decay())
     ab.build_anim('Forum_Romanum', parent=r, c=r.users_collection[0])
     # the Cloaca Maxima: an open stone channel from the Forum to the Tiber, water flowing down it
     path = path_pts([(41.89205, 12.48525), (41.89150, 12.48420), (41.89070, 12.48300), (41.89000, 12.48180),
