@@ -39,8 +39,8 @@ def shots():
     cam(52.8, LL(41.8935, 12.4890), 0.0, 0.70, 125, 55, 32, 7.0)
     cam(58.0, LL(41.8915, 12.4905), 0.0, 0.58, 150, 50, 32, 6.0)
     # --- 312 B.C. along the Appian Way
-    cam(61.8, LL(41.8820, 12.4955), 0.0, 0.32, 190, 34, 35, 4.5)
-    cam(66.8, LL(41.8760, 12.5010), 0.0, 0.30, 205, 30, 35, 4.5)
+    cam(61.8, LL(41.8812, 12.4934), 0.0, 0.32, 190, 34, 35, 4.5)
+    cam(66.8, LL(41.8760, 12.4990), 0.0, 0.30, 205, 30, 35, 4.5)
     # --- 264-146 B.C. the brass map on the rail: the territory spreads round the Mediterranean
     cam(70.9, PN('map_plate'), 0.0, 0.150, -6, 55, 40, 5.0)
     cam(73.9, PN('map_plate'), 0.0, 0.135, 8, 60, 40, 5.0)
@@ -81,11 +81,11 @@ def shots():
     rise_turn(170.2, 175.4, V_COL, V_STADIUM, 0, 100, height=0.95, lens=30)
     cam(176.2, V_STADIUM, 0.002, 0.20, 100, 36, 35, 4.0)
     # --- A.D. 112 Trajan's Column: a crane from its foot
-    cam(180.0, LC('trajan_column'), -0.006, 0.12, 140, 12, 32, 3.2)
-    cam(184.0, LC('trajan_column'), 0.002, 0.16, 165, 26, 32, 3.6)
-    cam(188.6, LL(41.8952, 12.4855), 0.0, 0.26, 190, 40, 32, 4.5)
+    cam(180.4, LL(41.8952, 12.4855), 0.0, 0.22, 150, 34, 32, 4.5)
+    cam(185.6, LC('trajan_column'), -0.005, 0.08, 170, 10, 32, 3.0)
+    cam(189.4, LC('trajan_column'), 0.004, 0.09, 185, 22, 32, 3.0)
     # --- c. 125 the Pantheon showpiece: push in, tilt to look straight down the oculus, ease back
-    cam(193.0, LC('pantheon'), 0.0, 0.11, 0, 30, 35, 3.4)
+    cam(193.6, LC('pantheon'), 0.0, 0.11, 0, 30, 35, 3.4)
     cam(196.6, LC('pantheon'), 0.0, 0.10, 20, 55, 35, 3.6)
     cam(200.0, LC('pantheon'), 0.0, 0.12, 40, 84, 35, 4.5)
     cam(203.0, LC('pantheon'), 0.0, 0.17, 70, 62, 35, 4.5)
@@ -100,8 +100,8 @@ def shots():
     cam(223.4, LC('caracalla'), 0.0, 0.22, 330, 34, 32, 4.5)
     cam(227.2, LC('caracalla'), 0.0, 0.19, 10, 38, 32, 4.5)
     # --- 271 Aurelian's Walls: the board from on high as the ring closes
-    cam(231.6, LL(41.8935, 12.4880), 0.0, 1.30, 15, 68, 30, 12.0)
-    cam(236.0, LL(41.8935, 12.4880), 0.0, 1.22, 40, 70, 30, 12.0)
+    cam(231.6, LL(41.8947, 12.4904), 0.0, 1.30, 15, 68, 30, 12.0)
+    cam(236.0, LL(41.8947, 12.4904), 0.0, 1.22, 40, 70, 30, 12.0)
     # --- 312 Constantine's arch, then his basilica of St Peter
     cam(240.2, LC('arch_constantine'), 0.0, 0.085, 300, 18, 35, 3.0)
     cam(242.6, LC('arch_constantine'), 0.0, 0.10, 325, 24, 35, 3.2)
@@ -143,21 +143,21 @@ def shots():
     rise_turn(329.6, 334.8, LC('trevi'), LC('sistine'), 15, 60, height=0.95, lens=30)
     # --- 1473 the Sistine Chapel: in, straight down through the roof line, out
     cam(335.6, LC('sistine'), 0.0, 0.09, 60, 26, 35, 3.2)
-    cam(338.4, LC('sistine'), 0.0, 0.11, 80, 82, 35, 4.0)
+    cam(338.4, LC('sistine'), 0.0, 0.075, 80, 82, 35, 3.6)
     cam(341.0, LC('sistine'), 0.0, 0.15, 110, 58, 35, 4.0)
     # --- 1506 the new St Peter's: the piers go up inside the old basilica
     cam(343.8, LC('stpeter_piers'), 0.0, 0.19, 130, 34, 35, 4.0)
     cam(349.8, LC('stpeter_piers'), 0.0, 0.18, 150, 30, 35, 4.0)
     # --- 1527 the escape along the walkway
-    cam(354.0, LC('passetto'), 0.0, 0.075, 180, 22, 35, 3.0)
-    cam(357.2, LC('passetto'), 0.0, 0.085, 165, 26, 35, 3.0)
+    cam(354.0, LC('passetto'), 0.0, 0.10, 180, 34, 35, 3.2)
+    cam(357.2, LC('passetto'), 0.0, 0.10, 165, 34, 35, 3.2)
     # --- 1538 the Capitoline (GoT move across the river)
     rise_turn(357.4, 362.0, LC('passetto'), LC('capitoline'), 165, 238, height=0.85, lens=30)
     cam(362.8, LC('capitoline'), 0.0, 0.075, 238, 26, 35, 3.0)
     cam(366.0, LC('capitoline'), 0.0, 0.085, 250, 30, 35, 3.0)
     # --- 1585 Sixtus V's straight streets, seen from straight above
-    cam(369.6, LL(41.8985, 12.4930), 0.0, 0.68, 250, 80, 30, 12.0)
-    cam(373.4, LL(41.8975, 12.4910), 0.0, 0.66, 270, 82, 30, 12.0)
+    cam(369.6, LL(41.8985, 12.4930), 0.0, 0.52, 250, 78, 30, 10.0)
+    cam(373.4, LL(41.8975, 12.4910), 0.0, 0.50, 270, 80, 30, 10.0)
     # --- 1586 the obelisk showpiece: lowered, rolled across, raised before St Peter's
     cam(379.4, LC('obelisk_old'), 0.0, 0.15, 60, 24, 35, 3.6)
     cam(382.8, LL(41.9019, 12.4560), 0.004, 0.16, 75, 28, 35, 4.0)
@@ -184,8 +184,8 @@ def shots():
     cam(438.2, LC('breach'), 0.0, 0.14, 135, 30, 35, 3.6)
     cam(442.6, LC('breach'), 0.0, 0.13, 115, 28, 35, 3.6)
     # --- 1876 the embankments
-    cam(447.4, LL(41.8985, 12.4700), 0.0, 0.26, 120, 40, 32, 4.5)
-    cam(451.2, LL(41.8945, 12.4760), 0.0, 0.24, 140, 38, 32, 4.5)
+    cam(447.4, LL(41.8960, 12.4660), 0.0, 0.24, 110, 36, 32, 4.5)
+    cam(451.2, LL(41.8917, 12.4716), 0.0, 0.22, 130, 34, 32, 4.5)
     # --- 1904 the Great Synagogue
     cam(455.0, LC('synagogue'), 0.0, 0.085, 337, 24, 35, 3.2)
     cam(458.4, LC('synagogue'), 0.0, 0.09, 320, 26, 35, 3.2)
@@ -243,23 +243,34 @@ FLOODS = [  # (time on, target, radius in model metres)
 ]
 FLOOD_COL = (1.0, 0.80, 0.56)
 
+def _river_dist(x, y):
+    """distance (real metres) from a point to the Tiber's centre line"""
+    best = 1e9
+    for path in RIVER_PATHS.values():
+        for q in path[::3]:
+            best = min(best, (q[0] - x) ** 2 + (q[1] - y) ** 2)
+    return best ** 0.5
+
 def build_floodlights():
     c = coll('Camera_Lights')
     n = F(DURATION)
     for i, (t_on, tgt, R) in enumerate(FLOODS):
         p = _target_pos(tgt, 0.0)
         for j, th in enumerate((35.0, 155.0, 275.0)):
-            a = radians(th + 17 * i)
-            pos = p + Vector((R * cos(a), R * sin(a), R * 0.5))
+            for turn in range(6):                      # never stand a lamp over the river (it lights the water)
+                a = radians(th + 17 * i + 20 * turn)
+                pos = p + Vector((1.3 * R * cos(a), 1.3 * R * sin(a), 0.9 * R))     # high, so no surface is in the near field
+                if _river_dist(pos.x / K, pos.y / K) > 70.0: break
             ld = bpy.data.lights.new('Flood_%d_%d' % (i, j), 'SPOT')
-            ld.spot_size = radians(75); ld.spot_blend = 0.55
+            ld.spot_size = radians(52); ld.spot_blend = 0.6
             ld.shadow_soft_size = R * 0.06
             ld.color = FLOOD_COL
             lo = bpy.data.objects.new(ld.name, ld); c.objects.link(lo)
             lo.location = pos
+            lo.visible_camera = False; lo.visible_glossy = False
             lo.rotation_mode = 'QUATERNION'
             lo.rotation_quaternion = (p - pos).to_track_quat('-Z', 'Y')
-            E = 40.0 * R * R
+            E = 50.0 * R * R
             ts = t_on + 0.35 * j
             for fr, v in ((1, 0.0), (F(ts), 0.0), (F(ts + 1.2), E), (F(T['finale'] + 1.5), E), (F(T['finale'] + 6.0), 0.0)):
                 key(ld, 'energy', max(1, min(n, fr)), v)

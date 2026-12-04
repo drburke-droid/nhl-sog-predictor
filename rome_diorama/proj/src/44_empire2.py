@@ -505,10 +505,10 @@ def lm_aurelian():
     bx, by = XY(*PORTA_PIA_BREACH)
     def breach(x, y):                                     # 20 September 1870: a stretch by Porta Pia falls
         return T['portapia'] + 1.2 if hypot(x - bx, y - by) < 16.0 else None
-    wall_line(ab, pts, t0, t1, 8.0, 3.6, 'brick_r', tower_every=60.0, tower_w=7.5, tower_h=12.0, seg_len=22.0,
+    wall_line(ab, pts, t0, t1, 8.5, 6.0, 'brick_r', tower_every=60.0, tower_w=10.0, tower_h=12.5, seg_len=22.0,
               gates=gates, gate_m='travertine', dur=0.6, death_fn=breach)
     ab.build_anim('Aurelian_walls', parent=wr, c=wr.users_collection[0])
-    wall_clear(pts, 7.5, F(t0))
+    wall_clear(pts, 9.0, F(t0))
     AURELIAN['gates'] = gates
     print('[aurelian] %d gates placed' % len(gates))
 

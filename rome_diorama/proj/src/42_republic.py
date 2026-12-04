@@ -49,11 +49,11 @@ def lm_appian():
         tg = t + 0.6 + 2.6 * u
         tp = t + 3.8 + 3.0 * u
         ab.life(tg, tp + 0.3, off=(0, 0, -1.2), dur=0.4, soff=(0, 0, -1.4), sdur=0.4)
-        ab.box(-L, -5.0, z - 0.8, L, 5.0, z + 0.45, 'gravel', xf=X)
+        ab.box(-L, -11.0, z - 0.8, L, 11.0, z + 0.45, 'gravel', xf=X)
         ab.life(tp, None, off=(0, 0, 1.5), dur=0.45)
-        ab.box(-L, -3.6, z - 0.8, L, 3.6, z + 0.75, 'basalt', xf=X)
+        ab.box(-L, -8.0, z - 0.8, L, 8.0, z + 0.75, 'basalt', xf=X)
         for sd in (-1, 1):
-            ab.box(-L, sd * 4.6 - 1.0, z - 0.8, L, sd * 4.6 + 1.0, z + 0.55, 'gravel', xf=X)
+            ab.box(-L, sd * 9.6 - 1.4, z - 0.8, L, sd * 9.6 + 1.4, z + 0.55, 'gravel', xf=X)
     # tombs along the road beyond the gate
     rr = rng(312)
     k = 0

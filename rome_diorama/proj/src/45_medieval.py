@@ -268,7 +268,7 @@ def ev_sack_1527():
     """1527: a light haze over the city while Clement VII and his guards hurry along the walkway to the castle"""
     roman_materials()
     t = T['sack']
-    haze_veil('Haze_1527', (41.8995, 12.4700), 0.55, t - 0.2, t + 1.0, t + 4.6, t + 6.2, dens=HAZE_D * 0.6, H=HAZE_H)
+    haze_veil('Haze_1527', (41.8995, 12.4700), 0.55, t - 0.2, t + 1.0, t + 3.0, t + 4.4, dens=HAZE_D * 0.35, H=HAZE_H)
     pp = list(reversed(LEONINE['pp']))[1:]                 # from the Vatican end to the castle
     pp = pp[:-1] + [(pp[-1][0] - 30.0, pp[-1][1])]         # stop at the castle's outer wall
     c = coll('SetPieces')
@@ -711,8 +711,8 @@ def lm_sixtus():
         L = hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])
         n = max(2, int(L / 60.0))
         dense = [(pts[0][0] + (pts[1][0] - pts[0][0]) * i / n, pts[0][1] + (pts[1][1] - pts[0][1]) * i / n) for i in range(n + 1)]
-        road_strip(ab, dense, t + 0.6 + 0.6 * k, t + 3.2 + 0.6 * k, 8.0, 'paving', h=0.6)
-        wall_clear(dense, 3.0, F(t + 0.6 + 0.6 * k))
+        road_strip(ab, dense, t + 0.6 + 0.6 * k, t + 3.2 + 0.6 * k, 16.0, 'paving', h=0.6)
+        wall_clear(dense, 6.0, F(t + 0.6 + 0.6 * k))
     ab.build_anim('Sixtus_streets', parent=wr, c=wr.users_collection[0])
     for nm, la, lo, h, w, dt in SIXTUS_OBELISKS:
         ro = site_root(nm, la, lo)
