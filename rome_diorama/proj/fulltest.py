@@ -8,6 +8,7 @@ ap.add_argument('--exclude', default=''); ap.add_argument('--times', default='')
 ap.add_argument('--res', type=int, default=640); ap.add_argument('--samples', type=int, default=12)
 ap.add_argument('--save', default=''); ap.add_argument('--prefix', default='F')
 ap.add_argument('--threads', type=int, default=0)
+ap.add_argument('--cam', default='')      # fixed test view: lat,lon,dist,az,el,lens (model metres, degrees)
 a = ap.parse_args(argv)
 ex = set(f for f in a.exclude.split(',') if f)
 src = [p for p in sorted(glob.glob(os.path.join(HERE, 'src', '[0-9][0-9]_*.py'))) if os.path.basename(p) not in ex]
@@ -26,6 +27,19 @@ sc.cycles.device = 'CPU'
 if a.threads:
     sc.render.threads_mode = 'FIXED'; sc.render.threads = a.threads
 sc.render.use_motion_blur = False
+if a.cam:
+    from mathutils import Vector
+    import math
+    la, lo, d, az, el, lens = [float(v) for v in a.cam.split(',')]
+    cam = sc.camera
+    cam.animation_data_clear(); cam.data.animation_data_clear()
+    tg = g['GZ'](la, lo)
+    A, E = math.radians(az), math.radians(el)
+    cam.location = tg + Vector((d * math.sin(A) * math.cos(E), -d * math.cos(A) * math.cos(E), d * math.sin(E)))
+    cam.rotation_mode = 'QUATERNION'
+    cam.rotation_quaternion = (tg - cam.location).to_track_quat('-Z', 'Y')
+    cam.data.lens = lens
+    cam.data.dof.use_dof = False
 if a.save: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, a.save))
 for t in [float(x) for x in a.times.split(',') if x]:
     sc.frame_set(g['F'](t))

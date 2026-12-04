@@ -550,7 +550,7 @@ def scene_attr(nb, name):
     return a.outputs['Fac']
 
 def mat_facade(name, palette, sp=3.6, ww=1.4, fh=3.6, wh=2.0, gh=4.5, shop=True, lit=0.45,
-               joints=0.0, ribbon=False, glass=False, grain_amt=1.0, space='cm', bevel=0.35):
+               joints=0.0, ribbon=False, glass=False, grain_amt=1.0, space='cm', bevel=0.35, rand_attr=None):
     """Procedural building facade in real-metre UVs: engraved windows, shopfronts,
     floor courses; windows glow at night (scene['night']). Colour picked per instance."""
     m, nb = new_mat(name)
@@ -577,7 +577,10 @@ def mat_facade(name, palette, sp=3.6, ww=1.4, fh=3.6, wh=2.0, gh=4.5, shop=True,
     # --- per window random (lit at night)
     cell = nb.xyz(nb.m('FLOOR', nb.m('DIVIDE', u, sp)), nb.m('FLOOR', fv_raw), 0.0)
     oi = nb.node('ShaderNodeObjectInfo')
-    cell = nb.vm('ADD', cell, nb.xyz(0, 0, nb.m('MULTIPLY', oi.outputs['Random'], 113.0)))
+    rnd = oi.outputs['Random']
+    if rand_attr:        # one merged mesh of many buildings: a random number stored per building
+        rnd = nb.node('ShaderNodeAttribute', attribute_type='GEOMETRY', attribute_name=rand_attr).outputs['Fac']
+    cell = nb.vm('ADD', cell, nb.xyz(0, 0, nb.m('MULTIPLY', rnd, 113.0)))
     wn = nb.node('ShaderNodeTexWhiteNoise', noise_dimensions='3D')
     nb.link(cell, wn.inputs['Vector'])
     lit_m = nb.m('LESS_THAN', wn.outputs['Value'], lit)
@@ -587,7 +590,7 @@ def mat_facade(name, palette, sp=3.6, ww=1.4, fh=3.6, wh=2.0, gh=4.5, shop=True,
     # --- 1939-45: a building hit in a raid burns from inside before it collapses.
     #     'burn' (0..1) is written per instance by the city's Geometry Nodes (0 everywhere else)
     burn = burn_attr(nb)
-    flick = burn_flicker(nb, oi.outputs['Random'])
+    flick = burn_flicker(nb, rnd)
     # windows catch one after another as the fire spreads through the floors
     fire_win = nb.m('MULTIPLY', win, nb.m('GREATER_THAN', burn, nb.m('ADD', nb.m('MULTIPLY', wn.outputs['Value'], 0.85), 0.12)))
     fire_e = nb.m('MULTIPLY', nb.m('MULTIPLY', fire_win, flick), 7.0)
@@ -602,7 +605,7 @@ def mat_facade(name, palette, sp=3.6, ww=1.4, fh=3.6, wh=2.0, gh=4.5, shop=True,
     for i, c in enumerate(palette):
         els[i].position = i / n
         els[i].color = rgba(c)
-    nb.link(oi.outputs['Random'], ramp.inputs['Fac'])
+    nb.link(rnd, ramp.inputs['Fac'])
     g, pore = wood_grain(nb, space, 1.0)
     base = nb.mix(nb.m('MULTIPLY', g, 0.22 * grain_amt), ramp.outputs['Color'], (0, 0, 0, 1), blend='MULTIPLY')
     wincol = hexc('#1b1712') if not glass else hexc('#2a3a40')
