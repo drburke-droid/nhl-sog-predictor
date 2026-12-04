@@ -83,8 +83,8 @@ def shots():
     cam(176.2, V_STADIUM, 0.002, 0.20, 100, 36, 35, 4.0)
     # --- A.D. 112 Trajan's Column: a crane from its foot
     cam(180.4, LL(41.8952, 12.4855), 0.0, 0.22, 150, 34, 32, 4.5)
-    cam(185.6, LC('trajan_column'), -0.005, 0.08, 170, 10, 32, 3.0)
-    cam(189.4, LC('trajan_column'), 0.004, 0.09, 185, 22, 32, 3.0)
+    cam(185.6, LC('trajan_column'), -0.005, 0.08, 206, 20, 32, 3.0)    # down the Column's court, between the libraries
+    cam(189.4, LC('trajan_column'), 0.004, 0.09, 220, 27, 32, 3.0)
     # --- c. 125 the Pantheon showpiece: push in, tilt to look straight down the oculus, ease back
     cam(193.6, LC('pantheon'), 0.0, 0.11, 0, 30, 35, 3.4)
     cam(196.6, LC('pantheon'), 0.0, 0.10, 20, 55, 35, 3.6)
