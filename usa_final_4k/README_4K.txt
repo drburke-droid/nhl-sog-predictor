@@ -60,6 +60,11 @@ The film: 826.1 s (13:46) at 24 fps = 19,828 frames, 3840 x 2160, Cycles on the 
      copies that PC's frames (about 7 MB each) and says when it is safe to shut down.
      From a USB drive, drag the folder onto merge_frames.bat on the first PC. Leave the
      first PC's render_all.bat running: it skips those frames and makes the films at the end.
+   - No USB drive needed if the second PC's frames folder is backed up to Google Drive
+     (Drive for desktop): on the first PC, open Google Drive in File Explorer, then Other
+     computers, the second PC's name, and drag its frames folder onto merge_frames.bat.
+     It can run while the second PC is still rendering; run it again once that PC has
+     stopped and Drive shows its backup is up to date, to fetch the last frames.
 
 Files
   usa_diorama.blend        the scene (v13), everything packed in
