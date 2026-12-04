@@ -1,4 +1,10 @@
 @echo off
+rem  run inside a window that stays open, so any error message can be read
+if "%USA_KEEP_OPEN%"=="1" goto :keep_open
+set "USA_KEEP_OPEN=1"
+cmd /k call "%~f0" %*
+exit /b
+:keep_open
 rem ------------------------------------------------------------------------------
 rem  Run this on the PC that renders from the end, instead of render_from_end.bat, when
 rem  the first PC runs fetch_from_drive.bat. Both PCs need Google Drive for desktop

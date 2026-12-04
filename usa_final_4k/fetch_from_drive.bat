@@ -1,4 +1,10 @@
 @echo off
+rem  run inside a window that stays open, so any error message can be read
+if "%USA_KEEP_OPEN%"=="1" goto :keep_open
+set "USA_KEEP_OPEN=1"
+cmd /k call "%~f0" %*
+exit /b
+:keep_open
 rem ------------------------------------------------------------------------------
 rem  Run this on the PC that renders from the start (render_all.bat), while the other
 rem  PC renders from the end with render_from_end_then_shutdown.bat. Both PCs need
@@ -29,10 +35,14 @@ rem ---- the other PC's frames: the folder dragged onto this file, or else the b
 rem      computer under "Other computers" (any drive letter) whose frames hold the last frame
 set "SRC="
 set "GD="
-if not "%~1"=="" set "SRC=%~1"
-if defined SRC set "GD=%~d1"
-if defined SRC if "%SRC:~-1%"=="\" set "SRC=%SRC:~0,-1%"
+if "%~1"=="" goto :search
+set "SRC=%~1"
+set "GD=%~d1"
+if "%SRC:~-1%"=="\" set "SRC=%SRC:~0,-1%"
+goto :searched
+:search
 for %%L in (G H I J K L M N O P Q R S T U V W X Y Z D E F) do if not defined SRC call :find_src %%L:
+:searched
 if not defined SRC goto :no_src
 if /i "%SRC%"=="%~dp0frames" goto :own_folder
 if not exist "%SRC%\%LAST%.png" goto :no_src
@@ -64,11 +74,13 @@ if %P% GTR %LAST% goto :all_here
 rem ---- leave out the 5 newest frames there, in case one is still being saved
 set /a NX=0
 set "XF="
-for /f "delims=" %%f in ('dir /b /a:-d /o:-d "%SRC%\*.png" 2^>nul') do (
+pushd "%SRC%"
+for /f "delims=" %%f in ('dir /b /a:-d /o:-d *.png 2^>nul') do (
   call :exclude "%%f"
   if errorlevel 1 goto :excluded
 )
 :excluded
+popd
 robocopy "%SRC%" "frames" *.png /XC /XN /XO /MIN:1 /XF%XF% /MT:8 /R:2 /W:10 /NP /NDL /NFL /NJH /NJS >nul
 if errorlevel 8 echo   Some frames did not copy this time; trying again in 5 minutes.
 set "CNT=0"
