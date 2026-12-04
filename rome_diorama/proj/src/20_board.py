@@ -160,9 +160,7 @@ def build_frame_rail(c):
     for (ax, ay) in ((X0 - fw, Y0 - fw), (X1, Y0 - fw), (X0 - fw, Y1), (X1, Y1)):
         mb.box(ax - 0.003, ay - 0.003, zt - 0.002, ax + fw + 0.003, ay + fw + 0.003, zt + 0.003, 'brass_mm')
     mb.build('Frame', c)
-    base = MB()
-    base.box(X0, Y0, zb, X1, Y1, 0.0, 'tray_oak', bottom=True)
-    base.build('BaseBoard', c)
+    build_baseboard_with_shafts(c)
     # the title on the front (south) rail: a brass cartouche with the name carved into it
     cart = MB()
     cart.cbox(-0.30, Y0 - fw / 2, zt, 0.62, 0.062, 0.0022, 'brass_mm')
@@ -365,6 +363,7 @@ def build_board():
     build_plates(c)
     build_river(c)
     build_frame_rail(c)
+    build_stage_doors(c)
     build_odometer(c, BY0 - FRAME_W / 2, RAIL_Z)
     rc = coll('Room')
     build_table(rc)

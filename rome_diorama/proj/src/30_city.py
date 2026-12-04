@@ -294,6 +294,43 @@ def ext_gn(name, rise_s=1.2, sink_s=0.8):
     nb.link(sp.outputs[0], go.inputs[0])
     return ng
 
+def _ext_one(rings, z0, z1, H, bf, df, rv, wm, rm, verts, faces, fmat, uvs, pb, pd, ph, pr):
+    rings = [list(r) for r in rings]
+    base = len(verts)
+    # walls (outer ring counter-clockwise, holes clockwise -> outward normals)
+    for k_, ring in enumerate(rings):
+        area2 = sum(ring[i][0] * ring[(i + 1) % len(ring)][1] - ring[(i + 1) % len(ring)][0] * ring[i][1]
+                    for i in range(len(ring)))
+        if (area2 > 0) != (k_ == 0): ring = ring[::-1]
+        rings[k_] = ring
+        n = len(ring)
+        for i in range(n):
+            (xa, ya), (xb, yb) = ring[i], ring[(i + 1) % n]
+            L = math.hypot(xb - xa, yb - ya)
+            if L < 0.05: continue
+            v0 = len(verts)
+            verts += [(xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1)]
+            faces.append((v0, v0 + 1, v0 + 2, v0 + 3)); fmat.append(wm)
+            off = (L % 3.6) / 2.0
+            uvs += [(-off, 0.0), (L - off, 0.0), (L - off, H), (-off, H)]
+    # roof: tessellated (handles courtyards)
+    loops3 = [[Vector((x, y, z1)) for x, y in ring] for ring in rings]
+    try:
+        tris = mgeo.tessellate_polygon(loops3)
+    except Exception:
+        tris = []
+    v0 = len(verts)
+    flat = [v for lp in loops3 for v in lp]
+    verts += [tuple(v) for v in flat]
+    for t in tris:
+        a, b_, c_ = flat[t[0]], flat[t[1]], flat[t[2]]
+        if ((b_ - a).cross(c_ - a)).z < 0: t = (t[0], t[2], t[1])
+        faces.append((v0 + t[0], v0 + t[1], v0 + t[2])); fmat.append(rm)
+        uvs += [(flat[j].x, flat[j].y) for j in t]
+    nv = len(verts) - base
+    pb += [bf] * nv; pd += [df] * nv; ph += [H] * nv; pr += [rv] * nv
+    return 1
+
 def build_ext(c):
     """one mesh in real metres (object scale K, K, VSET) so the facade shaders' metre UVs line up"""
     kinds = FABRIC['ext_kinds']
@@ -317,41 +354,11 @@ def build_ext(c):
         bf, df = fabric_f(by), fabric_f(dy)
         if df <= bf: continue
         rv = rnd.random()
-        wm, rm = mi(EXT_WALL[kind]), mi(EXT_ROOF[kind])
-        base = len(verts)
-        # walls (outer ring counter-clockwise, holes clockwise -> outward normals)
-        for k_, ring in enumerate(rings):
-            area2 = sum(ring[i][0] * ring[(i + 1) % len(ring)][1] - ring[(i + 1) % len(ring)][0] * ring[i][1]
-                        for i in range(len(ring)))
-            if (area2 > 0) != (k_ == 0): ring = ring[::-1]
-            rings[k_] = ring
-            n = len(ring)
-            for i in range(n):
-                (xa, ya), (xb, yb) = ring[i], ring[(i + 1) % n]
-                L = math.hypot(xb - xa, yb - ya)
-                if L < 0.05: continue
-                v0 = len(verts)
-                verts += [(xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1)]
-                faces.append((v0, v0 + 1, v0 + 2, v0 + 3)); fmat.append(wm)
-                off = (L % 3.6) / 2.0
-                uvs += [(-off, 0.0), (L - off, 0.0), (L - off, H), (-off, H)]
-        # roof: tessellated (handles courtyards)
-        loops3 = [[Vector((x, y, z1)) for x, y in ring] for ring in rings]
-        try:
-            tris = mgeo.tessellate_polygon(loops3)
-        except Exception:
-            tris = []
-        v0 = len(verts)
-        flat = [v for lp in loops3 for v in lp]
-        verts += [tuple(v) for v in flat]
-        for t in tris:
-            a, b_, c_ = flat[t[0]], flat[t[1]], flat[t[2]]
-            if ((b_ - a).cross(c_ - a)).z < 0: t = (t[0], t[2], t[1])
-            faces.append((v0 + t[0], v0 + t[1], v0 + t[2])); fmat.append(rm)
-            uvs += [(flat[j].x, flat[j].y) for j in t]
-        nv = len(verts) - base
-        pb += [bf] * nv; pd += [df] * nv; ph += [H] * nv; pr += [rv] * nv
-        n_b += 1
+        lives = stage_clip([p for r in rings[:1] for p in r], bf, df)
+        if not lives: continue
+        for (bf, df) in lives:
+            n_b += _ext_one(rings, z0, z1, H, bf, df, rv, mi(EXT_WALL[kind]), mi(EXT_ROOF[kind]),
+                            verts, faces, fmat, uvs, pb, pd, ph, pr)
     me = bpy.data.meshes.new('CityFabric')
     me.vertices.add(len(verts))
     me.vertices.foreach_set('co', [v for p in verts for v in p])
@@ -391,8 +398,10 @@ def build_inst(c):
         if burn:
             df = max(df, bu + 4.0 * FPS_S)                 # burn for a while before falling in
         if df <= bf: continue
-        recs.append(dict(x=x * K, y=y * K, z=lv * PT, birth=bf, death=df, kind=kd, rot=ang, sx=sx, sy=sy, sz=sz,
-                         ht=KH[k] * sz * VSET, burnf=bu))
+        rr = 11.0 * max(sx, sy)
+        for (b2, d2) in stage_clip([(x, y), (x + rr, y), (x - rr, y), (x, y + rr), (x, y - rr)], bf, df):
+            recs.append(dict(x=x * K, y=y * K, z=lv * PT, birth=b2, death=d2, kind=kd, rot=ang, sx=sx, sy=sy, sz=sz,
+                             ht=KH[k] * sz * VSET, burnf=bu if b2 <= bu < d2 else 0.0))
     o = points_object('AncientCity', c, recs, gn)
     print('[city] %d ancient houses, ruins and towers' % len(recs))
     return o
@@ -460,8 +469,10 @@ def build_veg(c):
     for (x, y, ang, kd, s, by, dy, lv) in FABRIC['veg']:
         bf, df = fabric_f(by), fabric_f(dy)
         if df <= bf: continue
-        recs.append(dict(x=x * K, y=y * K, z=lv * PT, birth=bf, death=df, kind=kd, rot=ang, sx=s, sy=s, sz=s,
-                         ht=VH[FABRIC['veg_kinds'][kd]] * s * VSET))
+        rr = 6.0 * s
+        for (b2, d2) in stage_clip([(x, y), (x + rr, y), (x - rr, y), (x, y + rr), (x, y - rr)], bf, df):
+            recs.append(dict(x=x * K, y=y * K, z=lv * PT, birth=b2, death=d2, kind=kd, rot=ang, sx=s, sy=s, sz=s,
+                             ht=VH[FABRIC['veg_kinds'][kd]] * s * VSET))
     o = points_object('Gardens', c, recs, gn)
     print('[city] %d trees, vineyards and orchards' % len(recs))
     return o
