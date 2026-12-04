@@ -55,12 +55,18 @@ The film: 826.1 s (13:46) at 24 fps = 19,828 frames, 3840 x 2160, Cycles on the 
      PC's frames onto the faster PC). Then double-click render_all.bat: it renders any
      frame still missing and makes the films. That PC needs ffmpeg (winget install Gyan.FFmpeg).
    - Disk: the frames total about 150 GB; each PC needs room for its own share.
+   - The second PC has to leave before they meet? Close its render window, then drag a
+     USB drive folder (or the first PC's shared frames folder) onto send_frames.bat. It
+     copies that PC's frames (about 7 MB each) and says when it is safe to shut down.
+     From a USB drive, drag the folder onto merge_frames.bat on the first PC. Leave the
+     first PC's render_all.bat running: it skips those frames and makes the films at the end.
 
 Files
   usa_diorama.blend        the scene (v13), everything packed in
   render_all.bat           the render (resumable)       finish.bat / finish.sh   frames -> films
   bench_4k.bat             the timing test               tools\                   scripts it uses
   render_from_end.bat      a second PC, from the end     merge_frames.bat         joins the two halves
+  send_frames.bat          the second PC hands its frames over before it is shut down
   soundtrack.flac.001/.002 the soundtrack in two parts (GitHub takes files up to 100 MB);
                            finish.bat joins them into soundtrack.flac (48 kHz / 24-bit, 826.1 s)
   captions.ass, .srt       styled captions (burned in) and plain subtitles (for YouTube upload)
