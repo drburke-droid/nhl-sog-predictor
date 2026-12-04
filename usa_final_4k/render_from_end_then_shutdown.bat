@@ -11,35 +11,50 @@ rem  stops, waits 30 minutes so Google Drive can finish uploading its last frame
 rem  shuts this PC down, with a 10-minute warning. To cancel the shutdown, open a
 rem  command window and run:   shutdown /a
 rem
-rem  If it cannot read the first PC's progress, it renders down to frame 7501 at most
-rem  and then does the same (render_from_end_then_shutdown.bat 5001 sets another limit).
+rem  It finds the progress file on whichever drive letter Google Drive uses. If it cannot
+rem  read the first PC's progress, it renders down to frame 7501 at most and then does
+rem  the same (render_from_end_then_shutdown.bat 5001 sets another limit).
 rem ------------------------------------------------------------------------------
 setlocal EnableExtensions
 cd /d "%~dp0"
 set "LIMIT=7501"
 if not "%~1"=="" set "LIMIT=%~1"
 
-rem ---- Google Drive for desktop: the drive (or folder) that holds "My Drive"
-set "GD="
-for %%L in (G H I J K L M N O P Q R S T U V W X Y Z D E F) do if not defined GD if exist "%%L:\My Drive\" set "GD=%%L:"
-if not defined GD if exist "%USERPROFILE%\My Drive\" set "GD=%USERPROFILE%"
-if not defined GD goto :no_drive
-set "STATUS=%GD%\My Drive\usa_4k_render"
-if not exist "%STATUS%\" mkdir "%STATUS%" 2>nul
-set "OTHER_PROGRESS=%STATUS%\4060_progress.txt"
-if exist "%OTHER_PROGRESS%" goto :render
-echo.
-echo NOTE: the first PC's progress file is not in Google Drive yet:
-echo   "%OTHER_PROGRESS%"
-echo Start fetch_from_drive.bat on the first PC. This PC renders meanwhile and checks again
-echo before every block.
+rem ---- the first PC's progress file, My Drive\usa_4k_render\4060_progress.txt, on
+rem      whichever drive letter Google Drive for desktop uses (or in the user folder).
+rem      Waits up to 10 minutes for it to arrive.
+set "REL=My Drive\usa_4k_render\4060_progress.txt"
+set "OTHER_PROGRESS="
+set /a TRIES=0
+:look
+for %%L in (G H I J K L M N O P Q R S T U V W X Y Z D E F) do if not defined OTHER_PROGRESS if exist "%%L:\%REL%" set "OTHER_PROGRESS=%%L:\%REL%"
+if not defined OTHER_PROGRESS if exist "%USERPROFILE%\%REL%" set "OTHER_PROGRESS=%USERPROFILE%\%REL%"
+if defined OTHER_PROGRESS goto :found
+set /a TRIES+=1
+if %TRIES% GTR 20 goto :no_progress
+if %TRIES% GTR 1 goto :wait
+echo Looking in Google Drive for the first PC's progress file,
+echo   %REL%
+echo which fetch_from_drive.bat on the first PC writes. Waiting up to 10 minutes for it...
+:wait
+timeout /t 30 /nobreak >nul
+goto :look
+
+:found
+for %%F in ("%OTHER_PROGRESS%") do set "STATUS=%%~dpF"
+set "STATUS=%STATUS:~0,-1%"
+set /p P4=<"%OTHER_PROGRESS%"
+echo Found the first PC's progress: "%OTHER_PROGRESS%"
+echo   It has reached frame %P4%.
 goto :render
 
-:no_drive
+:no_progress
+set "STATUS="
 echo.
-echo WARNING: Google Drive for desktop was not found on this PC, so it cannot see how far
-echo the first PC has got. It renders down to frame %LIMIT% and then shuts down.
-echo Close this window now if that is not what you want.
+echo WARNING: the first PC's progress file did not turn up in Google Drive, so this PC cannot
+echo see how far the first PC has got. It renders down to frame %LIMIT% and then shuts down.
+echo Close this window now if that is not what you want: start fetch_from_drive.bat on the
+echo first PC, wait until it says "Progress written to", then run this again.
 timeout /t 60
 
 :render
@@ -48,7 +63,7 @@ call "%~dp0render_from_end.bat" %LIMIT%
 title United States - from the end - handing over
 
 rem ---- tell the first PC (and you) that this one is done, then let Drive catch up
-if defined GD (>"%STATUS%\5090_done.txt" echo Finished rendering %DATE% %TIME:~0,5%, shutting down 40 minutes later)
+if defined STATUS (>"%STATUS%\5090_done.txt" echo Finished rendering %DATE% %TIME:~0,5%, shutting down 40 minutes later)
 echo.
 echo ==== Rendering on this PC is finished. ====
 echo Waiting 30 minutes so Google Drive can finish uploading the last frames, then this PC

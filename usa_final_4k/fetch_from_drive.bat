@@ -14,6 +14,10 @@ rem      case one is still being saved.
 rem  It stops by itself once every frame is here. Leave render_all.bat running in its
 rem  own window: it skips the copied frames when it reaches them, renders any that are
 rem  missing and makes the films at the end.
+rem
+rem  It looks on every drive letter for Google Drive's "Other computers" folder. If it
+rem  cannot find the other PC's frames, drag that frames folder onto this file, e.g.
+rem      H:\Other computers\My Computer (1)\frames
 rem  Closed this window by mistake? Double-click it again: it carries on.
 rem ------------------------------------------------------------------------------
 setlocal EnableExtensions
@@ -21,34 +25,43 @@ cd /d "%~dp0"
 title Fetching the other PC's frames from Google Drive
 set "LAST=19828"
 
-rem ---- Google Drive for desktop: the drive (or folder) that holds "My Drive"
-set "GD="
-for %%L in (G H I J K L M N O P Q R S T U V W X Y Z D E F) do if not defined GD if exist "%%L:\My Drive\" set "GD=%%L:"
-if not defined GD if exist "%USERPROFILE%\My Drive\" set "GD=%USERPROFILE%"
-if not defined GD goto :no_drive
-set "STATUS=%GD%\My Drive\usa_4k_render"
-
-rem ---- the other PC's frames: the backed-up computer whose frames folder has the last frame
+rem ---- the other PC's frames: the folder dragged onto this file, or else the backed-up
+rem      computer under "Other computers" (any drive letter) whose frames hold the last frame
 set "SRC="
-for /d %%C in ("%GD%\Other computers\*") do if exist "%%~fC\frames\%LAST%.png" set "SRC=%%~fC\frames"
+set "GD="
+if not "%~1"=="" set "SRC=%~1"
+if defined SRC set "GD=%~d1"
+if defined SRC if "%SRC:~-1%"=="\" set "SRC=%SRC:~0,-1%"
+for %%L in (G H I J K L M N O P Q R S T U V W X Y Z D E F) do if not defined SRC call :find_src %%L:
 if not defined SRC goto :no_src
-if not exist "%STATUS%\" mkdir "%STATUS%" 2>nul
+if /i "%SRC%"=="%~dp0frames" goto :own_folder
+if not exist "%SRC%\%LAST%.png" goto :no_src
+
+rem ---- My Drive of the same Google account, for the progress file the other PC reads
+set "MYD="
+if exist "%GD%\My Drive\" set "MYD=%GD%\My Drive"
+if not defined MYD if exist "%USERPROFILE%\My Drive\" set "MYD=%USERPROFILE%\My Drive"
+set "STATUS="
+if defined MYD set "STATUS=%MYD%\usa_4k_render"
+if defined STATUS if not exist "%STATUS%\" mkdir "%STATUS%" 2>nul
+if defined STATUS if not exist "%STATUS%\" set "STATUS="
 if not exist "frames\" mkdir frames
+
 echo The other PC's frames:  "%SRC%"
-echo Progress written to:    "%STATUS%\4060_progress.txt"
+if defined STATUS echo Progress written to:    "%STATUS%\4060_progress.txt"
+if not defined STATUS echo WARNING: "My Drive" was not found next to "Other computers", so the other PC
+if not defined STATUS echo          cannot see how far this one has got. Frames are still fetched.
 echo Leave this window and the render_all.bat window open.
 echo.
 
 set /a P=1
 :loop
-rem ---- how far this PC has got: P = the first frame of the first gap of 5 or more
 call :progress
->"%STATUS%\4060_progress.txt" echo %P%
-set /a DONE=P-1
-echo [%DATE% %TIME:~0,5%] this PC has frames 1-%DONE%. Fetching the other PC's new frames...
+if defined STATUS (>"%STATUS%\4060_progress.txt" echo %P%)
+echo [%DATE% %TIME:~0,5%] this PC has reached frame %P%. Fetching the other PC's new frames...
 if %P% GTR %LAST% goto :all_here
 
-rem ---- copy the other PC's frames, leaving out its 5 newest
+rem ---- leave out the 5 newest frames there, in case one is still being saved
 set /a NX=0
 set "XF="
 for /f "delims=" %%f in ('dir /b /a:-d /o:-d "%SRC%\*.png" 2^>nul') do (
@@ -66,19 +79,24 @@ timeout /t 300 /nobreak >nul
 goto :loop
 
 :all_here
->"%STATUS%\4060_progress.txt" echo %LAST%
+if defined STATUS (>"%STATUS%\4060_progress.txt" echo %LAST%)
 echo.
 echo Every frame is here or being rendered. render_all.bat makes the films when it is done.
 timeout /t 60 >nul
 exit /b 0
 
 rem ---- helpers ----------------------------------------------------------------------
+:find_src
+rem  %1 = a drive letter; look under its "Other computers" for a frames folder with the last frame
+if not exist "%~1\Other computers\" goto :eof
+for /d %%C in ("%~1\Other computers\*") do if exist "%%~fC\frames\%LAST%.png" (set "SRC=%%~fC\frames" & set "GD=%~1")
+goto :eof
+
 :progress
-rem  move P up past frames that exist (an empty placeholder means one being rendered)
+rem  P = the first frame of the first run of 5 missing frames on this PC (where render_all.bat is)
 if %P% GTR %LAST% goto :eof
 call :name %P%
 if exist "frames\%N%.png" (set /a P+=1 & goto :progress)
-rem  P is missing: count the next 4 too; a single failed frame is not a gap
 set /a M=0
 for /l %%k in (1,1,4) do call :miss %%k
 if %M% GEQ 4 goto :eof
@@ -93,7 +111,7 @@ if not exist "frames\%N%.png" set /a M+=1
 goto :eof
 
 :name
-rem  N = file name of frame %1 (0001 ... 9999, 10000 ... 19828)
+rem  N = file name of frame %1 (0001 ... 9999, 10000 ...)
 set "N=000%1"
 set "N=%N:~-4%"
 if %1 GEQ 10000 set "N=%1"
@@ -105,17 +123,16 @@ set "XF=%XF% %~1"
 if %NX% GEQ 5 exit /b 1
 exit /b 0
 
-:no_drive
-echo Google Drive for desktop was not found on this PC (no drive with a "My Drive"
-echo folder). Install it from google.com/drive/download, sign in with the same Google
-echo account as the other PC, and run this again. Or use a USB drive: see README_4K.txt.
+:own_folder
+echo That is this PC's own frames folder. Drag the other PC's frames folder, from
+echo Google Drive's Other computers, onto fetch_from_drive.bat instead.
 goto :fail
 
 :no_src
-echo The other PC's frames were not found in Google Drive under
-echo   "%GD%\Other computers"
-echo (looking for a backed-up frames folder that holds %LAST%.png). Check in File Explorer
-echo that Google Drive shows Other computers, then the other PC, then frames.
+echo The other PC's frames were not found under "Other computers" in Google Drive
+echo (looking for a backed-up frames folder that holds %LAST%.png).
+echo Drag that frames folder onto fetch_from_drive.bat instead, e.g. from
+echo   H:\Other computers\My Computer (1)\frames
 goto :fail
 
 :fail
