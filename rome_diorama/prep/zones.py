@@ -38,6 +38,12 @@ TRAST = [(41.8935, 12.4680), (41.8945, 12.4705), (41.8920, 12.4740), (41.8905, 1
          (41.8840, 12.4765), (41.8812, 12.4748), (41.8830, 12.4700), (41.8860, 12.4670), (41.8895, 12.4655)]
 BORGO = [(41.9045, 12.4560), (41.9050, 12.4600), (41.9048, 12.4665), (41.9030, 12.4675), (41.9010, 12.4670),
          (41.8995, 12.4640), (41.8995, 12.4580), (41.9010, 12.4555)]
+# the Renaissance and Baroque town east of the Corso (Trevi, Piazza di Spagna, Via del Babuino, Via Sistina, the
+# Quirinal), built up between the 1540s and the early 1700s (as on Nolli's map of 1748)
+BAROQUE = [(41.9108, 12.4768), (41.9105, 12.4780), (41.9090, 12.4802), (41.9075, 12.4818), (41.9066, 12.4830), (41.9062, 12.4845),
+           (41.9045, 12.4865), (41.9028, 12.4885), (41.9013, 12.4910), (41.8995, 12.4925), (41.8980, 12.4920),
+           (41.8968, 12.4895), (41.8958, 12.4870), (41.8955, 12.4840), (41.8962, 12.4822), (41.8990, 12.4812),
+           (41.9030, 12.4800), (41.9070, 12.4785), (41.9112, 12.4752)]
 # smaller medieval nuclei round the great churches and fortified ruins (lat, lon, radius m)
 NUCLEI = [(41.8975, 12.4985, 230), (41.8860, 12.5055, 200), (41.8955, 12.4905, 260), (41.8835, 12.4795, 150),
           (41.8912, 12.4935, 110), (41.8885, 12.5165, 120)]
@@ -51,6 +57,7 @@ def build():
     else:
         z['aurelian'] = P(AUR)
     z['bend'] = P(BEND); z['trast'] = P(TRAST); z['borgo'] = P(BORGO)
+    z['baroque'] = P(BAROQUE)
     nuc = [Point(*xy(a, b)).buffer(r) for a, b, r in NUCLEI]
     z['abitato'] = unary_union([z['bend'], z['trast'], z['borgo']] + nuc)
     z['core_abitato'] = unary_union([z['bend'], z['trast'], z['borgo']])

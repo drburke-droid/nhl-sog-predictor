@@ -390,27 +390,28 @@ def lm_colosseum():
     rs = stage_piece('stadium', td - 0.3)
     stage_set_top('stadium', 'arena_sand')
     ab = AB()
+    T_NAVONA_HOUSES = T['towers'] + 0.9          # the stands go; houses rise on them (45_medieval)
     L, hw, so, H = 250.0, 26.0, 52.0, 24.0
     xc = -L / 2 + 30.0                  # (local +x points south; the curved end is at the north, -x)
     for sd in (-1, 1):
-        ab.life(td + 0.9, None, off=(0, 0, -(H + 2)), dur=1.0)
+        ab.life(td + 0.9, T_NAVONA_HOUSES, off=(0, 0, -(H + 2)), dur=1.0, soff=(0, 0, -(H + 4)), sdur=1.2)
         V = [(xc, sd * hw, 0.5), (L / 2, sd * hw, 0.5), (L / 2, sd * (so - 3), H * 0.9), (xc, sd * (so - 3), H * 0.9)]
         ab.add_mesh(V, [(0, 1, 2, 3) if sd < 0 else (3, 2, 1, 0)], 'marble_warm')
         nn = 24
         for i in range(nn):
             x = xc + (i + 0.5) * (L / 2 - xc) / nn
             for k, (z0, z1) in enumerate(((0, 12), (12, H))):
-                ab.life(td + 1.1 + 0.5 * k + 1.0 * i / nn, None, off=(0, 0, -(z1 + 2)), dur=0.5)
+                ab.life(td + 1.1 + 0.5 * k + 1.0 * i / nn, T_NAVONA_HOUSES + 0.004 * i, off=(0, 0, -(z1 + 2)), dur=0.5, soff=(0, 0, -(H + 4)), sdur=1.2)
                 arch_panel(ab, (L / 2 - xc) / nn + 0.05, z1 - z0, 2.6, (z1 - z0) * 0.5, 2.2, 'travertine', XF(x, sd * so, 0), seg=6, z=z0)
-    ab.life(td + 1.3, None, off=(0, 0, -(H + 2)), dur=1.0)
+    ab.life(td + 1.3, T_NAVONA_HOUSES, off=(0, 0, -(H + 2)), dur=1.0, soff=(0, 0, -(H + 4)), sdur=1.2)
     slope_ring(ab, hw, hw, 0.5, so - 3, so - 3, H * 0.9, 'marble_warm', n=36, xf=XF(xc, 0, 0), ths=(pi / 2, 3 * pi / 2))
     for i in range(14):
         th = pi / 2 + pi * (i + 0.5) / 14
         for k, (z0, z1) in enumerate(((0, 12), (12, H))):
-            ab.life(td + 1.8 + 0.5 * k + 0.5 * i / 14, None, off=(0, 0, -(z1 + 2)), dur=0.5)
+            ab.life(td + 1.8 + 0.5 * k + 0.5 * i / 14, T_NAVONA_HOUSES + 0.004 * i, off=(0, 0, -(z1 + 2)), dur=0.5, soff=(0, 0, -(H + 4)), sdur=1.2)
             arch_panel(ab, pi * so / 14 + 0.1, z1 - z0, 2.6, (z1 - z0) * 0.5, 2.2, 'travertine',
                        XF(xc + so * cos(th), so * sin(th), 0, degrees(th) + 90), seg=6, z=z0)
-    ab.life(td + 2.4, None, off=(0, 0, -14), dur=0.8)
+    ab.life(td + 2.4, T_NAVONA_HOUSES, off=(0, 0, -14), dur=0.8, soff=(0, 0, -16), sdur=1.2)
     ab.box(L / 2 - 6, -so, 0, L / 2 + 4, so, 12.0, 'travertine')
     ab.build_anim('Stadium_Domitian', parent=rs, c=rs.users_collection[0])
     STADIUM.update(L=L, hw=hw, so=so, H=H, xc=xc, root=rs)

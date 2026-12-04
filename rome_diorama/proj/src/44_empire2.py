@@ -479,6 +479,7 @@ def _aurelian_ring():
         AURELIAN['pts'] = [tuple(p) for p in json.loads(zlib.decompress(base64.b64decode(AURELIAN_B64)).decode('utf-8'))]
     return AURELIAN['pts']
 AURELIAN = {}
+PORTA_PIA_BREACH = (41.91002, 12.50000)      # the Breccia di Porta Pia memorial
 
 @landmark
 def lm_aurelian():
@@ -501,8 +502,11 @@ def lm_aurelian():
         if hypot(best[0] - gx, best[1] - gy) < 70.0: gates.append(best)
     wr = world_root('Aurelian_root')
     ab = AB()
+    bx, by = XY(*PORTA_PIA_BREACH)
+    def breach(x, y):                                     # 20 September 1870: a stretch by Porta Pia falls
+        return T['portapia'] + 1.2 if hypot(x - bx, y - by) < 16.0 else None
     wall_line(ab, pts, t0, t1, 8.0, 3.6, 'brick_r', tower_every=60.0, tower_w=7.5, tower_h=12.0, seg_len=22.0,
-              gates=gates, gate_m='travertine', dur=0.6)
+              gates=gates, gate_m='travertine', dur=0.6, death_fn=breach)
     ab.build_anim('Aurelian_walls', parent=wr, c=wr.users_collection[0])
     wall_clear(pts, 7.5, F(t0))
     AURELIAN['gates'] = gates
@@ -543,8 +547,11 @@ def lm_constantine():
     ab.life(t3 + 0.9, w0 + 0.3, off=(0, 0, -30), dur=0.8, soff=(0, 0, -32), sdur=1.6)
     ab.cyl(-62.0, ya, 0.0, 13.0, 24.0, 'brick_r', seg=24)
     ab.dome(-62.0, ya, 24.0, 13.0, 6.0, 'roof_tile', seg=24, rings=4)
+    # the nave in two parts: the west end goes with the transept from 1506, the rest stands until 1605-1609
+    ab.life(t3 + 1.3, w0 + 0.2, off=(0, 0, -36), dur=1.0, soff=(0, 0, -38), sdur=1.6)
+    basilica(ab, -23.0, ya, 0.0, 34.0, 64.0, 32.0, m_wall='brick_r', roof='roof_tile', apse=False, aisle_h=0.55)
     ab.life(t3 + 1.3, wn, off=(0, 0, -36), dur=1.0, soff=(0, 0, -38), sdur=1.8)
-    basilica(ab, 20.0, ya, 0.0, 120.0, 64.0, 32.0, m_wall='brick_r', roof='roof_tile', apse=False, aisle_h=0.55)
+    basilica(ab, 37.0, ya, 0.0, 86.0, 64.0, 32.0, m_wall='brick_r', roof='roof_tile', apse=False, aisle_h=0.55)
     ab.box(80.0, ya - 12.0, 20.0, 80.6, ya + 12.0, 32.0, 'bronze')        # the gold mosaic on the facade
     def lf(i, n):
         if i == 'ent': ab.life(t3 + 2.6, wn + 0.4, off=(0, 0, 8), dur=0.5, soff=(0, 0, -12), sdur=1.2)

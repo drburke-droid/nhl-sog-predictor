@@ -211,9 +211,11 @@ for (p, tg), r in zip(blds, recs):
     church = bool(flags & 1)
     north_bend = zone == 'core' and PZ['bend'].contains(c) and c.y > xy(41.9045, 0)[1]
     borgo = PZ['borgo'].contains(c)
+    baroque = zone == 'disab' and PZ['baroque'].contains(c)
     med_birth = None
     if church:
         if zone in ('core', 'nucleus'): b = ur(500, 1250)
+        elif baroque: b = ur(1150, 1500) if u() < 0.3 else ur(1560, 1730)
         elif zone == 'disab': b = ur(330, 1100) if u() < 0.6 else ur(1550, 1750)
         else: b = ur(1880, 1960)
         if zone != 'out' and u() < 0.55 and b < 1550:
@@ -261,6 +263,20 @@ for (p, tg), r in zip(blds, recs):
             b = ur(1585, 1700) if u() < 0.3 else ur(1872, 1912)
             med_birth = b
             k = 'casa' if b < 1870 else 'umbertino'
+            add_ext(pi, k, b, 3000, final_height(lv, zone, k), lvr, wins)
+    elif baroque:
+        # the Renaissance and Baroque town east of the Corso, 1540s to the early 1700s
+        b = 1540 + 180 * u() ** 1.2
+        med_birth = b
+        if u() < 0.2:
+            mb = ur(1150, 1450); med_birth = mb
+            add_ext(pi, 'med', mb, b, final_height(-1, zone, 'med'), lvr, wins)
+        if u() < 0.12:
+            t = ur(1872, 1915)
+            add_ext(pi, 'casa', b, t, final_height(-1, zone, 'casa'), lvr, wins)
+            add_ext(pi, 'umbertino', t, 3000, final_height(lv, zone, 'umbertino'), lvr, wins)
+        else:
+            k = 'palazzo' if (big and u() < 0.6) else 'casa'
             add_ext(pi, k, b, 3000, final_height(lv, zone, k), lvr, wins)
     elif zone == 'disab':
         # vineyards and villas until 1870, then the new quarters of the capital
@@ -461,7 +477,7 @@ for gx in np.arange(x0, x1, 46.0):
         if not dis.contains(q) or WATERP.contains(q): continue
         if u() < 0.25: continue
         k = 'vines' if u() < 0.72 else 'orchard'
-        for a, c in free_life(q, ur(620, 1150), ur(1878, 1935), r=12.0):
+        for a, c in free_life(q, ur(620, 1150), ur(1560, 1680) if PZ['baroque'].contains(q) else ur(1878, 1935), r=12.0):
             add_veg(q.x, q.y, k, a, c, ur(0.8, 1.2)); nv += 1
 print('vineyards and orchards', nv)
 

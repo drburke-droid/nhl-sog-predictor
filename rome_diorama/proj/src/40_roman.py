@@ -397,7 +397,7 @@ def basilica(mb, x, y, z, L, Wd, H, m_wall='brick_r', roof='roof_tile', xf=None,
 
 # ---------------------------------------------------------------- walls along a line (unroll as they are built)
 def wall_line(ab, pts, t0, t1, h, w, m, tower_every=0.0, tower_w=None, tower_h=None, death=None, z_fn=None,
-              seg_len=12.0, sink=0.0, crenel=False, dur=0.7, gates=(), gate_m=None, off_dir=None):
+              seg_len=12.0, sink=0.0, crenel=False, dur=0.7, gates=(), gate_m=None, off_dir=None, death_fn=None):
     """a wall along pts (real metres, world_root frame), built in order from pts[0] between t0 and t1.
     z_fn(x, y) gives the ground (local z units). Each segment rises from below the ground. Gate positions
     (list of (x, y)) get a gateway with two round towers."""
@@ -419,7 +419,9 @@ def wall_line(ab, pts, t0, t1, h, w, m, tower_every=0.0, tower_w=None, tower_h=N
             s_mid = L[i] + dl * (u0 + u1) / 2
             tt = t0 + (t1 - t0) * s_mid / tot
             zm = min(zf(x0, y0), zf(x1, y1)) - sink
-            ab.life(tt, death, off=(0, 0, -(h + 3.0)) if off_dir is None else off_dir, dur=dur)
+            dd = death_fn((x0 + x1) / 2, (y0 + y1) / 2) if death_fn else death
+            if dd is None: dd = death
+            ab.life(tt, dd, off=(0, 0, -(h + 3.0)) if off_dir is None else off_dir, dur=dur)
             xfm = XF((x0 + x1) / 2, (y0 + y1) / 2, 0, degrees(ang))
             sl = hypot(x1 - x0, y1 - y0) / 2 + w * 0.5
             ab.box(-sl, -w / 2, zm - 2.0, sl, w / 2, zm + h, m, xf=xfm)
@@ -434,7 +436,8 @@ def wall_line(ab, pts, t0, t1, h, w, m, tower_every=0.0, tower_w=None, tower_h=N
                     tx, ty = ax + (bx - ax) * uu, ay + (by - ay) * uu
                     tw = tower_w or w * 2.2
                     th_ = tower_h or h * 1.3
-                    ab.life(tt + 0.25, death, off=(0, 0, -(th_ + 3.0)), dur=dur)
+                    dt_ = death_fn(tx, ty) if death_fn else death
+                    ab.life(tt + 0.25, death if dt_ is None else dt_, off=(0, 0, -(th_ + 3.0)), dur=dur)
                     ab.box(-tw / 2, -tw / 2, zm - 2.0, tw / 2, tw / 2 + w * 0.4, zm + th_, m, xf=XF(tx, ty, 0, degrees(ang)))
                     next_tower += tower_every
     for (gx, gy) in gates:

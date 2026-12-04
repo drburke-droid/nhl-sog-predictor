@@ -6,7 +6,7 @@
 #  Where the ground round the opening is lower, the platform stands proud as a podium; where it is higher, the
 #  opening's walls show the stacked plates.
 # =====================================================================
-STAGE_SHAPES = {'huts': ('r', 41.8889, 12.4848, 70, 55, 25), 'jupiter': ('r', 41.8924, 12.4817, 72, 84, 160), 'forum': ('r', 41.892, 12.486, 290, 112, 122), 'pompey': ('r', 41.8953, 12.4747, 380, 158, 95), 'caesar': ('r', 41.89372, 12.48525, 180, 78, 132), 'mausoleum': ('c', 41.90602, 12.47643, 52), 'pantheon': ('r', 41.8987, 12.4768, 100, 64, 176), 'golden': ('r', 41.8924, 12.4963, 250, 95, 80), 'colosseum': ('r', 41.89027, 12.49235, 212, 182, 80), 'stadium': ('r', 41.8989, 12.4731, 290, 112, 177), 'trajan': ('r', 41.89541, 12.48510, 188, 144, 143), 'hadrian': ('r', 41.9031, 12.4663, 104, 104, 0), 'circus': ('r', 41.88589, 12.4858, 615, 156, 126), 'caracalla': ('r', 41.87889, 12.4924, 336, 328, 134), 'stpeter': ('r', 41.9021, 12.4539, 320, 138, 89), 'piazza': ('r', 41.90223, 12.45765, 250, 250, 90), 'vittoriano': ('r', 41.89464, 12.483, 150, 150, 168), 'campidoglio': ('r', 41.8933, 12.48297, 80, 78, 122), 'synagogue': ('r', 41.89195, 12.478, 50, 44, 113), 'sistine': ('r', 41.90293, 12.4544, 50, 24, 89)}
+STAGE_SHAPES = {'huts': ('r', 41.8889, 12.4848, 70, 55, 25), 'jupiter': ('r', 41.8924, 12.4817, 72, 84, 160), 'forum': ('r', 41.892, 12.486, 290, 112, 122), 'pompey': ('r', 41.8953, 12.4747, 380, 158, 95), 'caesar': ('r', 41.89372, 12.48525, 180, 78, 132), 'mausoleum': ('c', 41.90602, 12.47643, 52), 'pantheon': ('r', 41.8987, 12.4768, 100, 64, 176), 'golden': ('r', 41.8924, 12.4963, 250, 95, 80), 'colosseum': ('r', 41.89027, 12.49235, 212, 182, 80), 'stadium': ('r', 41.8989, 12.4731, 290, 112, 177), 'trajan': ('r', 41.89541, 12.48510, 188, 144, 143), 'hadrian': ('r', 41.9031, 12.4663, 104, 104, 0), 'circus': ('r', 41.88589, 12.4858, 615, 156, 126), 'caracalla': ('r', 41.87889, 12.4924, 336, 328, 134), 'stpeter': ('r', 41.9021, 12.4539, 320, 138, 89), 'piazza': ('r', 41.90223, 12.45765, 250, 240, 90), 'vittoriano': ('r', 41.89464, 12.483, 150, 150, 168), 'campidoglio': ('r', 41.8933, 12.48297, 80, 78, 122), 'synagogue': ('r', 41.89195, 12.478, 50, 44, 113), 'sistine': ('r', 41.90293, 12.4544, 50, 24, 89)}
 STAGE_DATA = json.loads(zlib.decompress(base64.b64decode(STAGE_B64)).decode('utf-8'))
 SHAFT_FLOOR = -TRAY_D + 0.004
 STAGE_OBJ = {}          # name -> dict(plug, plat, z_pad, c (model Vector), foot (model loops), ...)
@@ -166,14 +166,30 @@ def _wall_windows(pts):
             ax, ay, bx, by, hw, f0, f1 = rec
             if (f0, f1) in out: continue
             if _seg_d(x, y, ax, ay, bx, by) < hw: out.add((f0, f1))
-    # a long edge can straddle a thin wall with both ends clear of it
-    if not out and len(pts) > 2:
+    # a long edge can straddle a thin wall with both ends clear of it, or a big footprint can sit right over it
+    if len(pts) > 2:
         for (x0, y0), (x1, y1) in zip(pts, list(pts[1:]) + [pts[0]]):
             mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-            for rec in WALL_GRID.get((int(mx // WALL_CELL), int(my // WALL_CELL)), ()):
-                ax, ay, bx, by, hw, f0, f1 = rec
-                if _seg_d(mx, my, ax, ay, bx, by) < hw: out.add((f0, f1))
+            cells = {(int(x // WALL_CELL), int(y // WALL_CELL)) for x, y in ((x0, y0), (x1, y1), (mx, my))}
+            for cl in cells:
+                for rec in WALL_GRID.get(cl, ()):
+                    ax, ay, bx, by, hw, f0, f1 = rec
+                    if (f0, f1) in out: continue
+                    if _seg_d(mx, my, ax, ay, bx, by) < hw or _seg_x(x0, y0, x1, y1, ax, ay, bx, by): out.add((f0, f1))
+        # a wall running through the middle of a footprint without touching an edge
+        if not out:
+            for cl in {(int(x // WALL_CELL), int(y // WALL_CELL)) for x, y in pts}:
+                for rec in WALL_GRID.get(cl, ()):
+                    ax, ay, bx, by, hw, f0, f1 = rec
+                    if point_in_ring((ax + bx) / 2, (ay + by) / 2, pts): out.add((f0, f1))
     return out
+
+def _seg_x(x0, y0, x1, y1, ax, ay, bx, by):
+    """do segments (x0,y0)-(x1,y1) and (ax,ay)-(bx,by) cross?"""
+    def o(px, py, qx, qy, rx, ry): return (qx - px) * (ry - py) - (qy - py) * (rx - px)
+    d1 = o(ax, ay, bx, by, x0, y0); d2 = o(ax, ay, bx, by, x1, y1)
+    d3 = o(x0, y0, x1, y1, ax, ay); d4 = o(x0, y0, x1, y1, bx, by)
+    return (d1 > 0) != (d2 > 0) and (d3 > 0) != (d4 > 0)
 
 def _cut(lives, a, b):
     nl = []
