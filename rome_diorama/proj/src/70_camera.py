@@ -12,6 +12,8 @@
 def LL(lat, lon): return ('ll', lat, lon)
 def L(nm): return ('lm', nm)
 def LO(nm, x, y, z=0.0): return ('lmo', nm, x, y, z)
+def LC(nm): return ('loc', nm)
+def PN(nm): return ('pt', nm)
 ODO_T = ('xy', ODO_X, BY0 - FRAME_W / 2)
 
 CAM_STATES = []
@@ -40,10 +42,15 @@ def _target_pos(tgt, tz):
         return p
     if tgt[0] == 'pt' and tgt[1] in LMPTS:
         return LMPTS[tgt[1]] + Vector((0, 0, tz))
+    if tgt[0] == 'loc' and tgt[1] in LMLOC:
+        r, lp = LMLOC[tgt[1]]
+        bpy.context.view_layer.update()
+        p = r.matrix_world @ Vector(lp)
+        return p - Vector((0, 0, _lift_dz(r) - tz))
     if tgt[0] in ('lm', 'lmo'):
         r = LM.get(tgt[1])
         if r is not None:
-            p = r.matrix_world.translation.copy()
+            p = r.matrix_world.translation.copy() - Vector((0, 0, _lift_dz(r)))
             if tgt[0] == 'lmo':
                 sc_ = r.scale.x; rz = r.rotation_euler.z
                 off = Matrix.Rotation(rz, 3, 'Z') @ Vector((tgt[2] * sc_, tgt[3] * sc_, tgt[4] * r.scale.z))
@@ -51,6 +58,15 @@ def _target_pos(tgt, tz):
             return p + Vector((0, 0, tz))
         print('[camera] unknown target', tgt)
     return Vector((0, 0, tz))
+
+def _lift_dz(o):
+    """how far a stage lift under this object is from its raised position at build time (aim at the raised piece)"""
+    dz = 0.0
+    while o is not None:
+        if o.name.startswith('Lift_'):
+            dz += o.matrix_world.translation.z - (o.parent.matrix_world.translation.z if o.parent else 0.0)
+        o = o.parent
+    return dz
 
 def _state_target(s):
     return _target_pos(s[1], s[2])
@@ -176,6 +192,81 @@ LIGHT_KEYS = [
     (130.4, 34, 40, 0.45, MOON, 0.10, 0.9, 1.0),
     (132.2, 14, -80, 3.0, DUSK, 0.28, 0.2, 0.25),      # dawn over the burnt valley
     (134.2, 28, -40, 4.8, GOLD, 0.38, 0.0, 0.0),
+    (165.0, 32, -30, 4.8, GOLD, 0.38, 0.0, 0.0),
+    (170.0, 40, -20, 4.6, NOON, 0.40, 0.0, 0.0),       # Domitian, Trajan: noon
+    (190.0, 40, -15, 4.6, NOON, 0.40, 0.0, 0.0),
+    (193.0, 46, -10, 4.8, NOON, 0.40, 0.0, 0.0),       # the Pantheon: a high sun for the oculus
+    (203.0, 44, -10, 4.8, NOON, 0.40, 0.0, 0.0),
+    (207.0, 30, -30, 4.8, GOLD, 0.38, 0.0, 0.0),       # Hadrian, the races, Caracalla: warm afternoon
+    (229.0, 34, -30, 4.6, GOLD, 0.38, 0.0, 0.0),
+    (232.0, 40, -20, 4.6, NOON, 0.40, 0.0, 0.0),       # Aurelian's ring from on high
+    (238.0, 40, -20, 4.6, NOON, 0.40, 0.0, 0.0),
+    (240.0, 22, -50, 4.6, GOLD, 0.36, 0.0, 0.0),       # Constantine: late gold
+    (249.6, 22, -50, 4.6, GOLD, 0.36, 0.0, 0.0),
+    (251.0, 26, -40, 2.2, GREY, 0.46, 0.0, 0.0),       # 410: haze
+    (255.0, 26, -40, 2.2, GREY, 0.46, 0.0, 0.0),
+    (257.0, 12, -70, 3.2, DUSK, 0.30, 0.1, 0.0),       # 476: sunset over the West
+    (261.5, 12, -70, 3.2, DUSK, 0.30, 0.1, 0.0),
+    (263.5, 28, -30, 3.0, COLD, 0.44, 0.0, 0.0),       # 537: the siege, cold and grey
+    (271.0, 28, -30, 3.0, COLD, 0.44, 0.0, 0.0),
+    (273.0, 24, -40, 4.4, GOLD, 0.38, 0.0, 0.0),       # 609: morning
+    (277.5, 24, -40, 4.4, GOLD, 0.38, 0.0, 0.0),
+    (279.5, 18, -25, 3.8, COLD, 0.42, 0.0, 0.0),       # Christmas 800: a winter day
+    (284.5, 18, -25, 3.8, COLD, 0.42, 0.0, 0.0),
+    (286.5, 30, -30, 4.2, NOON, 0.40, 0.0, 0.0),       # 848
+    (291.0, 30, -30, 4.2, NOON, 0.40, 0.0, 0.0),
+    (294.0, 14, -55, 3.0, DUSK, 0.30, 0.25, 0.0),      # the towers at dusk
+    (299.0, 14, -55, 3.0, DUSK, 0.30, 0.25, 0.0),
+    (301.5, 30, -40, 0.5, MOON, 0.12, 0.85, 0.0),      # c. 1277: moonlit, the walkway by night
+    (306.0, 30, -40, 0.5, MOON, 0.12, 0.85, 0.0),
+    (308.5, 22, -55, 4.4, GOLD, 0.38, 0.0, 0.0),       # the cow field: a golden pasture
+    (314.0, 22, -55, 4.4, GOLD, 0.38, 0.0, 0.0),
+    (316.5, 26, -30, 2.6, GREY, 0.46, 0.0, 0.0),       # Avignon: the half-empty city
+    (323.5, 26, -30, 2.6, GREY, 0.46, 0.0, 0.0),
+    (326.0, 18, -70, 4.4, GOLD, 0.38, 0.0, 0.0),       # 1453: morning, the water returns
+    (331.0, 22, -60, 4.4, GOLD, 0.38, 0.0, 0.0),
+    (333.0, 40, -20, 4.6, NOON, 0.40, 0.0, 0.0),       # the Renaissance: clear noon
+    (350.5, 38, -25, 4.6, NOON, 0.40, 0.0, 0.0),
+    (352.6, 26, -30, 2.3, GREY, 0.46, 0.0, 0.0),       # 1527: haze
+    (358.4, 26, -30, 2.3, GREY, 0.46, 0.0, 0.0),
+    (360.2, 26, -45, 4.8, GOLD, 0.38, 0.0, 0.0),       # Baroque gold from here on
+    (366.5, 30, -40, 4.8, GOLD, 0.38, 0.0, 0.0),
+    (368.5, 44, -25, 4.6, NOON, 0.40, 0.0, 0.0),       # Sixtus's streets from above: high sun
+    (375.5, 44, -25, 4.6, NOON, 0.40, 0.0, 0.0),
+    (377.8, 20, -65, 4.6, GOLD, 0.38, 0.0, 0.0),       # 1586: the obelisk in the morning
+    (398.0, 28, -45, 4.8, GOLD, 0.38, 0.0, 0.0),
+    (400.0, 34, -30, 4.6, NOON, 0.40, 0.0, 0.0),       # the nave
+    (404.0, 34, -30, 4.6, NOON, 0.40, 0.0, 0.0),
+    (406.0, 28, -45, 4.9, GOLD, 0.38, 0.0, 0.0),       # Navona, the colonnade: warm Baroque
+    (424.0, 26, -50, 4.9, GOLD, 0.38, 0.0, 0.0),
+    (427.0, 15, -70, 4.0, DUSK, 0.32, 0.15, 0.0),      # the Steps and Trevi at golden hour
+    (434.4, 15, -70, 4.0, DUSK, 0.32, 0.15, 0.0),
+    (436.5, 22, 60, 3.8, COLD, 0.42, 0.0, 0.0),        # 20 September 1870: morning from the east
+    (444.0, 26, 50, 4.0, COLD, 0.42, 0.0, 0.0),
+    (446.5, 36, -25, 4.6, NOON, 0.40, 0.0, 0.0),       # the embankments
+    (452.5, 36, -25, 4.6, NOON, 0.40, 0.0, 0.0),
+    (454.5, 26, -45, 4.8, GOLD, 0.38, 0.0, 0.0),       # 1904
+    (459.0, 26, -45, 4.8, GOLD, 0.38, 0.0, 0.0),
+    (461.0, 38, -20, 4.6, NOON, 0.40, 0.0, 0.0),       # white marble
+    (473.0, 38, -20, 4.6, NOON, 0.40, 0.0, 0.0),
+    (475.0, 32, -25, 3.8, COLD, 0.42, 0.0, 0.0),       # 1932: flat and cool
+    (481.0, 32, -25, 3.8, COLD, 0.42, 0.0, 0.0),
+    (482.6, 14, 70, 2.4, GREY, 0.46, 0.0, 0.0),        # 4 June 1944: a grey morning...
+    (485.6, 22, 65, 4.4, GOLD, 0.38, 0.0, 0.0),        # ...then sun
+    (490.5, 28, -40, 4.8, GOLD, 0.38, 0.0, 0.0),       # the 1950s
+    (493.6, 10, -75, 2.6, DUSK, 0.26, 0.45, 0.0),      # dusk: the film crew's lamps at Trevi
+    (497.0, 10, -75, 2.6, DUSK, 0.26, 0.45, 0.0),
+    (499.2, 36, -30, 4.6, NOON, 0.40, 0.0, 0.0),       # March 1957: a spring day
+    (503.0, 36, -30, 4.6, NOON, 0.40, 0.0, 0.0),
+    (505.6, 30, -30, 0.45, MOON, 0.10, 0.9, 0.0),      # 1960: the marathon by torchlight
+    (511.6, 30, -30, 0.45, MOON, 0.10, 0.9, 0.0),
+    (514.0, 34, -30, 4.8, GOLD, 0.38, 0.0, 0.0),       # jubilee
+    (526.0, 20, -65, 4.2, GOLD, 0.36, 0.0, 0.0),       # today: late afternoon
+    (529.0, 30, -40, 0.40, MOON, 0.09, 1.0, 0.0),      # the night tour
+    (560.0, 30, -40, 0.40, MOON, 0.09, 1.0, 0.0),
+    (566.0, 8, -70, 2.4, DUSK, 0.26, 0.4, 0.0),        # first light
+    (576.0, 20, -62, 4.2, GOLD, 0.38, 0.0, 0.0),       # back to the room's afternoon
+    (587.0, 20, -62, 4.2, GOLD, 0.38, 0.0, 0.0),
 ]
 
 def _light_at(t):
