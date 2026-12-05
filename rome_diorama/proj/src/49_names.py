@@ -13,6 +13,8 @@ NAME_RECTS = []        # (ring metres, f0, f1)
 NAME_NOPLAT = {'circus'}                     # chariots race over the circus's own floor
 NAME_OPTIONAL = {'sistine', 'campidoglio', 'arch'}   # left out rather than set far from the building
 NAME_PLATFORM_FIRST = {'stpeter'}             # set in the square (its platform) whenever it fits
+NAME_ONELINE_OK = {'synagogue'}               # may run on one line along a narrow strip (the river front)
+NAME_DEBUG = set(os.environ.get('NAME_DEBUG', '').split(',')) - {''}
 
 def _name_font():
     cands = []
@@ -299,14 +301,17 @@ def _name_plan():
         ('stpeter', S('piazza'), [('ST PETER’S', T['colonnade'] + 7.8)], None, 22, None),
         ('sistine', S('sistine'), [('SISTINE CHAPEL', so('sistine') + 2.4)], None, 11, None),
         ('campidoglio', S('campidoglio'), [('CAMPIDOGLIO', so('campidoglio') + 2.4)], None, 13, None),
-        ('synagogue', S('synagogue'), [('GREAT|SYNAGOGUE', so('synagogue') + 2.4)], None, 12, None),
-        ('vittoriano', S('vittoriano'), [('VITTORIANO', so('vittoriano') + 3.0)], None, 18, None),
+        # these two rise once the dome and the king's statue are up, while the camera is close; their fronts (and the
+        # Spanish Steps') are read from their own close-ups only: the next beat's camera, a few hundred metres away and
+        # looking from another side, would turn the letters edge-on in the close-up
+        ('synagogue', S('synagogue'), [('GREAT|SYNAGOGUE', T['synagogue'] + 3.4)], None, 12, (455.0, 458.6)),
+        ('vittoriano', S('vittoriano'), [('VITTORIANO', T['vittoriano'] + 4.2)], None, 18, (461.8, 466.0)),
         ('cestius', ('site', 'Pyramid_Cestius', 24.0), [('PYRAMID|OF CESTIUS', T['augustan'] + 7.8)], None, 10, None),
         ('arch', ('site', 'Arch_Constantine', 14.0), [('ARCH OF|CONSTANTINE', T['constantine'] + 2.2)], None, 9, None),
         ('lateran', ('site', 'Lateran', 70.0), [('ST JOHN LATERAN', T['constantine'] + 3.6)], None, 14, None),
         ('maggiore', ('site', 'S_Maria_Maggiore', 56.0), [('SANTA MARIA|MAGGIORE', T['visigoths'] + 4.0)], None, 12, None),
         ('trevi', ('site', 'Trevi_1453', 22.0), [('TREVI FOUNTAIN', T['virgo'] + 2.4)], None, 10, None),
-        ('steps', ('ll', 41.90605, 12.48300, 50.0), [('SPANISH STEPS', T['steps'] + 2.6)], None, 11, None),
+        ('steps', ('ll', 41.90605, 12.48300, 50.0), [('SPANISH STEPS', T['steps'] + 2.6)], None, 11, (428.0, 430.4)),
     ]
 
 def gilt_material():
@@ -389,24 +394,28 @@ def lm_names():
         t_end = DURATION + 5 if t_out is None else t_out
         f0, f1 = F(t_in - 1.2), F(t_end + 1.6)
         tl = t_in - 1.0 if tlook is None else tlook
-        ux_, uy_ = _cam_dir(pose, ax, ay, tl, tl + 10.0)
+        if isinstance(tl, tuple): tl, tl2 = tl                # (from, to): only this close-up says where the front is
+        else: tl2 = tl + 10.0
+        ux_, uy_ = _cam_dir(pose, ax, ay, tl, tl2)
         base = math.atan2(uy_, ux_)
         ang = math.atan2(ux_, -uy_)                            # the letters' tops point away from the camera
         cache = {}
-        def texts_at(shrink):
-            if shrink not in cache:
+        def texts_at(shrink, ol=False):
+            if (shrink, ol) not in cache:
                 h_ = H * shrink; size = h_ / 0.70
                 tt = []
                 for txt, tf in seq:
-                    isl, (w1, d1) = _text_islands(txt.replace('|', '\n'), size)      # '|' = a line break
+                    isl, (w1, d1) = _text_islands(txt.replace('|', ' ' if ol else '\n'), size)   # '|' = a line break
                     tt.append((txt, tf, isl, w1, d1))
-                cache[shrink] = (h_, tt, max(t_[3] for t_ in tt), max(t_[4] for t_ in tt))
-            return cache[shrink]
+                cache[(shrink, ol)] = (h_, tt, max(t_[3] for t_ in tt), max(t_[4] for t_ in tt))
+            return cache[(shrink, ol)]
         # 1) on the ground in front of it, as close as the ground allows
-        cands = sorted((gap / 12.0 + abs(dphi) / 35.0 + (1.0 - shrink) * 14.0 + abs(rot) / 30.0, shrink, gap, dphi, rot)
+        cands = sorted((gap / 12.0 + abs(dphi) / 35.0 + (1.0 - shrink) * 14.0 + abs(rot) / 30.0 + 0.3 * ol,
+                        shrink, gap, dphi, rot, ol)
                        for shrink in (1.0, 0.85, 0.72) for gap in (3.0, 8.0, 14.0, 22.0, 32.0, 45.0, 60.0)
                        for dphi in (0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100, 130, -130, 160, -160, 180)
-                       for rot in (0, 25, -25))
+                       for rot in (0, 25, -25) for ol in ((False, True) if key_ in NAME_ONELINE_OK else (False,)))
+        dbg = []
         why_n = {}
         placed = None
         R_ = max(300.0, 1.5 * max(math.hypot(x_ - ax, y_ - ay) for x_, y_ in ring) + 100.0)
@@ -420,10 +429,10 @@ def lm_names():
                 h, texts, w, dd = texts_at(shrink)
                 placed = ('platform', 0.0, cx, cy, ang_p, 0, 0, [[0] * len(t_[2]) for t_ in texts], h, texts, w, dd, -1.0)
                 cands = []
-        for cost, shrink, gap, dphi, rot in cands:
+        for cost, shrink, gap, dphi, rot, ol in cands:
             if best_tot is not None and cost >= best_tot: break        # framing can only add to the cost
             if key_ in NAME_OPTIONAL and cost > 4.5: break               # these stay close or are left out
-            h, texts, w, dd = texts_at(shrink)
+            h, texts, w, dd = texts_at(shrink, ol)
             ph = base + radians(dphi)
             dx, dy = cos(ph), sin(ph)
             ang_c = ang + radians(rot)
@@ -438,11 +447,16 @@ def lm_names():
             if why is None:
                 v_ = vis(_rect_ring(cx, cy, ang_c, w, dd) + [(cx, cy)], min(min(l_) for l_ in lvs) * PT)
                 tot = cost + 10.0 * (1.0 - v_)
+                if key_ in NAME_DEBUG: dbg.append((round(tot, 2), shrink, gap, dphi, rot, ol, 'vis %.2f' % v_))
                 if best_tot is None or tot < best_tot:
                     best_tot = tot
                     placed = ('ground', cost, cx, cy, ang_c, dphi, gap, lvs, h, texts, w, dd, v_)
                 continue
             why_n[why.split(':')[0]] = why_n.get(why.split(':')[0], 0) + 1
+            if key_ in NAME_DEBUG and abs(dphi) <= 60: dbg.append((round(cost, 2), shrink, gap, dphi, rot, ol, why))
+        if key_ in NAME_DEBUG:
+            print('[namedbg] %s cam dir (%.2f, %.2f) from %.1f-%.1f s' % (key_, ux_, uy_, tl, tl2))
+            for r_ in dbg[:140]: print('[namedbg]', key_, r_)
         # 2) on its own platform, part of the set piece, when the ground in front is no good
         if own_stage and key_ not in NAME_NOPLAT and (placed is None or placed[1] > 1.4):
             op = _on_platform(own_stage, texts_at, ang, (ux_, uy_), f0, f1, occ, vis,
