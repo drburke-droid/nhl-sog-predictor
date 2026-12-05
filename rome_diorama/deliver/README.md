@@ -97,6 +97,14 @@ fastest moment is 0.85 (the dive onto the brass map in A.D. 476).
   appears in the 1929 beat, after the treaty that led to it.
 - **Scale exaggerations** for legibility: heights are stretched 1.35×, and roads (the Appian Way, Sixtus V's streets)
   and Aurelian's Walls are drawn about twice their real width so they read from the camera.
+- **The ancient core turns green as it did in history**, in felt flock on the plates: the Circus Maximus valley became
+  vegetable gardens after the 6th century; the Palatine became vineyards and gardens (the Farnese gardens of the 1550s);
+  the archaeological promenade of 1887–1914 and the Colle Oppio park of 1928–36 followed. With whiter travertine and
+  browner ancient brick than the roof tiles, this keeps the ruins easy to pick out among the roofs of the later city.
+- **The Tiber's banks** are earth and tufa until the embankments of 1876–1926, when they turn to coursed travertine
+  stretch by stretch as the walls rise.
+- **Hillside buildings** stand on the lower plate and back into the terrace step, as Rome's houses do on its hills; none
+  hangs over a step or the river. The Appian Way climbs each step on a built-up causeway.
 
 ## Credits and licences
 

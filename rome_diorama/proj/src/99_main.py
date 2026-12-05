@@ -16,6 +16,14 @@ def setup_scene():
     sc.unit_settings.scale_length = 1.0
     for nm, v in (('night', 0.0), ('fire', 0.0), ('haze', 0.0)):
         sc[nm] = v
+    # scene['clock'] = film seconds, read by shaders (fire flicker, the embankment stone, the ancient greens)
+    sc['clock'] = 0.0
+    sc.keyframe_insert('["clock"]', frame=1)
+    sc['clock'] = 1000.0
+    sc.keyframe_insert('["clock"]', frame=1 + 1000 * FPS)
+    for fc in fcurves_of(sc):
+        if fc.data_path == '["clock"]':
+            for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
 
 def main():
     clear_scene()

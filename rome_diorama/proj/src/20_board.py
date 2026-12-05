@@ -17,6 +17,7 @@ FRAME_TOP = RAIL_Z
 def build_rome_materials():
     W = mat_wood
     MATS['ply_top'] = W('ply_top', hexc('#dcc49c'), hexc('#c4a57a'), space='mm', rough=0.62, scale=0.8, bump=0.15)
+    add_ancient_greens(MATS['ply_top'])
     MATS['ply_edge'] = mat_paint('ply_edge', hexc('#3b2414'), space='mm', rough=0.75, grain=0.3)
     MATS['riverbed'] = mat_paint('riverbed', hexc('#3b3427'), space='mm', rough=0.9, grain=0.2)
     MATS['resin'] = mat_resin('resin')
@@ -24,7 +25,7 @@ def build_rome_materials():
     MATS['table_walnut'] = W('table_walnut', hexc('#4a2a15'), hexc('#24130a'), space='mm', rough=0.42, coat=0.35,
                              stretch=(0.15, 1, 1))
     # Roman materials for the set pieces (modelled in real metres: 'cm' space)
-    MATS['travertine'] = mat_ashlar('travertine', hexc('#e6dcc4'), hexc('#cfc2a3'))
+    MATS['travertine'] = mat_ashlar('travertine', hexc('#eee8d8'), hexc('#d8cfb8'))
     MATS['marble'] = mat_paint('marble', hexc('#f2eee6'), rough=0.3, grain=0.12)
     MATS['tufa'] = mat_ashlar('tufa', hexc('#b9a37a'), hexc('#9c875f'))
     MATS['roman_brick'] = mat_brick('roman_brick', hexc('#b0613f'), hexc('#8f4a2e'))
@@ -41,6 +42,133 @@ def build_rome_materials():
     MATS['granite'] = mat_paint('granite', hexc('#a59d93'), rough=0.4, grain=0.2)
     MATS['porphyry'] = mat_paint('porphyry', hexc('#6e2a2a'), rough=0.35, grain=0.2)
     MATS['water_set'] = mat_water('water_set')
+    MATS['bank'] = mat_bank('bank')
+
+def mat_bank(name):
+    """the cut faces of the plates along the Tiber: an earthen bank (light clay and tufa, damp near the water line)
+    that turns into coursed travertine where the 1876 embankment walls rise (face attribute emb_t = story second)"""
+    m, nb = new_mat(name)
+    tc = nb.node('ShaderNodeTexCoord')
+    co = tc.outputs['Object']
+    _, _, z = nb.sep(co)
+    ns = nb.node('ShaderNodeTexNoise'); nb.link(co, ns.inputs['Vector'])
+    ns.inputs['Scale'].default_value = 900.0; ns.inputs['Detail'].default_value = 4.0
+    earth = nb.mix(nb.maprange(ns.outputs['Fac'], 0.35, 0.65), rgba(hexc('#a8916a')), rgba(hexc('#c2ab82')))
+    damp = nb.maprange(z, Z_WATER, Z_WATER + PT * 0.45, 1.0, 0.0)
+    earth = nb.mix(nb.m('MULTIPLY', damp, 0.75), earth, rgba(hexc('#6f6c4f')))
+    br = nb.node('ShaderNodeTexBrick'); nb.link(co, br.inputs['Vector'])
+    br.inputs['Scale'].default_value = 420.0
+    br.inputs['Mortar Size'].default_value = 0.012
+    br.inputs['Brick Width'].default_value = 1.6
+    br.inputs['Row Height'].default_value = 0.5
+    br.inputs['Color1'].default_value = rgba(hexc('#e6dcc4'))
+    br.inputs['Color2'].default_value = rgba(hexc('#d3c6a6'))
+    br.inputs['Mortar'].default_value = rgba(hexc('#a89a7e'))
+    trav = nb.mix(nb.m('MULTIPLY', damp, 0.35), br.outputs['Color'], rgba(hexc('#8f8a6c')))
+    et = nb.node('ShaderNodeAttribute', attribute_type='GEOMETRY', attribute_name='emb_t')
+    k = nb.maprange(nb.m('SUBTRACT', scene_attr(nb, 'clock'), et.outputs['Fac']), 0.0, 0.5)
+    col = nb.mix(k, earth, trav)
+    g, pore = wood_grain(nb, 'mm', 1.0)
+    col = nb.mix(nb.m('MULTIPLY', g, 0.08), col, (0, 0, 0, 1), blend='MULTIPLY')
+    p = principled(nb, col, 0.8)
+    out(nb, p)
+    return m
+
+# ---------------------------------------------------------------- the ancient core goes green (flocked plate tops)
+# As the city shrank to the river bend, the old centre became gardens, vineyards and pasture; from the 1870s the
+# excavations, the archaeological promenade and the parks kept it green. Flock on the plate tops marks those areas
+# (each spreads in at its own moment), so the ruins read among the roofs of the later city.
+ANCIENT_GREENS = [
+    # id, name, start (film s), ring: (lat, lon) list, or the name of a stage whose footprint is used
+    (1, 'circus', T['goths'] + 6.6, 'circus'),            # the Circus Maximus: vegetable gardens, later a meadow and park
+    (2, 'palatine', T['cowfield'] + 0.6,                  # the Palatine: vineyards and gardens (the Farnese gardens, 1550s)
+     [(41.8906, 12.4846), (41.8904, 12.4866), (41.8903, 12.4882), (41.8896, 12.4899), (41.8880, 12.4903),
+      (41.8866, 12.4893), (41.8866, 12.4868), (41.8872, 12.4848), (41.8882, 12.4834), (41.8895, 12.4834)]),
+    (3, 'passeggiata', T['embank'] + 4.2,                 # the archaeological promenade (1887-1914)
+     [(41.8892, 12.4904), (41.8890, 12.4918), (41.8860, 12.4925), (41.8842, 12.4932), (41.8815, 12.4950),
+      (41.8805, 12.4940), (41.8822, 12.4912), (41.8840, 12.4896), (41.8862, 12.4896)]),
+    (4, 'oppio', T['avenue'] + 1.2,                       # the Colle Oppio park over Nero's Golden House (1928-36)
+     [(41.8915, 12.4925), (41.8935, 12.4925), (41.8952, 12.4945), (41.8950, 12.4978), (41.8932, 12.4982),
+      (41.8916, 12.4955)]),
+]
+
+def ancient_greens_image():
+    """R = area id / 8 (grown by two pixels), G = coverage; one pixel is about 3 m"""
+    img = bpy.data.images.get('ancient_greens')
+    if img is not None: return img
+    spx, spy = (GNX - 1) * GRES, (GNY - 1) * GRES
+    W_ = 2048; H_ = int(round(W_ * spy / spx))
+    img = bpy.data.images.new('ancient_greens', W_, H_, alpha=False)
+    img.colorspace_settings.name = 'Non-Color'                    # (set before the pixels: it regenerates the buffer)
+    R = [0.0] * (W_ * H_); Gc = [0.0] * (W_ * H_)
+    for gid, nm, t0, ring in ANCIENT_GREENS:
+        if isinstance(ring, str):
+            pts = [tuple(p_) for p_ in STAGE_DATA[ring]['foot'][0]]
+        else:
+            pts = [XY(la, lo) for la, lo in ring]
+        xs = [p_[0] for p_ in pts]; ys = [p_[1] for p_ in pts]
+        i0 = max(0, int((min(xs) - GX0) / spx * W_) - 4); i1 = min(W_ - 1, int((max(xs) - GX0) / spx * W_) + 4)
+        j0 = max(0, int((min(ys) - GY0) / spy * H_) - 4); j1 = min(H_ - 1, int((max(ys) - GY0) / spy * H_) + 4)
+        inside = []
+        for j in range(j0, j1 + 1):
+            for i in range(i0, i1 + 1):
+                x = GX0 + (i + 0.5) / W_ * spx; y = GY0 + (j + 0.5) / H_ * spy
+                if point_in_ring(x, y, pts): inside.append((i, j))
+        for (i, j) in inside:
+            Gc[j * W_ + i] = 1.0
+            for di in range(-2, 3):
+                for dj in range(-2, 3):
+                    ii, jj = i + di, j + dj
+                    if 0 <= ii < W_ and 0 <= jj < H_: R[jj * W_ + ii] = gid / 8.0
+        print('[greens] %-12s %5d px from t=%.1f' % (nm, len(inside), t0))
+    px = [0.0] * (W_ * H_ * 4)
+    px[0::4] = R; px[1::4] = Gc; px[3::4] = [1.0] * (W_ * H_)
+    img.pixels.foreach_set(px)
+    img.update()
+    img.pack()
+    return img
+
+def add_ancient_greens(m):
+    """felt flock on a plate-top material inside the ANCIENT_GREENS areas, spreading in from each area's start"""
+    nt = m.node_tree
+    nb = NB(nt); nb.x = 60
+    p = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    base = p.inputs['Base Color'].links[0].from_socket
+    rough = p.inputs['Roughness'].links[0].from_socket if p.inputs['Roughness'].links else p.inputs['Roughness'].default_value
+    img = ancient_greens_image()
+    spx, spy = (GNX - 1) * GRES, (GNY - 1) * GRES
+    geo = nb.node('ShaderNodeNewGeometry')
+    pos = geo.outputs['Position']
+    x, y, _ = nb.sep(pos)
+    jit = nb.node('ShaderNodeTexNoise'); nb.link(pos, jit.inputs['Vector'])        # a ragged felt edge
+    jit.inputs['Scale'].default_value = 1400.0; jit.inputs['Detail'].default_value = 3.0
+    dj = nb.m('MULTIPLY', nb.m('SUBTRACT', jit.outputs['Fac'], 0.5), 1.6 / 2048.0)
+    u = nb.m('ADD', nb.m('MULTIPLY_ADD', x, 1.0 / (K * spx), -GX0 / spx), dj)
+    v = nb.m('ADD', nb.m('MULTIPLY_ADD', y, 1.0 / (K * spy), -GY0 / spy), dj)
+    uv = nb.xyz(u, v, 0.0)
+    tl = nb.node('ShaderNodeTexImage', interpolation='Linear', extension='CLIP'); tl.image = img
+    tc = nb.node('ShaderNodeTexImage', interpolation='Closest', extension='CLIP'); tc.image = img
+    nb.link(uv, tl.inputs['Vector']); nb.link(uv, tc.inputs['Vector'])
+    sl = nb.node('ShaderNodeSeparateColor'); nb.link(tl.outputs['Color'], sl.inputs[0])
+    sc = nb.node('ShaderNodeSeparateColor'); nb.link(tc.outputs['Color'], sc.inputs[0])
+    rid = nb.m('ROUND', nb.m('MULTIPLY', sc.outputs[0], 8.0))
+    start = None
+    for gid, nm, t0, ring in ANCIENT_GREENS:
+        term = nb.m('MULTIPLY', nb.m('COMPARE', rid, float(gid), 0.25), t0)
+        start = term if start is None else nb.m('ADD', start, term)
+    grow = nb.maprange(nb.m('SUBTRACT', scene_attr(nb, 'clock'), start), 0.0, 1.8)
+    patch = nb.node('ShaderNodeTexNoise'); nb.link(pos, patch.inputs['Vector'])   # the flock spreads in patches
+    patch.inputs['Scale'].default_value = 260.0; patch.inputs['Detail'].default_value = 2.0
+    pf = nb.maprange(patch.outputs['Fac'], 0.3, 0.7, 0.05, 0.95)
+    spread = nb.m('GREATER_THAN', grow, pf)
+    edge = nb.maprange(sl.outputs[1], 0.42, 0.58)
+    cover = nb.m('MULTIPLY', edge, spread)
+    fz = nb.node('ShaderNodeTexNoise'); nb.link(pos, fz.inputs['Vector'])
+    fz.inputs['Scale'].default_value = 900.0; fz.inputs['Detail'].default_value = 8.0
+    felt = nb.mix(fz.outputs['Fac'], rgba(hexc('#748548')), rgba(hexc('#5b6c3c')))
+    nb.link(nb.mix(cover, base, felt), p.inputs['Base Color'])
+    nb.link(nb.mix(cover, rough, 0.95, dtype='FLOAT'), p.inputs['Roughness'])
+    nb.link(nb.m('MULTIPLY', cover, 0.6), p.inputs['Sheen Weight'])
 
 def mat_resin(name, tint=(0.85, 0.97, 0.97)):
     """poured resin river: glossy rippled top, milky green body, tinted with depth"""
@@ -98,13 +226,25 @@ def _tess_into(bm, loops2, z, mi, flip=False):
         except ValueError:
             pass
 
-def _walls_into(bm, loops2, z0, z1, mi):
+def _walls_into(bm, loops2, z0, z1, mi, bank_mi=None):
     for lp in loops2:
         n = len(lp)
         for i in range(n):
             (ax, ay), (bx, by) = lp[i], lp[(i + 1) % n]
             vs = [bm.verts.new((ax, ay, z0)), bm.verts.new((bx, by, z0)), bm.verts.new((bx, by, z1)), bm.verts.new((ax, ay, z1))]
-            f = bm.faces.new(vs); f.material_index = mi
+            f = bm.faces.new(vs)
+            f.material_index = bank_mi if bank_mi is not None and _faces_river(ax, ay, bx, by) else mi
+
+def _faces_river(ax, ay, bx, by):
+    """does this cut face (model coords) look out over the Tiber? (water 3-6 m off either side of it)"""
+    mx, my = (ax + bx) / 2 / K, (ay + by) / 2 / K
+    dx, dy = bx - ax, by - ay
+    l = hypot(dx, dy) or 1e-12
+    nx, ny = -dy / l, dx / l
+    for d in (3.0, 6.0, 10.0):
+        for sg in (1, -1):
+            if level_at_m(mx + sg * nx * d, my + sg * ny * d) == 0: return True
+    return False
 
 def _mesh_obj(bm, name, c, mats):
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
@@ -119,17 +259,24 @@ def _model_loops(poly):
     return [[(x * K, y * K) for x, y in lp] for lp in poly]
 
 PLATE_OBJS = []
+BANK_FACES = []                                     # (plate object, face index, x, y real metres) along the Tiber
 def build_plates(c):
-    """one object per contour level: birch-veneer tops and laser-burnt edges"""
+    """one object per contour level: birch-veneer tops and laser-burnt edges; the faces along the Tiber are its banks"""
     for lv, polys in GEO['plates']:
         bm = bmesh.new()
         z0, z1 = lv * PT, (lv + 1) * PT
         for p in polys:
             L = _model_loops(p)
             _tess_into(bm, L, z1, 0)
-            _walls_into(bm, L, z0, z1, 1)
-        o = _mesh_obj(bm, 'Plate_%02d' % lv, c, ['ply_top', 'ply_edge'])
+            _walls_into(bm, L, z0, z1, 1, bank_mi=2)
+        o = _mesh_obj(bm, 'Plate_%02d' % lv, c, ['ply_top', 'ply_edge', 'bank'])
+        a = o.data.attributes.new('emb_t', 'FLOAT', 'FACE')
+        a.data.foreach_set('value', [1.0e6] * len(o.data.polygons))
+        for fp in o.data.polygons:
+            if fp.material_index == 2:
+                BANK_FACES.append((o, fp.index, fp.center.x / K, fp.center.y / K))
         PLATE_OBJS.append(o)
+    print('[board] %d river bank faces' % len(BANK_FACES))
 
 def build_river(c):
     bm = bmesh.new()

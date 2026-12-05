@@ -22,6 +22,56 @@ def lm_servian():
     wall_clear(path_pts(SERVIAN_PTS), 6.0, F(t0), F(T['claudia'] - 1.0))
     LMPTS['servian_capena'] = M(*gates[0], land_z(gates[0][0] * K, gates[0][1] * K))
 
+APPIA = {}
+
+def zrange_fp(x, y, r):
+    """lowest and highest plate level (local z) under a footprint of radius r round (x, y), real metres"""
+    zs = [zloc(x, y)] + [zloc(x + r * cos(a_), y + r * sin(a_)) for a_ in [i * pi / 4 for i in range(8)]]
+    return min(zs), max(zs)
+
+def ramp_profile(pts, half_w=10.0, step=5.0, ramp=24.0):
+    """sample a road (real-metre points) every 'step' metres: [(x, y, s, tx, ty, z_top, z_bottom)].
+    z_top follows the highest plate under the road's width and, ahead of each rise, a ramp of about 'ramp' metres
+    climbs to it from the lower plate; z_bottom reaches down to the lowest plate (so the bank is solid)."""
+    S, L = [], 0.0
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        d = hypot(bx - ax, by - ay); n = max(1, int(round(d / step)))
+        for i in range(n):
+            u = i / n
+            S.append((ax + (bx - ax) * u, ay + (by - ay) * u, L + d * u, (bx - ax) / d, (by - ay) / d))
+        L += d
+    S.append((pts[-1][0], pts[-1][1], L, S[-1][3], S[-1][4]))
+    hi, lo = [], []
+    for (x, y, s_, tx, ty) in S:
+        zs = [zloc(x + ty * o, y - tx * o) for o in (-half_w, -half_w / 2, 0.0, half_w / 2, half_w)]
+        hi.append(max(zs)); lo.append(min(zs))
+    jumps = [abs(b_ - a_) for a_, b_ in zip(hi, hi[1:])]
+    g = max(max(jumps, default=0.0), 1e-3) / ramp            # the steepest ramp the road allows (local z per metre)
+    out = []
+    for i, (x, y, s_, tx, ty) in enumerate(S):
+        zt = max(hi[j] - g * abs(S[j][2] - s_) for j in range(max(0, i - 40), min(len(S), i + 41)))
+        out.append((x, y, s_, tx, ty, zt, min(lo[max(0, i - 1):i + 2])))
+    return out
+
+def ribbon_slab(ab, R, i, o0, o1, dz, m):
+    """the piece of a ramped road between samples i and i+1, from o0 to o1 metres across, its top dz above the
+    profile (local z)"""
+    v = []
+    for j in (i, i + 1):
+        x, y, _, tx, ty, zt, zb = R[j]
+        zb = min(zb, R[i][6], R[i + 1][6]) - 0.8
+        for o in (o0, o1):
+            v.append((x + ty * o, y - tx * o, zb))
+        for o in (o0, o1):
+            v.append((x + ty * o, y - tx * o, zt + dz))
+    # v: 0,1 bottom at i; 2,3 top at i; 4,5 bottom at i+1; 6,7 top at i+1
+    ab.add_mesh(v, [(2, 3, 7, 6), (0, 1, 3, 2), (5, 4, 6, 7), (0, 2, 6, 4), (1, 5, 7, 3)], m)
+
+def ribbon_z(R, x, y):
+    """the road's top (local z) nearest (x, y)"""
+    best = min(R, key=lambda r: (r[0] - x) ** 2 + (r[1] - y) ** 2)
+    return best[5]
+
 @landmark
 def lm_appian():
     """312 B.C. the Appian Way leaves Porta Capena for the south: first gravel, then fitted basalt; tombs line it
@@ -41,19 +91,20 @@ def lm_appian():
             u0, u1 = k / n, (k + 1) / n
             a = (ax + (bx - ax) * u0, ay + (by - ay) * u0); b = (ax + (bx - ax) * u1, ay + (by - ay) * u1)
             segs.append((a, b, (Ls[i] + (Ls[i + 1] - Ls[i]) * (u0 + u1) / 2) / Ls[-1]))
-    for (a, b, u) in segs:
-        ang = atan2(b[1] - a[1], b[0] - a[0]); L = hypot(b[0] - a[0], b[1] - a[1]) / 2 + 0.6
-        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-        z = zloc(mx, my)
-        X = XF(mx, my, 0, degrees(ang))
+    # one continuous ribbon over the contour plates: where the road meets a higher plate it ramps up onto it on a
+    # built-up bank (never buried in the plate, never left hanging over the step)
+    R = ramp_profile(pts, half_w=11.0, step=5.0)
+    APPIA['R'] = R
+    for i in range(len(R) - 1):
+        u = (R[i][2] + R[i + 1][2]) / 2 / R[-1][2]
         tg = t + 0.6 + 2.6 * u
         tp = t + 3.8 + 3.0 * u
         ab.life(tg, tp + 0.3, off=(0, 0, -1.2), dur=0.4, soff=(0, 0, -1.4), sdur=0.4)
-        ab.box(-L, -11.0, z - 0.8, L, 11.0, z + 0.45, 'gravel', xf=X)
+        ribbon_slab(ab, R, i, -11.0, 11.0, 0.45, 'gravel')
         ab.life(tp, None, off=(0, 0, 1.5), dur=0.45)
-        ab.box(-L, -8.0, z - 0.8, L, 8.0, z + 0.75, 'basalt', xf=X)
+        ribbon_slab(ab, R, i, -8.0, 8.0, 0.75, 'basalt')
         for sd in (-1, 1):
-            ab.box(-L, sd * 9.6 - 1.4, z - 0.8, L, sd * 9.6 + 1.4, z + 0.55, 'gravel', xf=X)
+            ribbon_slab(ab, R, i, sd * 9.6 - 1.4, sd * 9.6 + 1.4, 0.55, 'gravel')
     # tombs along the road beyond the gate
     rr = rng(312)
     k = 0
@@ -63,13 +114,13 @@ def lm_appian():
             if rr.random() < 0.35: continue
             off = sd * rr.uniform(13, 20)
             x, y = a[0] - sin(ang) * off, a[1] + cos(ang) * off
-            z = zloc(x, y)
+            z0, z1 = zrange_fp(x, y, 7.0)          # stand on the lowest ground under the tomb, as tall above the highest
             ab.life(t + 4.6 + 0.12 * k, None, off=(0, 0, -12), dur=0.7); k += 1
             if rr.random() < 0.5:
-                ab.cyl(x, y, z - 1.0, rr.uniform(4, 7), rr.uniform(5, 8), 'travertine', seg=14)
+                ab.cyl(x, y, z0 - 1.0, rr.uniform(4, 7), (z1 - z0) + rr.uniform(5, 8), 'travertine', seg=14)
             else:
                 w_ = rr.uniform(4, 7)
-                ab.box(x - w_ / 2, y - w_ / 2, z - 1.0, x + w_ / 2, y + w_ / 2, z + rr.uniform(6, 10), 'travertine')
+                ab.box(x - w_ / 2, y - w_ / 2, z0 - 1.0, x + w_ / 2, y + w_ / 2, z1 + rr.uniform(6, 10), 'travertine')
     ab.build_anim('Via_Appia', parent=wr, c=wr.users_collection[0])
     mid = segs[len(segs) // 3][0]
     LMPTS['appia_mid'] = M(*mid, land_z(mid[0] * K, mid[1] * K))
@@ -104,7 +155,7 @@ def appia_traffic(pts, Ls, t):
     c = coll('SetPieces')
     X = Matrix.Scale(PEOPLE_SCALE * 1.15, 4)
     XC = Matrix.Scale(PEOPLE_SCALE * 1.4, 4)           # (the carts a little larger, so they read from the camera)
-    zf = lambda x, y: (zloc(x, y) + 0.75) * VSET
+    zf = lambda x, y: (ribbon_z(APPIA['R'], x, y) + 0.75) * VSET
     #   kind,   u0,   u1,   t0,        t1,        lane
     trips = [('cart', 0.05, 0.30, t + 4.3, t + 10.0, 4.0), ('walk', 0.10, 0.24, t + 4.4, t + 10.0, 4.5),
              ('cart', 0.17, 0.40, t + 4.7, t + 10.0, 4.0), ('ride', 0.02, 0.42, t + 4.5, t + 9.6, 3.0),

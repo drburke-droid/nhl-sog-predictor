@@ -148,7 +148,13 @@ def lm_trajan():
             column(ab, -50.0 + j * 9.0, ya - 24.0 + i * 6.0, 0.0, 0.6, 3.0 + 1.6 * ((i * 7 + j) % 3), 'granite_grey', cap=False)
     ab.build_anim('Ulpia_stumps', parent=r, c=r.users_collection[0])
     # the Markets: brick shops in a great half-circle up the Quirinal slope, behind the exedra
-    rm = site_root('Markets_Trajan', 41.8960, 12.4866, rot_deg=127.0)
+    # (seated on the lowest ground under the hemicycle, so its footings never hang over the forum's terrace; the
+    # upper hall backs into the slope)
+    a_ = radians(127.0); cx_, cy_ = XY(41.8960, 12.4866)
+    zlow = min(land_z((cx_ + u * cos(a_) - v * sin(a_)) * K, (cy_ + u * sin(a_) + v * cos(a_)) * K)
+               for u in range(-52, 53, 8) for v in range(-72, 59, 8)
+               if v < -52 or 34.0 <= hypot(u, v - 6.0) <= 56.0 and v <= 6.0)
+    rm = site_root('Markets_Trajan', 41.8960, 12.4866, rot_deg=127.0, z=zlow)
     ab = AB()
     for k, (rad, z0_, z1_) in enumerate(((40.0, 0.0, 9.0), (46.0, 9.0, 17.0), (52.0, 17.0, 24.0))):
         n = 18 + 3 * k

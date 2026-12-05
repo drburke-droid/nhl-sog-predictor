@@ -28,14 +28,14 @@ def Ff(t):
 def roman_materials():
     if 'grass_r' in MATS: return
     build_fabric_materials()
-    MATS['travertine'] = mat_ashlar('travertine', hexc('#eadfc5'), hexc('#cfc0a0'))
+    MATS['travertine'] = mat_ashlar('travertine', hexc('#eee8d8'), hexc('#d8cfb8'))
     MATS['travertine_old'] = mat_ashlar('travertine_old', hexc('#d8cbb0'), hexc('#b5a587'))
     MATS['marble'] = mat_paint('marble', hexc('#f2eee6'), rough=0.35, grain=0.12)
     MATS['marble_warm'] = mat_paint('marble_warm', hexc('#ece3d0'), rough=0.4, grain=0.15)
     MATS['granite_grey'] = mat_paint('granite_grey', hexc('#9c9a95'), rough=0.45, grain=0.3)
     MATS['granite_pink'] = mat_paint('granite_pink', hexc('#b9958a'), rough=0.45, grain=0.3)
     MATS['tufa'] = mat_ashlar('tufa', hexc('#ad996c'), hexc('#8a7850'))
-    MATS['brick_r'] = mat_brick('brick_r', hexc('#bb6a43'), hexc('#95522f'))
+    MATS['brick_r'] = mat_brick('brick_r', hexc('#a3654a'), hexc('#83503b'))
     MATS['stucco'] = mat_paint('stucco', hexc('#f0e8d6'), rough=0.75, grain=0.3)
     MATS['bronze'] = mat_metal('bronze', hexc('#8f6d3c'), 0.35)
     MATS['bronze_green'] = mat_paint('bronze_green', hexc('#5f7d6a'), rough=0.5, grain=0.3)

@@ -252,6 +252,10 @@ def points_object(name, c, recs, gn):
                    ('sz', 'FLOAT'), ('ht', 'FLOAT'), ('burnf', 'FLOAT'), ('kind', 'INT')):
         a = me.attributes.new(an, dt, 'POINT')
         a.data.foreach_set('value', [r.get(an, dflt[an]) for r in recs])
+    # a stable id per point: the instances' random number (their colour, lit windows) follows the building, not its
+    # place among the buildings standing that frame (which shifts as others rise and sink: the colours flickered)
+    a = me.attributes.new('id', 'INT', 'POINT')
+    a.data.foreach_set('value', list(range(len(recs))))
     me.update()
     o = bpy.data.objects.new(name, me)
     c.objects.link(o)
@@ -387,6 +391,39 @@ def build_ext(c):
     print('[city] %d footprint lives, %d verts, %d faces' % (n_b, len(verts), len(faces)))
     return o
 
+# ---------------------------------------------------------------- no building hangs over a terrace step
+INST_HALF = {'hut': (3.4, 3.4), 'domus': (12.0, 9.0), 'insula': (10.0, 9.1), 'insula_lo': (10.0, 9.1), 'ruin': (10.5, 8.5),
+             'tower': (4.6, 4.6), 'horrea': (10.0, 9.1), 'villa_r': (12.0, 9.0), 'vines': (12.0, 8.0), 'orchard': (11.0, 9.0)}
+SEAT_LOG = {}
+
+def _foot_levels(x, y, ang, hx, hy):
+    ca, sa = cos(ang), sin(ang)
+    return [level_at_m(x + ca * u * hx - sa * v * hy, y + sa * u * hx + ca * v * hy)
+            for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1), (0, -1), (1, 0), (0, 1), (-1, 0), (0, 0))]
+
+def seat_on_plate(x, y, ang, hx, hy, lv, h_real, tag):
+    """where a building (half sizes hx, hy, real metres) can stand so no part of it hangs over a lower plate or the
+    river: as it is; on the lower plate, backing into the step, when it is tall enough to show above it; nudged onto
+    its own terrace; or (None) left out"""
+    L = _foot_levels(x, y, ang, hx, hy)
+    lo, hi = min(L), max(L)
+    if lo > 0 and lo >= lv:
+        return x, y, lv
+    if lo > 0 and h_real * VSET > (hi - lo + 0.35) * PT:
+        SEAT_LOG[tag + ' lowered'] = SEAT_LOG.get(tag + ' lowered', 0) + 1
+        return x, y, lo
+    for r in (0.25, 0.5, 0.75):
+        rr = r * max(hx, hy)
+        for k in range(8):
+            a = k * pi / 4.0
+            nx, ny = x + rr * cos(a), y + rr * sin(a)
+            L2 = _foot_levels(nx, ny, ang, hx, hy)
+            if min(L2) > 0 and min(L2) == max(L2):
+                SEAT_LOG[tag + ' nudged'] = SEAT_LOG.get(tag + ' nudged', 0) + 1
+                return nx, ny, L2[0]
+    SEAT_LOG[tag + ' left out'] = SEAT_LOG.get(tag + ' left out', 0) + 1
+    return None
+
 def build_inst(c):
     vc = build_variants()
     gn = lifespan_gn('fabric_inst', vc)
@@ -394,6 +431,10 @@ def build_inst(c):
     recs = []
     for (x, y, ang, kd, sx, sy, by, dy, lv, burn, sz) in FABRIC['inst']:
         k = kinds[kd]
+        hx, hy = INST_HALF[k]
+        st = seat_on_plate(x, y, ang, hx * sx, hy * sy, lv, KH[k] * sz, 'house')
+        if st is None: continue
+        x, y, lv = st
         bf, df = fabric_f(by), fabric_f(dy)
         bu = fabric_f(burn) if burn else 0.0
         if burn:
@@ -404,7 +445,7 @@ def build_inst(c):
             recs.append(dict(x=x * K, y=y * K, z=lv * PT, birth=b2, death=d2, kind=kd, rot=ang, sx=sx, sy=sy, sz=sz,
                              ht=KH[k] * sz * VSET, burnf=bu if b2 <= bu < d2 else 0.0))
     o = points_object('AncientCity', c, recs, gn)
-    print('[city] %d ancient houses, ruins and towers' % len(recs))
+    print('[city] %d ancient houses, ruins and towers; seating:' % len(recs), SEAT_LOG)
     return o
 
 
@@ -468,6 +509,11 @@ def build_veg(c):
     gn = lifespan_gn('fabric_veg', vc, mode='grow', rise_s=1.6, sink_s=1.0)
     recs = []
     for (x, y, ang, kd, s, by, dy, lv) in FABRIC['veg']:
+        kn = FABRIC['veg_kinds'][kd]
+        if kn in INST_HALF:                                  # vineyards and orchards: flat beds, never over a step
+            st = seat_on_plate(x, y, ang, INST_HALF[kn][0] * s, INST_HALF[kn][1] * s, lv, 0.0, 'bed')
+            if st is None: continue
+            x, y, lv = st
         bf, df = fabric_f(by), fabric_f(dy)
         if df <= bf: continue
         rr = 6.0 * s

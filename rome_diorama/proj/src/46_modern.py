@@ -400,6 +400,7 @@ def lm_embank():
     t0 = T['embank'] + 0.6
     zw = Z_WATER / VSET
     nwall = 0; ntree = 0
+    emb_segs = []
     for sd, L_ in sides.items():
         run = []
         def flush(run):
@@ -415,6 +416,8 @@ def lm_embank():
                 ab.box(-hl, -1.6, zw - 1.5, hl, 1.6, ztop, 'travertine', xf=XF((ax + bx) / 2, (ay + by) / 2, 0, ang))
                 nwall += 1
             wall_clear(pl, 6.0, F(t0))
+            for (ax, ay, sa, _), (bx, by, sb, _) in zip(run, run[1:]):
+                emb_segs.append((ax, ay, bx, by, t0 + 5.6 * (sa / Ltot) + 0.15))
             # plane trees along the avenue behind the wall
             acc = 0.0
             for (ax, ay, sa, _), (bx, by, sb, _) in zip(run, run[1:]):
@@ -442,7 +445,30 @@ def lm_embank():
             run.append(p)
         flush(run)
     ab.build_anim('Embankments', parent=wr, c=wr.users_collection[0])
-    print('[embank] %d wall pieces, %d trees' % (nwall, ntree))
+    # the cut faces of the plates behind the new walls turn to coursed travertine as each stretch rises
+    grid = {}
+    for sg in emb_segs:
+        for x_, y_ in ((sg[0], sg[1]), ((sg[0] + sg[2]) / 2, (sg[1] + sg[3]) / 2), (sg[2], sg[3])):
+            grid.setdefault((int(x_ // 40), int(y_ // 40)), []).append(sg)
+    per = {}
+    nb_ = 0
+    for o, fi, x, y in BANK_FACES:
+        best = None
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                for ax, ay, bx, by, tt in grid.get((int(x // 40) + i, int(y // 40) + j), ()):
+                    dx, dy = bx - ax, by - ay
+                    u = clamp(((x - ax) * dx + (y - ay) * dy) / max(dx * dx + dy * dy, 1e-9))
+                    d = hypot(ax + dx * u - x, ay + dy * u - y)
+                    if d < 30.0 and (best is None or d < best[0]): best = (d, tt)
+        if best is not None:
+            per.setdefault(o.name, (o, []))[1].append((fi, best[1])); nb_ += 1
+    for o, lst in per.values():
+        vals = [0.0] * len(o.data.polygons)
+        o.data.attributes['emb_t'].data.foreach_get('value', vals)
+        for fi, tt in lst: vals[fi] = tt
+        o.data.attributes['emb_t'].data.foreach_set('value', vals)
+    print('[embank] %d wall pieces, %d trees, %d bank faces turn to travertine' % (nwall, ntree, nb_))
 
 # ---------------------------------------------------------------- the Great Synagogue, 1904
 @landmark
