@@ -170,6 +170,47 @@ def _name_spot_ok(pts, f0, f1, own_c, occ=None, own_stage=None):
             if point_in_ring(x, y, ring): return 'name'
     return None
 
+_FAB_GRID = {}
+def _fab_grid():
+    """the city blocks (extruded footprints) by 60 m cell: (bbox, outline in real metres, birth and death frames)"""
+    if not _FAB_GRID:
+        for (pi_, kd, by, dy, hm, lv0, lv1) in FABRIC['ext']:
+            bf, df = fabric_f(by), fabric_f(dy)
+            if df <= bf: continue
+            ring = [(r_[i] / 10.0, r_[i + 1] / 10.0) for r_ in FABRIC['polys'][pi_][:1] for i in range(0, len(r_), 2)]
+            xs = [p_[0] for p_ in ring]; ys = [p_[1] for p_ in ring]
+            rec = (min(xs), min(ys), max(xs), max(ys), ring, bf, df)
+            for gx in range(int(rec[0] // 60), int(rec[2] // 60) + 1):
+                for gy in range(int(rec[1] // 60), int(rec[3] // 60) + 1):
+                    _FAB_GRID.setdefault((gx, gy), []).append(rec)
+    return _FAB_GRID
+
+def _poly_overlap(a, b):
+    if any(point_in_ring(x, y, b) for x, y in a) or any(point_in_ring(x, y, a) for x, y in b): return True
+    for i in range(len(a)):
+        x0, y0 = a[i]; x1, y1 = a[(i + 1) % len(a)]
+        for j in range(len(b)):
+            if _seg_x(x0, y0, x1, y1, b[j][0], b[j][1], b[(j + 1) % len(b)][0], b[(j + 1) % len(b)][1]): return True
+    return False
+
+def _cuts_block(letters, clear, f0, f1):
+    """would a city block stand in the letters while the name is up? The name's clearing takes away only blocks
+    with a corner on its ground, so a big block (a palazzo) reaching in from outside would stay, through the name"""
+    xs = [p_[0] for p_ in letters]; ys = [p_[1] for p_ in letters]
+    X0, Y0, X1, Y1 = min(xs), min(ys), max(xs), max(ys)
+    seen = set()
+    G = _fab_grid()
+    for gx in range(int(X0 // 60), int(X1 // 60) + 1):
+        for gy in range(int(Y0 // 60), int(Y1 // 60) + 1):
+            for rec in G.get((gx, gy), ()):
+                if id(rec) in seen: continue
+                seen.add(id(rec))
+                bx0, by0, bx1, by1, ring, bf, df = rec
+                if df <= f0 or bf >= f1 or bx1 < X0 or bx0 > X1 or by1 < Y0 or by0 > Y1: continue
+                if any(point_in_ring(x, y, clear) for x, y in ring): continue      # cleared with the name's ground
+                if _poly_overlap(ring, letters): return True
+    return False
+
 _DOOR_BB = []
 def _door_bbs():
     _DOOR_BB[:] = []
@@ -440,6 +481,8 @@ def lm_names():
             half = abs(dx * (-sin(ang_c)) + dy * cos(ang_c)) * dd / 2 + abs(dx * cos(ang_c) + dy * sin(ang_c)) * w / 2
             cx = ax + dx * (ext + gap + half); cy = ay + dy * (ext + gap + half)
             why = _name_spot_ok(_rect_pts(cx, cy, ang_c, w, dd), f0, f1, (ax, ay), occ)
+            if why is None and _cuts_block(_rect_ring(cx, cy, ang_c, w, dd), _rect_ring(cx, cy, ang_c, w, dd, m=6.0), f0, f1):
+                why = 'block'
             lvs = None
             if why is None:
                 lvs = _letter_levels(texts, cx, cy, ang_c)

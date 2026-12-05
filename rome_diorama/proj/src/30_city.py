@@ -24,7 +24,7 @@ FAB_KEYS = _fab_keys()
 def fabric_t(year):
     """the film time at which the city fabric reaches this year: linear between the captions' years, so growth is
     spread over each beat instead of jumping with the dial"""
-    if year >= 2999: return 1e7
+    if year >= 2099: return 1e7                  # 2100 closes the sites' open windows ('to the end'): never shown
     ks = FAB_KEYS
     if year <= ks[0][1]: return T['founding'] + 0.6 + clamp((year + 800.0) / 47.0) * 2.4
     for (t0, y0), (t1, y1) in zip(ks, ks[1:]):

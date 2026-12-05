@@ -178,8 +178,8 @@ def shots():
     cam(423.2, LC('colonnade'), 0.0, 0.24, 80, 58, 32, 5.0)
     # --- 1725 the Spanish Steps; 1762 the Trevi Fountain (GoT move)
     rise_turn(423.6, 427.6, LC('colonnade'), LC('spanish_steps'), 80, 250, height=1.0, lens=30)
-    cam(428.4, LC('spanish_steps'), 0.0, 0.095, 250, 26, 35, 3.2)
-    cam(430.0, LC('spanish_steps'), 0.0, 0.10, 240, 28, 35, 3.2)
+    cam(428.4, LC('spanish_steps'), 0.0, 0.095, 250, 32, 35, 3.2)       # high enough to see the name over the roofs
+    cam(430.0, LC('spanish_steps'), 0.0, 0.10, 240, 35, 35, 3.2)
     cam(433.0, LC('trevi'), 0.0, 0.08, 0, 26, 35, 3.0)
     # --- 1870 the breach by Porta Pia
     cam(438.2, LC('breach'), 0.0, 0.14, 135, 30, 35, 3.6)
@@ -190,9 +190,10 @@ def shots():
     # --- 1904 the Great Synagogue
     cam(455.0, LC('synagogue'), 0.0, 0.085, 337, 24, 35, 3.2)
     cam(458.4, LC('synagogue'), 0.0, 0.09, 320, 26, 35, 3.2)
-    # --- 1911 the Vittoriano: a low crane
+    # --- 1911 the Vittoriano: a low crane that eases right to take in its name, set on the ground to the west
+    #     (Trajan's Forum and the Piazza Venezia roads leave no room in front)
     cam(461.8, LC('vittoriano'), 0.0, 0.15, 175, 14, 35, 3.6)
-    cam(466.0, LC('vittoriano'), 0.0, 0.17, 190, 24, 35, 3.8)
+    cam(466.0, LL(41.89520, 12.48221), 0.006, 0.20, 195, 40, 35, 3.8)     # high enough to see it over the blocks
     # --- 1929 Vatican City and the new avenue to St Peter's (GoT move)
     rise_turn(466.4, 470.2, LC('vittoriano'), LL(41.9030, 12.4540), 190, 150, height=1.0, lens=30)
     cam(470.8, LL(41.9030, 12.4540), 0.0, 0.36, 150, 50, 32, 6.0)
