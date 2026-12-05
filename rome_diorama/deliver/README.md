@@ -112,8 +112,9 @@ fastest moment is 0.85 (the dive onto the brass map in A.D. 476).
   can. A name changes when the place does. The Roman Forum becomes the Campo Vaccino (the "cow field") in the Middle
   Ages and the Forum again once excavated. The Stadium of Domitian becomes Piazza Navona, and the Mausoleum of Hadrian
   becomes Castel Sant'Angelo after the legend of the archangel in 590. Where a building has no room on the ground
-  beside it, the name sits on its lift platform (the Baths of Caracalla, St Peter's). The Sistine Chapel is left
-  unnamed: there is no clear ground near it inside the Vatican.
+  beside it, the name sits on its lift platform, as at the Baths of Caracalla. St Peter's name is set into its square
+  once Bernini's colonnade and paving close it (1667), since both basilicas fill their own platform; Constantine's old
+  basilica is left unnamed. The Sistine Chapel is also unnamed: there is no clear ground near it inside the Vatican.
 - **Hillside buildings** stand on the lower plate and back into the terrace step, as Rome's houses do on its hills; none
   hangs over a step or the river. The Appian Way climbs each step on a built-up causeway.
 

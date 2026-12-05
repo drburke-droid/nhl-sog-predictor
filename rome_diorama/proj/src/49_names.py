@@ -12,6 +12,7 @@ NAME_LOG = []          # (key, text, cx, cy, angle, H, t_in, t_out, note) for ch
 NAME_RECTS = []        # (ring metres, f0, f1)
 NAME_NOPLAT = {'circus'}                     # chariots race over the circus's own floor
 NAME_OPTIONAL = {'sistine', 'campidoglio', 'arch'}   # left out rather than set far from the building
+NAME_PLATFORM_FIRST = {'stpeter'}             # set in the square (its platform) whenever it fits
 
 def _name_font():
     cands = []
@@ -293,7 +294,9 @@ def _name_plan():
          None, 15, None),
         ('circus', S('circus'), [('CIRCUS MAXIMUS', so('circus') + 2.4)], sc('circus'), 24, None),
         ('caracalla', S('caracalla'), [('BATHS OF CARACALLA', so('caracalla') + 2.4)], None, 20, None),
-        ('stpeter', S('stpeter'), [('ST PETER’S', so('stpeter') + 2.4)], None, 22, None),
+        # set into its square once Bernini's colonnade and paving close it (1667): the basilicas' own platform is all
+        # church, and their two footprints leave only a strip behind the apse
+        ('stpeter', S('piazza'), [('ST PETER’S', T['colonnade'] + 7.8)], None, 22, None),
         ('sistine', S('sistine'), [('SISTINE CHAPEL', so('sistine') + 2.4)], None, 11, None),
         ('campidoglio', S('campidoglio'), [('CAMPIDOGLIO', so('campidoglio') + 2.4)], None, 13, None),
         ('synagogue', S('synagogue'), [('GREAT|SYNAGOGUE', so('synagogue') + 2.4)], None, 12, None),
@@ -311,9 +314,10 @@ def gilt_material():
         MATS['gilt'] = mat_metal('gilt', hexc('#b38b3c'), 0.34)
     return 'gilt'
 
-def _on_platform(stage, texts_at, ang_cam, camdir, f0, f1, occ):
-    """a spot for the name on the set piece's own lift platform, clear of the piece, as near the camera's side as
-    possible: (shrink, cx, cy, ang) in real metres, or None"""
+def _on_platform(stage, texts_at, ang_cam, camdir, f0, f1, occ, vis=None, zp=0.0):
+    """a spot for the name on the set piece's own lift platform, clear of the piece: the one the camera's visits
+    frame best and the piece hides least (vis), else the first on the camera's side: (shrink, cx, cy, ang) in real
+    metres, or None"""
     d = STAGE_DATA[stage]
     ring = d['foot'][0]
     ax, ay = d['c']
@@ -335,13 +339,20 @@ def _on_platform(stage, texts_at, ang_cam, camdir, f0, f1, occ):
                     spots.append(((x_ - ax) * camdir[0] + (y_ - ay) * camdir[1], x_, y_, ang))
                     x_ += step_
                 y_ += step_
-        spots.sort(key=lambda s_: -s_[0])                 # the camera's side first; the first that fits wins
+        spots.sort(key=lambda s_: -s_[0])                 # the camera's side first
+        side = max(1e-6, max(abs(s_[0]) for s_ in spots))
         for score, x_, y_, ang in spots:
             inner = _rect_pts(x_, y_, ang, w, dd, m=5.0, step=6.0)
             if not all(point_in_ring(px, py, ring) for px, py in inner): continue
             if _name_spot_ok(_rect_pts(x_, y_, ang, w, dd), f0, f1, (ax, ay), occ, own_stage=stage) is None:
-                best = (score, x_, y_, ang); break
+                if vis is None:
+                    best = (score, x_, y_, ang); break
+                v_ = vis(_rect_ring(x_, y_, ang, w, dd) + [(x_, y_)], zp) + 0.05 * score / side
+                if best is None or v_ > best[0]:
+                    best = (v_, x_, y_, ang)
         if best is not None:
+            if vis is not None:
+                print('[names] %s on its platform: framed %.2f at (%.0f, %.0f)' % (stage, best[0], best[1], best[2]))
             return shrink, best[1], best[2], best[3]
     return None
 
@@ -401,6 +412,14 @@ def lm_names():
         R_ = max(300.0, 1.5 * max(math.hypot(x_ - ax, y_ - ay) for x_, y_ in ring) + 100.0)
         vis = _frame_fn(_visit_samples(poses, ax, ay, R_, t_in, min(t_end, DURATION)), occ, ztop)
         best_tot = None
+        if key_ in NAME_PLATFORM_FIRST and own_stage:
+            op = _on_platform(own_stage, texts_at, ang, (ux_, uy_), f0, f1, occ, vis,
+                              STAGE_OBJ[own_stage]['root'].matrix_world.translation.z)
+            if op is not None:
+                shrink, cx, cy, ang_p = op
+                h, texts, w, dd = texts_at(shrink)
+                placed = ('platform', 0.0, cx, cy, ang_p, 0, 0, [[0] * len(t_[2]) for t_ in texts], h, texts, w, dd, -1.0)
+                cands = []
         for cost, shrink, gap, dphi, rot in cands:
             if best_tot is not None and cost >= best_tot: break        # framing can only add to the cost
             if key_ in NAME_OPTIONAL and cost > 4.5: break               # these stay close or are left out
@@ -426,7 +445,8 @@ def lm_names():
             why_n[why.split(':')[0]] = why_n.get(why.split(':')[0], 0) + 1
         # 2) on its own platform, part of the set piece, when the ground in front is no good
         if own_stage and key_ not in NAME_NOPLAT and (placed is None or placed[1] > 1.4):
-            op = _on_platform(own_stage, texts_at, ang, (ux_, uy_), f0, f1, occ)
+            op = _on_platform(own_stage, texts_at, ang, (ux_, uy_), f0, f1, occ, vis,
+                              STAGE_OBJ[own_stage]['root'].matrix_world.translation.z)
             if op is not None and (placed is None or op[0] >= 0.85 or placed[1] > 3.0):
                 shrink, cx, cy, ang_p = op
                 h, texts, w, dd = texts_at(shrink)
