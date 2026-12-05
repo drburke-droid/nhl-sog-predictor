@@ -127,7 +127,7 @@ _C = [
     ('liberation', 1944, "4 JUNE 1944", "Allied troops enter Rome; its historic centre has been largely spared"),
     ('dolcevita', 1950, "1950s", "“Hollywood on the Tiber”: film crews, scooters and the dolce vita"),
     ('eec', 1957, "25 MARCH 1957", "The Treaties of Rome found the European Economic Community"),
-    ('marathon', 1960, "SEPTEMBER 1960", "The Olympic marathon runs by torchlight on the Appian Way"),
+    ('marathon', 1960, "SEPTEMBER 1960", "The Olympic marathon runs by torchlight along the Appian Way to the Arch of Constantine"),
     ('jubilee', 2000, "2000 · 2025", "Jubilee years bring millions of pilgrims; white smoke announces new popes"),
     ('today', 2026, "TODAY", "More than 2.7 million Romans, and coins in the Trevi Fountain"),
     ('finale', 2026, "ROME", "The Eternal City"),

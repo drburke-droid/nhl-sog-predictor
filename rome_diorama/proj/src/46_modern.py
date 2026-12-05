@@ -618,7 +618,7 @@ def ev_liberation():
     zg = ground_or_stage(['forum', 'trajan', 'colosseum', 'vittoriano'])
     for k in range(8):
         mb = MB()
-        X = Matrix.Scale(PEOPLE_SCALE * 1.1, 4)
+        X = Matrix.Scale(PEOPLE_SCALE * 1.5, 4)                 # big enough to read at the camera's distance
         (truck if k % 3 == 2 else jeep)(mb, xf=X)
         peg_figure(mb, -0.4, 0, 0.8, 1.3, body='olive_dk', head='lime', xf=X) if k % 3 != 2 else None
         o = mb.build('Convoy_%d' % k, c)
@@ -717,6 +717,7 @@ def ev_marathon():
     ab = AB()
     L_tot = sum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
     s_acc = 0.0
+    torch_lights = []
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
         L_ = hypot(bx - ax, by - ay)
         nx, ny = -(by - ay) / L_, (bx - ax) / L_
@@ -726,20 +727,41 @@ def ev_marathon():
                 x, y = ax + (bx - ax) * u + s * nx * 9.0, ay + (by - ay) * u + s * ny * 9.0
                 if in_any_stage(x, y, 3.0): continue
                 z = zloc(x, y)
-                ab.life(t - 0.4 + 0.8 * (s_acc + L_ * u) / L_tot, t + 7.0, off=(0, 0, -6), dur=0.3)
+                ton = t - 0.4 + 0.8 * (s_acc + L_ * u) / L_tot
+                ab.life(ton, t + 7.0, off=(0, 0, -6), dur=0.3)
                 ab.cyl(x, y, z - 0.5, 0.25, 5.0, 'wood_r', seg=5)
                 ab.sphere(x, y, z + 5.2, 0.9, 'torch_flame', seg=8, rings=5, sz=1.4)
+                if s_acc + L_ * u > L_tot - 1000.0:          # the last kilometre: each torch casts a pool of warm light
+                    torch_lights.append((x, y, z, ton))
         s_acc += L_
     ab.build_anim('Marathon_torches', parent=wr, c=wr.users_collection[0])
+    lc = coll('Camera_Lights')
+    for i, (x, y, z, ton) in enumerate(torch_lights):
+        ld = bpy.data.lights.new('Torchlight_%d' % i, 'POINT')
+        ld.color = (1.0, 0.62, 0.30); ld.shadow_soft_size = 1.2 * K
+        lo = bpy.data.objects.new(ld.name, ld); lc.objects.link(lo)
+        lo.location = (x * K, y * K, (z + 7.0) * VSET)
+        lo.visible_camera = False; lo.visible_glossy = False
+        for fr, v in ((1, 0.0), (F(ton + 0.1), 0.0), (F(ton + 0.5), 3.0e-4), (F(t + 6.9), 3.0e-4), (F(t + 7.3), 0.0)):
+            key(ld, 'energy', fr, v)
+    print('[marathon] %d torch lights' % len(torch_lights))
     c = coll('SetPieces')
+    # the runners finish under the Arch of Constantine, run on a few paces and drop down through the board
+    ax_, ay_ = XY(41.88976, 12.49067)
+    run = pts[-3:] + [(ax_, ay_), XY(41.89003, 12.49072)]
     for k in range(5):
         mb = MB()
-        peg_figure(mb, 0, 0, 0, 1.8 * PEOPLE_SCALE, body=['paint_white', 'tunic_red', 'tunic_blue', 'tunic_green', 'tunic_ochre'][k], head='lime')
+        peg_figure(mb, 0, 0, 0, 1.8 * PEOPLE_SCALE * 1.3, body=['paint_white', 'tunic_red', 'tunic_blue', 'tunic_green', 'tunic_ochre'][k], head='lime')
         o = mb.build('Runner_%d' % k, c)
         o.scale = (K, K, VSET)
-        lag = 0.0 if k == 0 else 0.5 + 0.25 * k
-        bake_along(o, pts[-3:], t + 0.6 + lag, t + 6.2 + lag, lambda x, y: land_z(x * K, y * K), ease=False)
-        key_vis(o, F(t + 0.5 + lag), F(t + 7.0))
+        lag = 0.0 if k == 0 else 0.3 + 0.25 * k
+        t0, t1 = t + 0.6 + lag, t + 5.8 + lag
+        bake_along(o, run, t0, t1, lambda x, y: land_z(x * K, y * K), ease=False)
+        fc = [f_ for f_ in fcurves_of(o) if f_.data_path == 'location' and f_.array_index == 2][0]
+        f1 = F(t1)
+        for kp in fc.keyframe_points:
+            kp.co[1] -= 3.0 * VSET * PEOPLE_SCALE * min(1.0, max(0.0, (kp.co[0] - (f1 - 10)) / 10.0))
+        key_vis(o, F(t0) - 1, f1 + 1)
     LMLOC['marathon'] = (wr, (pts[-2][0], pts[-2][1], zloc(*pts[-2]) + 4.0))
 
 @event

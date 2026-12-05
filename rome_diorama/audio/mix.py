@@ -4,12 +4,16 @@ seconds are film seconds). Cue times come from T in src/00_core.py and the trap 
 Outputs (48 kHz stereo, exactly the film length):
   ../deliver/soundtrack.wav  (24-bit)   ../deliver/score_only.flac
 python3 mix.py           the real mix (needs music/score_rome.wav)
-python3 mix.py --test    no score yet: a quiet noise stand-in, effects that exist; writes deliver/soundtrack_test.wav"""
+python3 mix.py --test    no score yet: a quiet noise stand-in, effects that exist; writes deliver/soundtrack_test.wav
+python3 mix.py --standins   effects not generated yet are taken from sfx_standin/ (made from the earlier films'
+                            library); cow_bells, soldiers_march and summer_night are left out"""
 import numpy as np, subprocess, os, json, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'deliver')
 SRC = os.path.join(HERE, '..', 'proj', 'src')
 TEST = '--test' in sys.argv
+STANDINS = '--standins' in sys.argv
+SKIP_OK = {'cow_bells', 'soldiers_march', 'summer_night'} if STANDINS else set()
 _core = open(os.path.join(SRC, '00_core.py')).read()
 _ns = {}
 exec(compile(re.search(r'^T = dict\(.*?^\)', _core, re.S | re.M).group(0), 'T', 'exec'), _ns)
@@ -52,11 +56,20 @@ for fn in sorted(os.listdir(os.path.join(HERE, 'sfx'))):
         a /= max(np.abs(a).max(), 1e-6)
         a *= db(-1.0)
         SFX[fn[:-4]] = a
+STOOD_IN = []
+if STANDINS:
+    for fn in sorted(os.listdir(os.path.join(HERE, 'sfx_standin'))):
+        if fn.endswith('.mp3') and fn[:-4] not in SFX:
+            a = load(os.path.join(HERE, 'sfx_standin', fn))
+            a /= max(np.abs(a).max(), 1e-6)
+            a *= db(-1.0)
+            SFX[fn[:-4]] = a; STOOD_IN.append(fn[:-4])
+    print('stand-ins: %s' % ', '.join(STOOD_IN))
 MISSING = set()
 def have(name):
     if name in SFX: return True
     MISSING.add(name)
-    if not TEST: raise SystemExit('missing sound effect: %s (see sfx_prompts_rome.tsv)' % name)
+    if not TEST and name not in SKIP_OK: raise SystemExit('missing sound effect: %s (see sfx_prompts_rome.tsv)' % name)
     return False
 
 bus = np.zeros((N, 2), np.float32)
@@ -279,7 +292,7 @@ def write(arr, name, ext, codec):
     print('wrote', dst)
 
 os.makedirs(OUT, exist_ok=True)
-if MISSING: print('(test: %d effects not generated yet: %s)' % (len(MISSING), ', '.join(sorted(MISSING))))
+if MISSING: print('(%d effects left out: %s)' % (len(MISSING), ', '.join(sorted(MISSING))))
 if TEST:
     write(mix, 'soundtrack_test', '.wav', ['-c:a', 'pcm_s16le'])
 else:

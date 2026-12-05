@@ -89,9 +89,11 @@ fastest moment is 0.85 (the dive onto the brass map in A.D. 476).
   rounded to fit the film's beats.
 - **Hard chapters** (the sacks of 390 B.C., 410, 1527) are told through a grey haze and captions, never violence. The
   1932 avenue is shown without symbols or figures of the regime.
-- **People** are plain peg figures throughout; there are no portraits or likenesses.
+- **People** are plain peg figures throughout; there are no portraits or likenesses. Figures, carts and vehicles are
+  enlarged about three times so they read on camera.
 - **Vatican City (1929)** is marked by a brass inlay along its border rather than a flag, whose emblem is too fine to
-  read at this scale.
+  read at this scale. Via della Conciliazione, the avenue to St Peter's, was cut through the Borgo in 1936–50; it
+  appears in the 1929 beat, after the treaty that led to it.
 - **Scale exaggerations** for legibility: heights are stretched 1.35×, and roads (the Appian Way, Sixtus V's streets)
   and Aurelian's Walls are drawn about twice their real width so they read from the camera.
 

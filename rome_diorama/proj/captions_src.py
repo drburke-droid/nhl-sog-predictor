@@ -58,7 +58,7 @@ CAPTIONS = [
     (482.4, 489.5, '4 JUNE 1944', 'Allied troops enter Rome; its historic centre has been largely spared'),
     (490.4, 497.5, '1950s', '“Hollywood on the Tiber”: film crews, scooters and the dolce vita'),
     (498.4, 503.5, '25 MARCH 1957', 'The Treaties of Rome found the European Economic Community'),
-    (504.4, 512.5, 'SEPTEMBER 1960', 'The Olympic marathon runs by torchlight on the Appian Way'),
+    (504.4, 512.5, 'SEPTEMBER 1960', 'The Olympic marathon runs by torchlight along the Appian Way to the Arch of Constantine'),
     (513.4, 520.5, '2000 · 2025', 'Jubilee years bring millions of pilgrims; white smoke announces new popes'),
     (521.4, 527.0, 'TODAY', 'More than 2.7 million Romans, and coins in the Trevi Fountain'),
     (560.4, 586.4, 'ROME', 'The Eternal City'),

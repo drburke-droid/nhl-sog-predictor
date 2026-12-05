@@ -210,8 +210,9 @@ def shots():
     cam(501.4, LC('capitoline'), 0.0, 0.075, 238, 28, 35, 3.0)
     cam(503.4, LC('capitoline'), 0.0, 0.08, 225, 30, 35, 3.0)
     # --- 1960 the marathon by torchlight
-    cam(506.6, LC('marathon'), 0.0, 0.11, 180, 30, 35, 3.6)
-    cam(509.6, LC('marathon'), 0.0, 0.12, 200, 32, 35, 3.6)
+    cam(506.6, LL(41.8858, 12.4900), 0.0, 0.12, 300, 26, 35, 3.6)     # the torchlit road from Porta Capena
+    cam(509.6, LL(41.8893, 12.4906), 0.0, 0.10, 345, 22, 35, 3.4)     # behind the runners: the Arch of Constantine, the Colosseum
+    cam(511.0, LL(41.8895, 12.4906), 0.0, 0.15, 352, 32, 35, 4.0)     # ease up and back before the climb
     # --- 2000 · 2025 the square full of pilgrims; white smoke
     cam(515.8, LC('colonnade'), 0.0, 0.24, 90, 38, 32, 5.0)
     cam(518.6, LC('sistine'), 0.002, 0.22, 100, 30, 35, 4.5)

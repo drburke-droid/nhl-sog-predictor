@@ -188,7 +188,7 @@ Dialogue: 1,0:08:18.40,0:08:23.50,Head,,0,0,0,,{\an1\pos(112,874)\blur3\fad(500,
 Dialogue: 1,0:08:18.65,0:08:23.50,Sub,,0,0,0,,{\an1\pos(112,1000)\blur3\fad(600,500)}The Treaties of Rome found the\NEuropean Economic Community
 Dialogue: 0,0:08:24.40,0:08:32.50,Rule,,0,0,0,,{\an7\pos(114,770)\fad(500,500)\p1}m 0 0 l 190 0 190 3 0 3{\p0}
 Dialogue: 1,0:08:24.40,0:08:32.50,Head,,0,0,0,,{\an1\pos(112,874)\blur3\fad(500,500)}SEPTEMBER 1960
-Dialogue: 1,0:08:24.65,0:08:32.50,Sub,,0,0,0,,{\an1\pos(112,1000)\blur3\fad(600,500)}The Olympic marathon runs by\Ntorchlight on the Appian Way
+Dialogue: 1,0:08:24.65,0:08:32.50,Sub,,0,0,0,,{\an1\pos(112,1000)\blur3\fad(600,500)}The Olympic marathon runs by torchlight along\Nthe Appian Way to the Arch of Constantine
 Dialogue: 0,0:08:33.40,0:08:40.50,Rule,,0,0,0,,{\an7\pos(114,770)\fad(500,500)\p1}m 0 0 l 190 0 190 3 0 3{\p0}
 Dialogue: 1,0:08:33.40,0:08:40.50,Head,,0,0,0,,{\an1\pos(112,874)\blur3\fad(500,500)}2000 · 2025
 Dialogue: 1,0:08:33.65,0:08:40.50,Sub,,0,0,0,,{\an1\pos(112,1000)\blur3\fad(600,500)}Jubilee years bring millions of pilgrims;\Nwhite smoke announces new popes
