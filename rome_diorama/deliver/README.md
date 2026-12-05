@@ -25,6 +25,7 @@ beside it shows Rome's territory spreading and shrinking in red enamel.
 | `render_all.bat` | **One double-click does everything on Windows:** renders every frame on the GPU without opening Blender, resumes after a stop, then runs `finish.bat` |
 | `finish.bat` / `finish.sh` | Turns the rendered frames into the final MP4s: soundtrack, captions, vignette and light grain |
 | `fonts/` | Cinzel (SIL Open Font License) |
+| `textures/room_rotunda_4k.hdr` | The room photograph. Keep it next to `rome_diorama.py` when rebuilding (the .blend already has it packed) |
 | `preview_animatic.mp4` *(sent separately)* | Low-res, low-sample animatic of the whole film rendered on CPU. For timing and camera only, not for look |
 | `tools/` | Caption generator, `gpu_setup.py`, `camspeed.py` (checks the camera never whips) |
 

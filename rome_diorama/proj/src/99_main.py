@@ -12,7 +12,7 @@ def setup_scene():
     sc = bpy.context.scene
     sc.render.fps = FPS
     sc.frame_start = 1
-    sc.frame_end = F(DURATION)
+    sc.frame_end = F(DURATION) - 1          # 14,088 frames = 587 s at 24 fps (the soundtrack length)
     sc.unit_settings.scale_length = 1.0
     for nm, v in (('night', 0.0), ('fire', 0.0), ('haze', 0.0)):
         sc[nm] = v
