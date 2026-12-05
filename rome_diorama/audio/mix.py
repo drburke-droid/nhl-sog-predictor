@@ -46,6 +46,18 @@ else:
     music = load(_SC)[:N]
     if len(music) < N: music = np.vstack([music, np.zeros((N - len(music), 2), np.float32)])
     music *= 0.75 / np.abs(music).max()
+    # a slow leveller for a waiting room: the score's quiet chapters (the fall, the Middle Ages, the night tour) sit
+    # 15-18 dB under the rest and would be lost in a room with people in it. Lift whatever is more than 4 dB under
+    # the score's usual level by 80% of the difference (at most +14 dB), smoothed over 6 s so it never pumps
+    hop = SR // 2
+    lv = np.array([10 * np.log10(np.mean(music[i:i + 3 * SR] ** 2) + 1e-12) for i in range(0, N, hop)])
+    ref = np.percentile(lv[lv > -60], 70)
+    gdb = np.clip((ref - 4.0 - lv) * 0.8, 0.0, 14.0)
+    k = 12                                                     # 12 hops = 6 s
+    gdb = np.convolve(np.pad(gdb, k, mode='edge'), np.ones(2 * k + 1) / (2 * k + 1), mode='same')[k:-k]
+    music *= db(np.interp(np.arange(N) / SR, np.arange(len(gdb)) * 0.5 + 1.5, gdb)).astype(np.float32)[:, None]
+    music *= 0.75 / np.abs(music).max()
+    print('leveller: usual level %.1f dBFS, lift up to %.1f dB' % (ref, gdb.max()))
 music *= env_curve([(0, -60), (0.2, 0), (DUR - 0.6, 0), (DUR, -60)], N)[:, None]
 
 # ------------------------------------------------------------------ sfx library

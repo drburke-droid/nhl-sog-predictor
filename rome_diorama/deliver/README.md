@@ -22,14 +22,15 @@ place does.
 |---|---|
 | `rome_diorama.py` | **The whole film as one Python script.** Builds the board, city, set pieces, events, camera, lights and render settings. All map data is embedded |
 | `rome_diorama.blend` | The same scene, already built (fonts and room photograph packed). Open it and render |
-| `soundtrack.wav` | Original score + sound effects, exactly 587 s, 48 kHz/24-bit, −16 LUFS *(to follow: composed once music credits are available)* |
+| `soundtrack.wav` | Original score + sound effects, exactly 587 s, 48 kHz/24-bit, −16 LUFS, levelled for a room with people in it |
+| `score_only.flac` | The score alone (24-bit FLAC), for a different mix or a trailer |
 | `captions.ass` / `captions.srt` | 60 timed history captions sized for a TV across a room (styled .ass for burning in; .srt for YouTube) |
 | `render_all.bat` | **One double-click does everything on Windows:** renders every frame on the GPU without opening Blender, resumes after a stop, then runs `finish.bat` |
 | `finish.bat` / `finish.sh` | Turns the rendered frames into the final MP4s: soundtrack, captions, vignette and light grain |
 | `fonts/` | Cinzel (SIL Open Font License) |
 | `textures/room_rotunda_4k.hdr` | The room photograph. Keep it next to `rome_diorama.py` when rebuilding (the .blend already has it packed) |
 | `preview_animatic.mp4` *(sent separately)* | Low-res, low-sample animatic of the whole film rendered on CPU. For timing and camera only, not for look |
-| `tools/` | Caption generator, `gpu_setup.py`, `camspeed.py` (checks the camera never whips) |
+| `tools/` | Caption generator, `gpu_setup.py`, `camspeed.py` (checks the camera never whips), the music plan and effect prompts |
 
 ---
 
@@ -108,8 +109,8 @@ fastest moment is 0.85 (the dive onto the brass map in A.D. 476).
 - **Monument names** are raised bronze capitals in Cinzel, a typeface drawn from first-century Roman inscriptions. They
   echo the bronze letters Romans set into stone, such as the inscription once inlaid in the Forum's paving and
   M·AGRIPPA on the Pantheon's porch. Each name rises a moment after its building is complete, faces the camera, and
-  keeps to clear ground: off roads and walls, never over the river or a trap door, and on a single terrace where it
-  can. A name changes when the place does. The Roman Forum becomes the Campo Vaccino (the "cow field") in the Middle
+  keeps to clear ground: off roads and walls, clear of the buildings round it, never over the river or a trap door,
+  and on a single terrace where it can. A name changes when the place does. The Roman Forum becomes the Campo Vaccino (the "cow field") in the Middle
   Ages and the Forum again once excavated. The Stadium of Domitian becomes Piazza Navona, and the Mausoleum of Hadrian
   becomes Castel Sant'Angelo after the legend of the archangel in 590. Where a building has no room on the ground
   beside it, the name sits on its lift platform, as at the Baths of Caracalla. St Peter's name is set into its square
@@ -125,5 +126,8 @@ fastest moment is 0.85 (the dive onto the brass map in A.D. 476).
 - Brass map coastlines: Natural Earth (public domain).
 - Room photograph: *Sepulchral Chapel Rotunda* by Andreas Mischok, Poly Haven (CC0).
 - Font: Cinzel by Natanael Gama (SIL Open Font License), for the captions and the monument names.
+- Music: original score generated with ElevenLabs Eleven Music from a chapter-timed composition plan
+  (`tools/music_plan_rome.json`). Sound effects generated with ElevenLabs (`tools/sfx_prompts_rome.tsv`), some carried
+  over from the earlier films' library.
 - The visual style is inspired by the title sequence of a well-known fantasy TV series; this film is not affiliated with
   or endorsed by HBO.
