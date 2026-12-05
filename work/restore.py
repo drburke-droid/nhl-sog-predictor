@@ -48,9 +48,11 @@ def main(repo):
         t.extractall(root)
     os.remove(whole)
     print("unpacked into", os.path.join(root, "out"))
-    # all 72 narration clips (Lily), recorded after the main archive was packed
+    # all 72 narration clips (Lily), re-recorded on the paid plan on Dec 5 2026; they replace the
+    # free-plan clips the main archive holds, which have no commercial licence
     vo = os.path.join(HERE, "vo_lily.tar")
     if os.path.exists(vo):
+        shutil.rmtree(os.path.join(root, "out", "vo"), ignore_errors=True)
         with tarfile.open(vo) as t:
             for m in t.getmembers():
                 if m.name.startswith("/") or ".." in m.name.split("/"):

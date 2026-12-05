@@ -9,7 +9,7 @@ The code, the finished films, thumbnails and copy are all in git on the branch *
 | File | What it is |
 |---|---|
 | `camout_work.tar.gz.part00` … `part08` | 768 MB, split under 90 MiB: `out/vo` (the ElevenLabs narration already paid for), `out/runs` (all 198 simulation runs), `out/stills` (every still render, incl. the photographic opening pair, the 4K half-section cutaways, the Robertson and punches stills), `out/narration6.json`, `out/timeline4.json`, `out/kit/meta`, shot metadata (`out/plates/*/meta.json`) |
-| `vo_lily.tar` | all 72 narration clips in Lily's voice (`out/vo`, 2 December), recorded on a free-plan ElevenLabs key |
+| `vo_lily.tar` | all 72 narration clips in Lily's voice (`out/vo`), re-recorded on the paid ElevenLabs plan on 5 December 2026; they replace the free-plan clips inside the archive parts |
 | `race4_1080_every2.mp4` | the race shot's 436 plates at 1920×1080, as used in the finished 1080p film (near-lossless) |
 | `race4_720_every2.mp4` + `race4_720_frames.txt` | the same 436 plates at 1280×720; the frame list maps both mp4s back to their frame numbers |
 | `restore.py` | puts all of it back (below) |
@@ -50,10 +50,10 @@ Needs Python 3 and ffmpeg. It checks every part against `SHA256SUMS` before unpa
   with persistent data on, a long run lost its lights and rendered the bits black from frame 314 on.
 - **Narration**: done, voice Lily (ElevenLabs `pFZP5JQG7iQjIQuC4Bku`, model `eleven_multilingual_v2`), all 72 lines in
   `vo_lily.tar`. The narrated film is `videos/screws/camout_canada_vs_usa_screws_8m51s_narrated.mp4`; to remix it,
-  `python narrate6.py mix` (`balance` measures voice against music). The clips were made on ElevenLabs' free plan,
-  which has no commercial licence: to re-record on a paid plan, move `out/vo` aside and run `python narrate6.py speak`
-  (about 5,750 characters), then `mix`. The key goes to the proxy as `xi-api-key`; elsewhere, edit `speak_one` to
-  read it from an environment variable.
+  `python narrate6.py mix` (`balance` measures voice against music). The clips were recorded on the paid plan (5 December 2026), so
+  they cover commercial use; `out/vo/PAID_PLAN` marks them, and `restore.py` puts them in place of the free-plan
+  clips in the archive. To record again, `python narrate6.py speak` (about 5,750 characters), then `fit` and `mix`.
+  The key goes to the proxy as `xi-api-key`; elsewhere, edit `speak_one` to read it from an environment variable.
 
 ## Software the code expects
 
