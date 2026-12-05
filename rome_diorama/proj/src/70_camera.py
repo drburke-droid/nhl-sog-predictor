@@ -113,18 +113,8 @@ def _pchip(ts, vs):
 
 CAM_HEAD = []
 CAM_POS = []
-def build_camera():
-    c = coll('Camera_Lights')
-    cam_d = bpy.data.cameras.new('Camera')
-    camo = bpy.data.objects.new('Camera', cam_d)
-    c.objects.link(camo)
-    bpy.context.scene.camera = camo
-    cam_d.clip_start = 0.002
-    cam_d.clip_end = 40.0
-    cam_d.sensor_width = 36.0
-    cam_d.dof.use_dof = True
-    cam_d.dof.aperture_blades = 7
-    cam_d.dof.aperture_rotation = radians(12)
+def camera_fns():
+    """the camera flight as functions of film time: target x, y, z, log distance, azimuth, elevation, lens, log f-stop"""
     shots()
     S = sorted(CAM_STATES, key=lambda s_: s_[0])
     S = with_travel(S)
@@ -139,6 +129,30 @@ def build_camera():
     fx, fy, fz = _pchip(ts, [p.x for p in P]), _pchip(ts, [p.y for p in P]), _pchip(ts, [p.z for p in P])
     fd, fa, fe = _pchip(ts, [math.log(s_[3]) for s_ in S]), _pchip(ts, az), _pchip(ts, [s_[5] for s_ in S])
     fl, ff = _pchip(ts, [s_[6] for s_ in S]), _pchip(ts, [math.log(s_[7]) for s_ in S])
+    return S, (fx, fy, fz, fd, fa, fe, fl, ff)
+
+def camera_pose_fn():
+    """t -> (target, camera position, lens) without baking (for placing things to face the camera)"""
+    S, (fx, fy, fz, fd, fa, fe, fl, ff) = camera_fns()
+    def pose(t):
+        p = Vector((fx(t), fy(t), fz(t)))
+        d = math.exp(fd(t)); a = radians(fa(t)); e = radians(min(89.0, fe(t)))
+        return p, p + Vector((sin(a) * cos(e), -cos(a) * cos(e), sin(e))) * d, fl(t)
+    return pose
+
+def build_camera():
+    c = coll('Camera_Lights')
+    cam_d = bpy.data.cameras.new('Camera')
+    camo = bpy.data.objects.new('Camera', cam_d)
+    c.objects.link(camo)
+    bpy.context.scene.camera = camo
+    cam_d.clip_start = 0.002
+    cam_d.clip_end = 40.0
+    cam_d.sensor_width = 36.0
+    cam_d.dof.use_dof = True
+    cam_d.dof.aperture_blades = 7
+    cam_d.dof.aperture_rotation = radians(12)
+    S, (fx, fy, fz, fd, fa, fe, fl, ff) = camera_fns()
     n = F(DURATION)
     frames = list(range(1, n + 1))
     cx, cy, cz, rx, ry, rz, lens, fst, fdist = ([] for _ in range(9))

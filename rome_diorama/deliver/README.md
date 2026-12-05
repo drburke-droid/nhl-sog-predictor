@@ -12,7 +12,9 @@ laser-cut contour plates, with the Tiber in poured resin. The city grows and cha
 Palatine, the Republic's houses, the marble of the Empire, the medieval town shrinking to the river bend among ruins
 and vineyards, Baroque Rome and the modern capital. Set pieces rise through trap doors on lifts and assemble piece by
 piece. A brass dial on the front rail rolls from 753 B.C. to A.D. 2026, and a **brass map of the Mediterranean**
-beside it shows Rome's territory spreading and shrinking in red enamel.
+beside it shows Rome's territory spreading and shrinking in red enamel. As each great monument is finished, **its name
+rises out of the ground beside it in bronze capitals**, set into the model like part of the city, and changes when the
+place does.
 
 ## What's in the kit
 
@@ -103,6 +105,15 @@ fastest moment is 0.85 (the dive onto the brass map in A.D. 476).
   browner ancient brick than the roof tiles, this keeps the ruins easy to pick out among the roofs of the later city.
 - **The Tiber's banks** are earth and tufa until the embankments of 1876–1926, when they turn to coursed travertine
   stretch by stretch as the walls rise.
+- **Monument names** are raised bronze capitals in Cinzel, a typeface drawn from first-century Roman inscriptions. They
+  echo the bronze letters Romans set into stone, such as the inscription once inlaid in the Forum's paving and
+  M·AGRIPPA on the Pantheon's porch. Each name rises a moment after its building is complete, faces the camera, and
+  keeps to clear ground: off roads and walls, never over the river or a trap door, and on a single terrace where it
+  can. A name changes when the place does. The Roman Forum becomes the Campo Vaccino (the "cow field") in the Middle
+  Ages and the Forum again once excavated. The Stadium of Domitian becomes Piazza Navona, and the Mausoleum of Hadrian
+  becomes Castel Sant'Angelo after the legend of the archangel in 590. Where a building has no room on the ground
+  beside it, the name sits on its lift platform (the Baths of Caracalla, St Peter's). The Sistine Chapel is left
+  unnamed: there is no clear ground near it inside the Vatican.
 - **Hillside buildings** stand on the lower plate and back into the terrace step, as Rome's houses do on its hills; none
   hangs over a step or the river. The Appian Way climbs each step on a built-up causeway.
 
@@ -112,6 +123,6 @@ fastest moment is 0.85 (the dive onto the brass map in A.D. 476).
 - River, island and street outlines: © OpenStreetMap contributors (ODbL).
 - Brass map coastlines: Natural Earth (public domain).
 - Room photograph: *Sepulchral Chapel Rotunda* by Andreas Mischok, Poly Haven (CC0).
-- Font: Cinzel by Natanael Gama (SIL Open Font License).
+- Font: Cinzel by Natanael Gama (SIL Open Font License), for the captions and the monument names.
 - The visual style is inspired by the title sequence of a well-known fantasy TV series; this film is not affiliated with
   or endorsed by HBO.
