@@ -7,8 +7,8 @@ skaters is a flat lithographed tin figure in his team's colours, standing in a g
 The rink has no ends. The ice scrolls under the figures, so the whole field seems to skate forward
 together, and a figure's place along his groove is his rating: the faster skaters pull ahead and the
 fading ones drift back through the pack. The ice markings repeat as the rink goes by. The rating scale
-is an enamelled strip along the near boards (numbered 0 to 240, with the red mark at 100 for the league's elite) that
-stays put while the ice slides under it.
+is an enamelled strip along the near boards (numbered 0 to 240, with the red mark at 100 for the
+league's elite) that stays put while the ice slides under it.
 
 Every season the figures skate to their new rating. A figure spins when he passes someone, and spins
 twice when he takes No. 1. A traded figure spins and comes round in his new sweater. A figure rises
