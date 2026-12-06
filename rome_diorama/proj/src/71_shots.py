@@ -114,8 +114,9 @@ def shots():
     cam(231.6, LL(41.8947, 12.4904), 0.0, 1.30, 15, 68, 30, 12.0)
     cam(236.0, LL(41.8947, 12.4904), 0.0, 1.22, 40, 70, 30, 12.0)
     # --- 312 Constantine's arch, then his basilica of St Peter
-    cam(240.2, LC('arch_constantine'), 0.0, 0.085, 300, 18, 35, 3.0)
-    cam(242.6, LC('arch_constantine'), 0.0, 0.10, 325, 24, 35, 3.2)
+    # (looking down past the houses on the slope in front, so the name reads whole as it rises)
+    cam(240.2, LC('arch_constantine'), 0.0, 0.085, 303, 46, 35, 3.0)
+    cam(242.6, LC('arch_constantine'), 0.0, 0.10, 315, 50, 35, 3.2)
     rise_turn(243.0, 248.2, LC('arch_constantine'), LC('stpeter_old'), 325, 90, height=1.1, lens=30)
     cam(249.0, LC('stpeter_old'), 0.0, 0.20, 90, 32, 35, 4.0)
     # --- 410 the haze of the sack
