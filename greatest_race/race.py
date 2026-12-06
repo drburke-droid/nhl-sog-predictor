@@ -12,19 +12,24 @@ toward the way they skate.
 
 The figures skate on an endless rink: the ice scrolls under them at a steady
 pace, so the race reads as everyone going forward at different speeds, and a
-figure's place along the board is his rating.  Every player keeps the lane he
-is given when he first makes the top ten for his whole career.
+figure's place along the board is his rating.  The best ON_BOARD skaters are
+in the race at a time, in LANES grooves: a player keeps the lane he gets the
+first time he makes it for his whole career, and the two spare lanes let
+nearly every player who drops out and comes back have his own lane again.
 
 What happens between two seasons (the "move" part of each season's slot):
-  * every figure slides along its groove to its new rating (eased);
-  * one that overtakes another spins once; a new No. 1 spins twice;
-  * one leaving the top ten sinks through his slot early in the move; a
-    newcomer rises out of a lane late in the move: his own old lane if he is
-    coming back and it is free, otherwise one just vacated;
+  * every figure slides along its groove to its new rating (eased); one that
+    overtakes another spins once;
+  * one dropping out of the race falls back off the end of the pack and out
+    of the frame; a newcomer skates up from behind to his place;
   * a traded figure spins and changes sweater while edge-on;
-  * the leader carries the puck.  When the lead changes he passes it to the
-    new leader as he is overtaken, aimed where the receiver will be, at a
-    moment when it slides clear of the figures and cards in the lanes between.
+  * the leader carries the puck, stickhandling.  When the lead changes he
+    flicks it to the new leader as he is overtaken: it slows as it goes, hops
+    over the grooves it crosses, wobbles and spins, bounces off the receiver's
+    blade, and the new No. 1 does a spin-o-rama with it.  If the new leader
+    comes up in the old one's own lane, the puck is left lying on the ice and
+    drifts back with it until he skates onto it.
+The seasons before 1950, short on household names, go by faster.
 """
 import argparse
 import json
@@ -35,32 +40,45 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from team_colors import hex_linear, look, look_id
+from team_colors import look, look_id
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
 
-LANES = 10
+LANES = 10               # grooves on the board
+ON_BOARD = 8             # skaters in the race at a time
 SCALE = 0.006            # metres per rating point
 LANE_W = 0.06            # groove spacing
-SINK = -0.13             # how far below the surface a hidden figure waits
-BLADE = (0.041, -0.016)  # puck offset from the figure's pivot when facing the camera
-FACING = math.radians(20)            # figures turned this far toward +x, the way they skate
+SINK = -0.13             # where a figure off the board waits, hidden
+BLADE = (0.066, -0.0115)   # the puck's place: on the ice beside the slot, in front of the middle of the printed blade
+FACING = math.radians(8)             # figures turned this far toward +x, the way they skate
 ROCK, ROCK_PERIOD = math.radians(2.5), 0.9   # a little side-to-side stride, radians and seconds
-SPIN_T = (0.25, 0.75)    # spins happen in this part of the move
-EXIT_T = (0.12, 0.55)    # leaving the top ten: sink in this part
-ENTRY_T = (0.58, 1.00)   # entering: rise in this part
-LEADER_EXIT_T = (0.32, 0.72)   # a leader on his way out stays up long enough to pass the puck
-ENTRY_AT = 0.4           # seconds in: the first season's figures pop up
+SPIN_T = (0.25, 0.75)    # overtaking spins happen in this part of the move
+ENTRY_T = (0.10, 1.00)   # a newcomer skates up from behind the frame
+EXIT_T = (0.00, 0.70)    # one leaving falls back off the end of the pack
+SHARED_EXIT_T = (0.00, 0.42)    # when a newcomer takes his lane the same season: out first...
+SHARED_ENTRY_T = (0.40, 1.00)   # ...then the newcomer in, both behind the frame at the change
+LEADER_EXIT_T = (0.45, 1.00)    # a leader on his way out stays long enough to pass the puck on
+ENTRY_AT = 0.4           # seconds in: the first eight start skating in
+INTRO_MOVE = 1.6         # and take this long to reach their places
 INTRO_HOLD = 2.6         # then this long for the camera to crane up
+FAST = (1950, 4, 0.9, 0.85)   # seasons before 1946 take 0.9 s (85% of it moving); normal from 1950
 SKATE_SPEED = 0.18       # m/s the ice scrolls under the figures
 SKATE_RAMP = 1.5         # seconds to get up to speed
-PASS_SPEED = 1.1         # m/s, a pass
-PASS_FRAMES = (8, 22)    # shortest and longest pass
-CARD_X = (-0.152, -0.032)   # a name card's extent along x from its figure (build_scene: card_root)
-CARD_Y = (0.004, 0.036)     # and across, behind the slot
-CLEAR = 0.026            # puck clears a figure by this much along x
+PASS_SPEED = 1.0         # m/s, a pass on average
+PASS_FRAMES = (8, 24)    # shortest and longest pass
+FRICTION = 0.5           # a pass reaches the receiver at this share of the speed it left the stick
+HOP = 0.0035             # metres: the hop over a groove at full pass speed
+SPINO = 0.6              # seconds: the new No. 1's spin-o-rama with the puck
+CARD_X = (-0.200, -0.044)   # a name card's extent along x from its figure (build_scene: CARD_*)
+CARD_Y = (0.004, 0.040)     # and across, behind the slot
+FIG_X = (-0.016, 0.094)   # a figure's tin plate along x from its rod: the tab to the blade's end (figures.py)
+OFF = 0.16               # figures enter and leave this far behind the frame's left edge
+CARD_BACK = 0.215        # room left of the last figure for his name card
 SB_CLEAR = 0.36          # a figure in the nearest two lanes stays this far left of the frame's right edge
+VIEW_W = 1.05            # visible board width at the camera's baseline distance
+MARQUEE = 3              # push in on a new No. 1 the first time, if he is No. 1 this many seasons
+RNG = np.random.default_rng(1917)
 
 
 def lane_y(lane: float) -> float:
@@ -86,26 +104,44 @@ def season_label(s: int) -> str:
     return f"{s}–{(s + 1) % 100:02d}"
 
 
-def initial_name(first: str, last: str) -> str:
-    return f"{first[0]}. {last}".upper()
+def slot_seconds(season: int, normal: float) -> float:
+    end, ramp, fast, _ = FAST
+    if season >= end:
+        return normal
+    if season < end - ramp:
+        return fast
+    return fast + (normal - fast) * (season - (end - ramp) + 1) / (ramp + 1)
 
 
-def assign_lanes(top, rating):
-    """lanes[k][player] for everyone in the top LANES of season k.  The first
-    season is laid out by rank; after that a player keeps his lane, a returning
-    player gets his old lane back if it is free, and the rest of the newcomers
-    take the lanes just vacated, the best newcomer the lane of the best leaver."""
+def noise1(n, freqs, rng, fps):
+    """Smooth noise in -1..1: a few sines at random phases (frequencies in Hz)."""
+    t = np.arange(n) / fps
+    out = sum(np.sin(2 * np.pi * f * t + rng.uniform(0, 2 * np.pi)) / (i + 1) for i, f in enumerate(freqs))
+    return out / sum(1 / (i + 1) for i in range(len(freqs)))
+
+
+def assign_lanes(top):
+    """lanes[k][player] for everyone in the race in season k.  The first season
+    is laid out by rank down the middle lanes; after that a player keeps his
+    lane, one coming back gets his own lane back if it is free, and a newcomer
+    takes the free lane whose owner (if any) is the furthest from coming back,
+    preferring one not given up this same season."""
+    appear = {}
+    for k, t in enumerate(top):
+        for p in t:
+            appear.setdefault(p, []).append(k)
     lanes, home = [], {}
-    stats = {"entries": 0, "returns": 0, "returns_home": 0}
+    stats = {"entries": 0, "returns": 0, "returns_home": 0, "shared": 0}
     for k, now in enumerate(top):
         if k == 0:
-            cur = {p: i + 1 for i, p in enumerate(now)}
+            first = (LANES - len(now)) // 2 + 1
+            cur = {p: first + i for i, p in enumerate(now)}
         else:
             prev = lanes[k - 1]
             cur = {p: ln for p, ln in prev.items() if p in now}
-            leavers = sorted((p for p in prev if p not in now), key=lambda p: -rating[(p, k - 1)])
-            free = [prev[p] for p in leavers] + sorted(set(range(1, LANES + 1)) - set(prev.values()))
-            newcomers = sorted((p for p in now if p not in cur), key=lambda p: -rating[(p, k)])
+            vacated = {prev[p] for p in prev if p not in now}
+            free = [ln for ln in range(1, LANES + 1) if ln not in cur.values()]
+            newcomers = [p for p in now if p not in cur]          # best first
             stats["entries"] += len(newcomers)
             for p in list(newcomers):
                 if p in home:
@@ -115,16 +151,49 @@ def assign_lanes(top, rating):
                         cur[p] = home[p]
                         free.remove(home[p])
                         newcomers.remove(p)
-            for p, ln in zip(newcomers, free):
+
+            def cost(ln):
+                back = [next((kk for kk in appear[q] if kk > k), None)
+                        for q, h in home.items() if h == ln and q not in cur]
+                back = [b for b in back if b is not None]
+                return (-(min(back) - k) if back else -999, ln in vacated)
+            for p in newcomers:
+                ln = min(free, key=cost)
                 cur[p] = ln
+                free.remove(ln)
+                home[p] = ln
+            stats["shared"] += sum(1 for p in now if p not in prev and cur[p] in vacated)
         for p, ln in cur.items():
             home.setdefault(p, ln)
         lanes.append(cur)
     return lanes, stats
 
 
+def card_names(players, bios, top, r):
+    """The big name on each card: the last name, or initial and last name when
+    two players of that name are in the race at the same time (the Sedins)."""
+    last = {}
+    for p in players:
+        b = bios.get(str(p), {})
+        row = r[r.player_id == p].iloc[0]
+        last[p] = ((b.get("first") or row["name"].split()[0]), (b.get("last") or row["name"].split()[-1]))
+    clash = set()
+    for t in top:
+        names = {}
+        for p in t:
+            names.setdefault(last[p][1].upper(), []).append(p)
+        for ps in names.values():
+            if len(ps) > 1:
+                clash.update(ps)
+    out = {p: (f"{last[p][0][0]}. {last[p][1]}" if p in clash else last[p][1]).upper() for p in players}
+    dup = [p for p in clash if sum(out[q] == out[p] for q in clash) > 1]
+    for p in dup:                        # Cy and Corb Denneny: the first name in full
+        out[p] = f"{last[p][0]} {last[p][1]}".upper()
+    return out, last
+
+
 def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
-          first: int, last: int, skate_speed: float = SKATE_SPEED) -> dict:
+          first: int, last: int, skate_speed: float = SKATE_SPEED, fast: bool = True) -> dict:
     r = pd.read_csv(OUT / "ratings.csv")
     r = r[(r.season >= first) & (r.season <= last)]
     bios = json.loads((OUT / "players.json").read_text())
@@ -132,11 +201,18 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     info = json.loads(info_path.read_text()) if info_path.exists() else None
     seasons = sorted(r.season.unique())
     n = len(seasons)
-    spf = round(seconds_per_season * fps)
-    move = round(spf * move_frac)
-    s0 = round(ENTRY_AT * fps) + move                       # first season up and standing
-    settle = [s0] + [s0 + round(INTRO_HOLD * fps) + k * spf for k in range(1, n)]
+
+    # ---- pacing: a slot per season, its move at the end of it
+    sps = [slot_seconds(s, seconds_per_season) if fast else seconds_per_season for s in seasons]
+    quick = [fast and s < FAST[0] - FAST[1] for s in seasons]
+    spf = [round(v * fps) for v in sps]
+    move = [round(INTRO_MOVE * fps)] + [round(spf[k] * (FAST[3] if quick[k] else move_frac)) for k in range(1, n)]
+    settle = [round(ENTRY_AT * fps) + move[0]]
+    for k in range(1, n):
+        settle.append(settle[-1] + spf[k] + (round(INTRO_HOLD * fps) if k == 1 else 0))
+    mstart = [settle[k] - move[k] for k in range(n)]
     F = n_frames = settle[-1] + round(outro_s * fps) + 1
+    brisk = [spf[k] < 1.2 * fps for k in range(n)]     # too quick for flourishes
 
     # rating, rank and team of every active player, by season index
     rating, rank, team = {}, {}, {}
@@ -146,279 +222,444 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
             rating[(row.player_id, k)] = row.rating
             rank[(row.player_id, k)] = i
             team[(row.player_id, k)] = row.team
-    top = [[p for p, _ in sorted(((p, rk) for (p, kk), rk in rank.items() if kk == k and rk <= LANES),
+    top = [[p for p, _ in sorted(((p, rk) for (p, kk), rk in rank.items() if kk == k and rk <= ON_BOARD),
                                  key=lambda v: v[1])] for k in range(n)]
-    lanes, lane_stats = assign_lanes([list(t) for t in top], rating)
+    lanes, lane_stats = assign_lanes(top)
     shown = sorted({p for t in top for p in t})
     leader = [t[0] for t in top]
-
-    # per-frame state, filled season by season.  NaN x = hidden.
-    X = {p: np.full(F, np.nan) for p in shown}
-    Y = {p: np.zeros(F) for p in shown}
-    Z = {p: np.full(F, SINK) for p in shown}
-    R = {p: np.zeros(F) for p in shown}
-    swaps = {p: [] for p in shown}       # (frame, team, season, look) sweater changes
-    spin_total = {p: 0.0 for p in shown}  # rotations accumulate so keys never jump
-    events, n_spins = [], 0
+    big_name, names = card_names(shown, bios, top, r)
 
     def x_of(p, k):
         return rating[(p, k)] * SCALE
 
+    def hold_end(k):
+        return mstart[k + 1] if k + 1 < n else F
+
+    # ---- where the camera frames everyone: those staying on their path, newcomers
+    # already at their places; those leaving are let go
+    XF = np.full((len(shown), F), np.nan)
+    near = np.full((len(shown), F), np.nan)
+    idx = {p: i for i, p in enumerate(shown)}
     for k in range(n):
-        start, end = settle[k] - move, settle[k]
-        frames = np.arange(start, end)
-        t = (frames - start) / move
-        prev_top, now_top = (set(top[k - 1]) if k else set()), set(top[k])
-        lead_prev = leader[k - 1] if k else None
-        if leader[k] != lead_prev:
-            b = bios.get(str(leader[k]), {})
-            nm = f"{b.get('first', '')} {b.get('last', '')}".strip()
-            events.append({"frame": int(start), "season": season_label(seasons[k]),
-                           "text": f"NEW NO. 1: {nm.upper()}", "player": int(leader[k])})
-
-        def ends(p):                      # x at both ends of the move
-            xa = x_of(p, k - 1) if k > 0 and (p, k - 1) in rating else x_of(p, k)
-            xb = x_of(p, k) if (p, k) in rating else xa
-            return xa, xb
-
-        stay = prev_top & now_top
-        for p in prev_top | now_top:
-            xa, xb = ends(p)
-            x = xa + (xb - xa) * ease_io(t)
-            was, now = p in prev_top, p in now_top
-            spins, spin_w = 0, SPIN_T
-            if was and now:
-                y = np.full_like(t, lane_y(lanes[k][p]))
-                z = np.zeros_like(t)
-                overtook = [q for q in stay if q != p
-                            and ends(q)[0] > xa and ends(q)[1] < xb]
-                spins = 2 if (p == leader[k] != lead_prev) else (1 if overtook else 0)
-            elif now:                                             # entering: rise
-                y = np.full_like(t, lane_y(lanes[k][p]))
-                z = SINK * (1 - window(t, ENTRY_T))
-                spins, spin_w = (1 if p == leader[k] else 0), ENTRY_T
-            else:                                                 # leaving: sink
-                y = np.full_like(t, lane_y(lanes[k - 1][p]))
-                z = SINK * window(t, EXIT_T if p != lead_prev else LEADER_EXIT_T)   # a leader passes first
-            traded = was and now and team.get((p, k - 1)) != team.get((p, k))
-            if traded and spins == 0:
-                spins = 1
-            n_spins += spins
-            base = spin_total[p]
-            rot = base + 2 * np.pi * spins * window(t, spin_w)
-            spin_total[p] = base + 2 * np.pi * spins
-            X[p][frames], Y[p][frames], Z[p][frames], R[p][frames] = x, y, z, rot
-            if now:
-                if traded:   # change sweaters the first time it is edge-on
-                    edge = np.argmax(rot - base >= np.pi / 2 - FACING)
-                    swaps[p].append((int(start + edge), team[(p, k)], int(seasons[k]),
-                                     look_id(team[(p, k)], seasons[k])))
-                elif not swaps[p] or not was:
-                    swaps[p].append((int(start), team[(p, k)], int(seasons[k]),
-                                     look_id(team[(p, k)], seasons[k])))
-
-            # hold until the next move starts
-            hold_end = settle[k + 1] - move if k + 1 < n else n_frames
-            if now:
-                X[p][end:hold_end], Y[p][end:hold_end] = xb, lane_y(lanes[k][p])
-                Z[p][end:hold_end], R[p][end:hold_end] = 0.0, spin_total[p]
-            else:
-                X[p][end:hold_end] = np.nan
-
-    # ---- puck: on the leader's blade, passed to the next one
-    blade = (BLADE[0] * math.cos(FACING) - BLADE[1] * math.sin(FACING),
-             BLADE[0] * math.sin(FACING) + BLADE[1] * math.cos(FACING))
-
-    def tip(p, f):
-        return np.array([X[p][f] + blade[0], Y[p][f] + blade[1]])
-
-    def up(p, f):
-        return not np.isnan(X[p][f]) and Z[p][f] > -0.003
-
-    def hits(path, skip=()):
-        """How many figures or name cards a pass along path [(f, x, y)] runs through."""
-        n_hit = 0
-        for f, px, py in path:
-            for q in shown:
-                if q in skip or np.isnan(X[q][f]) or Z[q][f] < -0.03:
-                    continue
-                dx, dy = px - X[q][f], py - Y[q][f]
-                if abs(dy) < 0.006 and abs(dx) < CLEAR:
-                    n_hit += 1
-                elif CARD_Y[0] < dy < CARD_Y[1] and CARD_X[0] < dx < CARD_X[1]:
-                    n_hit += 1
-        return n_hit
-
-    puck = np.full((F, 2), np.nan)
-    holder = np.full(F, -1, dtype=np.int64)
-    passes = []
-    for k in range(n):                  # who holds it outside of passes
-        a = settle[k] - move
-        b = settle[k + 1] - move if k + 1 < n else F
-        holder[a:b] = leader[k]
-    for k in range(1, n):
-        O, N = leader[k - 1], leader[k]
-        if O == N:
-            holder[settle[k] - move:settle[k]] = O
-            continue
-        start, end = settle[k] - move, settle[k]
-        o_up = [f for f in range(start, end) if up(O, f)]
-        n_up = [f for f in range(start, min(end + fps, F)) if up(N, f)]
-        b_min = n_up[0] if n_up else end
-        if O not in top[k] and lanes[k].get(N) == lanes[k - 1][O]:
-            # a newcomer in the lane the old leader leaves: the puck is left lying
-            # where he goes down, and the newcomer gathers it in as he comes up
-            a = o_up[-1] if o_up else start
-            rest = tip(O, a)
-            d = PASS_FRAMES[0]
-            holder[start:a + 1] = O
-            holder[a + 1:b_min + d] = -1
-            puck[a + 1:b_min] = rest
-            for i, ui in enumerate(ease_io(np.arange(d) / d)):
-                puck[b_min + i] = rest + (tip(N, b_min + i) - rest) * ui
-            passes.append({"season": season_label(seasons[k]), "from": int(O), "to": int(N),
-                           "frame": int(a), "frames": int(b_min + d - a), "hits": 0, "loose": True})
-            continue
-        cross = [f for f in range(start, end) if up(O, f) and up(N, f) and X[N][f] >= X[O][f]]
-        if cross:
-            nominal = cross[0] - 2
-        elif O not in top[k]:            # the old leader is leaving: pass before he goes
-            nominal = start + 1
-        else:                            # a newcomer straight to No. 1: pass as he comes up
-            nominal = b_min - 10
-        best = None
-        for a in range(nominal - 10, nominal + 11):
-            if a not in o_up:
-                continue
-            d = PASS_FRAMES[0]
-            for _ in range(2):
-                b = max(a + d, b_min)
-                dist = np.hypot(*(tip(N, b) - tip(O, a)))
-                d = int(np.clip(round(dist / PASS_SPEED * fps), *PASS_FRAMES))
-            b = max(a + d, b_min)
-            pa, pb = tip(O, a), tip(N, b)
-            s_ = np.arange(1, d) / d
-            u = 1 - (1 - s_) ** 2                  # quick off the stick, slowing to the receiver
-            path = [(a + i + 1, *(pa + (pb - pa) * ui)) for i, ui in enumerate(u)]
-            cost = 10 * hits(path, (O, N)) + 0.1 * abs(a - nominal) + 0.05 * (b - a - d)
-            if best is None or cost < best[0]:
-                best = (cost, a, d, b, pa, pb, path)
-        if best is None:                 # nobody to pass from: it just goes to the new leader
-            holder[start:end] = N
-            continue
-        cost, a, d, b, pa, pb, path = best
-        holder[start:a + 1] = O
-        holder[a + 1:b] = -1
-        holder[b:end] = N
-        for f, px, py in path:
-            puck[f] = (px, py)
-        puck[a + d:b] = pb                  # waits for a newcomer to come up around it
-        passes.append({"season": season_label(seasons[k]), "from": int(O), "to": int(N),
-                       "frame": int(a), "frames": int(d), "hits": int(round(cost)) // 10})
-    for f in range(F):
-        if holder[f] >= 0 and not np.isnan(X[holder[f]][f]):
-            puck[f] = tip(holder[f], f)
-    puck = pd.DataFrame(puck).bfill().ffill().to_numpy()
-    puck_z = np.zeros(F)
-    puck_z[: settle[0] - move // 2] = SINK            # appears with the first leader
-
-    # ---- groove bars: each lane's bar shows whoever holds that lane, in his
-    # colours; when a lane changes hands the bar slides and blends to the newcomer
-    occ = [{ln: p for p, ln in lanes[k].items()} for k in range(n)]
-
-    def bar_colour(p, k):
-        lk = look(team[(p, k)], seasons[k])
-        c = hex_linear(lk["jersey"])
-        if 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] < 0.025:    # black / navy: use the stripe
-            c = hex_linear(lk["stripe"])
-        return np.array(c)
-
-    bar_x = np.zeros((LANES, F))
-    bar_c = np.zeros((LANES, F, 3))
-    for f in range(F):
-        ks = int(np.searchsorted(settle, f, side="right"))
-        moving = ks < n and f >= settle[ks] - move
-        kb = ks if moving else max(ks - 1, 0)
-        if ks == 0 and not moving:                         # before anything rises
-            continue
-        t = (f - (settle[kb] - move)) / move if moving else 1.0
-        for ln in range(1, LANES + 1):
-            b = occ[kb].get(ln)
-            xb = X[b][f] if b is not None and not np.isnan(X[b][f]) else 0.0
-            cb = bar_colour(b, kb) if b is not None else np.zeros(3)
-            if moving and kb > 0:
-                a = occ[kb - 1].get(ln)
-                xa = X[a][f] if a is not None and not np.isnan(X[a][f]) else xb
-                ca = bar_colour(a, kb - 1) if a is not None else cb
-                w = float(window(t, (0.3, 0.75) if a != b else SPIN_T))
-            elif moving:                                   # the first season grows in
-                xa, ca, w = 0.0, cb, float(ease_io((t - 0.4) / 0.6))
-            else:
-                xa, ca, w = xb, cb, 1.0
-            bar_x[ln - 1, f] = xa + (xb - xa) * w
-            bar_c[ln - 1, f] = ca + (cb - ca) * w
-
-    # ---- the ice: scrolls under everyone from the moment they are up
-    go = settle[0] - move // 2
-    ramp = SKATE_RAMP * fps
-    fr = np.arange(F) - go
-    scroll = skate_speed / fps * np.where(fr < ramp, np.clip(fr, 0, None) ** 2 / (2 * ramp), fr - ramp / 2)
-
-    # ---- the camera: keep the leader near the right edge, the tenth on screen
-    VIEW_W = 1.05            # visible board width at the camera's baseline distance
-    with np.errstate(all="ignore"), warnings.catch_warnings():
+        a0, a1 = mstart[k], settle[k]
+        t = (np.arange(a0, a1) - a0) / move[k]
+        prev = set(top[k - 1]) if k else set()
+        for p in top[k]:
+            xb = x_of(p, k)
+            xs = x_of(p, k - 1) + (xb - x_of(p, k - 1)) * ease_io(t) if p in prev else np.full_like(t, xb)
+            XF[idx[p], a0:a1] = xs
+            XF[idx[p], a1:hold_end(k)] = xb
+            if lanes[k][p] >= LANES - 1:
+                near[idx[p], a0:hold_end(k)] = XF[idx[p], a0:hold_end(k)]
+    with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
-        lo = np.array([np.nanmin([X[p][f] for p in shown if not np.isnan(X[p][f])] or [np.nan]) for f in range(F)])
-        hi = np.array([np.nanmax([X[p][f] for p in shown if not np.isnan(X[p][f])] or [np.nan]) for f in range(F)])
-        hi_near = np.array([max([X[p][f] for p in shown if not np.isnan(X[p][f]) and Z[p][f] > SINK / 2
-                                 and Y[p][f] <= lane_y(LANES - 1) + 1e-6] or [-9.0]) for f in range(F)])
-    lo = pd.Series(lo).bfill().ffill().to_numpy()
-    hi = pd.Series(hi).bfill().ffill().to_numpy()
+        lo = pd.Series(np.nanmin(XF, axis=0)).bfill().ffill().to_numpy()
+        hi = pd.Series(np.nanmax(XF, axis=0)).bfill().ffill().to_numpy()
+        hi_near = np.nan_to_num(np.nanmax(near, axis=0), nan=-9.0)
     # room for the name cards and the puck; and the season board covers the
     # bottom-right corner, so figures in the two nearest lanes keep clear of it
-    left, right = lo - 0.19, np.maximum(hi + 0.12, hi_near + SB_CLEAR)
+    left, right = lo - CARD_BACK, np.maximum(hi + 0.12, hi_near + SB_CLEAR)
     zoom = np.maximum(1.0, (right - left) / VIEW_W)
     cx = np.maximum(right - VIEW_W * zoom / 2, left + VIEW_W * zoom / 2)
     sigma = 0.9 * fps
     ker = np.exp(-0.5 * (np.arange(-3 * sigma, 3 * sigma + 1) / sigma) ** 2)
     ker /= ker.sum()
-    smooth = lambda a: np.convolve(np.pad(a, len(ker) // 2, mode="edge"), ker, mode="valid")
+    smooth = lambda a, k=ker: np.convolve(np.pad(a, len(k) // 2, mode="edge"), k, mode="valid")
     cx, zoom = smooth(cx), smooth(zoom)
+    cam_left = cx - VIEW_W * zoom / 2
+    x_off = cam_left - OFF
+
+    # ---- the figures
+    X = {p: np.full(F, np.nan) for p in shown}
+    Y = {p: np.zeros(F) for p in shown}
+    R = {p: np.zeros(F) for p in shown}
+    RAT = {p: np.full(F, np.nan) for p in shown}
+    swaps = {p: [] for p in shown}       # (frame, team, season, look) sweater changes
+    spin_total = {p: 0.0 for p in shown}  # rotations accumulate so keys never jump
+    events, n_spins = [], 0
+    for k in range(n):
+        a0, a1 = mstart[k], settle[k]
+        fr = np.arange(a0, a1)
+        t = (fr - a0) / move[k]
+        prev_top, now_top = (set(top[k - 1]) if k else set()), set(top[k])
+        lead_prev = leader[k - 1] if k else None
+        if leader[k] != lead_prev:
+            events.append({"frame": int(a0), "season": season_label(seasons[k]),
+                           "text": f"NEW NO. 1: {' '.join(names[leader[k]]).upper()}", "player": int(leader[k])})
+        came = {lanes[k][p] for p in now_top - prev_top}
+        went = {lanes[k - 1][p] for p in prev_top - now_top} if k else set()
+        shared = came & went
+        for p in prev_top | now_top:
+            was, now = p in prev_top, p in now_top
+            spins = 0
+            if was and now:
+                xa, xb = x_of(p, k - 1), x_of(p, k)
+                X[p][fr] = xa + (xb - xa) * ease_io(t)
+                RAT[p][fr] = rating[(p, k - 1)] + (rating[(p, k)] - rating[(p, k - 1)]) * ease_io(t)
+                Y[p][fr] = lane_y(lanes[k][p])
+                overtook = [q for q in prev_top & now_top if q != p
+                            and x_of(q, k - 1) > xa and x_of(q, k) < xb]
+                if overtook and not brisk[k] and p != leader[k]:
+                    spins = 1                  # (the new No. 1 spins later, with the puck)
+            elif now:                          # skating up from behind the frame
+                xb = x_of(p, k)
+                w = (0.0, 1.0) if k == 0 else SHARED_ENTRY_T if lanes[k][p] in shared else ENTRY_T
+                u = np.clip((t - w[0]) / (w[1] - w[0]), 0, 1)
+                xs = x_off[fr] + (xb - x_off[fr]) * (1 - (1 - u) ** 3)
+                xs[u <= 0] = np.nan
+                X[p][fr], RAT[p][fr], Y[p][fr] = xs, rating[(p, k)], lane_y(lanes[k][p])
+            else:                              # falling back off the end of the pack
+                xa, ln = x_of(p, k - 1), lanes[k - 1][p]
+                w = (SHARED_EXIT_T if ln in shared else LEADER_EXIT_T if p == lead_prev
+                     else EXIT_T)
+                u = np.clip((t - w[0]) / (w[1] - w[0]), 0, 1)
+                xs = xa + (x_off[fr] - xa) * u ** 2.2
+                xs[u >= 1] = np.nan
+                X[p][fr], RAT[p][fr], Y[p][fr] = xs, rating[(p, k - 1)], lane_y(ln)
+            traded = was and now and team.get((p, k - 1)) != team.get((p, k))
+            if traded:
+                spins = 1
+            n_spins += spins
+            base = spin_total[p]
+            rot = base + 2 * np.pi * spins * window(t, SPIN_T)
+            spin_total[p] = base + 2 * np.pi * spins
+            R[p][fr] = rot
+            if now:
+                if traded:   # change sweaters the first time it is edge-on
+                    edge = np.argmax(rot - base >= np.pi / 2 - FACING)
+                    swaps[p].append((int(a0 + edge), team[(p, k)], int(seasons[k]),
+                                     look_id(team[(p, k)], seasons[k])))
+                elif not swaps[p] or not was:
+                    swaps[p].append((int(a0), team[(p, k)], int(seasons[k]),
+                                     look_id(team[(p, k)], seasons[k])))
+                X[p][a1:hold_end(k)], Y[p][a1:hold_end(k)] = x_of(p, k), lane_y(lanes[k][p])
+                R[p][a1:hold_end(k)], RAT[p][a1:hold_end(k)] = spin_total[p], rating[(p, k)]
 
     # a little stride, and everyone turned toward the way they skate
+    frames_all = np.arange(F)
     for i, p in enumerate(shown):
         phase = (i * 2.399) % (2 * np.pi)
-        R[p] += FACING + ROCK * np.sin(2 * np.pi * np.arange(F) / (ROCK_PERIOD * fps) + phase)
+        R[p] += FACING + ROCK * np.sin(2 * np.pi * frames_all / (ROCK_PERIOD * fps) + phase)
+
+    # ---- the ice: scrolls under everyone from the moment they skate in
+    go = mstart[0]
+    ramp = SKATE_RAMP * fps
+    fr_ = frames_all - go
+    scroll = skate_speed / fps * np.where(fr_ < ramp, np.clip(fr_, 0, None) ** 2 / (2 * ramp), fr_ - ramp / 2)
+
+    # ---- the puck
+    def vis(p, f):
+        return 0 <= f < F and not np.isnan(X[p][f])
+
+    def on(p, f):                      # on the board and well inside the frame
+        return vis(p, f) and X[p][f] > cam_left[f] + 0.05
+
+    def blade(p, f):
+        a = R[p][f]
+        return np.array([X[p][f] + BLADE[0] * math.cos(a) - BLADE[1] * math.sin(a),
+                         Y[p][f] + BLADE[0] * math.sin(a) + BLADE[1] * math.cos(a)])
+
+    def hits(p0, p1, a, d, skip=()):
+        """How many figures or name cards a pass from p0 at frame a, d frames long, runs through."""
+        n_hit = 0
+        for i in range(1, d):
+            f = a + i
+            u = i / d
+            s = (u - FRICTION_K * u * u / 2) / (1 - FRICTION_K / 2)
+            px, py = p0 + (p1 - p0) * s
+            for q in shown:
+                if q in skip or not vis(q, f):
+                    continue
+                dx, dy = px - X[q][f], py - Y[q][f]
+                if abs(dy) < 0.008 and FIG_X[0] < dx < FIG_X[1]:
+                    n_hit += 1
+                elif CARD_Y[0] < dy < CARD_Y[1] and CARD_X[0] < dx < CARD_X[1]:
+                    n_hit += 1
+        return n_hit
+
+    FRICTION_K = 1 - FRICTION
+    holder = np.full(F, -1, dtype=np.int64)
+    for k in range(n):
+        holder[mstart[k]:hold_end(k)] = leader[k]
+    flights, passes, offsets = [], [], {p: np.zeros(F) for p in shown}
+    spino = []
+
+    def turn(p, f0, profile):
+        """Add a rotation profile (radians per frame offset) to p from frame f0."""
+        for i, v in enumerate(profile):
+            if 0 <= f0 + i < F:
+                offsets[p][f0 + i] += v
+
+    for k in range(1, n):
+        O, N = leader[k - 1], leader[k]
+        if O == N:
+            continue
+        a0, a1, lim = mstart[k], settle[k], hold_end(k)
+        if O not in top[k] and lanes[k].get(N) == lanes[k - 1][O]:
+            # the new leader comes up in the old one's lane: the puck is left lying
+            a = a0 + 2
+            flights.append({"kind": "loose", "k": k, "a": a, "O": O, "N": N})
+            holder[a0:a + 1] = O
+            holder[a + 1:lim] = -1
+            continue
+        cross = [f for f in range(a0, a1) if on(O, f) and on(N, f) and X[N][f] >= X[O][f]]
+        both = [f for f in range(a0, lim) if on(O, f) and on(N, f)]
+        if cross:
+            nominal = cross[0] - 2
+        elif both:
+            nominal = both[0] + 3
+        else:
+            holder[a0:lim] = N           # nobody to pass from: it is just his
+            continue
+        def leg(P0, P1, a):
+            """A pass from P0 at frame a to P1: (frames, hits), or None if P1 is not there to take it."""
+            d = PASS_FRAMES[0]
+            for _ in range(2):
+                dist = np.hypot(*(blade(P1, min(a + d, F - 1)) - blade(P0, a)))
+                if not np.isfinite(dist):
+                    return None
+                d = int(np.clip(round(dist / PASS_SPEED * fps), *PASS_FRAMES))
+            if not vis(P1, a + d):
+                return None
+            return d, hits(blade(P0, a), blade(P1, a + d), a, d, (P0, P1))
+
+        best = None
+        for a in range(nominal - 14, nominal + 16):
+            if not (on(O, a) and on(N, a)) or a + 2 >= lim:
+                continue
+            one = leg(O, N, a)
+            if one is None:
+                continue
+            cost = 10 * one[1] + 0.1 * abs(a - nominal)
+            if best is None or cost < best[0]:
+                best = (cost, [(O, N, a, a + one[0], one[1])])
+            if one[1] == 0:
+                continue
+            # somebody is in the way: give it to him and let him one-time it on
+            lo, hi = sorted((Y[O][a], Y[N][a]))
+            for M in shown:
+                if M in (O, N) or not on(M, a) or not lo < Y[M][a] < hi:
+                    continue
+                first = leg(O, M, a)
+                if first is None or not on(M, a + first[0]):
+                    continue
+                m = a + first[0]
+                second = leg(M, N, m)
+                if second is None or m + second[0] + 2 >= lim:
+                    continue
+                c = 10 * (first[1] + second[1]) + 0.1 * abs(a - nominal) + 2
+                if c < best[0]:
+                    best = (c, [(O, M, a, m, first[1]), (M, N, m, m + second[0], second[1])])
+        if best is None:
+            holder[a0:lim] = N
+            continue
+        cost, legs = best
+        holder[a0:legs[0][2] + 1] = O
+        for i, (P0, P1, a, b, h) in enumerate(legs):
+            holder[a + 1:b] = -1
+            holder[b] = P1
+            flights.append({"kind": "pass", "k": k, "a": a, "b": b, "O": P0, "N": P1, "hits": h,
+                            "relay": i < len(legs) - 1})
+        holder[legs[-1][3]:lim] = N
+
+    # the passer's flick, the receiver's give, the new No. 1's spin-o-rama
+    for fl in flights:
+        if fl["kind"] != "pass":
+            continue
+        O, N, a, b = fl["O"], fl["N"], fl["a"], fl["b"]
+        sgn = 1.0 if Y[N][b] > Y[O][a] else -1.0       # turning +z swings the blade toward +y
+        wind = -0.22 * sgn * ease(np.arange(1, 7) / 6)
+        strike = wind[-1] + (0.42 * sgn - wind[-1]) * ease(np.arange(1, 4) / 3)
+        back = 0.42 * sgn * (1 - ease(np.arange(1, 13) / 12))
+        turn(O, a - 6, np.concatenate([wind, strike, back]))
+        if fl["relay"]:
+            continue                     # he one-times it: his wind-up is his give
+        give = -0.12 * sgn * np.sin(np.pi * np.arange(0, 13) / 12)
+        turn(N, b, give)
+        if not brisk[fl["k"]]:
+            spino.append((N, b + 5))
+    for p in shown:
+        R[p] += offsets[p]
+    for p, f0 in spino:
+        L = round(SPINO * fps)
+        u = np.arange(F - f0)
+        R[p][f0:] += 2 * np.pi * ease_io(u / L)
+        n_spins += 1
+
+    # now the puck itself, with every rotation known
+    P = np.full((F, 2), np.nan)
+    PZ = np.zeros(F)
+    TILT = np.zeros((F, 2))
+    SPIN = np.zeros(F)                   # puck spin, radians per frame
+    hold_noise = (noise1(F, (0.9, 1.7, 2.9), RNG, fps), noise1(F, (1.3, 2.3), RNG, fps))
+    for f in range(F):
+        h = holder[f]
+        if h >= 0 and vis(h, f):
+            a = R[h][f]
+            along = 0.0016 * hold_noise[0][f]
+            out = 0.0007 * (1 + hold_noise[1][f])          # never into the blade
+            P[f] = blade(h, f) + np.array([along * math.cos(a) - (-out) * math.sin(a),
+                                           along * math.sin(a) + (-out) * math.cos(a)])
+            SPIN[f] = 0.03 * hold_noise[1][f]
+
+    def groove_hops(path, a, speed):
+        """Hops where a puck path [(f, x, y)] crosses a groove, scaled by its speed then."""
+        z = {}
+        tilt = {}
+        for i in range(1, len(path)):
+            (f0, _, y0), (f1, _, y1) = path[i - 1], path[i]
+            for ln in range(1, LANES + 1):
+                g = lane_y(ln)
+                if (y0 - g) * (y1 - g) < 0:
+                    h = HOP * (0.4 + 0.6 * speed[i])
+                    dur = 5
+                    ang = RNG.uniform(0, 2 * np.pi)
+                    for j in range(dur + 1):
+                        q = j / dur
+                        z[f1 + j] = max(z.get(f1 + j, 0.0), h * 4 * q * (1 - q))
+                        tl = 0.22 * math.sin(np.pi * q) * (0.4 + 0.6 * speed[i])
+                        tilt[f1 + j] = (tl * math.cos(ang), tl * math.sin(ang))
+        return z, tilt
+
+    for fl in flights:
+        O, N, a, k = fl["O"], fl["N"], fl["a"], fl["k"]
+        if fl["kind"] == "pass":
+            b = fl["b"]
+            p0, p1 = blade(O, a), blade(N, b)
+            d = b - a
+            v = p1 - p0
+            dist = float(np.hypot(*v))
+            dirv = v / max(dist, 1e-6)
+            perp = np.array([-dirv[1], dirv[0]])
+            ph1, ph2 = RNG.uniform(0, 2 * np.pi, 2)
+            path, speed = [], []
+            for i in range(1, d):
+                u = i / d
+                s = (u - FRICTION_K * u * u / 2) / (1 - FRICTION_K / 2)
+                wob = 0.0022 * math.sin(np.pi * u) * (0.6 * math.sin(2 * np.pi * 1.6 * u + ph1)
+                                                      + 0.4 * math.sin(2 * np.pi * 3.3 * u + ph2))
+                P[a + i] = p0 + v * s + perp * wob
+                path.append((a + i, *P[a + i]))
+                speed.append(1 - FRICTION_K * u)
+            z, tilt = groove_hops([(a, *p0)] + path, a, [1.0] + speed)
+            # off the stick with a little lift
+            for j in range(4):
+                z[a + 1 + j] = max(z.get(a + 1 + j, 0.0), 0.0018 * math.sin(np.pi * (j + 1) / 5))
+            for f, h in z.items():
+                if f < F:
+                    PZ[f] = max(PZ[f], h)
+            for f, tl in tilt.items():
+                if f < F:
+                    TILT[f] = tl
+            w0 = RNG.choice([-1, 1]) * RNG.uniform(0.35, 0.6)
+            for i in range(1, d):
+                SPIN[a + i] = w0 * (1 - 0.7 * i / d)
+            # off the receiver's blade and back
+            for j in range(10):
+                if b + j < F and not np.isnan(P[b + j, 0]):
+                    P[b + j] -= dirv * 0.0035 * math.sin(np.pi * j / 9) * (1 if j < 9 else 0)
+                    SPIN[b + j] = w0 * 0.3 * (1 - j / 10)
+            passes.append({"season": season_label(seasons[k]), "from": int(O), "to": int(N),
+                           "frame": int(a), "frames": int(d), "hits": fl["hits"]}
+                          | ({"relay": True} if fl["relay"] else {}))
+        else:
+            # left lying: a nudge forward off the stick, then it rides back with the ice
+            x0, y0 = blade(O, a)
+            T, v0 = 0.35 * fps, 0.35 / fps
+            f = a + 1
+            got = None
+            while f < F:
+                tau = f - a
+                px = x0 + v0 * T * (1 - math.exp(-tau / T)) - (scroll[f] - scroll[a])
+                P[f] = (px, y0)
+                SPIN[f] = 0.15 * math.exp(-tau / T)
+                if vis(N, f) and blade(N, f)[0] >= px - 0.003:
+                    got = f
+                    break
+                f += 1
+            got = got if got is not None else F
+            holder[got:hold_end(k)] = N
+            for g in range(got, hold_end(k)):
+                if vis(N, g):
+                    P[g] = blade(N, g)
+            passes.append({"season": season_label(seasons[k]), "from": int(O), "to": int(N),
+                           "frame": int(a), "frames": int(got - a), "hits": 0, "loose": True})
+            if not brisk[k] and got < F:
+                spino.append((N, got + 5))
+                L = round(SPINO * fps)
+                u = np.arange(F - (got + 5))
+                R[N][got + 5:] += 2 * np.pi * ease_io(u / L)
+                n_spins += 1
+                for g in range(got + 5, min(F, got + 5 + L + 2)):     # the spin carries the puck round
+                    if holder[g] == N and vis(N, g):
+                        P[g] = blade(N, g)
+
+    P = pd.DataFrame(P).bfill().ffill().to_numpy()
+    puck_z = PZ.copy()
+    first_seen = int(np.flatnonzero(~np.isnan(X[leader[0]]))[0])
+    puck_z[:first_seen] = SINK
+    rz = np.cumsum(SPIN)
+
+    # ---- camera: the framing above, focus on the puck, and push-ins on the great ones
+    sig_f = 0.25 * fps
+    kf = np.exp(-0.5 * (np.arange(-3 * sig_f, 3 * sig_f + 1) / sig_f) ** 2)
+    kf /= kf.sum()
+    focus = np.stack([smooth(P[:, 0], kf), smooth(P[:, 1], kf)], axis=1)
+    seasons_at_1 = pd.Series(leader).value_counts()
+    push = np.zeros(F)
+    push_xy = np.zeros((F, 2))
+    seen = set()
+    push_who = []
+    for fl in flights:
+        N, k = fl["N"], fl["k"]
+        if fl.get("relay"):
+            continue
+        if N in seen or seasons_at_1.get(N, 0) < MARQUEE or seasons[k] < FAST[0]:
+            seen.add(N)
+            continue
+        seen.add(N)
+        b = fl.get("b") or fl["a"] + 12
+        c0, c1, c2, c3 = b - round(0.9 * fps), b + round(0.3 * fps), b + round(2.0 * fps), b + round(3.2 * fps)
+        for f in range(max(0, c0), min(F, c3)):
+            w = ease_io((f - c0) / (c1 - c0)) if f < c1 else 1.0 if f < c2 else 1 - ease_io((f - c2) / (c3 - c2))
+            if w > push[f]:
+                push[f] = w
+                push_xy[f] = (X[N][f] if vis(N, f) else X[N][b], Y[N][b])
+        push_who.append({"player": int(N), "frame": int(b), "season": season_label(seasons[k])})
+    push_xy = np.stack([smooth(pd.Series(np.where(push > 0, push_xy[:, 0], np.nan)).bfill().ffill().to_numpy(), kf),
+                        smooth(pd.Series(np.where(push > 0, push_xy[:, 1], np.nan)).bfill().ffill().to_numpy(), kf)],
+                       axis=1)
 
     labels = [season_label(s) for s in seasons]
     status = None
     if info and info["season"] == seasons[-1]:
         through = pd.Timestamp(info["through"])
         status = f"{labels[-1]} SO FAR: GAMES THROUGH {through.strftime('%b').upper()}. {through.day}"
-        events.append({"frame": int(settle[-1] - move // 2), "season": labels[-1], "text": status,
-                       "player": None, "frames": int(F - settle[-1] + move // 2)})
+        events.append({"frame": int(settle[-1] - move[-1] // 2), "season": labels[-1], "text": status,
+                       "player": None, "frames": int(F - settle[-1] + move[-1] // 2)})
 
     players = {}
     for p in shown:
         b = bios.get(str(p), {})
         row = r[r.player_id == p].iloc[0]
-        first_name = b.get("first") or row["name"].split()[0]
-        last_name = b.get("last") or row["name"].split()[-1]
-        vis = ~np.isnan(X[p])
-        idx = np.flatnonzero(vis)
-        f_a, f_b = int(idx[0]), int(idx[-1]) + 1
+        first_name, last_name = names[p]
+        vis_ = ~np.isnan(X[p])
+        ix = np.flatnonzero(vis_)
+        f_a, f_b = int(ix[0]), int(ix[-1]) + 1
         spans, run = [], None             # spans on the board, for keyframing visibility
         for f in range(f_a, f_b):
-            if vis[f] and run is None:
+            if vis_[f] and run is None:
                 run = f
-            if not vis[f] and run is not None:
-                spans.append([run, f]); run = None
+            if not vis_[f] and run is not None:
+                spans.append([run, f])
+                run = None
         if run is not None:
             spans.append([run, f_b])
-        x = np.where(vis, X[p], np.nan)
+        rat = pd.Series(RAT[p][f_a:f_b]).ffill().bfill().to_numpy()
         players[str(p)] = {
             "name": f"{first_name} {last_name}",
-            "label": initial_name(first_name, last_name),
+            "label": f"{first_name[0]}. {last_name}".upper(),
+            "card": big_name[p],
             "last": last_name.upper(),
             "number": b.get("number"),
             "birth": b.get("birth"),
@@ -431,25 +672,27 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
             "looks": {lid: look(tm, s) for (_, tm, s, lid) in swaps[p]},
             "spans": spans,
             "frame0": f_a,
-            "x": [None if math.isnan(v) else round(float(v), 5) for v in x[f_a:f_b]],
+            "x": [None if math.isnan(v) else round(float(v), 5) for v in X[p][f_a:f_b]],
             "y": [round(float(v), 5) for v in Y[p][f_a:f_b]],
-            "z": [round(float(v), 5) for v in Z[p][f_a:f_b]],
+            "z": [0.0 if vis_[f] else SINK for f in range(f_a, f_b)],
             "rz": [round(float(v), 4) for v in R[p][f_a:f_b]],
+            "r": [round(float(v), 2) for v in rat],
         }
 
     return {
-        "fps": fps, "frames": n_frames, "lanes": LANES, "scale": SCALE, "lane_w": LANE_W,
-        "sink": SINK, "blade": [round(v, 5) for v in blade], "seasons": [int(s) for s in seasons],
-        "season_labels": labels, "status": status, "settle": settle, "move": move,
+        "fps": fps, "frames": n_frames, "lanes": LANES, "on_board": ON_BOARD, "scale": SCALE, "lane_w": LANE_W,
+        "sink": SINK, "blade": list(BLADE), "facing": FACING, "seasons": [int(s) for s in seasons],
+        "season_labels": labels, "status": status, "settle": settle, "move_start": mstart, "moves": move,
         "leaders": [int(p) for p in leader], "lane_stats": lane_stats, "passes": passes, "spins": n_spins,
-        "players": players, "events": events,
-        "puck": [[round(float(x), 5), round(float(y), 5), round(float(z), 5)]
-                 for (x, y), z in zip(puck, puck_z)],
+        "push_ins": push_who, "players": players, "events": events,
+        "puck": [[round(float(x), 5), round(float(y), 5), round(float(z), 5)] for (x, y), z in zip(P, puck_z)],
+        "puck_rot": [[round(float(a), 4), round(float(b), 4), round(float(c), 4)] for (a, b), c in zip(TILT, rz)],
         "scroll": [round(float(v), 5) for v in scroll],
-        "bars": [{"x": [round(float(v), 4) for v in bar_x[i]],
-                  "rgb": [[round(float(v), 3) for v in c] for c in bar_c[i]]} for i in range(LANES)],
         "camera": {"x": [round(float(v), 5) for v in cx], "zoom": [round(float(v), 4) for v in zoom],
-                   "view_w": VIEW_W},
+                   "view_w": VIEW_W,
+                   "focus": [[round(float(x), 4), round(float(y), 4)] for x, y in focus],
+                   "push": [round(float(v), 4) for v in push],
+                   "push_xy": [[round(float(x), 4), round(float(y), 4)] for x, y in push_xy]},
     }
 
 
@@ -462,14 +705,16 @@ def main():
     ap.add_argument("--first", type=int, default=1917)
     ap.add_argument("--last", type=int, default=2026)
     ap.add_argument("--skate-speed", type=float, default=SKATE_SPEED, help="m/s the ice scrolls")
+    ap.add_argument("--no-fast-start", action="store_true", help="give the seasons before 1950 full time too")
     ap.add_argument("--out", default=str(OUT / "race.json"))
     a = ap.parse_args()
-    race = build(a.seconds_per_season, a.fps, a.move, a.outro, a.first, a.last, a.skate_speed)
+    race = build(a.seconds_per_season, a.fps, a.move, a.outro, a.first, a.last, a.skate_speed,
+                 fast=not a.no_fast_start)
     Path(a.out).write_text(json.dumps(race, separators=(",", ":")))
-    print(f"{a.out}: {race['frames']} frames ({race['frames'] / a.fps / 60:.1f} min), "
+    print(f"{a.out}: {race['frames']} frames ({race['frames'] / a.fps / 60:.2f} min), "
           f"{len(race['players'])} figures, {len(race['passes'])} passes "
           f"({sum(p['hits'] > 0 for p in race['passes'])} through traffic), {race['spins']} spins, "
-          f"lanes {race['lane_stats']}")
+          f"lanes {race['lane_stats']}, push-ins {[(q['season']) for q in race['push_ins']]}")
 
 
 if __name__ == "__main__":

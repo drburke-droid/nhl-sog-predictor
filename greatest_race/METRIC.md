@@ -42,7 +42,8 @@ times 100.
   (Lemieux, 1994-95) neither counts as zero nor puts him in the race that year.
 - Window slots before a debut count as a 0.70 "rookie prior". A phenom rises fast (Gretzky is 2nd in
   his second season, 1st in his third) but one big year cannot top the board.
-- A player appears only in seasons he played. When he retires he sinks through his slot.
+- A player appears only in seasons he played. When he retires or drops out of the top eight he
+  falls back off the end of the pack.
 
 This is deliberately slow: the No. 1 changes 48 times in 110 seasons, and the long reigns stay intact.
 

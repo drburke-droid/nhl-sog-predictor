@@ -34,8 +34,7 @@ def main():
     W, H = (int(v) for v in a.res.split("x"))
     race = json.loads((OUT / "race.json").read_text())
     F, fps, lanes, scale, lane_w, sink = (race[k] for k in ("frames", "fps", "lanes", "scale", "lane_w", "sink"))
-    move = race["move"]
-    label_frames = [0] + [s - move for s in race["settle"][1:]]
+    label_frames = [0] + race["move_start"][1:]
     k_of = np.searchsorted(label_frames, np.arange(F), side="right") - 1
 
     s = H / 720
@@ -53,7 +52,7 @@ def main():
     players = []
     for pid, p in race["players"].items():
         x = np.array([np.nan if v is None else v for v in p["x"]])
-        players.append((p, p["frame0"], x, np.array(p["y"]), np.array(p["z"])))
+        players.append((p, p["frame0"], x, np.array(p["y"]), np.array(p["z"]), np.array(p["r"])))
 
     proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                              "-s", f"{W}x{H}", "-r", str(fps / a.step), "-i", "-", "-c:v", "libx264",
@@ -76,14 +75,10 @@ def main():
         im = bg.copy()
         d = ImageDraw.Draw(im)
         k = int(k_of[f])
-        for i, bar in enumerate(race["bars"]):
-            x = bar["x"][f] / scale
-            if x > LO:
-                d.rectangle([left, py(i + 1) - 4 * s, px(x), py(i + 1) + 4 * s], fill=srgb(bar["rgb"][f]))
         pk = race["puck"][f]
-        for p, f0, xs, ys, zs in players:
+        for p, f0, xs, ys, zs, rs in players:
             i = f - f0
-            if i < 0 or i >= len(xs) or np.isnan(xs[i]) or zs[i] < sink * 0.7:
+            if i < 0 or i >= len(xs) or np.isnan(xs[i]) or zs[i] < sink * 0.7 or xs[i] / scale < LO - 30:
                 continue
             rating = xs[i] / scale
             lane = (lanes + 1) / 2 - ys[i] / lane_w
@@ -95,11 +90,12 @@ def main():
             r = 13 * s
             d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=lk["jersey"], outline=lk["stripe"], width=max(1, int(2 * s)))
             d.text((cx, cy + 1), str(p["number"] or ""), font=f_num, fill=lk["stripe"], anchor="mm")
-            d.text((cx - r - 6 * s, cy - 2 * s), p["label"], font=f_name, fill=(30, 28, 26), anchor="rb")
-            d.text((cx - r - 6 * s, cy + 1 * s), f"{team}  {rating:.0f}", font=f_small, fill=(90, 84, 78), anchor="rt")
+            d.text((cx - r - 6 * s, cy - 2 * s), p["card"], font=f_name, fill=(30, 28, 26), anchor="rb")
+            d.text((cx - r - 6 * s, cy + 1 * s), f"{team}  {rs[i]:.0f}", font=f_small, fill=(90, 84, 78), anchor="rt")
         if pk[2] > -0.01:
-            d.ellipse([px(pk[0] / scale) - 5 * s, py((lanes + 1) / 2 - pk[1] / lane_w) - 5 * s,
-                       px(pk[0] / scale) + 5 * s, py((lanes + 1) / 2 - pk[1] / lane_w) + 5 * s], fill=(10, 10, 10))
+            pr = (5 + pk[2] * 900) * s            # bigger in a hop
+            qx, qy = px(pk[0] / scale), py((lanes + 1) / 2 - pk[1] / lane_w)
+            d.ellipse([qx - pr, qy - pr, qx + pr, qy + pr], fill=(10, 10, 10))
         d.text((right, H - 22 * s), race["season_labels"][k], font=f_big, fill=(30, 28, 26), anchor="rb")
         for e in race["events"]:
             if e["frame"] <= f < e["frame"] + (e.get("frames") or fps * 2):

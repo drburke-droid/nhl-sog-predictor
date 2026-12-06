@@ -1,66 +1,80 @@
 # The Greatest of Their Day
 
 A bar-chart race of the NHL's most dominant skater, season by season from 1917-18 to today (2026-27,
-games through Dec. 5, 2026), staged as a vintage tin table-hockey game in Blender. Each of the top ten
-skaters is a flat lithographed tin figure in his team's colours, standing in a groove in the board.
+games through Dec. 5, 2026), staged as a vintage tin table-hockey game in Blender. The top eight
+skaters each season are flat lithographed tin figures in their teams' colours, each in his own groove
+in a ten-groove board.
 
 The rink has no ends. The ice scrolls under the figures, so the whole field seems to skate forward
 together, and a figure's place along his groove is his rating: the faster skaters pull ahead and the
-fading ones drift back through the pack. The ice markings repeat as the rink goes by. The rating scale
-is an enamelled strip along the near boards (numbered 0 to 240, with the red mark at 100 for the
-league's elite) that stays put while the ice slides under it.
+fading ones drift back through the pack. The rating scale is an enamelled strip along the near boards
+(numbered 0 to 240, with the red mark at 100 for the league's elite) that stays put while the ice
+slides under it.
 
-Every season the figures skate to their new rating. A figure spins when he passes someone, and spins
-twice when he takes No. 1. A traded figure spins and comes round in his new sweater. A figure rises
-out of the board when he makes the top ten and sinks into it when he drops out. The No. 1 carries
-the puck, and passes it to the man who overtakes him.
+Every season the figures skate to their new rating. A figure spins when he passes someone. A traded
+figure spins and comes round in his new sweater. A newcomer skates up from behind the pack, and a
+player who drops out falls back off the end of it. The No. 1 carries the puck and passes it to the
+man who overtakes him, who takes it round in a spin-o-rama.
 
 The rating (a four-season, era-adjusted dominance score) is explained in **[METRIC.md](METRIC.md)**.
 Its sniff test is in `out/sniff_test.md`. Gretzky peaks at 185 and is No. 1 for ten seasons.
 Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks through.
 
-## New in v2
+## New in v3
 
-- **A player keeps his lane for his whole career.** The ten lanes are first laid out by rank in
-  1917-18; after that a player takes a lane the first time he makes the top ten and stays in it.
-  The No. 1 can be in any lane. The camera frames whoever is in the race, not a fixed No. 1 lane.
-  - **The one compromise: re-entry.** A player who drops out and comes back gets his old lane if
-    it is free. If someone else is in it, he takes a lane just vacated this season. With ten
-    lanes, a season frees exactly as many lanes as it has newcomers, so there is never a spare to
-    hold for him. 23 of the 53 comebacks get their own lane back; the other 30 change lanes once,
-    at the moment they rise back out of the board.
-  - **Matching newcomers to lanes.** When several newcomers arrive in one season, the best of them
-    takes the lane of the best player who left.
-- **The puck.** The No. 1 carries it on his blade.
-  - **The pass.** When the lead changes (48 times), the old No. 1 passes to the new one as he is
-    overtaken, aimed where the receiver will be. The pass is timed to slide between the figures and
-    name cards in the lanes it crosses; none of the 48 go through anyone.
-  - **Lane handover.** Once (1994-95: Lemieux sits out, Lindros rises into his empty lane), the new
-    No. 1 comes up in the old one's own lane. There the puck is left lying in the groove and the new
-    leader gathers it as he rises.
-- **The endless rink.** There are no end boards, goal lines or nets.
-  - The ice is one seamless 1.2 m tile (blue lines, red line, centre circle, faceoff circles and
-    dots) that scrolls at a skating pace.
-  - The advertising panels on the far boards scroll with it.
-  - The rating scale moved from the ice to the fixed strip on the near boards.
-- **Up to date.** The data now runs through Dec. 5, 2026.
-  - **The season in progress.** 2026-27 counts as far as it has gone, a third of a season (see
-    METRIC.md).
-  - **The ticker.** In the last season the ticker reads "2026-27 SO FAR: GAMES THROUGH DEC. 5".
-  - **Updating.** `refresh_season.py` brings the data up to date again (below).
-- **Smaller fixes.**
-  - **Skating.** The figures are turned 20° toward the way they skate and rock a little in stride.
-  - **The scoreboard.** It stays clear of the figures in the bottom lanes, and it folds away about
-    its own base.
-  - **The closing shot.** It is chosen so that nobody stands in front of the last No. 1.
+- **Names you can read.** The name cards are a third bigger (15 x 3.6 cm on the board) and the name
+  fills the card in a heavy condensed face: the last name only, or the initial too when two players
+  of the same name are in the race at once (M. RICHARD and H. RICHARD, the Sedins, the Bentleys). The sweater number and the club
+  are on a block in the team's colours, and the live rating, with the age under it, is in a box on
+  the right.
+- **A quicker start.** Seasons before 1946 go by in 0.9 s instead of 2 s, easing back to full length
+  by 1950, so the race reaches Howe's first season at No. 1 (1950-51) 36 s in. The whole race is
+  3:16 (it was 3:49).
+- **Eight in the race, ten lanes.** With two spare grooves, 43 of the 44 players who drop out and
+  come back get their own lane again (it was 23 of 53). A newcomer takes the free lane whose owner
+  is furthest from coming back.
+- **Comings and goings.** About two players a season still enter and leave: that is how often the
+  top eight really changes, and fewer figures did not make it much rarer. Rather than rise out of the
+  board and sink into it, a newcomer now skates up from behind the pack and a leaver falls back off
+  its end, out of the frame, which reads as part of the race. When one takes the other's lane in the
+  same season, the leaver is gone before the newcomer arrives.
+- **The puck.** A small black disc with a moulded star, carried on the No. 1's blade with a little
+  stickhandling. When the lead changes, the passer winds up and flicks it; it slows as it goes, hops
+  and tilts over each groove it crosses, wobbles and spins, comes off the receiver's blade, and the
+  new No. 1 gives with it and takes it round in a spin-o-rama. The pass never goes through anybody:
+  if somebody is in the way the whole time, the passer gives it to him and he one-times it on
+  (Geoffrion to Beliveau to Howe in 1962-63). The puck rests on the ice in front of the blade, beside
+  the slot, as on the toy.
+- **The board.** No more coloured bars in the grooves. The board is a tin toy: slot edges pressed
+  down into the grooves, steel runners under them, the boards' tops rolled over a wire with the red
+  paint rubbed through to the tin here and there. The ice print has its red plate slightly out of
+  register, uneven ink, grime along the grooves, rubber marks, scratches and dents; the sheet is a
+  little wavy, and a room is reflected in the enamel.
+- **The figures.** Redrawn after the real thing, the lithographed tin players of the old Canadian
+  table-hockey games. The player faces you in his crouch with his stick across him, painted like an
+  illustration: soft modelling, a face, folds in the sweater, gauntlet gloves closed round the stick.
+  A white enamel margin follows the die round him. He stands on a base strip of the same tin that
+  carries his stick's blade (where the puck sits) and a pressed rib. Its left end is rolled round the
+  steel rod that comes up out of the groove, and that rod is what he turns on, as on the toy.
+  Years of play have chipped the enamel off the strip's edges and the tab, down to the tin and to
+  rust, and left a few scratches. The die is embossed, so the paint catches the light. The back of
+  the plate is printed with his back, name and number. Players who came into the league from
+  1974-75 on wear helmets (Mikita too); gloves are brown leather before 1967 and in team colours
+  after.
+- **The camera.** It drifts slowly round and up and down, breathes like a hand-held camera, and keeps
+  the puck in focus with a shallow depth of field, so the board reads as a miniature. It pushes in close
+  on the twelve who are No. 1 for three seasons or more, the first time they take over (Howe, Beliveau,
+  Mikita, Hull, Orr, Lafleur, Gretzky, Lemieux, Jagr, Ovechkin, Crosby, McDavid), from an angle where
+  nobody stands in front of them. It opens low on the first eight skating in and comes down onto
+  McDavid at the end.
 
 ## Files
 
 | | |
 |---|---|
-| `previews/animatic_full_race.mp4` | the whole 3:49 race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
-| `previews/full_race_preview_360p15.mp4` | the whole race in Blender at 360p and 15 fps, low samples: the real look, the scrolling ice, every pass and camera move |
-| `previews/stills/` | final-quality 1080p frames from Blender: the opening, Howe 1953-54, Gretzky taking No. 1 and his 185 peak, Lindros 1994-95, today's standings and the last frame |
+| `previews/animatic_full_race.mp4` | the whole 3:16 race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
+| `previews/full_race_preview_360p15.mp4` | the whole race in Blender at 360p and 15 fps, low samples: the real look, the scrolling ice, every pass, push-in and camera move |
+| `previews/stills/` | 1080p frames from Blender: the opening, Howe 1953-54, the push-in on Gretzky as he takes No. 1, his 185 peak, Lemieux passing to Lindros in 1994-95, today's standings and the last frame |
 | `out/ratings.csv` | every skater-season since 1917 with its score and rating |
 | `out/sniff_test.md` | No. 1 by season, seasons at No. 1, highest peaks, era leaders |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
@@ -76,14 +90,19 @@ data/nhl_history/skater_games.csv.gz        every skater-game since 1917 (in the
   aggregate.py    -> out/seasons.csv          per player-season totals, team, position, playoffs
   metric.py       -> out/ratings.csv          the dominance rating, out/sniff_test.md, out/season_info.json
   players.py      -> out/players.json         sweater number, birth date, handedness (NHL web API, cached)
-  race.py         -> out/race.json            the choreography: every figure's x, y, z, spin per frame,
-                                              lanes, the puck and its passes, bars, the ice's scroll,
-                                              camera, "NEW NO. 1" and ticker events
-  figures.py      -> out/assets/fig_*.png     the tin litho prints (front and back) per player and team look,
-                     out/assets/card_*.png    the name cards, and the cut-out silhouette
-  rink.py         -> out/assets/ice_tile.png  one repeat of the ice markings (seamless)
+  race.py         -> out/race.json            the choreography: every figure's x, y, spin and card rating
+                                              per frame, lanes, the puck (place, hop, tilt, spin) and its
+                                              passes, the ice's scroll, the camera's framing, focus and
+                                              push-ins, "NEW NO. 1" and ticker events
+  figures.py      -> out/assets/fig_*.png     the tin plate's print (front and back) per player and team look,
+                     out/assets/card_*.png    the name cards, the cut-out silhouette, and the die's
+                     out/assets/fig_relief.png  relief and the paint wear shared by every figure
+                     out/assets/fig_wear.png
+  rink.py         -> out/assets/ice_tile.png  one repeat of the printed ice, worn (seamless)
+                     out/assets/ice_wear.png  its scratches and dents, for the gloss and the bump
                      out/assets/ruler.png     the rating scale strip
                      out/assets/boards_ads.png
+                     out/assets/puck_top.png
   animatic.py     -> previews/animatic_full_race.mp4
   blender/build_scene.py                      builds the scene from race.json and renders it
 ```
@@ -100,68 +119,76 @@ python greatest_race/refresh_season.py      # re-pulls 2026-27 from the NHL stat
 
 The in-progress season's weight, the ticker's date and the final standings all follow from the
 data. When a new season starts, set `LAST_SEASON` and `IN_PROGRESS` at the top of `metric.py`
-and `--last` in `race.py` first. `run_all.sh` reprints every figure with `figures.py` (about ten
-minutes), so a player new to the top ten gets his.
+and `--last` in `race.py` first. `run_all.sh` reprints every figure with `figures.py` (about twenty
+minutes on four cores), so a player new to the top eight gets his.
 
 ## Rendering the final on your machine
 
 Blender 4.5 LTS or 5.x. The scene is generated by a script, so there is no .blend to keep in sync:
 
 ```bash
-# 1080p, GPU (OptiX/CUDA/HIP/Metal, whichever you have), 6,859 frames
+# 1080p, GPU (OptiX/CUDA/HIP/Metal, whichever you have), 5,869 frames
 blender -b -P greatest_race/blender/build_scene.py -- \
     --render greatest_race/out/frames_final --device gpu --res 1920x1080 --samples 64
 
-# encode (the vignette is part of the look)
+# encode (the vignette and a little grain are part of the look)
 ffmpeg -framerate 30 -pattern_type glob -i 'greatest_race/out/frames_final/*.png' \
-    -vf "vignette=angle=PI/5" -c:v libx264 -pix_fmt yuv420p -crf 16 greatest_of_their_day_1080p.mp4
+    -vf "vignette=angle=PI/5,noise=alls=5:allf=t" -c:v libx264 -pix_fmt yuv420p -crf 16 greatest_of_their_day_1080p.mp4
 ```
 
 Useful options for `build_scene.py`:
 
 | | |
 |---|---|
-| `--frames 3790:4240` | a range only (frame numbers are those of the full race) |
+| `--frames 2900:3080` | a range only (frame numbers are those of the full race) |
 | `--frame-step 2` | every other frame, for a 15 fps preview |
-| `--still 3934 --out still.png` | one frame |
+| `--still 2975 --out still.png` | one frame |
 | `--res 3840x2160`, `--percent 50` | resolution |
-| `--samples 64` | Cycles samples (adaptive, denoised); 32 is already clean on a GPU |
+| `--samples 64` | Cycles samples (adaptive, denoised); the depth of field wants at least 32 |
 | `--device gpu` | falls back to the CPU, with a note, if Blender finds no GPU |
-| `--motion-blur` | for the final: the spins and the rising and sinking figures smear nicely |
-| `--quality preview` | drops the enamel bump/roughness texture and two light bounces: about twice as fast |
+| `--motion-blur` | for the final: the spins, the passes and the skaters coming and going smear nicely |
+| `--quality preview` | drops the enamel's orange peel and waviness and two light bounces: about twice as fast |
 | `--save race.blend` | save the scene instead of rendering, to look around in the Blender UI |
 
 To scrub through it in the UI, open the saved `race.blend` and allow **Auto Run Python Scripts** when
 Blender asks: the season label, ticker, ratings and ages on the name cards are updated each frame by a
 small handler stored inside the file (`gr_handlers.py`).
 
-A frame takes about 2.5 s at 360p/8 samples and 19 s at 720p/16 samples on the 4-core cloud CPU.
+A frame takes about 2 s at 360p/8 samples and 20 s at 540p/24 samples on the 4-core cloud CPU.
 A recent GPU should do 1080p/64 in a few seconds a frame, so a few hours for the whole race.
 
 Some frames worth looking at:
 
 | frame | |
 |---|---|
-| 90 | the opening: 1917-18, the first ten rise out of the board |
-| 2298 | 1953-54: Howe at 155 |
-| 3930 | 1981-82: Dionne passes to Gretzky as Gretzky takes No. 1 |
-| 4158 | 1984-85: Gretzky at 185, the highest rating in the race |
-| 4728 | 1994-95: Lemieux sits out and leaves the puck lying; Lindros rises in his lane and gathers it |
-| 4764 | 1994-95 settled: six newcomers in one season, Lindros No. 1 at 102 |
-| 6660 | the standings today, McDavid with the puck in lane 7 |
-| 6858 | the last frame: close on McDavid |
+| 90 | the opening: 1917-18, seen low as the first eight skate in, before the camera cranes up |
+| 1300 | 1953-54: Howe at 155 |
+| 2944 | 1981-82: Dionne passes to Gretzky as Gretzky takes No. 1 |
+| 2975 | the camera pushed in on Gretzky, puck on his stick |
+| 3168 | 1984-85: Gretzky at 185, the highest rating in the race |
+| 3754 | 1994-95: Lemieux, sitting the season out, passes to Lindros and falls back out of the race |
+| 5660 | the standings today, McDavid with the puck |
+| 5868 | the last frame: close on McDavid |
 
 ## Knobs
 
-- **Pacing** (`race.py`): `--seconds-per-season 2.0` (3:49 in total; 1.5 gives about 2:54), `--move 0.8`
-  (the share of each season spent moving), `--outro 8`, `--first 1967` to start at expansion.
+- **Pacing** (`race.py`): `--seconds-per-season 2.0` (3:16 in total), `--move 0.8` (the share of each
+  season spent moving), `--outro 8`, `--first 1967` to start at expansion, `--no-fast-start` to give
+  the seasons before 1950 full time too (`FAST` sets how fast they go).
+- **The race** (`race.py`): `ON_BOARD` skaters in `LANES` grooves; `MARQUEE`, how many seasons at
+  No. 1 earn a push-in.
 - **The skating** (`race.py`): `--skate-speed 0.18` (m/s the ice scrolls; 0 stops it),
-  `FACING` and `ROCK` for the figures' turn and stride, `PASS_SPEED` for the puck.
+  `FACING` and `ROCK` for the figures' turn and stride.
+- **The puck** (`race.py`): `PASS_SPEED`, `FRICTION` (how much a pass slows), `HOP` (the hop over a
+  groove), `SPINO` (the spin-o-rama).
 - **The rating** (`metric.py`): see METRIC.md. Rerun `run_all.sh` afterwards.
 - **Team colours** (`team_colors.py`): every franchise and its era looks (jersey, stripe, trim, pants).
-- **Figures** (`figures.py`): the litho print. `python figures.py --sample` makes a contact sheet.
-- **The board, the lights, the camera** (`blender/build_scene.py`): constants at the top,
-  `build_lights()`, `build_camera()`; the ice and the scale strip are painted by `rink.py`.
+- **Figures** (`figures.py`): the pose and the plate are laid out at the top (reference pixels); the
+  painting is `paint_side()`, the wear `wear_masks()`. `python figures.py --sample` makes a contact sheet.
+- **The board, the lights, the camera** (`blender/build_scene.py`): constants at the top (`SWAY_AZ`,
+  `SWAY_EL` and `HANDHELD` for the camera's drift; `FSTOP`, `PUSH_FSTOP` and `OUTRO_FSTOP` for the
+  depth of field; `PUSH_W` for how close a push-in gets), `build_lights()`, `build_world()`,
+  `build_camera()`; the ice, its wear and the scale strip are painted by `rink.py`.
 
 ## Credits
 
