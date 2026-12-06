@@ -65,7 +65,7 @@ HELMET_FROM = 1974        # debut season from which a figure wears a helmet
 HELMET_ANYWAY = {"Stan Mikita"}
 TAN_GLOVES_BEFORE = 1967  # brown leather gloves before expansion, team colours after
 CHEST_BAND = {"MTL"}      # sweaters with a band across the chest instead of a number on it
-LIGHT = np.array([0.42, -0.52, 0.74])  # the printed modelling's light: upper right, in front
+LIGHT = np.array([-0.42, -0.52, 0.74])  # the printed modelling's light: upper left, in front, as in the faces
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
 
 # ---------------------------------------------------------------- the pose
@@ -247,7 +247,37 @@ class Canvas:
         f = f * (1 - 0.28 * rim)
         return np.dstack([f, f, f]) + spec[..., None], dist, r
 
-    def part(self, polys, color, bands=(), roundness=1.0, gloss=0.06, lift=0.6, clip=None, person=True, amb=0.45):
+    def texture(self, kind, shape, y0, x0, axis=(1.0, 0.0)):
+        """A material's fine variation, as a +- factor on its colour: the knit of a
+        sweater or sock, the sheen of satin pants, leather's grain, wood's grain, steel."""
+        h, w = shape
+        k = self.k
+
+        def noise(sx, sy=None):
+            n = cv2.GaussianBlur(self.rng.standard_normal((h, w)).astype(np.float32), (0, 0),
+                                 sigmaX=sx * k, sigmaY=(sy or sx) * k)
+            return n / (n.std() + 1e-6)
+        yy, xx = np.mgrid[y0:y0 + h, x0:x0 + w].astype(np.float32)
+        if kind == "knit":
+            rib = np.sin(2 * np.pi * xx / (4.5 * k))                         # the ribs, running down
+            return 0.03 * rib * (0.6 + 0.4 * noise(6)) + 0.025 * noise(1.2) + 0.03 * noise(12)
+        if kind == "satin":
+            return 0.06 * noise(2.5, 28) + 0.02 * noise(1.0)
+        if kind == "leather":
+            return 0.05 * noise(0.9) + 0.04 * noise(6)
+        if kind == "wood":
+            ux, uy = axis
+            across = -xx * uy + yy * ux
+            return 0.06 * np.sin(2 * np.pi * across / (3.4 * k) + 1.6 * noise(14, 14)) + 0.025 * noise(1.0)
+        if kind == "steel":
+            return 0.08 * noise(1.5, 20)
+        return np.zeros((h, w), np.float32)
+
+    def part(self, polys, color, bands=(), roundness=1.0, gloss=0.06, lift=0.6, clip=None, person=True, amb=0.45,
+             texture=None, axis=(1.0, 0.0), shadow=0.0):
+        """One painted part: its colour (and bands of others), its material's texture,
+        the modelling, and the soft shadow it casts on what is already painted under it
+        (shadow: its strength; the light is the upper left, so it falls to the lower right)."""
         m = self.mask(*polys)
         if clip is not None:
             m &= clip
@@ -263,8 +293,12 @@ class Canvas:
         for bpolys, bcol in bands:
             bm = self.mask(*bpolys)[y0:y1, x0:x1] & mm
             base[bm] = np.array(bcol, np.float32) / 255
+        if texture:
+            base *= 1 + self.texture(texture, mm.shape, y0, x0, axis)[..., None]
         f, dist, r = self.modelled(mm, roundness, gloss, amb)
         sub = self.rgb[y0:y1, x0:x1]
+        if shadow:
+            self.cast(mm, (y0, y1, x0, x1), shadow)
         sub[mm] = np.clip(base[mm] * f[mm], 0, 1.1)
         if person:
             self.person[y0:y1, x0:x1] |= mm
@@ -272,6 +306,16 @@ class Canvas:
             dome = np.sqrt(np.clip(dist / min(r, 30 * self.k), 0, 1)) * lift
             self.relief[y0:y1, x0:x1][mm] = dome[mm]
         return m
+
+    def cast(self, mm, box, amount, reach=1.0):
+        """The soft shadow of mm (a mask within box) on the person already painted."""
+        y0, y1, x0, x1 = box
+        k = self.k
+        M = np.float32([[1, 0, 2.5 * k * reach], [0, 1, 3.5 * k * reach]])
+        sh = cv2.warpAffine(mm.astype(np.float32), M, (x1 - x0, y1 - y0))
+        sh = cv2.GaussianBlur(sh, (0, 0), 3.5 * k * reach) * (~mm) * self.person[y0:y1, x0:x1]
+        sub = self.rgb[y0:y1, x0:x1]
+        sub *= 1 - (amount * sh)[..., None]
 
     def shade(self, layer, amount, color=(0, 0, 0), clip=None):
         """Lay a soft tone (folds, shadows: towards color; highlights: towards white).
@@ -309,6 +353,7 @@ class Canvas:
         # printed on the cloth: it takes the modelling of what is under it
         lum = np.clip(self.rgb.mean(axis=2, keepdims=True) / (self.rgb.mean() + 1e-6), 0.6, 1.15)
         self.rgb = self.rgb * (1 - a[..., 3:4]) + a[..., :3] * np.clip(lum, 0.7, 1.05) * a[..., 3:4]
+        return a[..., 3]
 
 
 # ------------------------------------------------------------ the base strip
@@ -351,7 +396,7 @@ def paint_base(c: Canvas):
 
 # ------------------------------------------------------------ his face
 
-FIG_EYES = ((373.0, 149.0), (413.0, 149.0))     # where his eyes go (reference pixels): a real head's size on the figure
+FIG_EYES = ((371.5, 152.0), (414.5, 152.0))     # where his eyes go (reference pixels): a real head's size on the figure
 PAINTED = ROOT / "painted_faces"                # his head, painted from his NHL headshot (likeness.py brief / import)
 PAINT_EYES = ((216.0, 230.0), (296.0, 230.0))   # where the eyes are in those paintings (512 x 512)
 HELMETS = False                                 # the figures go bareheaded: their faces are the point
@@ -381,24 +426,63 @@ def painted_face(pid: str):
     rows = np.where(a.any(axis=1))[0]
     crown = a & (yy < rows[0] + 0.5 * d)                         # the top of his head: his hair, or his scalp
     hair = np.median(img[crown][:, :3], axis=0) if crown.sum() > 20 else np.array((60, 44, 32)) / 255
-    return {"rgba": img, "skin": tuple(int(v * 255 * 0.92) for v in skin),      # the neck a shade under the jaw
+    # the back of his head: his head's own outline, all hair (the hair round his face carried
+    # over it) down to a nape of his neck's skin, or long hair to the bottom; a bald head bare
+    lab = cv2.cvtColor((np.clip(img[..., :3], 0, 1) * 255).astype(np.uint8), cv2.COLOR_RGB2LAB).astype(np.float32)
+    skin_lab = np.median(lab[cheeks], axis=0) if cheeks.sum() > 20 else lab[a].mean(axis=0)
+    skinlike = np.linalg.norm((lab - skin_lab) * [0.6, 1, 1], axis=2) < 20
+    core = (((xx - (lx + rx) / 2) / (0.95 * d)) ** 2 + ((yy - (ly + 0.35 * d)) / (1.3 * d)) ** 2) < 1
+    hairm = a & ~skinlike & ~core
+    top = a & (yy < ly - 0.9 * d)
+    sk = np.asarray(skin, np.float32)
+    rng = np.random.default_rng(int(pid) % 100000)
+    combed = cv2.GaussianBlur(rng.standard_normal(a.shape).astype(np.float32), (0, 0), sigmaX=1.3, sigmaY=14)
+    combed /= combed.std() + 1e-6
+    if top.sum() and hairm[top].mean() > 0.4:
+        hw = hairm.astype(np.float32)                    # his hair's colours spread smoothly over the head
+        num = cv2.GaussianBlur(img[..., :3] * hw[..., None], (0, 0), 30)
+        den = cv2.GaussianBlur(hw, (0, 0), 30)[..., None]
+        col = num / np.maximum(den, 1e-4)
+        col = np.where(den > 0.02, col, np.median(img[hairm][:, :3], axis=0))
+        col = np.where(hairm[..., None], 0.5 * col + 0.5 * img[..., :3], col)
+        col *= 1 + 0.09 * combed[..., None]
+        sides = a & (np.abs(xx - (lx + rx) / 2) > 0.95 * d) & (yy > ly + 0.3 * d) & (yy < ly + 1.5 * d)
+        long_hair = bool(sides.sum() and hairm[sides].mean() > 0.5)
+        if not long_hair:                                                    # short hair: the nape
+            w = np.clip((yy - (ly + 0.95 * d)) / (0.3 * d), 0, 1)[..., None]
+            col = col * (1 - w) + sk * (1 + 0.03 * combed[..., None]) * w
+    else:                                                                    # bald, or close-cropped
+        long_hair = False
+        col = np.broadcast_to(sk, img[..., :3].shape).copy()
+        col = np.where(hairm[..., None], img[..., :3] * (1 + 0.06 * combed[..., None]), col)
+    alpha = img[..., 3]
+    if not long_hair:                     # no chin from behind: the head ends at his ears, his neck goes on down
+        keep = (yy < ly + 1.2 * d) | (np.abs(xx - (lx + rx) / 2) < 0.55 * d)
+        alpha = alpha * cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 3)
+    back = np.dstack([np.clip(col, 0, 1), alpha])
+    return {"rgba": img, "back": back, "skin": tuple(int(v * 255 * 0.92) for v in skin),  # the neck a shade under the jaw
             "hair": "#%02x%02x%02x" % tuple(int(v * 255) for v in hair)}
 
 
-def painted_head(c: "Canvas", face: dict, clip_to: np.ndarray) -> np.ndarray:
+def painted_head(c: "Canvas", face: dict, clip_to: np.ndarray, back: bool = False) -> np.ndarray:
     """Lay his painted head on the figure, his eyes on FIG_EYES, within the die's
-    margin; the figure's modelling goes over it lightly so it sits in the same light."""
+    margin; the figure's modelling goes over it lightly so it sits in the same light.
+    On the back, the back of his head, mirrored like the rest of the back."""
+    rgba = face["back"][:, ::-1] if back else face["rgba"]
     src = np.array(PAINT_EYES, np.float32)
+    if back:
+        src = np.array([(rgba.shape[1] - 1 - x, y) for x, y in PAINT_EYES], np.float32)
     dst = np.array([c.P(*FIG_EYES[0]), c.P(*FIG_EYES[1])], np.float32)
     v, u = src[1] - src[0], dst[1] - dst[0]
     k = np.hypot(*u) / np.hypot(*v)
     t = np.arctan2(u[1], u[0]) - np.arctan2(v[1], v[0])
     M = np.array([[k * np.cos(t), -k * np.sin(t), 0], [k * np.sin(t), k * np.cos(t), 0]], np.float32)
     M[:, 2] = dst[0] - M[:, :2] @ src[0]
-    img = cv2.warpAffine(face["rgba"], M, (c.w, c.h), flags=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC,
+    img = cv2.warpAffine(np.ascontiguousarray(rgba), M, (c.w, c.h), flags=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC,
                          borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
     alpha = np.clip(img[..., 3], 0, 1) * clip_to
     m = alpha > 0.5
+    c.cast(m, (0, c.h, 0, c.w), 0.4)                                # his chin's shadow on his neck and collar
     f, dist, r = c.modelled(m, roundness=1.0, gloss=0.03, amb=0.5)
     col = np.clip(img[..., :3] * (1 + 0.2 * (f - 1)), 0, 1.05)
     c.rgb[:] = c.rgb * (1 - alpha[..., None]) + col * alpha[..., None]
@@ -435,33 +519,85 @@ def paint_side(lk: dict, number: str, last: str, helmet: bool, hair: str, back: 
         return [([band_poly(p0, p1, r0, r1, t0, t1)], trim),
                 ([band_poly(p0, p1, r0, r1, t0 + w * 0.18, t1 - w * 0.18)], stripe)]
 
-    def leg(hip, knee, ankle, t0, t1, boot, holder, blade):
-        c.part([capsule(knee, ankle, 46 * b, 33 * b)], jersey, bands=stripes(knee, ankle, 46 * b, 33 * b, t0, t1),
-               lift=0.55)
-        c.part([capsule(hip, knee, 56 * b, 46 * b)], jersey, lift=0.6)
-        c.part([catmull(blade, n=4)], (214, 218, 224), roundness=0.4, gloss=0.3, lift=0.25)
-        c.part([holder], (226, 226, 222), roundness=0.5, lift=0.3)
-        bm = c.part([catmull(boot, n=5)], (30, 28, 30), gloss=0.15, lift=0.5)
-        # laces and the tongue
+    sgn = -1 if back else 1                 # the light is the canvas's upper left: in reference x, from -sgn
+    year = kit.get("year", 1960)
+
+    def fold(lines, w, clip, depth=0.3, hi=0.13):
+        """Cloth folds: a soft crease, with the lit edge of the fold beside it, toward the light."""
+        c.shade(c.stroke_layer(lines, w, w * 0.6), depth, (0, 0, 0), clip=clip)
+        lit = [[(x - sgn * w * 0.55, y - w * 0.55) for x, y in ln] for ln in lines]
+        c.shade(c.stroke_layer(lit, w * 0.6, w * 0.6), hi, (255, 250, 240), clip=clip)
+
+    def across(p0, p1, t, r, wob=0.0):
+        """A line across a limb at t along it, r either side, bowed by wob."""
+        d = np.subtract(p1, p0).astype(float)
+        d /= np.hypot(*d)
+        n = np.array([-d[1], d[0]])
+        p = np.array(along(p0, p1, t))
+        return [tuple(p + n * r), tuple(p + d * wob), tuple(p - n * r)]
+
+    def skate(boot, holder, blade):
+        """The skate: steel blade, its holder (a steel tube on the old ones), the leather
+        boot with its rolled collar, tongue, eyelets and crossed laces, a toe cap and
+        sole, and the tendon guard of the later ones."""
+        bl = c.part([catmull(blade, n=4)], (196, 202, 210), roundness=0.3, gloss=0.6, lift=0.25, texture="steel")
+        c.shade(c.stroke_layer([[blade[-1], blade[-2]]], 2.2, 0.5), 0.7, (255, 255, 255), clip=bl)   # the edge
+        c.part([holder], (206, 210, 216) if year < 1965 else (232, 230, 224), roundness=0.5, lift=0.3, gloss=0.3,
+               shadow=0.2)
+        boot_rgb = (34, 30, 30)
+        if year >= 1985:                                            # the tendon guard
+            hx, hy = boot[0]
+            c.part([catmull([(hx + 2, hy + 4), (hx - 6, hy - 26), (hx + 8, hy - 30), (hx + 14, hy)], n=4)],
+                   boot_rgb, gloss=0.35, lift=0.5, texture="leather")
+        (tx, ty), (rx, ry) = boot[1], boot[2]
+        tongue = [(tx - 12, ty + 6), (tx - 8, ty - 16), (tx + 14, ty - 18), (rx - 8, ry - 10), (rx - 10, ry)]
+        tg = c.part([catmull(tongue, n=4)], boot_rgb, lift=0.45, texture="leather", gloss=0.2)
+        c.shade(c.stroke_layer([[(tx - 8, ty - 13), (tx + 14, ty - 15), (rx - 9, ry - 8)]], 3, 1), 0.6,
+                (236, 232, 222), clip=tg)                                                # its felt edge
+        bm = c.part([catmull(boot, n=5)], boot_rgb, gloss=0.35, lift=0.5, texture="leather", shadow=0.3)
+        c.shade(c.stroke_layer([[boot[0], boot[1], boot[2]]], 6, 2.5), 0.3, (255, 255, 255), clip=bm)  # the collar
+        c.shade(c.stroke_layer([[boot[7], boot[6], boot[5]]], 5, 1.0), 0.45, (120, 112, 104), clip=bm)  # the sole
+        c.shade(c.stroke_layer([[along(boot[3], boot[4], 0.3), along(boot[4], boot[5], 0.5)]], 8, 4), 0.28,
+                (255, 255, 255), clip=bm)                                                # the toe cap's shine
+        c.shade(c.stroke_layer([[along(boot[0], boot[8], 0.5), along(boot[7], boot[6], 0.6)]], 2, 0.6), 0.22,
+                (200, 190, 180), clip=bm)                                                # the quarter's seam
         xs = [p[0] for p in boot]
         ys = [p[1] for p in boot]
         cx, top = (min(xs) + max(xs)) / 2, min(ys)
-        c.shade(c.stroke_layer([[(cx - 14, top + 18 + 12 * i), (cx + 16, top + 14 + 12 * i)] for i in range(4)],
-                               2.2, 0.4), 0.55, (150, 140, 128), clip=bm)
+        rows = [(top + 16 + 12 * i, top + 12 + 12 * i) for i in range(4)]
+        laces = [[(cx - 14, a), (cx + 16, b2)] for a, b2 in rows]
+        laces += [[(cx - 14, rows[i][0]), (cx + 16, rows[i + 1][1])] for i in range(3)]
+        laces += [[(cx + 16, rows[i][1]), (cx - 14, rows[i + 1][0])] for i in range(3)]
+        c.shade(c.stroke_layer(laces, 2.4, 0.4), 0.75, (222, 216, 200), clip=bm)
+        eyelets = [[(cx - 16, a)] for a, _ in rows] + [[(cx + 18, b2)] for _, b2 in rows]
+        c.shade(c.stroke_layer(eyelets, 3.2, 0.3), 0.85, (196, 196, 200), clip=bm)
+
+    def leg(hip, knee, ankle, t0, t1, boot, holder, blade):
+        sock = c.part([capsule(knee, ankle, 46 * b, 33 * b)], jersey, bands=stripes(knee, ankle, 46 * b, 33 * b, t0, t1),
+                      lift=0.55, texture="knit")
+        c.shade(c.stroke_layer([[along(knee, ankle, 0.12), along(knee, ankle, 0.8)]], 15 * b, 8), 0.14,
+                (255, 252, 244), clip=sock)                                  # the shin pad's ridge under the sock
+        fold([across(knee, ankle, 0.8, 34 * b, 3), across(knee, ankle, 0.88, 32 * b, -2)], 5, sock, 0.26, 0.1)
+        th = c.part([capsule(hip, knee, 56 * b, 46 * b)], jersey, lift=0.6, texture="knit", shadow=0.2)
+        c.shade(c.stroke_layer([[knee]], 34 * b, 14), 0.12, (255, 252, 244), clip=th)     # the knee pad
+        skate(boot, holder, blade)
 
     def arm(sh, el, wr, t0, t1, on_upper):
         segs = [capsule(sh, el, 42 * b, 36 * b), capsule(el, wr, 36 * b, 31 * b)]
         bands = stripes(sh, el, 42 * b, 36 * b, t0, t1) if on_upper else stripes(el, wr, 36 * b, 31 * b, t0, t1)
-        m = c.part(segs, jersey, bands=bands, lift=0.6)
-        # creases at the elbow
+        m = c.part(segs, jersey, bands=bands, lift=0.6, texture="knit", shadow=0.25)
         ex, ey = el
-        c.shade(c.stroke_layer([[(ex - 18, ey - 10), (ex, ey + 2), (ex + 20, ey - 4)],
-                                [(ex - 10, ey + 14), (ex + 8, ey + 20)]], 4, 3), 0.35, clip=m)
+        fold([[(ex - 18, ey - 10), (ex, ey + 2), (ex + 20, ey - 4)], [(ex - 10, ey + 14), (ex + 8, ey + 20)]], 5, m,
+             0.34, 0.12)                                                     # the crook of the elbow
+        fold([across(el, wr, 0.55, 30 * b, 6), across(el, wr, 0.68, 30 * b, -5)], 4.5, m, 0.28, 0.1)  # gathered
+        fold([[along(sh, el, 0.25), along(el, sh, 0.35)]], 6, m, 0.18, 0.1)       # a twist down the upper arm
+        c.shade(c.stroke_layer([[el]], 40 * b, 14), 0.14, (255, 252, 244), clip=m)         # the elbow pad
         return m
 
     def glove_part(grip, elbow):
         """A gauntlet glove: the flared cuff up the forearm, the hand closed round the
-        stick (the fingers as bands across it), the knuckle rolls on its back."""
+        stick (the fingers as bands across it), the knuckle rolls on its back, in
+        leather, stitched."""
         g = np.array(grip, float)
         fd = g - np.array(elbow, float)
         fd /= np.linalg.norm(fd)
@@ -469,38 +605,54 @@ def paint_side(lk: dict, number: str, last: str, helmet: bool, hair: str, back: 
         u = np.subtract(STICK_HEEL, STICK_BUTT).astype(float)
         u /= np.linalg.norm(u)
         n = np.array([-u[1], u[0]])
-        a, b = g - fd * 26, g - fd * 104
-        cuff = [tuple(a + fn * 27), tuple(b + fn * 40), tuple(b - fn * 40), tuple(a - fn * 27)]
-        cm = c.part([catmull(cuff, n=4)], darker(glove, 0.94), lift=0.7, amb=0.42)
-        c.shade(c.stroke_layer([[tuple(b + fn * 38 + fd * 8), tuple(b - fn * 38 + fd * 8)]], 7, 1.5), 0.4,
+        a, bb = g - fd * 26, g - fd * 104
+        stitch = (236, 222, 186) if vintage else darker(glove, 0.55)
+        cuff = [tuple(a + fn * 27), tuple(bb + fn * 40), tuple(bb - fn * 40), tuple(a - fn * 27)]
+        cm = c.part([catmull(cuff, n=4)], darker(glove, 0.94), lift=0.7, amb=0.42, texture="leather", gloss=0.16,
+                    shadow=0.3)
+        c.shade(c.stroke_layer([[tuple(bb + fn * 38 + fd * 8), tuple(bb - fn * 38 + fd * 8)]], 7, 1.5), 0.4,
                 (255, 246, 214), clip=cm)                                                    # the cuff's roll
-        c.shade(c.stroke_layer([[tuple(a + fn * 24 - fd * 14), tuple((a + b) / 2 + fn * 30)]], 4, 2), 0.4,
+        c.shade(c.stroke_layer([[tuple(a + fn * 24 - fd * 14), tuple((a + bb) / 2 + fn * 30)]], 4, 2), 0.4,
                 darker(glove, 0.45), clip=cm)
+        dots = [[tuple(a + (bb - a) * t + fn * (23 + 13 * t) * s)] for s in (1, -1) for t in np.linspace(0.1, 0.85, 9)]
+        c.shade(c.stroke_layer(dots, 1.8, 0.2), 0.7, stitch, clip=cm)                     # the stitching
         q = lambda du, dn: tuple(g + u * du + n * dn)
         hand = catmull([q(-36, -26), q(-6, -34), q(30, -30), q(40, -6), q(36, 26), q(6, 34), q(-30, 30), q(-42, 4)], n=5)
-        hm = c.part([hand], glove, lift=0.85, amb=0.42)
+        hm = c.part([hand], glove, lift=0.85, amb=0.42, texture="leather", gloss=0.16, shadow=0.35)
         c.shade(c.stroke_layer([[q(-24 + 18 * i, -30), q(-26 + 18 * i, -6), q(-22 + 18 * i, 28)] for i in range(4)],
                                3.2, 1.0), 0.5, darker(glove, 0.4), clip=hm)                    # between the fingers
+        c.shade(c.stroke_layer([[q(-15 + 18 * i, -28), q(-17 + 18 * i, -6), q(-13 + 18 * i, 26)] for i in range(3)],
+                               2.0, 1.0), 0.18, (255, 248, 222), clip=hm)                      # the fingers' backs, lit
         c.shade(c.stroke_layer([[q(-30, -18), q(0, -24), q(30, -18)], [q(-30, 0), q(0, -6), q(32, 0)]], 3, 1.5), 0.3,
                 darker(glove, 0.5), clip=hm)                                                  # the rolls
         c.shade(c.stroke_layer([[q(-26, -26), q(10, -30)]], 6, 3), 0.35, (255, 248, 222), clip=hm)
         c.shade(c.stroke_layer([[q(-34, 22), q(30, 26)]], 8, 5), 0.35, darker(glove, 0.4), clip=hm)
+        dots = [[q(-30 + 7.5 * i, -21 + (2 if i % 2 else 0))] for i in range(9)]
+        c.shade(c.stroke_layer(dots, 1.6, 0.2), 0.6, stitch, clip=hm)
 
     def stick():
+        axis = np.subtract(STICK_HEEL, STICK_BUTT).astype(float)
+        axis = tuple(axis / np.hypot(*axis) * (np.array([-1.0, 1.0]) if back else 1.0))
+        wood = shaft == STICK
         s = c.part([capsule(STICK_BUTT, STICK_HEEL, 12, 11.5, n=6)], shaft, roundness=0.5,
-                   gloss=0.25 if shaft != STICK else 0.1, lift=0.35)
+                   gloss=0.1 if wood else 0.35, lift=0.35, texture="wood" if wood else "steel", axis=axis, shadow=0.2)
         tape = c.mask(band_poly(STICK_BUTT, STICK_HEEL, 12, 12, 0.73, 0.775)) & s
         c.rgb[tape] *= np.array(trim, np.float32) / 255
         for t0, t1, col in ((0.735, 0.748, stripe), (0.757, 0.77, jersey)):
             tm = c.mask(band_poly(STICK_BUTT, STICK_HEEL, 12, 12, t0, t1)) & s
             c.rgb[tm] = np.array(col, np.float32) / 255 * 0.92
+        knob = c.mask(band_poly(STICK_BUTT, STICK_HEEL, 13, 13, -0.03, 0.06)) & s       # the tape knob at the butt
+        c.rgb[knob] = np.array((30, 30, 32), np.float32) / 255 * (0.8 + 0.2 * c.rgb[knob].mean(axis=1, keepdims=True))
+        c.shade(c.stroke_layer([across(STICK_BUTT, STICK_HEEL, t, 14, 3) for t in np.linspace(0.0, 0.055, 6)], 1.5,
+                               0.3), 0.5, (110, 110, 116), clip=knob)
         c.shade(c.stroke_layer([[along(STICK_BUTT, STICK_HEEL, 0.05), along(STICK_BUTT, STICK_HEEL, 0.95)]], 2.5, 1),
                 0.5, (255, 255, 248), clip=s)
         if shaft == STICKS["composite"][0]:        # the maker's graphics down a composite shaft
             c.shade(c.stroke_layer([[along(STICK_BUTT, STICK_HEEL, 0.3), along(STICK_BUTT, STICK_HEEL, 0.62)]], 5, 0.8),
                     0.8, stripe, clip=s)
-        c.part([catmull(STICK_BLADE, n=5)], blade_rgb, roundness=0.4, gloss=0.1, lift=0.3, person=False)
-        t = c.part([TAPE], (30, 30, 34), roundness=0.4, gloss=0.15, lift=0.32, person=False)
+        c.part([catmull(STICK_BLADE, n=5)], blade_rgb, roundness=0.4, gloss=0.1 if wood else 0.3, lift=0.3,
+               person=False, texture="wood" if blade_rgb == STICK else "steel")
+        t = c.part([TAPE], (30, 30, 34), roundness=0.4, gloss=0.15, lift=0.32, person=False, texture="leather")
         c.shade(c.stroke_layer([[(870 + 22 * i, 944), (866 + 22 * i, 968)] for i in range(10)], 2, 0.8), 0.35,
                 (120, 120, 126), clip=t)
 
@@ -510,12 +662,23 @@ def paint_side(lk: dict, number: str, last: str, helmet: bool, hair: str, back: 
         if band:
             hem = [([[(190, 298), (570, 320), (570, 394), (190, 378)]], trim),
                    ([[(190, 308), (570, 330), (570, 384), (190, 368)]], stripe)]
-        t = c.part([catmull(sx(TORSO, 380), n=8)], jersey, bands=hem, lift=1.0, roundness=0.8)
-        # folds: across the belly, under the arms
-        c.shade(c.stroke_layer([[(280, 392), (340, 404), (400, 402)], [(300, 430), (380, 440), (470, 432)],
-                                [(470, 300), (488, 360), (484, 420)], [(270, 250), (286, 300)]], 5, 5), 0.3, clip=t)
-        c.shade(c.stroke_layer([[(420, 236), (470, 270), (488, 320)]], 10, 8), 0.18, (255, 255, 255), clip=t)
+        t = c.part([catmull(sx(TORSO, 380), n=8)], jersey, bands=hem, lift=1.0, roundness=0.8, texture="knit",
+                   shadow=0.35)
+        fold([[(282, 252), (298, 302), (304, 352)], [(470, 240), (488, 292), (492, 342)]], 7, t, 0.3, 0.12)  # under the arms
+        fold([[(296, 392), (346, 404), (398, 402)], [(326, 428), (398, 440), (468, 430)]], 6, t, 0.3, 0.12)  # the belly
+        fold([[(352, 236), (408, 262), (462, 300)], [(320, 236), (300, 262)]], 6, t, 0.2, 0.12)              # the pull
+        fold([[(346, 214), (364, 230)], [(432, 214), (414, 232)]], 4, t, 0.25, 0.1)                           # the collar
+        c.shade(c.stroke_layer([[(290, 236), (262, 280), (262, 330)]], 14, 10), 0.16, (255, 255, 255), clip=t)  # lit side
         return t
+
+    def twill(nm, clip):
+        """A sewn-on number: raised, its edge lit on the upper left and shadowed on the lower right."""
+        k = c.k
+        shift = lambda a, dx, dy: cv2.warpAffine(a, np.float32([[1, 0, dx * k], [0, 1, dy * k]]), (c.w, c.h))
+        c.shade(cv2.GaussianBlur(shift(nm, 1.8, 2.2), (0, 0), 1.2 * k) * (1 - nm), 0.45, (0, 0, 0), clip=clip)
+        c.shade(np.clip(nm - shift(nm, 1.3, 1.3), 0, 1), 0.3, (255, 255, 255), clip=clip)
+        c.shade(np.clip(nm - shift(nm, -1.3, -1.3), 0, 1), 0.25, (0, 0, 0), clip=clip)
+        c.relief[nm > 0.5] += 0.06
 
     def neckline(t):
         if not back:
@@ -532,10 +695,14 @@ def paint_side(lk: dict, number: str, last: str, helmet: bool, hair: str, back: 
             c.shade(c.stroke_layer([[(350, 206), (389, 214), (430, 206)]], 10, 0.6), 1.0, trim, clip=t)
 
     def pants_part():
-        p = c.part([catmull(sx(PANTS, 420), n=8)], pants, lift=0.8, roundness=0.8,
-                   bands=[([[(220, 600), (620, 606), (620, 632), (220, 628)]], trim)])
-        c.shade(c.stroke_layer([[(400, 470), (414, 540), (406, 600)], [(300, 470), (310, 540)],
-                                [(500, 470), (530, 560)]], 5, 5), 0.35, clip=p)
+        p = c.part([catmull(sx(PANTS, 420), n=8)], pants, lift=0.8, roundness=0.8, gloss=0.2, texture="satin",
+                   shadow=0.3, bands=[([[(220, 600), (620, 606), (620, 632), (220, 628)]], trim)])
+        fold([[(400, 470), (414, 540), (406, 600)]], 5, p, 0.35, 0.12)                     # the crotch
+        fold([sx([(318, 470), (324, 540), (318, 606)], 420), sx([(512, 470), (532, 548), (542, 612)], 420)], 6, p,
+             0.3, 0.14)                                                                   # the thigh pads' edges
+        fold([sx([(276, 452), (380, 464), (500, 456)], 420)], 7, p, 0.25, 0.08)            # the belt
+        c.shade(c.stroke_layer([sx([(292, 480), (298, 570)], 420), sx([(468, 480), (486, 570)], 420)], 12, 9), 0.2,
+                (255, 255, 255), clip=p)                                                  # the satin's sheen
         return p
 
     def tuck(t):
@@ -543,18 +710,22 @@ def paint_side(lk: dict, number: str, last: str, helmet: bool, hair: str, back: 
         would not catch it."""
         if not kit.get("tuck"):
             return
-        poly = sx([(250, 452), (256, 420), (290, 409), (330, 414), (352, 432), (356, 452)], 380)
-        p = c.part([catmull(poly, n=6)], pants, lift=0.8, roundness=0.7, clip=t)
-        c.shade(c.stroke_layer([sx([(258, 422), (292, 410), (334, 416), (354, 434)], 380)], 6, 3), 0.45, clip=t)
-        c.shade(c.stroke_layer([sx([(300, 396), (318, 414)], 380), sx([(330, 398), (338, 416)], 380)], 4, 3), 0.35,
-                clip=t & ~p)                                                          # the sweater bunched above
+        poly = sx([(240, 470), (244, 404), (290, 400), (338, 410), (360, 428), (366, 470)], 380)
+        p = c.part([poly], pants, lift=0.8, roundness=0.7, clip=t, texture="satin", gloss=0.2, shadow=0.0)
+        c.shade(c.stroke_layer([sx([(246, 404), (290, 400), (338, 410), (362, 428)], 380)], 7, 3), 0.5, clip=p)
+        c.shade(c.stroke_layer([sx([(250, 412), (292, 408), (336, 418), (358, 436)], 380)], 4, 2), 0.18,
+                (255, 255, 255), clip=p)                                              # the waist's edge, lit
+        c.shade(c.stroke_layer([sx([(270, 386), (290, 402)], 380), sx([(312, 384), (322, 404)], 380),
+                                sx([(346, 396), (350, 414)], 380)], 4, 3), 0.35, clip=t & ~p)   # the sweater bunched
 
     def head():
-        if kit.get("face") is not None and not back:
-            die = cv2.erode(plate_mask(False).astype(np.uint8),
+        if kit.get("face") is not None:
+            die = cv2.erode(plate_mask(back).astype(np.uint8),
                             cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(16 * c.k) | 1,) * 2))
-            painted_head(c, kit["face"], die.astype(np.float32))
+            painted_head(c, kit["face"], die.astype(np.float32), back)
             return
+        if back:
+            c.cast(c.mask(catmull(HEAD, n=6)), (0, c.h, 0, c.w), 0.35)
         h = c.part([catmull(HEAD, n=6)], SKIN, lift=0.9, roundness=1.0, gloss=0.03, amb=0.5)
         if not back:
             for ear in (EAR_L, EAR_R):
@@ -631,8 +802,8 @@ def paint_side(lk: dict, number: str, last: str, helmet: bool, hair: str, back: 
         t = torso()
         tuck(t)
         if not band:
-            c.text(number, FONTS / "Graduate-Regular.ttf", 74, (382, 336), fill=stripe + (255,),
-                   stroke=trim + (255,), stroke_w=4, clip=t, max_w=120)
+            twill(c.text(number, FONTS / "Graduate-Regular.ttf", 74, (382, 336), fill=stripe + (255,),
+                         stroke=trim + (255,), stroke_w=4, clip=t, max_w=120), t)
         neckline(t)
         head()
         stick()
@@ -649,10 +820,10 @@ def paint_side(lk: dict, number: str, last: str, helmet: bool, hair: str, back: 
         pants_part()
         t = torso()
         tuck(t)
-        c.text(last, FONTS / "Graduate-Regular.ttf", 34, (380, 262), fill=stripe + (255,),
-               stroke=trim + (255,), stroke_w=1.5, clip=t, max_w=200)
-        c.text(number, FONTS / "Graduate-Regular.ttf", 104, (380, 338), fill=stripe + (255,),
-               stroke=trim + (255,), stroke_w=4, clip=t, max_w=170)
+        twill(c.text(last, FONTS / "Graduate-Regular.ttf", 34, (380, 262), fill=stripe + (255,),
+                     stroke=trim + (255,), stroke_w=1.5, clip=t, max_w=200), t)
+        twill(c.text(number, FONTS / "Graduate-Regular.ttf", 104, (380, 338), fill=stripe + (255,),
+                     stroke=trim + (255,), stroke_w=4, clip=t, max_w=170), t)
         neckline(t)
         head()
     return c
@@ -850,7 +1021,7 @@ def kit_for(pid: str, debut: int, year: int | None = None, with_face=True) -> di
     year = debut if year is None else year
     kit = {"pid": pid,
            "stick": "composite" if year >= COMPOSITE_FROM else "alloy" if year >= ALLOY_FROM else "wood",
-           "tuck": f"{info.get('first')} {info.get('last')}" == "Wayne Gretzky"}
+           "tuck": f"{info.get('first')} {info.get('last')}" == "Wayne Gretzky", "year": year}
     if with_face:
         kit["face"] = painted_face(pid)
     if info.get("height") and info.get("weight"):
