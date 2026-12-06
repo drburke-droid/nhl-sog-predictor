@@ -12,6 +12,32 @@ NAME_LOG = []          # (key, text, cx, cy, angle, H, t_in, t_out, note) for ch
 NAME_RECTS = []        # (ring metres, f0, f1)
 NAME_NOPLAT = {'circus'}                     # chariots race over the circus's own floor
 NAME_OPTIONAL = {'sistine', 'campidoglio', 'arch'}   # left out rather than set far from the building
+NAME_PIN = {                                   # key: (where, x, y, angle, shrink, one line) - the spots approved in
+    # the v3 cut, kept fixed so later camera changes do not move the names (tools/name_pins.py prints these)
+    'forum': ('ground', -21.8591, 54.8129, 0.2948317, 0.72, False),
+    'jupiter': ('ground', -332.7799, 328.1352, 1.3418855, 1.0, False),
+    'pompey': ('ground', -650.8306, 500.4045, 1.4093027, 1.0, False),
+    'caesar': ('ground', 165.1700, 410.8189, 3.0567287, 1.0, False),
+    'mausoleum': ('ground', -689.7641, 1656.7580, 0.2916227, 1.0, False),
+    'pantheon': ('ground', -623.5829, 891.1586, 1.2254932, 1.0, False),
+    'golden': ('ground', 853.7004, 296.2983, -2.3706609, 1.0, False),
+    'colosseum': ('ground', 791.5748, -66.5276, 1.7862916, 1.0, False),
+    'stadium': ('ground', -864.4595, 968.6559, 1.5029153, 1.0, False),
+    'trajan': ('ground', 206.9924, 549.9973, -2.9452351, 1.0, False),
+    'hadrian': ('ground', -1430.0106, 1395.2061, 2.5757728, 1.0, False),
+    'circus': ('ground', 136.7574, -424.3600, 2.5534292, 0.85, False),
+    'caracalla': ('platform', 534.9417, -1352.7902, -0.7679449, 1.0, False),
+    'stpeter': ('platform', -2187.3359, 1306.0545, 1.4413764, 1.0, False),
+    'campidoglio': ('ground', -260.9715, 319.1154, -2.2671167, 1.0, False),
+    'synagogue': ('ground', -597.4008, 132.9009, -0.5501863, 1.0, True),
+    'vittoriano': ('ground', -322.5689, 528.8917, -3.0314160, 1.0, False),
+    'cestius': ('ground', -342.3132, -1499.1572, 2.3426346, 1.0, False),
+    'arch': ('ground', 446.4417, -94.7194, -1.0812073, 1.0, False),
+    'lateran': ('ground', 1684.9645, -382.8094, -1.9306276, 1.0, False),
+    'maggiore': ('ground', 1218.6992, 760.5179, 0.2442234, 1.0, False),
+    'trevi': ('ground', -192.0563, 1142.1534, -0.5711236, 0.72, False),
+    'steps': ('ground', -138.2840, 1639.2363, -1.9692990, 1.0, False),
+}
 NAME_PLATFORM_FIRST = {'stpeter'}             # set in the square (its platform) whenever it fits
 NAME_ONELINE_OK = {'synagogue'}               # may run on one line along a narrow strip (the river front)
 NAME_DEBUG = set(os.environ.get('NAME_DEBUG', '').split(',')) - {''}
@@ -469,7 +495,18 @@ def lm_names():
                 shrink, cx, cy, ang_p = op
                 h, texts, w, dd = texts_at(shrink)
                 placed = ('platform', 0.0, cx, cy, ang_p, 0, 0, [[0] * len(t_[2]) for t_ in texts], h, texts, w, dd, -1.0)
+                pin_si = (shrink, False)
                 cands = []
+        pin = NAME_PIN.get(key_)
+        if pin is not None:                 # the spot approved in an earlier cut (camera changes must not move it)
+            where_p, pcx, pcy, pang, pshr, pol = pin
+            h, texts, w, dd = texts_at(pshr, pol)
+            if where_p == 'platform':
+                placed = ('platform', 0.0, pcx, pcy, pang, 0, 0, [[0] * len(t_[2]) for t_ in texts], h, texts, w, dd, -1.0)
+            else:
+                placed = ('ground', 0.0, pcx, pcy, pang, 0, 0, _letter_levels(texts, pcx, pcy, pang), h, texts, w, dd, 1.0)
+            pin_si = (pshr, pol)
+            cands = []
         for cost, shrink, gap, dphi, rot, ol in cands:
             if best_tot is not None and cost >= best_tot: break        # framing can only add to the cost
             if key_ in NAME_OPTIONAL and cost > 4.5: break               # these stay close or are left out
@@ -494,6 +531,7 @@ def lm_names():
                 if best_tot is None or tot < best_tot:
                     best_tot = tot
                     placed = ('ground', cost, cx, cy, ang_c, dphi, gap, lvs, h, texts, w, dd, v_)
+                    pin_si = (shrink, ol)
                 continue
             why_n[why.split(':')[0]] = why_n.get(why.split(':')[0], 0) + 1
             if key_ in NAME_DEBUG and abs(dphi) <= 60: dbg.append((round(cost, 2), shrink, gap, dphi, rot, ol, why))
@@ -508,11 +546,13 @@ def lm_names():
                 shrink, cx, cy, ang_p = op
                 h, texts, w, dd = texts_at(shrink)
                 placed = ('platform', 0.0, cx, cy, ang_p, 0, 0, [[0] * len(t_[2]) for t_ in texts], h, texts, w, dd, -1.0)
+                pin_si = (shrink, False)
         if placed and placed[0] == 'ground' and placed[1] > 4.5 and key_ in NAME_OPTIONAL:
             print('[names] %s: only a far spot (cost %.1f), left out' % (key_, placed[1]), why_n); continue
         if not placed:
             print('[names] %s: no flat clear spot, left out' % key_, why_n); continue
         where, cost, cx, cy, ang_n, dphi, gap, lvs, h, texts, w, dd, v_ = placed
+        print('[namepin] %r: (%r, %.4f, %.4f, %.7f, %r, %r),' % (key_, where, cx, cy, ang_n, pin_si[0], pin_si[1]))
         if where == 'platform':
             sr = STAGE_OBJ[own_stage]['root']
             root = empty('Name_' + key_, ((cx - ax) * K, (cy - ay) * K, 0.0), c, parent=sr, size=0.01,

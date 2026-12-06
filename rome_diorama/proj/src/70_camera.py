@@ -17,6 +17,15 @@ def PN(nm): return ('pt', nm)
 ODO_T = ('xy', ODO_X, BY0 - FRAME_W / 2)
 
 CAM_STATES = []
+CAM_CLEAR = []          # (t0, t1, clearance): let the camera lower than usual over the land (down into the arena)
+CLEAR_DEF = 0.008
+def _clearance(t):
+    c = CLEAR_DEF
+    for t0, t1, cl in CAM_CLEAR:
+        u = min(clamp((t - (t0 - 1.0)) / 1.0), clamp(((t1 + 1.0) - t) / 1.0))
+        c = min(c, CLEAR_DEF + (cl - CLEAR_DEF) * smooth(u))
+    return c
+
 def cam(t, tgt, tz, d, az, el, lens=35, fs=4.0):
     CAM_STATES.append((t, tgt, tz, d, az, el, lens, fs))
 
@@ -165,7 +174,7 @@ def build_camera():
         cp = p + off
         # never dip into the board or the hills (a little clearance over the land under the camera)
         if abs(cp.x) < BW / 2 + FRAME_W and abs(cp.y) < BH / 2 + FRAME_W:
-            cp.z = max(cp.z, land_z(cp.x, cp.y) + 0.008)
+            cp.z = max(cp.z, land_z(cp.x, cp.y) + _clearance(t))
         q = (p - cp).to_track_quat('-Z', 'Y').to_euler()
         cx.append(cp.x); cy.append(cp.y); cz.append(cp.z)
         CAM_HEAD.append(math.degrees(math.atan2(p.x - cp.x, p.y - cp.y)))
@@ -206,7 +215,9 @@ LIGHT_KEYS = [
     (130.4, 34, 40, 0.45, MOON, 0.10, 0.9, 1.0),
     (132.2, 14, -80, 3.0, DUSK, 0.28, 0.2, 0.25),      # dawn over the burnt valley
     (134.2, 28, -40, 4.8, GOLD, 0.38, 0.0, 0.0),
-    (165.0, 32, -30, 4.8, GOLD, 0.38, 0.0, 0.0),
+    (152.0, 31, -32, 4.8, GOLD, 0.38, 0.0, 0.0),
+    (157.6, 56, -20, 4.8, NOON, 0.40, 0.0, 0.0),       # A.D. 80 the games: a high sun reaches the arena floor
+    (166.6, 56, -20, 4.8, NOON, 0.40, 0.0, 0.0),
     (170.0, 40, -20, 4.6, NOON, 0.40, 0.0, 0.0),       # Domitian, Trajan: noon
     (190.0, 40, -15, 4.6, NOON, 0.40, 0.0, 0.0),
     (193.0, 46, -10, 4.8, NOON, 0.40, 0.0, 0.0),       # the Pantheon: a high sun for the oculus

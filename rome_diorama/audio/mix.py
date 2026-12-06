@@ -198,6 +198,10 @@ P += [(T['charlemagne'] + 2.4, 'crowd_cheer', -18, 0.0)]                    # Ch
 # the night tour: each site's floodlights come on with a soft theatre-lamp clunk
 for i, tf in enumerate(FLOOD_T):
     P.append((tf - 0.05, 'clunk_b', -22, (-0.2, 0.2)[i % 2]))
+# A.D. 80 the display bout: wooden practice swords on the shields, and a cheer when the pair salute the emperor's box
+for k in range(5):
+    P.append((T['games'] + 3.2 + 1.45 * k, ('clack_a', 'clack_b', 'clack_c')[k % 3], -21 if k < 2 else -15, (-0.15, 0.15)[k % 2]))
+P += [(T['games'] + 10.9, 'crowd_cheer', -13, 0.0)]
 for t, n, gdb, pan in P:
     place(t, n, gdb, pan)
 
@@ -227,7 +231,7 @@ bed(T['pompey'] + 0.4, T['caesar'] - 0.6, 'stone_masons', rel=-15, seed=12, offs
 bed(T['caesar'] + 0.4, T['caesar'] + 6.0, 'stone_masons', rel=-15, seed=13, offset=4.0)           # Caesar's forum
 bed(T['augustus'] + 0.4, T['augustan'] - 0.4, 'stone_masons', rel=-13, seed=14, offset=2.5)        # brick to marble
 bed(T['augustan'] + 0.4, T['claudia'] - 0.8, 'hammers', rel=-17, seed=15, offset=1.5)
-bed(T['claudia'] + 4.6, T['fire'] - 0.6, 'aqueduct_water', rel=-12, seed=16)                      # the water arrives
+bed(T['claudia'] + 2.9, T['fire'] - 0.6, 'aqueduct_water', rel=-12, seed=16)                      # the water arrives
 bed(T['fire'] + 0.3, T['fire'] + 7.6, 'fire', rel=-9, fin=1.2, fout=1.6, seed=17)                  # July 64
 bed(T['colosseum'] + 0.8, T['colosseum'] + 13.0, 'stone_masons', rel=-12, seed=18)                  # the Colosseum rises
 bed(T['colosseum'] + 3.0, T['colosseum'] + 10.0, 'winches_ropes', rel=-16, seed=19)
@@ -277,7 +281,7 @@ bed(T['jubilee'] + 0.2, T['today'] - 0.4, 'crowd_murmur', rel=-12, seed=62)     
 bed(T['today'] - 0.2, T['night'] + 0.4, 'coins_fountain', rel=-10, seed=63)                        # coins in the Trevi
 bed(T['today'] + 0.5, T['night'] + 1.0, 'city_modern', rel=-19, seed=64)
 bed(T['night'] + 0.2, T['finale'] + 1.5, 'summer_night', rel=-13, fin=1.6, fout=2.4, seed=65)      # the night tour
-bed(FLOOD_T[-1] + 0.8, T['finale'] - 0.2, 'fountain', rel=-15, seed=66)                            # the last stop: Trevi
+bed(T['night'] + 0.2, T['night'] + 5.2, 'fountain', rel=-15, fout=2.4, seed=66)                       # the first stop: Trevi by night
 
 # light duck of the SFX bus under the loudest music
 ma = np.abs(music).mean(axis=1)

@@ -16,7 +16,7 @@ V_STADIUM = LL(41.8989, 12.4731)
 V_CENTRE = LL(41.8955, 12.4830)
 
 def shots():
-    CAM_STATES.clear()
+    CAM_STATES.clear(); CAM_CLEAR.clear()
     C0 = ('xy', 0.0, 0.0)
     # --- 0:00 the opening: across the rotunda at standing height, then a glide in over the rail to the valley
     cam(0.0, C0, 0.0, 6.2, -48, 8.5, 24, 6.3)
@@ -59,27 +59,37 @@ def shots():
     cam(104.2, V_FORUM, 0.0, 0.22, 48, 36, 35, 4.5)
     # --- Augustan Rome on the Campus Martius: the Pantheon, the Altar of Peace, the mausoleum
     cam(108.6, LL(41.9015, 12.4765), 0.0, 0.42, 10, 42, 32, 6.0)
-    cam(113.2, V_MAUSO, 0.003, 0.21, 22, 30, 35, 4.0)
+    cam(112.8, V_MAUSO, 0.003, 0.21, 22, 30, 35, 4.0)
     # GoT move across the whole city to the aqueduct arches in the east
-    rise_turn(113.6, 119.4, V_MAUSO, LL(41.8875, 12.5185), 22, -55, height=1.3, lens=30)
-    # --- A.D. 52 the Aqua Claudia strides in on arches
-    cam(120.2, LL(41.8875, 12.5185), 0.006, 0.34, -55, 26, 32, 5.0)
-    cam(124.6, LL(41.8905, 12.5120), 0.006, 0.28, -40, 28, 32, 4.5)
-    # --- July 64 the fire, by night, from the north
-    cam(128.6, LL(41.8895, 12.4885), 0.0, 0.56, 150, 46, 30, 7.0)
-    cam(132.0, LL(41.8905, 12.4905), 0.0, 0.44, 165, 42, 32, 6.0)
-    cam(135.2, LL(41.8918, 12.4950), 0.002, 0.26, 195, 32, 35, 4.5)       # dawn; the Golden House
+    rise_turn(113.1, 118.0, V_MAUSO, ('xy', 1.024, -0.083), 22, -50, height=1.2, lens=30)
+    # --- A.D. 52 the Aqua Claudia strides in on arches: side on as they march to Porta Maggiore, then down behind
+    #     them for a drone's flight along the top at an even pace, level with the water as it runs in to the gate
+    cam(118.8, ('xy', 1.066, -0.126), 0.006, 0.20, -50, 26, 32, 5.0)
+    for k, (x, y) in enumerate(((1.0841, -0.1450), (1.0370, -0.0967), (0.9896, -0.0487), (0.9417, -0.0011),
+                                (0.8927, 0.0454))):
+        cam(121.2 + 0.95 * k, ('xy', x, y), 0.0105 - 0.00013 * k, 0.075, 18 + 4 * k, 17, 28, 7.0)
+    # --- July 64 the fire, by night, from the east: up off the gate and on over the burning valley
+    cam(127.0, ('xy', 0.64, 0.08), 0.004, 0.30, 55, 38, 30, 6.0)
+    cam(129.6, LL(41.8895, 12.4885), 0.0, 0.56, 80, 42, 30, 7.0)
+    cam(132.4, LL(41.8905, 12.4905), 0.0, 0.44, 120, 42, 32, 6.0)
+    cam(135.4, LL(41.8918, 12.4950), 0.002, 0.26, 190, 32, 35, 4.5)       # dawn; the Golden House
     # --- A.D. 70-80 the Colosseum showpiece: a slow half orbit as it rises
     cam(138.6, V_COL, 0.006, 0.24, 200, 30, 32, 4.5)
     cam(143.2, V_COL, 0.008, 0.18, 160, 26, 35, 4.0)
     cam(148.2, V_COL, 0.008, 0.155, 115, 23, 35, 4.0)
     cam(153.2, V_COL, 0.008, 0.17, 70, 30, 35, 4.0)
-    # --- A.D. 80 the games: down over the arena
-    cam(158.2, V_COL, 0.004, 0.125, 40, 46, 35, 3.5)
-    cam(165.0, V_COL, 0.004, 0.13, 15, 52, 35, 3.5)
+    # --- A.D. 80 the games: in over the rim as the stands fill, a dive through the awning's opening down to the
+    #     sand beside the bout (spectators all round), a slow drift round the gladiators, then straight up out
+    cam(156.6, V_COL, 0.006, 0.15, 40, 40, 35, 4.0)
+    cam(159.4, LC('arena'), 0.0, 0.075, 5, 60, 35, 5.0)
+    cam(161.4, LC('arena_bout'), 0.0, 0.032, -40, 50, 35, 8.0)
+    cam(163.4, LC('arena_bout'), 0.0, 0.012, -70, 10, 32, 14.0)
+    cam(165.6, LC('arena_bout'), 0.0, 0.011, -50, 11, 32, 14.0)
+    cam(167.4, LC('arena_bout'), 0.0, 0.040, -40, 62, 32, 8.0)
+    CAM_CLEAR.append((161.6, 166.4, 0.0045))
     # --- A.D. 86 straight down into the arena floor (the new tunnels), then spin away to Domitian's stadium
-    cam(169.6, V_COL, 0.0, 0.20, 0, 82, 32, 5.0)
-    rise_turn(170.2, 175.4, V_COL, V_STADIUM, 0, 100, height=0.95, lens=30)
+    cam(169.6, V_COL, 0.0, 0.20, -20, 82, 32, 5.0)
+    rise_turn(170.2, 175.4, V_COL, V_STADIUM, -20, 100, height=0.95, lens=30)
     cam(176.2, V_STADIUM, 0.002, 0.20, 100, 36, 35, 4.0)
     # --- A.D. 112 Trajan's Column: a crane from its foot
     cam(180.4, LL(41.8952, 12.4855), 0.0, 0.22, 150, 34, 32, 4.5)
@@ -221,28 +231,27 @@ def shots():
     rise_turn(519.0, 524.0, LC('sistine'), LC('trevi'), 100, 0, height=0.95, lens=30)
     cam(524.8, LC('trevi'), 0.0, 0.07, 0, 36, 35, 3.0)
     cam(526.6, LC('trevi'), 0.0, 0.075, 12, 38, 35, 3.0)
-    # --- the night tour: the floodlit city
-    cam(531.4, V_COL, 0.008, 0.20, 210, 26, 32, 4.5)
-    cam(534.0, V_COL, 0.008, 0.18, 240, 26, 32, 4.5)
-    cam(537.4, V_FORUM, 0.0, 0.20, 230, 30, 32, 4.5)
-    cam(540.8, LC('pantheon'), 0.0, 0.11, 200, 26, 35, 3.6)
-    cam(544.0, LC('navona'), 0.0, 0.14, 190, 34, 35, 4.0)
-    cam(548.6, LC('stpeter_dome'), 0.0, 0.30, 100, 26, 32, 5.0)
-    cam(550.8, LC('stpeter_dome'), 0.0, 0.28, 120, 28, 32, 5.0)
-    cam(554.2, LC('castel_angel'), 0.0, 0.15, 160, 26, 35, 4.0)
-    cam(559.0, LC('trevi'), 0.0, 0.085, 0, 30, 35, 3.0)
+    # --- the night tour: one slow glide west from the fountain over the lit Pantheon and Piazza Navona to the
+    #     castle on the river, with St Peter's beyond
+    cam(531.0, ('xy', -0.11, 0.40), 0.0, 0.17, 40, 36, 32, 4.5)
+    cam(536.6, LC('pantheon'), 0.0, 0.13, 70, 32, 35, 4.0)
+    cam(542.4, LC('navona'), 0.0, 0.15, 85, 33, 35, 4.0)
+    cam(548.6, ('xy', -0.60, 0.47), 0.0, 0.22, 95, 28, 32, 4.5)
+    cam(555.0, ('xy', -0.70, 0.47), 0.0, 0.24, 100, 25, 32, 4.5)
     # --- the finale: rise to top-down over the centre, turn, and pull out past the dial to the room
-    cam(565.0, V_CENTRE, 0.0, 0.85, 20, 84, 30, 12.0)
-    cam(570.0, V_CENTRE, 0.0, 1.30, -20, 70, 30, 12.0)
-    cam(575.4, ODO_T, 0.0, 0.60, -30, 24, 32, 6.0)
+    cam(560.6, ('xy', -0.55, 0.40), 0.0, 0.55, 85, 58, 30, 8.0)
+    cam(566.0, V_CENTRE, 0.0, 1.0, 30, 82, 30, 12.0)
+    cam(571.0, V_CENTRE, 0.0, 1.30, -15, 70, 30, 12.0)
+    cam(574.0, ('xy', -0.03, -0.42), 0.0, 1.0, -26, 46, 31, 9.0)
+    cam(577.0, ODO_T, 0.0, 0.60, -30, 24, 32, 6.0)
     cam(581.0, C0, 0.0, 3.6, -36, 12, 26, 6.0)
     cam(587.0, C0, 0.0, 6.2, -48, 8.5, 24, 6.3)
 
 # ---------------------------------------------------------------- the night tour's floodlights
 # Warm spots come on round each monument as the camera reaches it, and stay on until first light.
 FLOODS = [  # (time on, target, radius in model metres)
-    (529.4, V_COL, 0.075), (533.2, V_FORUM, 0.07), (538.2, LC('pantheon'), 0.035), (541.6, LC('navona'), 0.05),
-    (546.4, LC('stpeter_dome'), 0.09), (552.2, LC('castel_angel'), 0.04), (555.8, LC('trevi'), 0.025),
+    (527.8, LC('trevi'), 0.025), (532.6, LC('pantheon'), 0.035), (538.4, LC('navona'), 0.05),
+    (544.2, LC('castel_angel'), 0.04), (547.4, LC('stpeter_dome'), 0.09),
 ]
 FLOOD_COL = (1.0, 0.80, 0.56)
 

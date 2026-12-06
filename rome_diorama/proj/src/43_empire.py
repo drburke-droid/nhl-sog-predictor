@@ -126,7 +126,7 @@ def build_circus_maximus(t):
 CIRCUS = {}
 
 def aqueduct_line(ab, pts, t0, t1, top_above=24.0, death=None, water_t=None, m='travertine', bay=7.2, top_abs=None,
-                  water_death=None):
+                  water_death=None, water_dur=1.6):
     """arches on a constant gravity line along pts (world_root frame, real metres), marching from pts[0]"""
     L = [0.0]
     for a, b in zip(pts, pts[1:]): L.append(L[-1] + hypot(b[0] - a[0], b[1] - a[1]))
@@ -150,7 +150,7 @@ def aqueduct_line(ab, pts, t0, t1, top_above=24.0, death=None, water_t=None, m='
                 ab.box(-w / 2, -1.4, zg, w / 2, 1.4, ztop, m, xf=X)
             ab.box(-w / 2 - 0.02, -1.8, ztop, w / 2 + 0.02, 1.8, ztop + 3.2, m, xf=X)
             if water_t is not None:
-                ab.life(water_t + 1.6 * s / tot, water_death, off=(0, 0, -0.8), dur=0.3,
+                ab.life(water_t + water_dur * s / tot, water_death, off=(0, 0, -0.8), dur=0.3,
                         soff=(0, 0, -0.9), sdur=0.3 + 1.2 * (1 - s / tot))
                 ab.box(-w / 2 - 0.02, -1.0, ztop + 2.6, w / 2 + 0.02, 1.0, ztop + 3.35, 'water_r', xf=X)
     return ztop
@@ -167,7 +167,9 @@ def lm_claudia():
     pts = [(min(x, x1), y) for x, y in pts]
     wr = world_root('Claudia_root')
     ab = AB()
-    ztop = aqueduct_line(ab, pts, t + 0.7, t + 4.2, top_above=22.0, water_t=t + 4.8, water_death=T['goths'] + 1.4)
+    # (the water runs in slowly enough for the camera to fly along beside its front, like a drone)
+    ztop = aqueduct_line(ab, pts, t + 0.7, t + 4.2, top_above=22.0, water_t=t + 2.8, water_death=T['goths'] + 1.4,
+                         water_dur=6.4)
     # Porta Maggiore: the aqueduct crosses the two roads on a double gate of rusticated travertine
     gx, gy = XY(41.89144, 12.51518)
     zg = zloc(gx, gy) - 2.0
@@ -248,6 +250,143 @@ def lm_fire_golden():
     aqueduct_line(ab, pts, tg + 2.6, tg + 5.6, m='brick_r', bay=6.4, top_abs=AQUA.get('claudia_top'),
                   water_t=tg + 6.0, water_death=T['goths'] + 1.0)
     ab.build_anim('Arcus_Neroniani', parent=wr, c=wr.users_collection[0])
+
+# ---------------------------------------------------------------- the games: a display bout on the sand
+GLAD_C = (4.0, 5.0)            # where the pair spar (Colosseum-local metres: x along the long axis, +y to the north)
+GLAD_S = 3.9                   # their size (as tall as the peg spectators)
+
+def _gladiator_mb(body, shield, crest_m, helmet='bronze', shield_m='canvas_red'):
+    """a peg gladiator facing +x (real metres, before scaling): a crested helmet, a shield on the left arm.
+    The sword arm is a separate piece (it swings)"""
+    mb = MB()
+    peg_figure(mb, 0, 0, 0, h=1.8, body=body, head='lime')
+    mb.sphere(0.0, 0.0, 1.425, 0.30, helmet, seg=12, rings=7, sz=0.95)            # the helmet over the head
+    mb.cyl(0.0, 0.0, 1.30, 0.36, 0.035, helmet, seg=14)                            # its broad brim
+    mb.box(-0.24, -0.035, 1.60, 0.16, 0.035, 1.80, crest_m)                       # the crest
+    mb.tube([(0.0, 0.25, 1.02), (0.24, 0.30, 0.84)], 0.065, body, seg=5)          # the shield arm
+    if shield == 'scutum':      # a tall oblong shield of painted wood, curved round the body, with a bronze boss
+        for k, (y0, y1, dx) in enumerate(((-0.10, 0.10, 0.0), (0.10, 0.30, -0.035), (0.30, 0.46, -0.10))):
+            mb.box(0.36 + dx, y0, 0.30, 0.41 + dx, y1, 1.24, shield_m)
+        mb.sphere(0.42, 0.10, 0.77, 0.075, 'bronze', seg=8, rings=4)
+    else:                       # a small round shield
+        X = Matrix.Translation((0.36, 0.20, 0.86)) @ Matrix.Rotation(radians(90), 4, 'Y')
+        mb.cyl(0.0, 0.0, 0.0, 0.27, 0.05, shield_m, seg=18, xf=X)
+        mb.cyl(0.0, 0.0, 0.05, 0.07, 0.03, 'bronze', seg=8, xf=X)
+    return mb
+
+def _sword_arm_mb(body):
+    """the sword arm from the shoulder (origin) and a wooden practice sword pointing along +x"""
+    mb = MB()
+    mb.tube([(0.0, 0.0, 0.0), (0.30, -0.05, -0.17)], 0.065, body, seg=5)
+    mb.box(0.30, -0.075, -0.205, 0.95, -0.025, -0.155, 'wood_r')                   # the wooden blade (rudis)
+    mb.box(0.27, -0.12, -0.225, 0.31, 0.02, -0.135, 'wood_r')                      # the guard
+    return mb
+
+def gladiator_bout(r, tg):
+    """A.D. 80: two gladiators give a display bout with wooden practice swords while a referee watches: they
+    circle, one steps in and strikes the other's shield, then the other; nobody falls. At the end they turn to the
+    emperor's box on the south side and raise their swords, and go down through the sand before the floor opens."""
+    t_in, t_sal, t_out = tg + 1.6, tg + 10.6, tg + 12.2
+    f0, f1 = F(t_in), F(t_out + 0.6)
+    frames = list(range(f0, f1 + 1))
+    z0 = COL_Z_ARENA + 0.4
+    s = GLAD_S
+    sc = (s, s, s * K / VSET)              # (the root stretches heights: keep the figures in proportion)
+    cx, cy = GLAD_C
+    sh = (0.0, -0.26, 1.04)                # the right shoulder (figure metres)
+    strikes = [t_in + 1.6 + 1.45 * k for k in range(5)]          # alternate: A, B, A, ...
+    def ease(u): u = clamp(u); return u * u * (3 - 2 * u)
+    def state(t):
+        """pair centre, axis angle, A and B distances from it, arm angles (A, B), lift"""
+        u = t - t_in
+        phi = radians(90.0 + 32.0 * sin(2 * pi * u / 7.5))
+        dA = dB = 4.3
+        thA = thB = -25.0
+        for k, ts in enumerate(strikes):
+            a = ease((t - (ts - 0.35)) / 0.35) * (1 - ease((t - ts) / 0.75))           # in on the strike, back out
+            raise_ = ease((t - (ts - 0.85)) / 0.5) * (1 - ease((t - (ts - 0.35)) / 0.3))
+            if k % 2 == 0:
+                dA -= 1.7 * a; dB += 0.5 * a
+                thA += -42.0 * raise_ + 30.0 * a * (1 - ease((t - ts) / 0.3))
+            else:
+                dB -= 1.7 * a; dA += 0.5 * a
+                thB += -42.0 * raise_ + 30.0 * a * (1 - ease((t - ts) / 0.3))
+        sal = ease((t - t_sal) / 0.8)
+        thA = thA + (-112.0 - thA) * sal; thB = thB + (-112.0 - thB) * sal
+        lift = -9.0 * (1 - ease((t - t_in) / 0.6)) - 9.0 * ease((t - t_out) / 0.6)
+        return phi, dA, dB, radians(thA), radians(thB), sal, lift
+    kinds = (('A', 'tunic_brown', 'scutum', 'canvas_red', 'canvas_red'), ('B', 'tunic_ochre', 'round', 'canvas', 'bronze'))
+    for who, body, shield, crest, sm in kinds:
+        o = part(_gladiator_mb(body, shield, crest, shield_m=sm), 'Gladiator_' + who, r)
+        o.scale = sc
+        arm = _sword_arm_mb(body).build('Gladiator_%s_arm' % who, r.users_collection[0], o, loc=sh)
+        X, Y, Z, RZ, RY = [], [], [], [], []
+        for f in frames:
+            t = TF(f)
+            phi, dA, dB, thA, thB, sal, lift = state(t)
+            d, th, sg = (dA, thA, 1.0) if who == 'A' else (dB, thB, -1.0)
+            x, y = cx + sg * d * cos(phi), cy + sg * d * sin(phi)
+            face = phi + (pi if who == 'A' else 0.0)                     # towards the other
+            box = -pi / 2                                                # the emperor's box (south)
+            dd = (box - face + pi) % (2 * pi) - pi
+            hd = face + dd * sal
+            bob = 0.25 * abs(sin(2 * pi * 1.4 * (t - t_in))) * (1 - sal)
+            X.append(x); Y.append(y); Z.append(z0 + bob + lift); RZ.append(hd); RY.append(th)
+        for i in range(1, len(RZ)):
+            while RZ[i] - RZ[i - 1] > pi: RZ[i] -= 2 * pi
+            while RZ[i] - RZ[i - 1] < -pi: RZ[i] += 2 * pi
+        for i, arr in enumerate((X, Y, Z)): bake_fcurve(o, 'location', i, frames, arr)
+        bake_fcurve(o, 'rotation_euler', 2, frames, RZ)
+        bake_fcurve(arm, 'rotation_euler', 1, frames, RY)
+        key_vis(o, f0, f1 + 1); key_vis(arm, f0, f1 + 1)
+    # the referee (summa rudis) in white with his long staff, a few paces off
+    mb = MB()
+    peg_figure(mb, 0, 0, 0, h=1.8, body='toga', head='lime')
+    mb.tube([(0.0, -0.26, 1.04), (0.22, -0.32, 0.86)], 0.065, 'toga', seg=5)
+    mb.cyl(0.24, -0.34, 0.0, 0.035, 2.3, 'wood_r', seg=6)
+    o = part(mb, 'Referee', r)
+    o.scale = sc
+    X, Y, Z, RZ = [], [], [], []
+    for f in frames:
+        t = TF(f)
+        phi, dA, dB, thA, thB, sal, lift = state(t)
+        u = t - t_in
+        x, y = cx + 9.5 + 1.2 * sin(2 * pi * u / 9.0), cy - 1.0 + 2.0 * sin(2 * pi * u / 7.5)
+        face = atan2(cy - y, cx - x)
+        dd = (-pi / 2 - face + pi) % (2 * pi) - pi
+        X.append(x); Y.append(y); Z.append(z0 + lift); RZ.append(face + dd * sal)
+    for i, arr in enumerate((X, Y, Z)): bake_fcurve(o, 'location', i, frames, arr)
+    bake_fcurve(o, 'rotation_euler', 2, frames, RZ)
+    key_vis(o, f0, f1 + 1)
+    LMLOC['arena_bout'] = (r, (cx, cy, z0 + 3.0))
+    LMLOC['arena'] = (r, (0.0, 0.0, z0))
+    GLAD.update(strikes=strikes, t_in=t_in, t_sal=t_sal, t_out=t_out)
+
+GLAD = {}
+
+def _clip_convex(poly, clip):
+    """a polygon clipped by a convex anticlockwise polygon (Sutherland-Hodgman)"""
+    out_ = list(poly)
+    for k in range(len(clip)):
+        a, b = clip[k], clip[(k + 1) % len(clip)]
+        inp, out_ = out_, []
+        if not inp: break
+        ins = lambda p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0
+        def cut(p, q):
+            den = (p[0] - q[0]) * (a[1] - b[1]) - (p[1] - q[1]) * (a[0] - b[0])
+            u = ((p[0] - a[0]) * (a[1] - b[1]) - (p[1] - a[1]) * (a[0] - b[0])) / den
+            return (p[0] + u * (q[0] - p[0]), p[1] + u * (q[1] - p[1]))
+        for i in range(len(inp)):
+            p, q = inp[i], inp[(i + 1) % len(inp)]
+            if ins(q):
+                if not ins(p): out_.append(cut(p, q))
+                out_.append(q)
+            elif ins(p): out_.append(cut(p, q))
+    return out_
+
+def _poly_area(poly):
+    return 0.5 * abs(sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1]
+                         for i in range(len(poly))))
 
 def colosseum_points(n_rows=13, spacing=2.6):
     """spectator spots on the Colosseum's seats (local metres; z on the treads)"""
@@ -347,15 +486,18 @@ def lm_colosseum():
     for k in range(-7, 8):
         hy = 25.0 * sqrt(max(0.0, 1 - (k * 5.0 / 42.0) ** 2))
         ab.box(k * 5.0 - 0.4, -hy, 0.0, k * 5.0 + 0.4, hy, COL_Z_ARENA - 0.1, 'tufa')
-    # the arena floor: planks under sand, taken up for the view under it in A.D. 86 and put back
+    # the arena floor: planks under sand, taken up for the view under it in A.D. 86 and put back; the boards at the
+    # edge are cut to the curve of the arena wall so the floor runs right up to it
+    edge = [(43.3 * cos(2 * pi * k / 96), 27.3 * sin(2 * pi * k / 96)) for k in range(96)]
     for (b0, d0) in ((tc + 0.8, td + 1.6), (td + 7.4, None)):
-        for i in range(-7, 7):
-            for j in range(-5, 5):
+        for i in range(-8, 8):
+            for j in range(-6, 6):
                 x0, y0 = i * 6.0, j * 5.4
-                cx, cy = x0 + 3.0, y0 + 2.7
-                if (cx / 41.5) ** 2 + (cy / 24.0) ** 2 > 0.92: continue
-                ab.life(b0 + 0.04 * (i + 7), d0 + 0.05 * (i + 7) if d0 else None, off=(0, 0, 3.0), dur=0.4, soff=(0, 0, 9.0), sdur=0.9)
-                ab.box(x0 + 0.05, y0 + 0.05, COL_Z_ARENA - 0.1, x0 + 5.95, y0 + 5.35, COL_Z_ARENA + 0.4, 'arena_sand')
+                poly = _clip_convex([(x0 + 0.05, y0 + 0.05), (x0 + 5.95, y0 + 0.05), (x0 + 5.95, y0 + 5.35),
+                                     (x0 + 0.05, y0 + 5.35)], edge)
+                if len(poly) < 3 or _poly_area(poly) < 0.4: continue
+                ab.life(b0 + 0.04 * (i + 8), d0 + 0.05 * (i + 8) if d0 else None, off=(0, 0, 3.0), dur=0.4, soff=(0, 0, 9.0), sdur=0.9)
+                ab.prism(poly, COL_Z_ARENA - 0.1, COL_Z_ARENA + 0.4, 'arena_sand')
     # the lifts: small platforms rise through the open floor carrying scenery (trees and rocks), then sink
     rr = rng(86)
     for k in range(8):
@@ -386,6 +528,7 @@ def lm_colosseum():
     tg = T['games']
     pts = colosseum_points()
     crowd_points('Colosseum_crowd', r, pts, tg + 0.5, td + 1.0, seed=8080, spread=3.0)
+    gladiator_bout(r, tg)
     # Domitian's stadium (the future Piazza Navona): a long track with a curved north end
     rs = stage_piece('stadium', td - 0.3)
     stage_set_top('stadium', 'arena_sand')

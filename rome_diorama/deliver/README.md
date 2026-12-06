@@ -82,8 +82,19 @@ resolution and samples in the .blend.
 One continuous flight with no cuts. Between distant places the camera uses the move from the opening titles that
 inspired the style: it pushes in, tilts up to look straight down, pulls out and spins as it glides to the next place,
 then descends. Close beats use slow push-ins, cranes up tall pieces (Trajan's Column, the dome, the Vittoriano) and
-orbits (the Colosseum, the colonnade). Measured on-screen speed: mean 0.19, median 0.13 frame-widths per second; the
-fastest moment is 0.85 (the dive onto the brass map in A.D. 476).
+orbits (the colonnade). Three moves are closer, like a drone's:
+
+- **The Aqua Claudia (A.D. 52):** the camera watches the arches march in side on, then drops in behind them and flies
+  along the top at an even pace, level with the water as it runs in to Porta Maggiore.
+- **The games (A.D. 80):** it swoops in through the opening of the Colosseum's awning and down to the arena floor,
+  past the packed stands, for a close look at two gladiators sparring and a referee, then rises out again. A high noon
+  sun lights the floor for this scene.
+- **The night tour (2026):** one slow glide west from the Trevi Fountain past the Pantheon, Piazza Navona and Castel
+  Sant'Angelo to St Peter's, then a gentle pull back past the dial. The Colosseum and the Forum are seen at dawn in the
+  rise above the city and are no longer floodlit at night.
+
+Measured on-screen speed: mean 0.19, median 0.13 frame-widths per second; the fastest moment is 0.85 (the dive onto the
+brass map in A.D. 476). The night tour averages 0.10 (it was 0.30) and never goes above 0.20 (it was 0.71).
 
 ## Historical notes and choices
 
@@ -93,6 +104,9 @@ fastest moment is 0.85 (the dive onto the brass map in A.D. 476).
   rounded to fit the film's beats.
 - **Hard chapters** (the sacks of 390 B.C., 410, 1527) are told through a grey haze and captions, never violence. The
   1932 avenue is shown without symbols or figures of the regime.
+- **The games** are shown as a display bout with wooden practice swords (the *rudis* that gladiators trained with),
+  watched by a referee in white. No one is hurt and no one falls; the real fights are left out of a film made for a
+  waiting room.
 - **People** are plain peg figures throughout; there are no portraits or likenesses. Figures, carts and vehicles are
   enlarged about three times so they read on camera.
 - **Vatican City (1929)** is marked by a brass inlay along its border rather than a flag, whose emblem is too fine to
