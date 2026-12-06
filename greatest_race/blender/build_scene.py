@@ -634,6 +634,25 @@ def look_at(loc, target):
     return d.to_track_quat("-Z", "Y").to_euler()
 
 
+def outro_pose(race, lead_x):
+    """The last shot: (camera location, target).  A low diagonal down the line of
+    leaders, No. 1 at its head, when he stands clear of No. 2 from that side;
+    otherwise a push-in from close to the race angle, where the lanes never hide
+    one another."""
+    lane_w = race["lane_w"]
+    lane1 = (race["lanes"] - 1) / 2 * lane_w
+    second = [p["x"][-1] for p in race["players"].values()
+              if p["frame0"] + len(p["x"]) >= race["frames"] and p["x"][-1] is not None
+              and abs(p["y"][-1] - (lane1 - lane_w)) < 1e-3]
+    dx = lead_x - second[0] if second else 1.0
+    if abs(math.sqrt(0.5) * (dx - lane_w)) >= 0.022:   # No. 1 and No. 2 apart on screen in the diagonal
+        el, az, dist, target = 30, -45, 0.75, Vector((lead_x - 0.06, lane1 - 0.03, 0.03))
+    else:
+        el, az, dist, target = 48, -4, 0.62, Vector((lead_x - 0.05, lane1 - 0.01, 0.03))
+    e, a = math.radians(el), math.radians(az)
+    return target + dist * Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))), target
+
+
 def build_camera(race, hud):
     F, fps = race["frames"], race["fps"]
     cam_data = bpy.data.cameras.new("Camera")
@@ -662,6 +681,7 @@ def build_camera(race, hud):
     lows = low_t + Vector((-0.30, -0.80, 0.11)), low_t
     last = race["settle"][-1] + fps // 2
     lead_x = race["puck"][-1][0] - 0.041
+    l2, t2 = outro_pose(race, lead_x)
     locs, rots, tgts = [], [], []
     def smooth(t):
         t = max(0.0, min(1.0, t))
@@ -673,10 +693,8 @@ def build_camera(race, hud):
             loc = lows[0].lerp(loc, u)
             tgt = lows[1].lerp(tgt, u)
             loc.z = lows[0].z + (loc.z - lows[0].z) * (u ** 0.7 if u > 0 else 0)
-        elif f > last:              # end: settle down to a low three-quarter view of the last pack
+        elif f > last:              # end: settle down onto the last No. 1 and the pack behind him
             u = smooth((f - last) / max(1, F - 1 - last - 2 * fps))
-            t2 = Vector((lead_x - 0.06, 0.15, 0.035))
-            l2 = t2 + Vector((-0.30, -0.80, 0.30))
             loc, tgt = loc.lerp(l2, u), tgt.lerp(t2, u)
         locs.append(loc)
         tgts.append(tgt)
