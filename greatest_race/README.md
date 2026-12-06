@@ -38,16 +38,18 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
   board and sink into it, a newcomer now skates up from behind the pack and a leaver falls back off
   its end, out of the frame, which reads as part of the race. When one takes the other's lane in the
   same season, the leaver is gone before the newcomer arrives.
-- **The puck.** A small black disc with a moulded star, carried on the No. 1's blade with a little
-  stickhandling. When the lead changes, the passer winds up and flicks it; it slows as it goes, hops
-  and tilts over each groove it crosses, wobbles and spins, comes off the receiver's blade, and the
-  new No. 1 gives with it and takes it round in a spin-o-rama. The pass never goes through anybody:
-  if somebody is in the way the whole time, the passer gives it to him and he one-times it on
-  (Geoffrion to Beliveau to Howe in 1962-63). The puck rests on the ice in front of the blade, beside
-  the slot, as on the toy.
-- **The board.** No more coloured bars in the grooves. The board is a tin toy: slot edges pressed
-  down into the grooves, steel runners under them, the boards' tops rolled over a wire with the red
-  paint rubbed through to the tin here and there. The ice print has its red plate slightly out of
+- **The puck.** A black disc with a moulded star, 19 mm across, so it is wider than the slots and
+  slides over them; it rides against the middle of the No. 1's blade with a little stickhandling.
+  When the lead changes, the passer winds up and flicks a lead pass: the puck goes ahead of the man
+  taking over, slows by friction all the way, hops and tilts over each groove it crosses, wobbles and
+  spins, and dies on the ice a few centimetres in front of him; a moment later he skates onto it,
+  cradles it and takes it round in a spin-o-rama. A pass never goes through anybody. If every
+  straight line is blocked, it is banked off the long boards, and if even that is blocked, the
+  passer gives it to the man in between, who sends it straight on. In this race the straight lead
+  pass always finds a way through.
+- **The board.** No more coloured bars in the grooves. The board is a tin toy: narrow slots (8 mm)
+  with their edges pressed down into them, steel runners underneath, the boards' tops rolled over a
+  wire with the red paint rubbed through to the tin here and there. The ice print has its red plate slightly out of
   register, uneven ink, grime along the grooves, rubber marks, scratches and dents; the sheet is a
   little wavy, and a room is reflected in the enamel.
 - **The figures.** Redrawn after the real thing, the lithographed tin players of the old Canadian
@@ -74,7 +76,7 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 |---|---|
 | `previews/animatic_full_race.mp4` | the whole 3:16 race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
 | `previews/full_race_preview_360p15.mp4` | the whole race in Blender at 360p and 15 fps, low samples: the real look, the scrolling ice, every pass, push-in and camera move |
-| `previews/stills/` | 1080p frames from Blender: the opening, Howe 1953-54, the push-in on Gretzky as he takes No. 1, his 185 peak, Lemieux passing to Lindros in 1994-95, today's standings and the last frame |
+| `previews/stills/` | 1080p frames from Blender: the opening, Howe 1953-54, Dionne passing to Gretzky and the push-in on Gretzky as he takes No. 1, his 185 peak, Lemieux passing to Lindros in 1994-95, today's standings and the last frame |
 | `out/ratings.csv` | every skater-season since 1917 with its score and rating |
 | `out/sniff_test.md` | No. 1 by season, seasons at No. 1, highest peaks, era leaders |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
@@ -142,7 +144,7 @@ Useful options for `build_scene.py`:
 |---|---|
 | `--frames 2900:3080` | a range only (frame numbers are those of the full race) |
 | `--frame-step 2` | every other frame, for a 15 fps preview |
-| `--still 2975 --out still.png` | one frame |
+| `--still 3000 --out still.png` | one frame |
 | `--res 3840x2160`, `--percent 50` | resolution |
 | `--samples 64` | Cycles samples (adaptive, denoised); the depth of field wants at least 32 |
 | `--device gpu` | falls back to the CPU, with a note, if Blender finds no GPU |
@@ -163,10 +165,10 @@ Some frames worth looking at:
 |---|---|
 | 90 | the opening: 1917-18, seen low as the first eight skate in, before the camera cranes up |
 | 1300 | 1953-54: Howe at 155 |
-| 2944 | 1981-82: Dionne passes to Gretzky as Gretzky takes No. 1 |
-| 2975 | the camera pushed in on Gretzky, puck on his stick |
+| 2948 | 1981-82: Dionne's lead pass to Gretzky as Gretzky takes No. 1 |
+| 3000 | the camera pushed in on Gretzky, puck on his stick after his spin-o-rama |
 | 3168 | 1984-85: Gretzky at 185, the highest rating in the race |
-| 3754 | 1994-95: Lemieux, sitting the season out, passes to Lindros and falls back out of the race |
+| 3758 | 1994-95: Lemieux, sitting the season out, passes to Lindros and falls back out of the race |
 | 5660 | the standings today, McDavid with the puck |
 | 5868 | the last frame: close on McDavid |
 
@@ -179,8 +181,10 @@ Some frames worth looking at:
   No. 1 earn a push-in.
 - **The skating** (`race.py`): `--skate-speed 0.18` (m/s the ice scrolls; 0 stops it),
   `FACING` and `ROCK` for the figures' turn and stride.
-- **The puck** (`race.py`): `PASS_SPEED`, `FRICTION` (how much a pass slows), `HOP` (the hop over a
-  groove), `SPINO` (the spin-o-rama).
+- **The puck** (`race.py`): `DECEL` (how fast a sliding puck slows), `PASS_MAX` (the hardest pass),
+  `LEAD_WAIT` (how long a lead pass lies before it is picked up), `BANK_COST` (lower it for more
+  passes off the boards), `BOUNCE`, `HOP` (the hop over a groove), `SPINO` (the spin-o-rama). The
+  slots' width and the puck's size are `SLOT_W`, `PUCK_R` and `PUCK_T` in `blender/build_scene.py`.
 - **The rating** (`metric.py`): see METRIC.md. Rerun `run_all.sh` afterwards.
 - **Team colours** (`team_colors.py`): every franchise and its era looks (jersey, stripe, trim, pants).
 - **Figures** (`figures.py`): the pose and the plate are laid out at the top (reference pixels); the

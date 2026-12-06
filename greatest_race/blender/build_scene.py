@@ -47,7 +47,8 @@ ADS_Z = (0.0042, 0.0212)      # the ad band on the far boards, above the kick st
 ADS_REPEAT = 0.85 * (ADS_Z[1] - ADS_Z[0]) / 0.019   # one repeat of the ads (rink.py: 5 panels, 0.17 x 0.019)
 RULER = (-10, 250)            # the scale strip's range in rating points (rink.py)
 RULER_W = 0.042
-SLOT_W = 0.012
+SLOT_W = 0.008
+PUCK_R, PUCK_T = 0.0095, 0.0055  # the puck: 19 mm across, wider than the slots, so it slides over them
 TOP_T = 0.004                 # thickness of the enamel top
 FLOOR_Z = -0.03               # the board's floor / the table top
 WALL_T, WALL_H = 0.006, 0.022 # the boards: one tin sheet, its top rolled over a wire
@@ -534,19 +535,19 @@ def build_figures(race, mats, fonts):
 
 def build_props(race, mats, fonts):
     # the puck: a small black disc, moulded star on top; it hops, tilts and spins
-    bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.0075, depth=0.004, location=(0, 0, 0.002))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=PUCK_R, depth=PUCK_T, location=(0, 0, PUCK_T / 2))
     puck = bpy.context.active_object
     puck.name = "GR_Puck"
     puck.data.materials.append(mats["puck"])
     mod = puck.modifiers.new("bevel", "BEVEL")
-    mod.width, mod.segments = 0.0008, 2
+    mod.width, mod.segments = 0.001, 2
     for p in puck.data.polygons:
         p.use_smooth = True
     pk, rot = race["puck"], race["puck_rot"]
     frames = list(range(len(pk)))
     keys(puck, "location", 0, frames, [v[0] for v in pk])
     keys(puck, "location", 1, frames, [v[1] for v in pk])
-    keys(puck, "location", 2, frames, [v[2] + 0.002 for v in pk])
+    keys(puck, "location", 2, frames, [v[2] + PUCK_T / 2 for v in pk])
     for i in range(3):
         keys(puck, "rotation_euler", i, frames, [v[i] for v in rot])
 
@@ -1058,7 +1059,7 @@ def build_materials():
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping")
     mp.inputs["Location"].default_value = (0.5, 0.5, 0)
-    mp.inputs["Scale"].default_value = (1 / 0.015, 1 / 0.015, 1)
+    mp.inputs["Scale"].default_value = (1 / (2 * PUCK_R), 1 / (2 * PUCK_R), 1)
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
     t = tex(nt, bpy.data.images.load(os.path.join(ASSETS, "puck_top.png"), check_existing=True), "EXTEND")
     nt.links.new(mp.outputs["Vector"], t.inputs["Vector"])

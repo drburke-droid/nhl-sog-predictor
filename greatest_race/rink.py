@@ -23,6 +23,7 @@ FONTS = ROOT / "fonts"
 
 SCALE = 0.006                         # metres per rating point (race.py)
 TILE = 200 * SCALE                    # one repeat of the ice markings, metres along the grooves
+SLOT_W = 0.008                        # the grooves' width (blender/build_scene.py)
 Y0, Y1 = -0.355, 0.355                # the ice across (build_scene.py: same)
 PX = 4000                             # pixels per metre
 RED, BLUE, INK = (196, 32, 44), (30, 70, 160), (52, 48, 46)
@@ -97,7 +98,7 @@ def ice_tile():
     lanes = [((LANES + 1) / 2 - i) * LANE_W for i in range(1, LANES + 1)]
     ys = (Y1 - np.arange(h) / PX)[:, None]
     for ly in lanes:
-        dist = np.abs(ys - ly) - 0.006
+        dist = np.abs(ys - ly) - SLOT_W / 2
         grime = grime + np.clip(1 - dist / 0.007, 0, 1) ** 2 * 0.07
     a *= (1 - grime[..., None])
     # rubber: smudges and streaks along the grooves, where the puck is carried, and across, where it is passed
@@ -105,7 +106,7 @@ def ice_tile():
     md = ImageDraw.Draw(marks)
     for _ in range(160):
         x0 = rng.uniform(0, w)
-        y0 = Y(rng.choice(lanes) + rng.normal(-0.016, 0.006))
+        y0 = Y(rng.choice(lanes) + rng.normal(-0.004, 0.008))
         ln = rng.uniform(0.01, 0.08) * PX
         tilt = rng.normal(0, 0.12)
         wd = rng.uniform(0.0008, 0.0025) * PX

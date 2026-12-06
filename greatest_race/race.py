@@ -50,7 +50,7 @@ ON_BOARD = 8             # skaters in the race at a time
 SCALE = 0.006            # metres per rating point
 LANE_W = 0.06            # groove spacing
 SINK = -0.13             # where a figure off the board waits, hidden
-BLADE = (0.066, -0.0115)   # the puck's place: on the ice beside the slot, in front of the middle of the printed blade
+BLADE = (0.066, -0.0105)   # the puck's place: against the middle of the printed blade, over the slot
 FACING = math.radians(8)             # figures turned this far toward +x, the way they skate
 ROCK, ROCK_PERIOD = math.radians(2.5), 0.9   # a little side-to-side stride, radians and seconds
 SPIN_T = (0.25, 0.75)    # overtaking spins happen in this part of the move
@@ -65,10 +65,14 @@ INTRO_HOLD = 2.6         # then this long for the camera to crane up
 FAST = (1950, 4, 0.9, 0.85)   # seasons before 1946 take 0.9 s (85% of it moving); normal from 1950
 SKATE_SPEED = 0.18       # m/s the ice scrolls under the figures
 SKATE_RAMP = 1.5         # seconds to get up to speed
-PASS_SPEED = 1.0         # m/s, a pass on average
-PASS_FRAMES = (8, 24)    # shortest and longest pass
-FRICTION = 0.5           # a pass reaches the receiver at this share of the speed it left the stick
-HOP = 0.0035             # metres: the hop over a groove at full pass speed
+PUCK_R = 0.0095          # the puck's radius (blender/build_scene.py)
+DECEL = 2.2              # m/s/s: how fast a sliding puck slows on the tin
+PASS_MAX = 2.5           # m/s: the hardest a figure can send it
+LEAD_WAIT = (2, 12)      # frames a lead pass lies dead before the receiver skates onto it
+WALL_Y = 0.355 - PUCK_R  # the puck's centre where it meets the long boards (build_scene.py: Y0, Y1)
+BOUNCE = 0.7             # the share of its speed a puck keeps off the boards
+BANK_COST = 1.5          # how much a straight lead pass is preferred to one off the boards
+HOP = 0.0022             # metres: the hop over a groove at full pass speed
 SPINO = 0.6              # seconds: the new No. 1's spin-o-rama with the puck
 CARD_X = (-0.200, -0.044)   # a name card's extent along x from its figure (build_scene: CARD_*)
 CARD_Y = (0.004, 0.040)     # and across, behind the slot
@@ -359,25 +363,104 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         return np.array([X[p][f] + BLADE[0] * math.cos(a) - BLADE[1] * math.sin(a),
                          Y[p][f] + BLADE[0] * math.sin(a) + BLADE[1] * math.cos(a)])
 
-    def hits(p0, p1, a, d, skip=()):
-        """How many figures or name cards a pass from p0 at frame a, d frames long, runs through."""
+    # who is on the ice each frame, for the passes' traffic check
+    on_ice = [[q for q in shown if not np.isnan(X[q][f])] for f in range(F)]
+    D = DECEL / fps ** 2                 # m per frame per frame
+    V_MAX = PASS_MAX / fps
+
+    def in_way(q, f, x, y):
+        """Would a puck at (x, y) on frame f run into q's tin plate or name card?"""
+        dx, dy = x - X[q][f], y - Y[q][f]
+        if CARD_Y[0] < dy < CARD_Y[1] and CARD_X[0] < dx < CARD_X[1]:
+            return True
+        a = R[q][f]                      # the plate is a thin strip along its own x
+        lx, ly = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+        return abs(ly) < PUCK_R + 0.0008 and FIG_X[0] - PUCK_R < lx < FIG_X[1] + PUCK_R
+
+    def slide(p0, e, bank):
+        """A puck sent from p0 to come to rest at e (both where they lie on the ice), slowing by
+        friction all the way, straight or off the long boards at y = bank.  None if it would take
+        a harder pass than a figure can make."""
+        if bank is None:
+            legs = [(p0, e)]
+            L = float(np.hypot(*(e - p0)))
+            v0 = math.sqrt(2 * D * L)
+        else:
+            mirror = np.array([e[0], 2 * bank - e[1]])
+            t = (bank - p0[1]) / (mirror[1] - p0[1])
+            b = p0 + (mirror - p0) * t
+            legs = [(p0, b), (b, e)]
+            L1, L2 = float(np.hypot(*(b - p0))), float(np.hypot(*(e - b)))
+            v0 = math.sqrt(2 * D * (L1 + L2 / BOUNCE ** 2))
+        if v0 > V_MAX or v0 < 1e-6:
+            return None
+        pos, speed, heading = [], [], []
+        v, t_rest, bounce = v0, 0.0, None
+        for i, (q0, q1) in enumerate(legs):
+            L = float(np.hypot(*(q1 - q0)))
+            u = (q1 - q0) / max(L, 1e-9)
+            if i:
+                v *= BOUNCE
+                bounce = len(pos)
+            # time on this leg: to its end (the boards) or to rest (the last leg)
+            if i < len(legs) - 1:
+                tl = (v - math.sqrt(max(v * v - 2 * D * L, 0.0))) / D
+            else:
+                tl = v / D
+            t0 = t_rest
+            t_rest += tl
+            while len(pos) + 1 <= t_rest:
+                tau = len(pos) + 1 - t0
+                d_ = min(v * tau - D * tau * tau / 2, L)
+                pos.append(q0 + u * d_)
+                speed.append(max(v - D * tau, 0.0) / v0)
+                heading.append(u)
+            v = math.sqrt(max(v * v - 2 * D * L, 0.0)) if i < len(legs) - 1 else 0.0
+        return {"pos": pos, "speed": speed, "heading": heading, "t": t_rest, "bounce": bounce,
+                "v0": v0, "rest": e, "bank": bank}
+
+    def traffic(sl, a, c, P0, P1):
+        """How many frames of a slide (sent at frame a, picked up at c) run into somebody."""
         n_hit = 0
-        for i in range(1, d):
+        n = len(sl["pos"])
+        for i in range(1, c - a):
             f = a + i
-            u = i / d
-            s = (u - FRICTION_K * u * u / 2) / (1 - FRICTION_K / 2)
-            px, py = p0 + (p1 - p0) * s
-            for q in shown:
-                if q in skip or not vis(q, f):
-                    continue
-                dx, dy = px - X[q][f], py - Y[q][f]
-                if abs(dy) < 0.008 and FIG_X[0] < dx < FIG_X[1]:
-                    n_hit += 1
-                elif CARD_Y[0] < dy < CARD_Y[1] and CARD_X[0] < dx < CARD_X[1]:
+            q = sl["pos"][i - 1] if i <= n else sl["rest"]
+            x, y = q[0] - (scroll[f] - scroll[a]), q[1]
+            for o in on_ice[f]:
+                if (o == P0 and i <= 4) or (o == P1 and i > n):
+                    continue             # off the passer's stick; lying dead for the receiver
+                if in_way(o, f, x, y):
                     n_hit += 1
         return n_hit
 
-    FRICTION_K = 1 - FRICTION
+    def lead(P0, P1, a, lim, banks=(None,), pref=6.0):
+        """The best lead pass from P0 at frame a: the puck goes ahead of P1, slows and stops,
+        and P1 skates onto it at frame c.  None if there is no such pass."""
+        if not on(P0, a):
+            return None
+        p0 = blade(P0, a)
+        best = None
+        for c in range(a + 5, min(lim - 2, a + 46)):
+            if not on(P1, c):
+                continue
+            e = blade(P1, c) + np.array([scroll[c] - scroll[a], 0.0])
+            for bank in banks:
+                sl = slide(p0, e, bank)
+                if sl is None:
+                    continue
+                wait = c - a - sl["t"]
+                if not LEAD_WAIT[0] <= wait <= LEAD_WAIT[1]:
+                    continue
+                cost = 0.15 * abs(wait - pref) + (BANK_COST if bank is not None else 0.0)
+                if best is not None and cost >= best["cost"]:
+                    continue
+                h = traffic(sl, a, c, P0, P1)
+                cost += 10 * h
+                if best is None or cost < best["cost"]:
+                    best = {"cost": cost, "a": a, "c": c, "slide": sl, "hits": h, "O": P0, "N": P1}
+        return best
+
     holder = np.full(F, -1, dtype=np.int64)
     for k in range(n):
         holder[mstart[k]:hold_end(k)] = leader[k]
@@ -411,70 +494,62 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         else:
             holder[a0:lim] = N           # nobody to pass from: it is just his
             continue
-        def leg(P0, P1, a):
-            """A pass from P0 at frame a to P1: (frames, hits), or None if P1 is not there to take it."""
-            d = PASS_FRAMES[0]
-            for _ in range(2):
-                dist = np.hypot(*(blade(P1, min(a + d, F - 1)) - blade(P0, a)))
-                if not np.isfinite(dist):
-                    return None
-                d = int(np.clip(round(dist / PASS_SPEED * fps), *PASS_FRAMES))
-            if not vis(P1, a + d):
-                return None
-            return d, hits(blade(P0, a), blade(P1, a + d), a, d, (P0, P1))
+        starts = [a for a in range(max(a0, nominal - 20), nominal + 12) if on(O, a) and on(N, a)]
+        pref = RNG.uniform(3.5, 9.0)     # how long this one lies before he gets to it
 
-        best = None
-        for a in range(nominal - 14, nominal + 16):
-            if not (on(O, a) and on(N, a)) or a + 2 >= lim:
-                continue
-            one = leg(O, N, a)
-            if one is None:
-                continue
-            cost = 10 * one[1] + 0.1 * abs(a - nominal)
-            if best is None or cost < best[0]:
-                best = (cost, [(O, N, a, a + one[0], one[1])])
-            if one[1] == 0:
-                continue
-            # somebody is in the way: give it to him and let him one-time it on
-            lo, hi = sorted((Y[O][a], Y[N][a]))
-            for M in shown:
-                if M in (O, N) or not on(M, a) or not lo < Y[M][a] < hi:
-                    continue
-                first = leg(O, M, a)
-                if first is None or not on(M, a + first[0]):
-                    continue
-                m = a + first[0]
-                second = leg(M, N, m)
-                if second is None or m + second[0] + 2 >= lim:
-                    continue
-                c = 10 * (first[1] + second[1]) + 0.1 * abs(a - nominal) + 2
-                if c < best[0]:
-                    best = (c, [(O, M, a, m, first[1]), (M, N, m, m + second[0], second[1])])
+        def plan(banks):
+            best = None
+            for a in starts:
+                lg = lead(O, N, a, lim, banks, pref)
+                if lg is not None:
+                    cost = lg["cost"] + 0.05 * abs(a - nominal)
+                    if best is None or cost < best[0]:
+                        best = (cost, [lg])
+            return best
+
+        best = plan((None, WALL_Y, -WALL_Y))
+        if best is None or best[0] >= 10:
+            # somebody is in the way the whole time: give it to somebody in between,
+            # who sends it on as soon as he has it
+            for a in starts:
+                lo, hi = sorted((Y[O][a], Y[N][a]))
+                for M in on_ice[a]:
+                    if M in (O, N) or not on(M, a) or not lo < Y[M][a] < hi:
+                        continue
+                    l1 = lead(O, M, a, lim, pref=pref)
+                    if l1 is None:
+                        continue
+                    l2 = lead(M, N, l1["c"] + 1, lim, pref=pref)
+                    if l2 is None:
+                        continue
+                    cost = l1["cost"] + l2["cost"] + 3 + 0.05 * abs(a - nominal)
+                    if best is None or cost < best[0]:
+                        best = (cost, [l1, l2])
         if best is None:
             holder[a0:lim] = N
             continue
-        cost, legs = best
-        holder[a0:legs[0][2] + 1] = O
-        for i, (P0, P1, a, b, h) in enumerate(legs):
-            holder[a + 1:b] = -1
-            holder[b] = P1
-            flights.append({"kind": "pass", "k": k, "a": a, "b": b, "O": P0, "N": P1, "hits": h,
-                            "relay": i < len(legs) - 1})
-        holder[legs[-1][3]:lim] = N
+        legs = best[1]
+        holder[a0:legs[0]["a"] + 1] = O
+        for i, lg in enumerate(legs):
+            holder[lg["a"] + 1:lg["c"]] = -1
+            holder[lg["c"]] = lg["N"]
+            flights.append({"kind": "pass", "k": k, "a": lg["a"], "b": lg["c"], "O": lg["O"], "N": lg["N"],
+                            "hits": lg["hits"], "slide": lg["slide"], "relay": i < len(legs) - 1})
+        holder[legs[-1]["c"]:lim] = N
 
     # the passer's flick, the receiver's give, the new No. 1's spin-o-rama
     for fl in flights:
         if fl["kind"] != "pass":
             continue
         O, N, a, b = fl["O"], fl["N"], fl["a"], fl["b"]
-        sgn = 1.0 if Y[N][b] > Y[O][a] else -1.0       # turning +z swings the blade toward +y
+        sgn = 1.0 if fl["slide"]["heading"][0][1] > 0 else -1.0   # turning +z swings the blade toward +y
         wind = -0.22 * sgn * ease(np.arange(1, 7) / 6)
         strike = wind[-1] + (0.42 * sgn - wind[-1]) * ease(np.arange(1, 4) / 3)
         back = 0.42 * sgn * (1 - ease(np.arange(1, 13) / 12))
         turn(O, a - 6, np.concatenate([wind, strike, back]))
         if fl["relay"]:
             continue                     # he one-times it: his wind-up is his give
-        give = -0.12 * sgn * np.sin(np.pi * np.arange(0, 13) / 12)
+        give = -0.06 * sgn * np.sin(np.pi * np.arange(0, 13) / 12)   # he skates onto it and cradles it
         turn(N, b, give)
         if not brisk[fl["k"]]:
             spino.append((N, b + 5))
@@ -524,43 +599,49 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     for fl in flights:
         O, N, a, k = fl["O"], fl["N"], fl["a"], fl["k"]
         if fl["kind"] == "pass":
-            b = fl["b"]
-            p0, p1 = blade(O, a), blade(N, b)
+            b, sl = fl["b"], fl["slide"]
             d = b - a
-            v = p1 - p0
-            dist = float(np.hypot(*v))
-            dirv = v / max(dist, 1e-6)
-            perp = np.array([-dirv[1], dirv[0]])
+            n_s = len(sl["pos"])
+            p0 = blade(O, a)
             ph1, ph2 = RNG.uniform(0, 2 * np.pi, 2)
+            w0 = RNG.choice([-1, 1]) * RNG.uniform(0.35, 0.6)
             path, speed = [], []
             for i in range(1, d):
-                u = i / d
-                s = (u - FRICTION_K * u * u / 2) / (1 - FRICTION_K / 2)
-                wob = 0.0022 * math.sin(np.pi * u) * (0.6 * math.sin(2 * np.pi * 1.6 * u + ph1)
-                                                      + 0.4 * math.sin(2 * np.pi * 3.3 * u + ph2))
-                P[a + i] = p0 + v * s + perp * wob
-                path.append((a + i, *P[a + i]))
-                speed.append(1 - FRICTION_K * u)
+                f = a + i
+                if i <= n_s:
+                    q, sp, hd = sl["pos"][i - 1], sl["speed"][i - 1], sl["heading"][i - 1]
+                else:                    # lying dead, riding back with the ice
+                    q, sp, hd = sl["rest"], 0.0, sl["heading"][-1]
+                u = i / max(n_s, 1)
+                wob = (0.0016 * sp * min(1.0, i / 3)
+                       * (0.6 * math.sin(2 * np.pi * 1.6 * u + ph1) + 0.4 * math.sin(2 * np.pi * 3.3 * u + ph2)))
+                P[f] = np.array([q[0] - (scroll[f] - scroll[a]), q[1]]) + np.array([-hd[1], hd[0]]) * wob
+                path.append((f, *P[f]))
+                speed.append(sp)
+                off_boards = sl["bounce"] is not None and i > sl["bounce"]
+                SPIN[f] = (-0.6 if off_boards else 1.0) * w0 * sp
             z, tilt = groove_hops([(a, *p0)] + path, a, [1.0] + speed)
             # off the stick with a little lift
             for j in range(4):
                 z[a + 1 + j] = max(z.get(a + 1 + j, 0.0), 0.0018 * math.sin(np.pi * (j + 1) / 5))
+            # and a jump and a rattle off the boards
+            if sl["bounce"] is not None:
+                fb = a + sl["bounce"] + 1
+                sp = sl["speed"][sl["bounce"]] if sl["bounce"] < n_s else 0.0
+                side = 1.0 if sl["bank"] > 0 else -1.0
+                for j in range(5):
+                    q = (j + 1) / 6
+                    z[fb + j] = max(z.get(fb + j, 0.0), 0.0016 * (0.4 + 0.6 * sp) * 4 * q * (1 - q))
+                    tilt[fb + j] = (0.0, -0.3 * side * math.sin(np.pi * q))
             for f, h in z.items():
                 if f < F:
                     PZ[f] = max(PZ[f], h)
             for f, tl in tilt.items():
                 if f < F:
                     TILT[f] = tl
-            w0 = RNG.choice([-1, 1]) * RNG.uniform(0.35, 0.6)
-            for i in range(1, d):
-                SPIN[a + i] = w0 * (1 - 0.7 * i / d)
-            # off the receiver's blade and back
-            for j in range(10):
-                if b + j < F and not np.isnan(P[b + j, 0]):
-                    P[b + j] -= dirv * 0.0035 * math.sin(np.pi * j / 9) * (1 if j < 9 else 0)
-                    SPIN[b + j] = w0 * 0.3 * (1 - j / 10)
             passes.append({"season": season_label(seasons[k]), "from": int(O), "to": int(N),
-                           "frame": int(a), "frames": int(d), "hits": fl["hits"]}
+                           "frame": int(a), "frames": int(d), "lead": round(d - sl["t"], 1), "hits": fl["hits"]}
+                          | ({"bank": True} if sl["bank"] is not None else {})
                           | ({"relay": True} if fl["relay"] else {}))
         else:
             # left lying: a nudge forward off the stick, then it rides back with the ice
