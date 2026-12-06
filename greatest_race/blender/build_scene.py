@@ -69,9 +69,19 @@ SWAY_AZ = 7.0                 # degrees it drifts round either way, slowly
 SWAY_EL = 3.0                 # and up and down
 HANDHELD = 0.0011             # radians of slow hand-held drift
 FSTOP = 5.0                   # depth of field in the race view (focus on the puck)
-PUSH_FSTOP = 4.0              # and close on a new No. 1
 OUTRO_FSTOP = 6.3             # the last shot: steep, so a standing figure is deep
-PUSH_W = 0.36                 # board width in view at the end of a push-in
+# the close shots race.py schedules (push_ins): the angles to try (elevation, azimuth: from in
+# front of the figures, + swinging round ahead of them), the arc the camera drifts through,
+# the stop, and how far it creeps in on his face while it holds (share of the shot's width)
+SHOTS = {
+    "star": {"angles": ((22, 30), (26, 22), (24, 40), (22, 12), (30, 34), (34, 18), (40, 38), (28, 50), (46, 20),
+                        (36, 48), (54, 0)),
+             "arc": 12.0, "fstop": 5.6, "creep": 0.3},
+    "change": {"angles": ((28, 26), (30, 18), (32, 36), (36, 10), (42, 28), (30, 48), (48, 12), (54, 0)),
+               "arc": 8.0, "fstop": 5.0, "creep": 0.12},
+    "carry": {"angles": ((20, 36), (22, 28), (24, 44), (28, 20), (34, 34), (42, 16), (54, 0)),
+              "arc": 14.0, "fstop": 6.3, "creep": 0.2},
+}
 
 
 # ------------------------------------------------------------------ helpers
@@ -598,9 +608,10 @@ def scoreboard_box(cx, zoom):
     return ((x - W_ / 2 * zoom, x + W_ / 2 * zoom), (y, y + H_ * math.cos(t) * zoom), (0.0, H_ * math.sin(t) * zoom))
 
 
-def hidden_share(loc, target, lead, others, extra=()):
+def hidden_share(loc, target, lead, others, extra=(), weights=(1.0, 1.0)):
     """How much of the leader's figure and name card the others' figures and
-    cards (and any extra boxes) hide, seen from loc looking at target (0 = none, 1 = all)."""
+    cards (and any extra boxes) hide, seen from loc looking at target (0 = none, 1 = all);
+    weights: how much the figure's and the card's being hidden count."""
     fwd = (target - loc).normalized()
     right = fwd.cross(Vector((0, 0, 1))).normalized()
     up = right.cross(fwd)
@@ -613,19 +624,28 @@ def hidden_share(loc, target, lead, others, extra=()):
 
     blockers = [bx for o in others for bx in figure_boxes(*o)] + list(extra)
     worst = 0.0
-    for lb in figure_boxes(*lead):
+    for lb, wt in zip(figure_boxes(*lead), weights):
         L = rect(lb)
         area = (L[1] - L[0]) * (L[3] - L[2])
         hid = 0.0
         for ob in blockers:
             Q = rect(ob)
-            if Q[4] >= L[4]:
-                continue                      # behind it
+            if Q[4] >= L[4] or Q[4] < 0.03:
+                continue                      # behind it, or at (or behind) the camera itself
             w = max(0.0, min(L[1], Q[1]) - max(L[0], Q[0]))
             h = max(0.0, min(L[3], Q[3]) - max(L[2], Q[2]))
             hid += w * h
-        worst = max(worst, min(1.0, hid / area))
+        worst = max(worst, wt * min(1.0, hid / area))
     return worst
+
+
+def shot_target(at, k):
+    """Where a close shot looks, for a figure at (x, y): at first the figure and his name card
+    (k = 0); as it holds and creeps in, his face, hands and the puck (k = 1)."""
+    x, y = at
+    a = Vector((x - 0.045, y + 0.006, 0.040))
+    b = Vector((x + 0.014, y, 0.052))
+    return a.lerp(b, k)
 
 
 def orbit(el, az):
@@ -683,7 +703,8 @@ def drift(t, freqs, seed):
 def build_camera(race, hud):
     """The race view (race.py frames everybody: x, zoom) seen through a camera that
     drifts round a little and breathes like a hand-held one, focused on the puck;
-    it pushes in low on the great No. 1s the first time they take over, opens low
+    it comes in close and low on the players (the great No. 1s the first time they take over,
+    other new No. 1s, No. 1s in a long reign: race.py's close shots), opens low
     on the first leaders and comes down onto the last No. 1 at the end."""
     F, fps = race["frames"], race["fps"]
     cam_data = bpy.data.cameras.new("Camera")
@@ -701,21 +722,42 @@ def build_camera(race, hud):
     cx, zoom, view_w = rc["x"], rc["zoom"], rc["view_w"]
     puck_f, push, push_xy = rc["focus"], rc["push"], rc["push_xy"]
     base_d = view_w * CAM_LENS / 36.0
-    push_d = PUSH_W * CAM_LENS / 36.0
 
-    # each push-in: the angle from which nobody (nor the scoreboard) stands in front of him
-    pushes = []
+    # each close shot: the angle from which nobody (nor the near boards) stands in front of
+    # him, all the while it holds (the scoreboard ducks out of the way)
+    shots = []
     for q in race["push_ins"]:
-        b, lead = q["frame"], q["player"]
-        f = min(F - 1, b + fps)
-        at = figure_at(race, lead, f) or figure_at(race, lead, b)
-        if at is None:
-            continue
-        tgt = Vector((at[0] - 0.056, at[1] + 0.012, 0.034))
-        hid, e, a, _ = best_angle(race, lead, f, tgt, push_d, ((34, 16), (40, 22), (42, 6), (46, -10), (50, 12), (54, 0)),
-                                  extra=[scoreboard_box(cx[f], zoom[f])], ok=0.25)
-        print(f"push-in {q['season']}: {math.degrees(e):.0f}/{math.degrees(a):.0f}, {hid:.0%} hidden")
-        pushes.append((b, e, a))
+        lead, (c0, c1, c2, c3), sh = q["player"], q["c"], SHOTS[q["kind"]]
+        d = q["width"] * CAM_LENS / 36.0
+        best, clear = None, None
+        for el, az in sh["angles"]:
+            e, a = math.radians(el), math.radians(az)
+            hid = [0.0, 0.0]                  # his figure hidden, his name card hidden
+            for f in (c1, (c1 + c2) // 2, c2):
+                at = figure_at(race, lead, min(F - 1, f))
+                if at is None:
+                    continue
+                tgt = shot_target(at, 0.5)
+                others = [xy for pid in race["players"] if int(pid) != lead
+                          for xy in [figure_at(race, pid, f)] if xy is not None]
+                wall = [((x0, x0 + 0.04), (Y0 - WALL_T, Y0), (0.0, WALL_H + 2 * RAIL_R))     # in short pieces,
+                        for x0 in (at[0] - 0.08 + 0.04 * i for i in range(10))]      # so each box is tight
+                for i, wt in enumerate(((1.0, 0.0), (0.0, 1.0))):
+                    hid[i] = max(hid[i], hidden_share(tgt + d * orbit(e, a), tgt, at, others, wall, weights=wt))
+            score = hid[0] + 0.25 * hid[1]
+            if best is None or score < best[0] - 0.05:
+                best = (score, e, a, hid)
+            if clear is None and hid[0] <= 0.05:
+                clear = (score, e, a, hid)    # he is in plain view, if not his name
+            if hid[0] <= 0.08 and hid[1] <= 0.7:
+                best = (score, e, a, hid)
+                break                         # he is in plain view (and you can read most of his name)
+        else:
+            best = clear or best
+        print(f"close shot ({q['kind']}) {q['season']}: {math.degrees(best[1]):.0f}/{math.degrees(best[2]):.0f}, "
+              f"figure {best[3][0]:.0%} and card {best[3][1]:.0%} hidden")
+        shots.append((best[1], best[2], d, sh))
+    push_id = rc["push_id"]
 
     first = race["settle"][0]
     crane_a = first + fps // 5
@@ -743,14 +785,17 @@ def build_camera(race, hud):
         fpt = Vector((fx, 0.55 * fy, 0.025))       # focus: the puck's place along x, halfway to its lane
         stop = FSTOP
         w = push[f]
-        if w > 0 and pushes:
-            b, pe, pa = min(pushes, key=lambda q: abs(q[0] - f))
-            px, py = push_xy[f]
-            ptgt = Vector((px - 0.056, py + 0.012, 0.034))
-            ploc = ptgt + orbit(pe, pa + 0.3 * (az - 0)) * push_d
+        if w > 0 and push_id[f] >= 0:
+            q = race["push_ins"][push_id[f]]
+            pe, pa, d, sh = shots[push_id[f]]
+            c0, c1, c2, c3 = q["c"]
+            u = (f - c0) / (c3 - c0)                              # through the whole shot
+            k = smooth((f - c1) / max(1, c2 - c1))                # through the hold
+            ptgt = shot_target(push_xy[f], k)
+            ploc = ptgt + orbit(pe, pa + math.radians(sh["arc"]) * (u - 0.5) + 0.3 * az) * d * (1 - sh["creep"] * k)
             loc, tgt = loc.lerp(ploc, w), tgt.lerp(ptgt, w)
-            fpt = fpt.lerp(Vector((px + 0.0, py + 0.01, 0.044)), w)
-            stop = FSTOP + (PUSH_FSTOP - FSTOP) * w
+            fpt = fpt.lerp(Vector((push_xy[f][0] + 0.02, push_xy[f][1], 0.07)), w)     # his face
+            stop = FSTOP + (sh["fstop"] - FSTOP) * w
         if f < intro_end:          # open low on the first leaders as they skate up, then crane up
             u = smooth((f - crane_a) / (intro_end - crane_a))
             loc_c = lows[0].lerp(loc, u)
@@ -789,7 +834,8 @@ def build_camera(race, hud):
     board = bpy.data.objects["GR_Scoreboard"]       # pops up and folds away about its own base
     for i in range(3):
         keys(hud, "scale", i, frames, hs)
-        keys(board, "scale", i, frames, [max(0.001, p * e) for p, e in zip(pop, end_fade)])
+        keys(board, "scale", i, frames, [max(0.001, p * e * (1 - smooth(1.6 * w)))
+                                          for p, e, w in zip(pop, end_fade, push)])     # and ducks for a close shot
     return cam
 
 

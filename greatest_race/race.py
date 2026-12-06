@@ -74,6 +74,8 @@ BOUNCE = 0.7             # the share of its speed a puck keeps off the boards
 BANK_COST = 1.5          # how much a straight lead pass is preferred to one off the boards
 HOP = 0.0022             # metres: the hop over a groove at full pass speed
 SPINO = 0.6              # seconds: the new No. 1's spin-o-rama with the puck
+SPIN_AFTER = 8           # frames from taking the puck to starting the spin (drawing it to the backhand)
+DRIBBLE = (1.4, 0.0055, 0.03)   # stickhandling: Hz, how far the puck is worked heel to toe (m), the hands' turn (rad)
 CARD_X = (-0.200, -0.044)   # a name card's extent along x from its figure (build_scene: CARD_*)
 CARD_Y = (0.004, 0.040)     # and across, behind the slot
 FIG_X = (-0.016, 0.094)   # a figure's tin plate along x from its rod: the tab to the blade's end (figures.py)
@@ -82,6 +84,9 @@ CARD_BACK = 0.215        # room left of the last figure for his name card
 SB_CLEAR = 0.36          # a figure in the nearest two lanes stays this far left of the frame's right edge
 VIEW_W = 1.05            # visible board width at the camera's baseline distance
 MARQUEE = 3              # push in on a new No. 1 the first time, if he is No. 1 this many seasons
+REIGN = 3                # and come in on a No. 1 during a reign this long, every other season
+SHOT_W = {"star": 0.24, "change": 0.34, "carry": 0.28}          # board width in view, close in
+SHOT_TIMES = {"star": (-0.9, 0.2, 1.9, 2.9), "change": (-0.6, 0.2, 1.2, 1.9), "carry": (0.0, 0.8, 1.8, 2.5)}
 RNG = np.random.default_rng(1917)
 
 
@@ -552,7 +557,52 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         give = -0.06 * sgn * np.sin(np.pi * np.arange(0, 13) / 12)   # he skates onto it and cradles it
         turn(N, b, give)
         if not brisk[fl["k"]]:
-            spino.append((N, b + 5))
+            spino.append((N, b + SPIN_AFTER))
+    # stickhandling: the holder works the puck heel to toe along his forehand, his hands turning
+    # the blade a little with it (faded in and out over each spell with the puck, none in a spin)
+    spins = {}
+    for p, f0 in spino:
+        spins.setdefault(p, []).append(f0)
+    L_SPIN = round(SPINO * fps)
+
+    def dribble(h, f):
+        return 2 * math.pi * DRIBBLE[0] * f / fps + 1.7 * (h % 5)
+
+    def phases(h, f0):
+        """A spin-o-rama starting at f0, in frames: he starts drawing the puck round the toe
+        (no sooner than he has it), has it on his backhand, starts drawing it back, has it
+        back on his forehand."""
+        s = f0 - 8
+        while s < f0 and holder[s] != h:
+            s += 1
+        g = s
+        while g > f0 - 12 and g > 0 and holder[g - 1] == h:
+            g -= 1
+        return max(s, g + 2), f0 + round(0.3 * L_SPIN), f0 + round(0.8 * L_SPIN), f0 + L_SPIN + 6
+
+    def calm(h, f, ramp=8):
+        """How freely h is stickhandling at f: none just as he gets the puck, just before he
+        loses it, or round a spin-o-rama; fully after `ramp` frames of each."""
+        w = 1.0
+        for d in range(1, ramp + 1):
+            if f - d < 0 or holder[f - d] != h:
+                w = min(w, (d - 1) / ramp)
+                break
+        for d in range(1, ramp + 1):
+            if f + d >= F or holder[f + d] != h:
+                w = min(w, (d - 1) / ramp)
+                break
+        for f0 in spins.get(h, ()):
+            s, _, _, e = phases(h, f0)
+            if s <= f < e:
+                return 0.0
+            w = min(w, ((s - f) if f < s else (f - e + 1)) / ramp)
+        return max(0.0, w)
+
+    for f in range(F):
+        h = holder[f]
+        if h >= 0 and h in offsets:
+            offsets[h][f] += DRIBBLE[2] * calm(h, f) * math.cos(dribble(h, f))
     for p in shown:
         R[p] += offsets[p]
     for p, f0 in spino:
@@ -567,15 +617,48 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     TILT = np.zeros((F, 2))
     SPIN = np.zeros(F)                   # puck spin, radians per frame
     hold_noise = (noise1(F, (0.9, 1.7, 2.9), RNG, fps), noise1(F, (1.3, 2.3), RNG, fps))
+    r_blade = abs(BLADE[1])
+    toe = FIG_X[1]
+    legs_ = (toe - BLADE[0], math.pi * r_blade, 0.006)
+
+    def round_toe(u):
+        """The puck's place (figure coordinates) as it is drawn round the toe of the blade
+        from his forehand (u = 0) to his backhand (u = 1)."""
+        s = u * sum(legs_)
+        if s < legs_[0]:
+            return BLADE[0] + s, -r_blade
+        s -= legs_[0]
+        if s < legs_[1]:
+            th = -math.pi / 2 + s / r_blade
+            return toe + r_blade * math.cos(th), r_blade * math.sin(th)
+        return toe - (s - legs_[1]), r_blade
+
+    def held(h, f):
+        """Where the puck is when h has it: worked heel to toe on his forehand; in a
+        spin-o-rama drawn round the toe onto his backhand, carried round the turn on the
+        back of the blade (the blade's sweep pushes it that way), and drawn back."""
+        lx = ly = None
+        for f0 in spins.get(h, ()):
+            s, c0, c1, e = phases(h, f0)
+            if s <= f < c0:
+                lx, ly = round_toe(ease_io((f - s) / (c0 - s)))
+            elif c0 <= f < c1:
+                q = (f - c0) / (c1 - c0)
+                lx, ly = toe - 0.006 - 0.004 * math.sin(math.pi * q), r_blade + 0.0004
+            elif c1 <= f < e:
+                lx, ly = round_toe(1 - ease_io((f - c1) / (e - c1)))
+        if lx is None:
+            w = calm(h, f)
+            lx = BLADE[0] + w * (DRIBBLE[1] * math.sin(dribble(h, f)) + 0.0008 * hold_noise[0][f])
+            ly = BLADE[1] - w * 0.0007 * (1 + hold_noise[1][f])          # never into the blade
+        a = R[h][f]
+        return np.array([X[h][f] + lx * math.cos(a) - ly * math.sin(a), Y[h][f] + lx * math.sin(a) + ly * math.cos(a)])
+
     for f in range(F):
         h = holder[f]
         if h >= 0 and vis(h, f):
-            a = R[h][f]
-            along = 0.0016 * hold_noise[0][f]
-            out = 0.0007 * (1 + hold_noise[1][f])          # never into the blade
-            P[f] = blade(h, f) + np.array([along * math.cos(a) - (-out) * math.sin(a),
-                                           along * math.sin(a) + (-out) * math.cos(a)])
-            SPIN[f] = 0.03 * hold_noise[1][f]
+            P[f] = held(h, f)
+            SPIN[f] = calm(h, f) * (0.03 * hold_noise[1][f] + 0.04 * math.cos(dribble(h, f)))
 
     def groove_hops(path, a, speed):
         """Hops where a puck path [(f, x, y)] crosses a groove, scaled by its speed then."""
@@ -659,21 +742,24 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                     break
                 f += 1
             got = got if got is not None else F
+            fl["b"] = got if got < F else None
             holder[got:hold_end(k)] = N
+            if not brisk[k] and got < F:
+                spins.setdefault(N, []).append(got + SPIN_AFTER)
             for g in range(got, hold_end(k)):
                 if vis(N, g):
-                    P[g] = blade(N, g)
+                    P[g] = held(N, g)
             passes.append({"season": season_label(seasons[k]), "from": int(O), "to": int(N),
                            "frame": int(a), "frames": int(got - a), "hits": 0, "loose": True})
             if not brisk[k] and got < F:
-                spino.append((N, got + 5))
+                spino.append((N, got + SPIN_AFTER))
                 L = round(SPINO * fps)
-                u = np.arange(F - (got + 5))
-                R[N][got + 5:] += 2 * np.pi * ease_io(u / L)
+                u = np.arange(F - (got + SPIN_AFTER))
+                R[N][got + SPIN_AFTER:] += 2 * np.pi * ease_io(u / L)
                 n_spins += 1
-                for g in range(got + 5, min(F, got + 5 + L + 2)):     # the spin carries the puck round
+                for g in range(got, min(F, got + SPIN_AFTER + L + 8)):     # the spin carries the puck round
                     if holder[g] == N and vis(N, g):
-                        P[g] = blade(N, g)
+                        P[g] = held(N, g)
 
     P = pd.DataFrame(P).bfill().ffill().to_numpy()
     puck_z = PZ.copy()
@@ -687,29 +773,63 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     kf /= kf.sum()
     focus = np.stack([smooth(P[:, 0], kf), smooth(P[:, 1], kf)], axis=1)
     seasons_at_1 = pd.Series(leader).value_counts()
-    push = np.zeros(F)
-    push_xy = np.zeros((F, 2))
+    # close shots: the camera leaves the race view and comes in on a player.
+    #   star:   a new No. 1 who will be No. 1 MARQUEE seasons or more, the first time:
+    #           close and low, through his spin-o-rama
+    #   change: any other new No. 1 taking the puck (not in the quick early seasons)
+    #   carry:  a No. 1 deep in a long reign, stickhandling at the head of the race
+    shots = []
+
+    def add_shot(kind, N, k, b, times, width):
+        c = [b + round(t * fps) for t in times]
+        if c[0] < 0 or c[3] >= F:
+            return False
+        pad = round(0.35 * fps)          # and the race view in between, however briefly
+        if any(c[0] - pad < q["c"][3] and q["c"][0] < c[3] + pad for q in shots):
+            return False
+        shots.append({"kind": kind, "player": int(N), "frame": int(b), "c": c, "width": width,
+                      "season": season_label(seasons[k])})
+        return True
+
+    changes = [fl for fl in flights if not fl.get("relay") and seasons[fl["k"]] >= FAST[0] and fl.get("b")]
     seen = set()
-    push_who = []
-    for fl in flights:
-        N, k = fl["N"], fl["k"]
-        if fl.get("relay"):
-            continue
-        if N in seen or seasons_at_1.get(N, 0) < MARQUEE or seasons[k] < FAST[0]:
-            seen.add(N)
-            continue
+    for fl in changes:
+        N = fl["N"]
+        if N not in seen and seasons_at_1.get(N, 0) >= MARQUEE:
+            add_shot("star", N, fl["k"], fl["b"], SHOT_TIMES["star"], SHOT_W["star"])
         seen.add(N)
-        b = fl.get("b") or fl["a"] + 12
-        c0, c1, c2, c3 = b - round(0.9 * fps), b + round(0.3 * fps), b + round(2.0 * fps), b + round(3.2 * fps)
-        for f in range(max(0, c0), min(F, c3)):
+    for fl in changes:
+        if not brisk[fl["k"]]:
+            add_shot("change", fl["N"], fl["k"], fl["b"], SHOT_TIMES["change"], SHOT_W["change"])
+    k = 0
+    while k < n:
+        e = k
+        while e + 1 < n and leader[e + 1] == leader[k]:
+            e += 1
+        if e - k + 1 >= REIGN:
+            for j in range(k + 1, e):
+                if seasons[j] >= FAST[0]:
+                    add_shot("carry", leader[j], j, mstart[j] + round(0.2 * fps), SHOT_TIMES["carry"], SHOT_W["carry"])
+        k = e + 1
+    shots.sort(key=lambda q: q["c"][0])
+    push = np.zeros(F)
+    push_id = np.full(F, -1, dtype=np.int64)
+    push_xy = np.full((F, 2), np.nan)
+    for i, q in enumerate(shots):
+        N, (c0, c1, c2, c3) = q["player"], q["c"]
+        last = None
+        for f in range(c0, c3):
             w = ease_io((f - c0) / (c1 - c0)) if f < c1 else 1.0 if f < c2 else 1 - ease_io((f - c2) / (c3 - c2))
-            if w > push[f]:
-                push[f] = w
-                push_xy[f] = (X[N][f] if vis(N, f) else X[N][b], Y[N][b])
-        push_who.append({"player": int(N), "frame": int(b), "season": season_label(seasons[k])})
-    push_xy = np.stack([smooth(pd.Series(np.where(push > 0, push_xy[:, 0], np.nan)).bfill().ffill().to_numpy(), kf),
-                        smooth(pd.Series(np.where(push > 0, push_xy[:, 1], np.nan)).bfill().ffill().to_numpy(), kf)],
-                       axis=1)
+            push[f], push_id[f] = w, i
+            if vis(N, f):
+                last = (X[N][f], Y[N][f])
+            push_xy[f] = last if last is not None else (np.nan, np.nan)
+    push_xy = np.stack([smooth(pd.Series(push_xy[:, j]).bfill().ffill().to_numpy(), kf) for j in (0, 1)], axis=1)
+    push_who = shots
+    close = (push > 0.5) & (np.array(seasons)[np.searchsorted(mstart, np.arange(F), side="right") - 1] >= FAST[0])
+    kinds = pd.Series([q["kind"] for q in shots]).value_counts().to_dict()
+    modern = (np.array(seasons)[np.searchsorted(mstart, np.arange(F), side="right") - 1] >= FAST[0]).sum()
+    print(f"close shots {kinds}: {close.sum() / fps:.0f} s close of {modern / fps:.0f} s since {FAST[0]}")
 
     labels = [season_label(s) for s in seasons]
     status = None
@@ -768,12 +888,14 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         "push_ins": push_who, "players": players, "events": events,
         "puck": [[round(float(x), 5), round(float(y), 5), round(float(z), 5)] for (x, y), z in zip(P, puck_z)],
         "puck_rot": [[round(float(a), 4), round(float(b), 4), round(float(c), 4)] for (a, b), c in zip(TILT, rz)],
+        "holder": [int(h) for h in holder],       # who has the puck on his stick (-1: nobody)
         "scroll": [round(float(v), 5) for v in scroll],
         "camera": {"x": [round(float(v), 5) for v in cx], "zoom": [round(float(v), 4) for v in zoom],
                    "view_w": VIEW_W,
                    "focus": [[round(float(x), 4), round(float(y), 4)] for x, y in focus],
                    "push": [round(float(v), 4) for v in push],
-                   "push_xy": [[round(float(x), 4), round(float(y), 4)] for x, y in push_xy]},
+                   "push_xy": [[round(float(x), 4), round(float(y), 4)] for x, y in push_xy],
+                   "push_id": [int(v) for v in push_id]},
     }
 
 
