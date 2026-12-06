@@ -233,17 +233,20 @@ def shots():
     cam(524.8, LC('trevi'), 0.0, 0.07, 0, 36, 35, 3.0)
     cam(526.6, LC('trevi'), 0.0, 0.075, 12, 38, 35, 3.0)
     # --- the night tour: one slow glide west from the fountain over the lit Pantheon and Piazza Navona to the
-    #     castle on the river, with St Peter's beyond
-    cam(531.0, ('xy', -0.11, 0.40), 0.0, 0.17, 40, 36, 32, 4.5)
-    cam(536.6, LC('pantheon'), 0.0, 0.13, 70, 32, 35, 4.0)
-    cam(542.4, LC('navona'), 0.0, 0.15, 85, 33, 35, 4.0)
-    cam(548.6, ('xy', -0.60, 0.47), 0.0, 0.22, 95, 28, 32, 4.5)
-    cam(555.0, ('xy', -0.70, 0.47), 0.0, 0.24, 100, 25, 32, 4.5)
-    # --- the finale: rise to top-down over the centre, turn, and pull out past the dial to the room
-    cam(560.6, ('xy', -0.55, 0.40), 0.0, 0.55, 85, 58, 30, 8.0)
-    cam(566.0, V_CENTRE, 0.0, 1.0, 30, 82, 30, 12.0)
-    cam(571.0, V_CENTRE, 0.0, 1.30, -15, 70, 30, 12.0)
-    cam(574.0, ('xy', -0.03, -0.42), 0.0, 1.0, -26, 46, 31, 9.0)
+    #     castle on the river, with St Peter's beyond; then a high glide back east to the floodlit Colosseum
+    cam(530.6, ('xy', -0.11, 0.40), 0.0, 0.17, 40, 36, 32, 4.5)
+    cam(535.0, LC('pantheon'), 0.0, 0.13, 70, 32, 35, 4.0)
+    cam(539.4, LC('navona'), 0.0, 0.15, 85, 33, 35, 4.0)
+    cam(543.8, ('xy', -0.60, 0.47), 0.0, 0.22, 95, 28, 32, 4.5)
+    cam(546.2, ('xy', -0.66, 0.47), 0.0, 0.23, 100, 27, 32, 4.5)
+    rise_turn(546.6, 552.8, ('xy', -0.66, 0.47), V_COL, 100, 165, height=0.95, lens=30)
+    cam(553.6, V_COL, 0.0, 0.19, 165, 32, 35, 4.5)
+    cam(558.8, V_COL, 0.0, 0.17, 192, 29, 35, 4.2)
+    # --- the finale: rise from the Colosseum to top-down over the centre, turn, and pull out past the dial
+    cam(561.4, ('xy', 0.11, 0.05), 0.0, 0.50, 215, 55, 30, 8.0)
+    cam(566.0, V_CENTRE, 0.0, 1.0, 250, 82, 30, 12.0)
+    cam(571.0, V_CENTRE, 0.0, 1.30, 308, 70, 30, 12.0)
+    cam(574.0, ('xy', -0.03, -0.42), 0.0, 1.0, 330, 46, 31, 9.0)
     cam(577.0, ODO_T, 0.0, 0.60, -30, 24, 32, 6.0)
     cam(581.0, C0, 0.0, 3.6, -36, 12, 26, 6.0)
     cam(587.0, C0, 0.0, 6.2, -48, 8.5, 24, 6.3)
@@ -251,8 +254,8 @@ def shots():
 # ---------------------------------------------------------------- the night tour's floodlights
 # Warm spots come on round each monument as the camera reaches it, and stay on until first light.
 FLOODS = [  # (time on, target, radius in model metres)
-    (527.8, LC('trevi'), 0.025), (532.6, LC('pantheon'), 0.035), (538.4, LC('navona'), 0.05),
-    (544.2, LC('castel_angel'), 0.04), (547.4, LC('stpeter_dome'), 0.09),
+    (527.8, LC('trevi'), 0.025), (531.2, LC('pantheon'), 0.035), (535.6, LC('navona'), 0.05),
+    (540.0, LC('castel_angel'), 0.04), (542.2, LC('stpeter_dome'), 0.09), (550.4, V_COL, 0.075),
 ]
 FLOOD_COL = (1.0, 0.80, 0.56)
 

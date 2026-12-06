@@ -14,9 +14,65 @@ FLOOR_Z = TABLE_TOP - TABLE_H
 TABLE_M = 0.15               # table top margin round the frame
 FRAME_TOP = RAIL_Z
 
+BIRCH_LIGHT, BIRCH_DARK = '#d5b585', '#ad8656'      # honey birch: the paler '#dcc49c' washed out under the noon sun
+BOARD_AO = 0.006                                     # contact shadow reach at the foot of each plate (model m)
+
+def mat_board_top(name, light, dark):
+    """the birch-ply tops of the contour plates, readable at every distance: fine growth lines for the close-ups,
+    long wavy veneer figure and broad mottling for the wide shots, each plate's veneer turned and toned a little
+    differently (as in a real stacked-ply model), the low ground a shade darker than the hilltops, and a soft
+    contact shadow at the foot of every step. The pattern lives in board coordinates (object + its location), so a
+    trap door's lid matches the plate round it and the pattern rides with it when it moves."""
+    m, nb = new_mat(name)
+    tc = nb.node('ShaderNodeTexCoord')
+    oi = nb.node('ShaderNodeObjectInfo')
+    ox, oy, oz = nb.sep(tc.outputs['Object'])
+    lx, ly, _ = nb.sep(oi.outputs['Location'])
+    bx, by = nb.m('ADD', ox, lx), nb.m('ADD', oy, ly)
+    lvl = nb.m('ROUND', nb.m('DIVIDE', oz, PT))                       # which plate (its own z, steady as it moves)
+    h1 = nb.node('ShaderNodeTexWhiteNoise', noise_dimensions='1D'); nb.set(h1.inputs['W'], lvl)
+    h2 = nb.node('ShaderNodeTexWhiteNoise', noise_dimensions='1D'); nb.set(h2.inputs['W'], nb.m('ADD', lvl, 17.31))
+    h1, h2 = h1.outputs['Value'], h2.outputs['Value']
+    ang = nb.m('MULTIPLY', h1, 2 * pi)                                 # each sheet's grain runs its own way
+    ca, sa = nb.m('COSINE', ang), nb.m('SINE', ang)
+    rx = nb.m('ADD', nb.m('SUBTRACT', nb.m('MULTIPLY', bx, ca), nb.m('MULTIPLY', by, sa)), nb.m('MULTIPLY', h2, 3.7))
+    ry = nb.m('ADD', nb.m('ADD', nb.m('MULTIPLY', bx, sa), nb.m('MULTIPLY', by, ca)), nb.m('MULTIPLY', h1, 5.3))
+    along = nb.xyz(rx, nb.m('MULTIPLY', ry, 0.14), oz)                 # stretched along the grain
+    def wave(vec, scale, dist, detail, dscale):
+        w_ = nb.node('ShaderNodeTexWave', wave_type='BANDS', bands_direction='X', wave_profile='SIN')
+        nb.link(vec, w_.inputs['Vector'])
+        w_.inputs['Scale'].default_value = scale; w_.inputs['Distortion'].default_value = dist
+        w_.inputs['Detail'].default_value = detail; w_.inputs['Detail Scale'].default_value = dscale
+        w_.inputs['Detail Roughness'].default_value = 0.55
+        return w_.outputs['Fac']
+    fine = wave(along, 240.0, 7.0, 3.0, 1.4)                          # growth lines, about 1.3 mm apart
+    flame = wave(along, 11.0, 5.0, 4.0, 1.1)                          # veneer figure, a few cm across
+    mot = nb.node('ShaderNodeTexNoise'); nb.link(nb.xyz(bx, by, oz), mot.inputs['Vector'])
+    mot.inputs['Scale'].default_value = 7.0; mot.inputs['Detail'].default_value = 3.0
+    fleck = nb.node('ShaderNodeTexNoise'); nb.link(along, fleck.inputs['Vector'])
+    fleck.inputs['Scale'].default_value = 1500.0; fleck.inputs['Detail'].default_value = 1.0
+    mid = tuple(l_ + 0.55 * (d_ - l_) for l_, d_ in zip(light, dark))
+    col = nb.mix(nb.m('POWER', fine, 1.8), rgba(light), rgba(mid))          # (soft lines: hard ones read as ripples)
+    tone = nb.m('MULTIPLY', nb.maprange(flame, 0.0, 1.0, 0.88, 1.07), nb.maprange(mot.outputs['Fac'], 0.3, 0.7, 0.93, 1.05))
+    tone = nb.m('MULTIPLY', tone, nb.maprange(h2, 0.0, 1.0, 0.92, 1.05))                  # sheet to sheet
+    tone = nb.m('MULTIPLY', tone, nb.maprange(oz, 0.0, 14 * PT, 0.86, 1.03))              # low ground darker
+    col = nb.mix(1.0, col, nb.xyz(tone, tone, tone), blend='MULTIPLY')
+    col = nb.mix(nb.m('MULTIPLY', h1, 0.35), col, rgba(hexc('#c99a62')), blend='MULTIPLY')  # some sheets warmer
+    col = nb.mix(nb.maprange(fleck.outputs['Fac'], 0.66, 0.74, 0.0, 0.35), col, rgba(hexc('#6b4a2c')))
+    ao = nb.node('ShaderNodeAmbientOcclusion', samples=8); ao.inputs['Distance'].default_value = BOARD_AO
+    shade = nb.maprange(ao.outputs['AO'], 0.0, 1.0, 0.45, 1.0)
+    col = nb.mix(1.0, col, nb.xyz(shade, shade, shade), blend='MULTIPLY')
+    bp = nb.node('ShaderNodeBump')
+    bp.inputs['Strength'].default_value = 0.22; bp.inputs['Distance'].default_value = 0.0002
+    nb.link(nb.m('ADD', fine, nb.m('MULTIPLY', flame, 0.4)), bp.inputs['Height'])
+    rough = nb.m('ADD', 0.58, nb.m('MULTIPLY', fine, 0.1))
+    p = principled(nb, col, rough, normal=bp.outputs[0], spec=0.45)
+    out(nb, p)
+    return m
+
 def build_rome_materials():
     W = mat_wood
-    MATS['ply_top'] = W('ply_top', hexc('#dcc49c'), hexc('#c4a57a'), space='mm', rough=0.62, scale=0.8, bump=0.15)
+    MATS['ply_top'] = mat_board_top('ply_top', hexc(BIRCH_LIGHT), hexc(BIRCH_DARK))
     add_ancient_greens(MATS['ply_top'])
     MATS['ply_edge'] = mat_paint('ply_edge', hexc('#3b2414'), space='mm', rough=0.75, grain=0.3)
     MATS['riverbed'] = mat_paint('riverbed', hexc('#3b3427'), space='mm', rough=0.9, grain=0.2)

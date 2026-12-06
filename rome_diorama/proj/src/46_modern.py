@@ -616,9 +616,174 @@ LIBERATION_LL = [(41.88930, 12.49750), (41.88975, 12.49470), (41.89235, 12.49300
 AVENUE_LL = [(41.89585, 12.48265), (41.89425, 12.48540), (41.89290, 12.48770), (41.89160, 12.48965), (41.89115, 12.49035),
              (41.89078, 12.49118)]          # (on to the paved square round the Colosseum)
 
+def mat_asphalt(name='asphalt'):
+    """dark, matte road surface: a charcoal card with a faint aggregate speckle (no sheen)"""
+    m, nb = new_mat(name)
+    tc = nb.node('ShaderNodeTexCoord')
+    nz = nb.node('ShaderNodeTexNoise')
+    nb.link(tc.outputs['Object'], nz.inputs['Vector'])
+    nz.inputs['Scale'].default_value = 0.35
+    nz.inputs['Detail'].default_value = 6.0
+    sp = nb.node('ShaderNodeTexNoise')
+    nb.link(tc.outputs['Object'], sp.inputs['Vector'])
+    sp.inputs['Scale'].default_value = 9.0
+    sp.inputs['Detail'].default_value = 2.0
+    col = nb.mix(nb.maprange(nz.outputs['Fac'], 0.3, 0.7, 0.0, 1.0), hexc('#5d5953'), hexc('#4a4743'))
+    col = nb.mix(nb.maprange(sp.outputs['Fac'], 0.62, 0.7, 0.0, 0.5), col, hexc('#77726a'))
+    bp = nb.node('ShaderNodeBump')
+    bp.inputs['Strength'].default_value = 0.15
+    bp.inputs['Distance'].default_value = 0.00005
+    nb.link(sp.outputs['Fac'], bp.inputs['Height'])
+    p = principled(nb, col, 0.93, normal=bp.outputs['Normal'], spec=0.25)
+    out(nb, p)
+    return m
+
+def _strip_rows(pts, step=2.5):
+    """sample a path every ~step real metres: (x, y, s, tx, ty, nx, ny) with mitred normals (nx, ny)"""
+    S, L = [], 0.0
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        d = hypot(bx - ax, by - ay)
+        if d < 1e-6: continue
+        n = max(1, int(d / step + 0.5))
+        for i in range(n):
+            u = i / n
+            S.append((ax + (bx - ax) * u, ay + (by - ay) * u, L + d * u, (bx - ax) / d, (by - ay) / d))
+        L += d
+    S.append((pts[-1][0], pts[-1][1], L, S[-1][3], S[-1][4]))
+    R = []
+    for k, (x, y, s, dx, dy) in enumerate(S):
+        if 0 < k < len(S) - 1:
+            px, py = S[k - 1][0], S[k - 1][1]; qx, qy = S[k + 1][0], S[k + 1][1]
+            a1 = (x - px, y - py); a2 = (qx - x, qy - y)
+            l1, l2 = hypot(*a1) or 1.0, hypot(*a2) or 1.0
+            tx, ty = a1[0] / l1 + a2[0] / l2, a1[1] / l1 + a2[1] / l2
+            tl = hypot(tx, ty) or 1.0; tx, ty = tx / tl, ty / tl
+            mit = min(1.8, 1.0 / max(0.3, tx * a2[0] / l2 + ty * a2[1] / l2))
+        else:
+            tx, ty, mit = dx, dy, 1.0
+        R.append((x, y, s, tx, ty, -ty * mit, tx * mit))
+    return R, L or 1.0
+
+ROAD_ROWS = []          # (x, y, half width, asphalt top z) of every row of the modern roads, for vehicles and crowds
+
+def avenue_strip(ab, pts, t0, t1, w, sw, zg, zfloor, h=0.5, kerb=0.7, death=None, off=(0, 0, -3.0), dur=0.4,
+                 smooth=7, join=None, mouths=()):
+    """A modern street on its own embankment: every cross-section is level (so no facet ever tilts or lets a
+    plate edge through), at the highest ground anywhere under it, eased along its length into long gentle ramps.
+    A dark asphalt carriageway between raised travertine pavements whose outer faces drop as retaining walls to
+    the ground (or the dig) beside it. w = full width, sw = each pavement's width (real metres).
+    join = (jx, jy, ux, uy, zj, edge): the street ends on another one's edge line (through (jx, jy) along the unit
+    direction (ux, uy), edge metres off it) with its asphalt at zj; its last 15 m turn to meet that line square on and
+    ease to that height. mouths = [(s, half length, side)]: where a side street joins, that pavement drops to the
+    asphalt (side +1 = left, -1 = right of the direction of travel)."""
+    pts = list(pts)
+    if join:
+        jx, jy, ux, uy, zj, edge = join
+        (ax, ay), (bx, by) = pts[-2], pts[-1]
+        nx_, ny_ = -uy, ux
+        if (ax - jx) * nx_ + (ay - jy) * ny_ < 0: nx_, ny_ = -nx_, -ny_
+        ex, ey = jx + nx_ * edge, jy + ny_ * edge                       # a point on the edge line
+        dx, dy = bx - ax, by - ay
+        den = dx * nx_ + dy * ny_
+        u = ((ex - ax) * nx_ + (ey - ay) * ny_) / den
+        pts[-1] = (ax + dx * u, ay + dy * u)
+    R, tot = _strip_rows(pts)
+    if join:
+        R = list(R)
+        for k, (x, y, s, tx, ty, nx, ny) in enumerate(R):
+            e = tot - s
+            if e >= 15.0: continue
+            f = 1.0 - e / 15.0
+            pn = (-ty, tx)                                              # the true perpendicular
+            v = (ux, uy) if ux * pn[0] + uy * pn[1] > 0 else (-ux, -uy)
+            bx_, by_ = pn[0] + (v[0] - pn[0]) * f, pn[1] + (v[1] - pn[1]) * f
+            bl = hypot(bx_, by_) or 1.0; bx_, by_ = bx_ / bl, by_ / bl
+            sc = 1.0 / max(0.4, bx_ * pn[0] + by_ * pn[1])
+            R[k] = (x, y, s, tx, ty, bx_ * sc, by_ * sc)
+    raw = []
+    hw = w / 2.0 + 1.5
+    nc = int(2 * hw / 1.5) + 1
+    for (x, y, s, tx, ty, nx, ny) in R:
+        zm = -1e9
+        for a in (-1.7, -0.85, 0.0, 0.85, 1.7):
+            for i in range(nc):
+                c = -hw + 2 * hw * i / (nc - 1)
+                zm = max(zm, zg(x + tx * a + nx * c, y + ty * a + ny * c))
+        raw.append(zm)
+    n = len(raw)
+    # widen every high stretch by the smoothing reach, then box-blur twice: the road eases up and down each plate
+    # step in a long S-curve that starts and ends tangent (no kinks), and never dips below the ground under it
+    env = 2 * smooth
+    E = [max(raw[max(0, k - env):k + env + 1]) for k in range(n)]
+    box = lambda A: [sum(A[max(0, k - smooth):k + smooth + 1]) / len(A[max(0, k - smooth):k + smooth + 1]) for k in range(n)]
+    Z = [max(raw[k], z) for k, z in enumerate(box(box(E)))]
+    if join:
+        for k in range(n):
+            e = tot - R[k][2]
+            if e < 20.0:
+                f = 1.0 - e / 20.0; f = f * f * (3 - 2 * f)
+                Z[k] = Z[k] + ((zj - h) - Z[k]) * f
+    ws = w / 2.0
+    kr = ws - sw
+    rows = {'R': [], 'A': [], 'L': []}
+    lives = {'R': [], 'A': [], 'L': []}
+    verts = {'R': [], 'A': [], 'L': []}
+    caps = []
+    for k, (x, y, s, tx, ty, nx, ny) in enumerate(R):
+        za = Z[k] + h
+        zs = za + kerb
+        dropL = dropR = 0.0
+        for (ms, mh, side) in mouths:
+            d_ = abs(s - ms)
+            f = 1.0 if d_ <= mh else max(0.0, 1.0 - (d_ - mh) / 4.0)     # (a short ramp down each side)
+            if side > 0: dropL = max(dropL, f)
+            else: dropR = max(dropR, f)
+        zsL, zsR = zs - kerb * dropL, zs - kerb * dropR
+        P = lambda c: (x + nx * c, y + ny * c)
+        oR, oL = P(-ws), P(ws)
+        zbR = min(Z[k] - 1.5, zfloor(*oR) - 0.5)
+        zbL = min(Z[k] - 1.5, zfloor(*oL) - 0.5)
+        kR, kL = P(-kr), P(kr)
+        prof = {'R': [(oR, zbR), (oR, zsR), (kR, zsR), (kR, za - 0.25)],
+                'A': [(kR, za), (P(0.0), za), (kL, za)],
+                'L': [(kL, za - 0.25), (kL, zsL), (oL, zsL), (oL, zbL)]}
+        life = (t0 + (t1 - t0) * s / tot, death, off, dur)
+        for key, pr in prof.items():
+            row = []
+            for (vx, vy), vz in pr:
+                row.append(len(verts[key])); verts[key].append((vx, vy, vz)); lives[key].append(life)
+            rows[key].append(row)
+        if k in (0, n - 1):
+            cap = [(oR, zbR), (oR, zsR), (kR, zsR), (kR, za), (kL, za), (kL, zsL), (oL, zsL), (oL, zbL)]
+            caps.append((cap, life, k == n - 1))
+        ROAD_ROWS.append((x, y, ws, za))
+    avenue_strip.last = (R, Z, h)
+    for key, m in (('R', 'travertine'), ('A', 'asphalt'), ('L', 'travertine')):
+        faces = []
+        rr_ = rows[key]
+        for r0, r1 in zip(rr_, rr_[1:]):
+            for j in range(len(r0) - 1):
+                faces.append((r0[j], r1[j], r1[j + 1], r0[j + 1]))
+        ab.mesh_lives(verts[key], faces, m, lives[key])
+    for cap, life, flip in caps:
+        vs = [(p[0], p[1], z) for p, z in cap]
+        f = tuple(range(len(vs)))
+        ab.mesh_lives(vs, [tuple(reversed(f)) if flip else f], 'travertine', [life] * len(vs))
+    return Z
+
+def road_top(x, y):
+    """the asphalt top (local z) of the modern road under (x, y), or None off the roads"""
+    best, bz = None, None
+    for (rx, ry, hw, za) in ROAD_ROWS:
+        d = hypot(x - rx, y - ry)
+        if d <= hw + 0.5 and (best is None or d < best):
+            best, bz = d, za
+    return bz
+
 @landmark
 def lm_avenue():
     roman_materials()
+    if 'asphalt' not in MATS: MATS['asphalt'] = mat_asphalt()
     t = T['avenue']
     pts = path_pts(AVENUE_LL)
     for p in pts:
@@ -630,9 +795,27 @@ def lm_avenue():
     zg = lambda x, y: max(zloc(x, y), gos(x, y))
     wr = world_root('Avenue_root')
     ab = AB()
-    road_strip(ab, pts, t + 0.3, t + 2.4, 28.0, 'concrete_dark', h=0.5, zf=zg, zfloor=gos)
-    # Via Labicana and the street round the Colosseum's east side to Via Cavour (the 1944 convoy's way in)
-    road_strip(ab, path_pts(LIBERATION_LL[:4]), t + 1.2, t + 2.8, 18.0, 'concrete_dark', h=0.45, zf=zg, zfloor=gos)
+    del ROAD_ROWS[:]
+    # Via Labicana and the street round the Colosseum's east side to Via Cavour (the 1944 convoy's way in) joins the
+    # avenue at AVENUE_LL[3]: it ends square on the avenue's edge, level with its asphalt, across a dropped pavement
+    lp = path_pts(LIBERATION_LL[:4])
+    jx, jy = pts[3]
+    R0, _ = _strip_rows(pts)
+    kj = min(range(len(R0)), key=lambda k: hypot(R0[k][0] - jx, R0[k][1] - jy))
+    sj, ux, uy = R0[kj][2], R0[kj][3], R0[kj][4]
+    (ax, ay), (bx, by) = lp[-2], lp[-1]
+    dl = hypot(bx - ax, by - ay)
+    sin_t = abs(((bx - ax) * uy - (by - ay) * ux) / dl)                 # the side street's angle to the avenue
+    side = 1 if (ax - jx) * -uy + (ay - jy) * ux > 0 else -1
+    # where the side street's centre line crosses the avenue's edge, measured along the avenue
+    nx_, ny_ = -uy * side, ux * side
+    dx, dy = (bx - ax) / dl, (by - ay) / dl
+    tt = 13.9 / max(0.2, -(dx * nx_ + dy * ny_))
+    sm = sj + ((jx - dx * tt) - jx) * ux + ((jy - dy * tt) - jy) * uy
+    avenue_strip(ab, pts, t + 0.3, t + 2.4, 28.0, 4.0, zg, gos, mouths=[(sm, 9.0 / max(sin_t, 0.3) + 0.5, side)])
+    Ra, Za, ha = avenue_strip.last
+    avenue_strip(ab, lp, t + 1.2, t + 2.8, 18.0, 3.0, zg, gos, h=0.45, join=(jx, jy, ux, uy, Za[kj] + ha, 13.9))
+    wall_clear(lp, 9.5, F(t + 1.0))
     ab.build_anim('Avenue_1932', parent=wr, c=wr.users_collection[0])
     wall_clear(pts, 15.0, F(t + 0.2))
     AVENUE['pts'] = pts
@@ -675,7 +858,7 @@ def ev_liberation():
         o = mb.build('Convoy_%d' % k, c)
         o.scale = (K, K, VSET)
         t0 = t + 0.4 + 0.35 * k
-        bake_along(o, path, t0, t0 + 6.6, lambda x, y: (zg(x, y) + 0.5) * VSET)
+        bake_along(o, path, t0, t0 + 6.6, lambda x, y: (road_top(x, y) or (zg(x, y) + 0.5)) * VSET)
         key_vis(o, F(t0 - 0.1), F(t + 7.9))
     # Romans along the avenue
     wr = world_root('Liberation_root')
@@ -688,9 +871,10 @@ def ev_liberation():
         for i in range(int(L_ / 3.2)):
             u = (i + rr.uniform(0, 1)) / (L_ / 3.2)
             for s in (-1, 1):
-                off = s * rr.uniform(15.5, 19.0)
+                off = s * rr.uniform(10.7, 13.3)                    # (on the pavements)
                 x, y = ax + (bx - ax) * u + nx * off, ay + (by - ay) * u + ny * off
-                pts.append((x, y, zg(x, y)))
+                rt = road_top(x, y)
+                pts.append((x, y, rt + 0.7 if rt is not None else zg(x, y)))
     crowd_points('Crowd_1944', wr, pts, t + 0.2, t + 7.8, seed=1944, spread=1.6)
 
 @event
@@ -715,7 +899,7 @@ def ev_dolcevita():
         fw = k % 2 == 0
         p = av if fw else av[::-1]
         t0 = t + 0.4 + 0.7 * k
-        bake_along(o, p, t0, t0 + 5.5, lambda x, y: (zg(x, y) + 0.5) * VSET, ease=False)
+        bake_along(o, p, t0, t0 + 5.5, lambda x, y: (road_top(x, y) or (zg(x, y) + 0.5)) * VSET, ease=False)
         key_vis(o, F(t0 - 0.05), F(t0 + 5.05))
     rt = LM['Trevi_1453']
     ab = AB()
