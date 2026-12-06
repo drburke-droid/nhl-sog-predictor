@@ -847,16 +847,17 @@ def mat_water(name):
     out(nb, p)
     return m
 
-def mat_ashlar(name, a, b):
-    """sandstone-ish carved wood with block courses (monumental buildings)"""
+def mat_ashlar(name, a, b, scale=0.28, row=0.5, width=1.6):
+    """sandstone-ish carved wood with block courses (monumental buildings). scale is in 1/object units: 0.28 suits
+    pieces built in map metres; parts built in model units (the lift pads) need it about 2,800 times finer"""
     m, nb = new_mat(name)
     tc = nb.node('ShaderNodeTexCoord')
     br = nb.node('ShaderNodeTexBrick')
     nb.link(tc.outputs['Object'], br.inputs['Vector'])
-    br.inputs['Scale'].default_value = 0.28
+    br.inputs['Scale'].default_value = scale
     br.inputs['Mortar Size'].default_value = 0.012
-    br.inputs['Brick Width'].default_value = 1.6
-    br.inputs['Row Height'].default_value = 0.5
+    br.inputs['Brick Width'].default_value = width
+    br.inputs['Row Height'].default_value = row
     br.inputs['Color1'].default_value = rgba(a)
     br.inputs['Color2'].default_value = rgba(b)
     br.inputs['Mortar'].default_value = (0.25, 0.2, 0.15, 1)

@@ -58,7 +58,7 @@ def lm_augustan():
     r = stage_piece('pantheon', t - 0.1)
     stage_set_top('pantheon', 'paving')
     ab = AB()
-    temple(ab, t + 4.0, 0.0, 0.0, 0.0, 40, 52, 12, nf=8, ns=3, podium=1.5, m_col='marble', m_wall='marble_warm',
+    temple(ab, t + 1.4, 0.0, 0.0, 0.0, 40, 52, 12, nf=8, ns=3, podium=1.5, m_col='marble', m_wall='marble_warm',
            rot=90.0, pace=0.7, r_col=0.7, t1=T['pantheon'] + 0.6)
     ab.build_anim('Pantheon_Agrippa', parent=r, c=r.users_collection[0])
     # obelisks from Egypt (10 B.C.): the sundial pointer in the Campus Martius
@@ -148,11 +148,17 @@ def aqueduct_line(ab, pts, t0, t1, top_above=24.0, death=None, water_t=None, m='
                 arch_panel(ab, w + 0.05, H, min(2.6, w * 0.36), zg * 0 + (H - min(2.6, w * 0.36)) * 0.78, 2.8, m, X, seg=6, z=zg)
             else:
                 ab.box(-w / 2, -1.4, zg, w / 2, 1.4, ztop, m, xf=X)
-            ab.box(-w / 2 - 0.02, -1.8, ztop, w / 2 + 0.02, 1.8, ztop + 3.2, m, xf=X)
+            # the channel (specus) on top: a projecting course, a floor and two side walls. (The real channel was
+            # roofed with slabs; here it is left open so the running water can be seen, drawn wider like the roads)
+            ab.box(-w / 2 - 0.02, -2.5, ztop - 0.6, w / 2 + 0.02, 2.5, ztop + 2.3, m, xf=X)
+            for sy in (-1, 1):
+                ab.box(-w / 2 - 0.02, sy * 1.75, ztop + 2.3, w / 2 + 0.02, sy * 2.5, ztop + 3.75, m, xf=X)
             if water_t is not None:
-                ab.life(water_t + water_dur * s / tot, water_death, off=(0, 0, -0.8), dur=0.3,
-                        soff=(0, 0, -0.9), sdur=0.3 + 1.2 * (1 - s / tot))
-                ab.box(-w / 2 - 0.02, -1.0, ztop + 2.6, w / 2 + 0.02, 1.0, ztop + 3.35, 'water_r', xf=X)
+                ab.life(water_t + water_dur * s / tot, water_death, off=(0, 0, -1.0), dur=0.3,
+                        soff=(0, 0, -1.2), sdur=0.3 + 1.2 * (1 - s / tot))
+                n0 = len(ab.v)
+                ab.box(-w / 2 - 0.03, -1.76, ztop + 2.1, w / 2 + 0.03, 1.76, ztop + 3.45, 'aq_flow', xf=X)
+                ab.flow_mark(n0, s, x, y, ang)
     return ztop
 
 @landmark
@@ -165,16 +171,21 @@ def lm_claudia():
     # clip to the board
     x1 = BX1 / K - 25.0
     pts = [(min(x, x1), y) for x, y in pts]
+    # the arcade runs straight onto Porta Maggiore's attic: the gate is turned along the last stretch and the arches
+    # end against its near face
+    gx, gy = XY(41.89144, 12.51518)
+    dx, dy = gx - pts[-2][0], gy - pts[-2][1]; dl = hypot(dx, dy); dx, dy = dx / dl, dy / dl
+    pts = pts[:-1] + [(gx - dx * 17.0, gy - dy * 17.0)]
+    AQUA['gate_w'] = (gx + dx * 16.0, gy + dy * 16.0)
     wr = world_root('Claudia_root')
     ab = AB()
     # (the water runs in slowly enough for the camera to fly along beside its front, like a drone)
-    ztop = aqueduct_line(ab, pts, t + 0.7, t + 4.2, top_above=22.0, water_t=t + 2.8, water_death=T['goths'] + 1.4,
-                         water_dur=6.4)
+    ztop = aqueduct_line(ab, pts, t + 0.7, t + 4.2, top_above=22.0, water_t=t + 1.7, water_death=T['goths'] + 1.4,
+                         water_dur=4.4)
     # Porta Maggiore: the aqueduct crosses the two roads on a double gate of rusticated travertine
-    gx, gy = XY(41.89144, 12.51518)
-    zg = zloc(gx, gy) - 2.0
+    zg = min(zloc(gx + dx * o, gy + dy * o) for o in (-17.0, 0.0, 17.0)) - 2.0
     ab.life(t + 4.0, None, off=(0, 0, -(ztop - zg + 4)), dur=0.9)
-    X = XF(gx, gy, 0, 90.0 - 160.0)
+    X = XF(gx, gy, 0, degrees(atan2(dy, dx)))
     for sx in (-8.5, 8.5):
         arch_panel(ab, 17.0, ztop + 4.0 - zg, 3.6, (ztop - zg) * 0.45, 6.0, 'travertine_old', _xf(X, XF(sx, 0, 0)), seg=8, z=zg)
     ab.box(-17.5, -3.5, ztop + 1.0, 17.5, 3.5, ztop + 6.0, 'travertine_old', xf=X)
@@ -222,6 +233,16 @@ def lm_fire_golden():
     ring_band(ab, 76.0, 62.0, 7.0, 8.2, 1.2, 1.2, 'marble', n=64)
     ab.life(tg + 1.5, t_drain, off=(0, 0, -0.8), dur=0.6, soff=(0, 0, -3.5), sdur=2.2)
     disc(ab, 70.5, 56.5, 1.6, 'water_r', n=64)
+    # the park round the lake: lawn over the lift's paving and a ring of trees (gone with the lake)
+    ab.life(tg + 0.5, t_drain + 2.4, off=(0, 0, -1.0), dur=0.6, soff=(0, 0, -1.5), sdur=1.6)
+    ab.box(-103.0, -88.0, -0.2, 103.0, 88.0, 0.25, 'grass_r')
+    rr = rng(64)
+    for k in range(30):
+        th = 2 * pi * (k + rr.uniform(-0.25, 0.25)) / 30
+        x, y, na = ell_frame(88.0 + rr.uniform(-2, 4), 74.0 + rr.uniform(-2, 4), th)
+        if abs(x) > 99.0 or abs(y) > 84.0: continue
+        ab.life(tg + 1.8 + 0.03 * k, t_drain + 1.8, off=(0, 0, -12), dur=0.6, soff=(0, 0, -14), sdur=1.2)
+        plane_tree(ab, x, y, 0.2, rr.uniform(9.0, 12.0))
     ab.build_anim('Nero_lake', parent=r, c=r.users_collection[0])
     # the Golden House on the Oppian: a long colonnaded wing looking south over the lake
     rg = stage_piece('golden', tg + 0.3)
@@ -233,8 +254,9 @@ def lm_fire_golden():
     ab.box(-L / 2, -D / 2 + 8, 0, L / 2, D / 2, 16.0, 'marble_warm')
     ab.gable(-L / 2 - 0.5, -D / 2 + 7.5, L / 2 + 0.5, D / 2 + 0.5, 16.0, 6.0, 'roof_tile', along_x=True, overhang=0.4, gable_m='marble_warm')
     ab.life(tg + 2.2, t_gone, off=(0, 0, 16), dur=0.8, soff=(0, 0, -24), sdur=1.6)
-    ab.cyl(0, 2, 16.0, 13.0, 3.0, 'marble_warm', seg=8)
-    ab.dome(0, 2, 19.0, 12.0, 9.0, 'gold', seg=16, rings=5)
+    ab.cyl(0, 2, 16.0, 13.0, 3.0, 'marble_warm', seg=8)          # the octagonal hall: a low concrete dome, an oculus
+    ab.dome(0, 2, 19.0, 12.0, 6.5, 'stucco', seg=16, rings=5)
+    ab.cyl(0, 2, 25.2, 2.4, 0.5, 'dark_in', seg=12)
     def lf(i, n):
         if i == 'ent': ab.life(tg + 2.9, t_gone, off=(0, 0, 9.0), dur=0.6, soff=(0, 0, -24), sdur=1.6)
         else: ab.life(tg + 2.0 + 1.2 * i / n, t_gone, off=(0, 0, -11.0), dur=0.5, soff=(0, 0, -24), sdur=1.6)
@@ -245,6 +267,7 @@ def lm_fire_golden():
     # Nero's arches carry the Claudia's water on from Porta Maggiore to the Caelian
     pts = path_pts([(41.89144, 12.51518), (41.8902, 12.5115), (41.8888, 12.5080), (41.8878, 12.5040), (41.8872, 12.5005),
                     (41.8869, 12.4975)])
+    if 'gate_w' in AQUA: pts[0] = AQUA['gate_w']          # (they leave from the gate's far side)
     wr = world_root('Neronian_root')
     ab = AB()
     aqueduct_line(ab, pts, tg + 2.6, tg + 5.6, m='brick_r', bay=6.4, top_abs=AQUA.get('claudia_top'),
@@ -458,8 +481,18 @@ def lm_colosseum():
         ab.life(ta + 1.2 * (i % 2) + 0.3, T['goths'] if dies is None else min(dies, T['goths']), off=(0, 0, 12.0), dur=0.6)
         ab.cyl(0, -1.6, z1, 0.35, 7.5, 'wood_r', seg=5, xf=X)          # the masts (gone with the games)
     # inner ring (seen after the outer ring's fall)
-    ab.life(tstart + 0.4, None, off=(0, 0, -40.0), dur=0.9)          # brick vaults behind (bare after the fall)
-    ring_band(ab, A - 12.5, B - 12.5, 0.0, 36.5, 1.2, 0.6, 'brick_r', n=nb_)
+    # the brick vaults behind (bare after the fall): tier by tier with the arcades, the vaults' mouths dark, so the
+    # core never stands up alone as one plain brown drum
+    for k, (z0, z1) in enumerate(COL_TIERS + [(COL_TIERS[-1][1], 36.5)]):
+        tk = tstart + 0.4 + k * 2.2 if k < 3 else ta
+        ab.life(tk, None, off=(0, 0, -(z1 + 3.0)), dur=0.8)
+        ring_band(ab, A - 12.5, B - 12.5, z0, z1, 1.2, 0.6, 'brick_r', n=nb_)
+        if k == 3: continue
+        for i in range(nb_):
+            th = 2 * pi * (i + 0.5) / nb_
+            x, y, na = ell_frame(A - 11.3, B - 11.3, th)
+            X = XF(x, y, 0, degrees(na) + 90.0)
+            ab.box(-1.1, -0.15, z0 + 0.8, 1.1, 0.15, z0 + (z1 - z0) * 0.62, 'dark_in', xf=X)
     for k, (z0, z1) in enumerate(COL_TIERS):
         ab.life(tstart + 0.6 + k * 2.2, None, off=(0, 0, -(z1 + 3.0)), dur=0.7)
         for i in range(nb_):

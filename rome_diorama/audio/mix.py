@@ -231,7 +231,7 @@ bed(T['pompey'] + 0.4, T['caesar'] - 0.6, 'stone_masons', rel=-15, seed=12, offs
 bed(T['caesar'] + 0.4, T['caesar'] + 6.0, 'stone_masons', rel=-15, seed=13, offset=4.0)           # Caesar's forum
 bed(T['augustus'] + 0.4, T['augustan'] - 0.4, 'stone_masons', rel=-13, seed=14, offset=2.5)        # brick to marble
 bed(T['augustan'] + 0.4, T['claudia'] - 0.8, 'hammers', rel=-17, seed=15, offset=1.5)
-bed(T['claudia'] + 2.9, T['fire'] - 0.6, 'aqueduct_water', rel=-12, seed=16)                      # the water arrives
+bed(T['claudia'] + 1.8, T['fire'] - 0.6, 'aqueduct_water', rel=-12, seed=16)                      # the water arrives
 bed(T['fire'] + 0.3, T['fire'] + 7.6, 'fire', rel=-9, fin=1.2, fout=1.6, seed=17)                  # July 64
 bed(T['colosseum'] + 0.8, T['colosseum'] + 13.0, 'stone_masons', rel=-12, seed=18)                  # the Colosseum rises
 bed(T['colosseum'] + 3.0, T['colosseum'] + 10.0, 'winches_ropes', rel=-16, seed=19)

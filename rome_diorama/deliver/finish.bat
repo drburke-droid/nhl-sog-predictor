@@ -2,7 +2,7 @@
 rem ------------------------------------------------------------------------------
 rem  ROME - THE ETERNAL CITY - finishing script (Windows)
 rem  Turns the rendered PNG frames into the final film:
-rem    frames + soundtrack.wav + burned-in captions (Cinzel) + vignette + light grain
+rem    frames + soundtrack.wav + burned-in captions (Cinzel) + soft glow on fires and lamps + vignette + light grain
 rem  Usage:   finish.bat [frames_dir] [start_frame]
 rem  Default: finish.bat frames 1          (Blender output path "//frames/")
 rem  Needs ffmpeg.exe on the PATH (e.g. "winget install Gyan.FFmpeg") or next to this file.
@@ -14,7 +14,7 @@ if "%FRAMES%"=="" set "FRAMES=frames"
 set "START=%~2"
 if "%START%"=="" set "START=1"
 set "FPS=24"
-set "LOOK=format=yuv444p,vignette=angle=PI/5:mode=forward,noise=c0s=3:c0f=t"
+set "LOOK=format=gbrp,split[gA][gB];[gB]curves=all='0/0 0.86/0 1/1',gblur=sigma=28[gC];[gA][gC]blend=all_mode=screen:all_opacity=0.6,format=yuv444p,vignette=angle=PI/5:mode=forward,noise=c0s=3:c0f=t"
 set "SUBS=subtitles=captions.ass:fontsdir=fonts"
 
 where ffmpeg >nul 2>nul

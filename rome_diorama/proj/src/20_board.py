@@ -30,7 +30,7 @@ def build_rome_materials():
     MATS['tufa'] = mat_ashlar('tufa', hexc('#b9a37a'), hexc('#9c875f'))
     MATS['roman_brick'] = mat_brick('roman_brick', hexc('#b0613f'), hexc('#8f4a2e'))
     MATS['tile_roof'] = mat_paint('tile_roof', hexc('#b5573a'), rough=0.6)
-    MATS['lead'] = mat_metal('lead', hexc('#8d9297'), 0.45)
+    MATS['lead'] = mat_paint('lead', hexc('#a3a6a6'), rough=0.5, grain=0.25, metal=0.15)
     MATS['bronze'] = mat_metal('bronze', hexc('#9c7a3c'), 0.3)
     MATS['thatch'] = mat_paint('thatch', hexc('#9a7a46'), rough=0.9, grain=0.6)
     MATS['mud'] = mat_paint('mud', hexc('#8d7457'), rough=0.9, grain=0.4)

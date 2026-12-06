@@ -65,9 +65,9 @@ def shots():
     # --- A.D. 52 the Aqua Claudia strides in on arches: side on as they march to Porta Maggiore, then down behind
     #     them for a drone's flight along the top at an even pace, level with the water as it runs in to the gate
     cam(118.8, ('xy', 1.066, -0.126), 0.006, 0.20, -50, 26, 32, 5.0)
-    for k, (x, y) in enumerate(((1.0841, -0.1450), (1.0370, -0.0967), (0.9896, -0.0487), (0.9417, -0.0011),
-                                (0.8927, 0.0454))):
-        cam(121.2 + 0.95 * k, ('xy', x, y), 0.0105 - 0.00013 * k, 0.075, 18 + 4 * k, 17, 28, 7.0)
+    for k, (x, y) in enumerate(((1.0363, -0.0974), (1.0009, -0.0612), (0.9654, -0.0252), (0.9295, 0.0105),
+                                (0.8927, 0.0454))):      # (close in over the water, at a drone's even pace)
+        cam(121.2 + 0.95 * k, ('xy', x, y), 0.0105 - 0.00013 * k, 0.050, 18 + 4 * k, 33, 28, 7.0)
     # --- July 64 the fire, by night, from the east: up off the gate and on over the burning valley
     cam(127.0, ('xy', 0.64, 0.08), 0.004, 0.30, 55, 38, 30, 6.0)
     cam(129.6, LL(41.8895, 12.4885), 0.0, 0.56, 80, 42, 30, 7.0)

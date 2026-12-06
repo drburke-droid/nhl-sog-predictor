@@ -110,27 +110,28 @@ def lm_trajan():
     cx, cy = -74.0, ya
     tc = t + 5.4
     ab.life(tc, None, off=(0, 0, -8), dur=0.7)
-    ab.box(cx - 2.8, cy - 2.8, 0.0, cx + 2.8, cy + 2.8, 5.3, 'marble')
-    ab.box(cx - 3.0, cy - 3.0, 5.3, cx + 3.0, cy + 3.0, 5.8, 'marble')
-    ab.cyl(cx, cy, 5.8, 2.15, 0.9, 'marble', seg=20, r1=1.95)
+    cs = 1.55                     # drawn a little stouter than life so it reads from the camera (like the roads)
+    ab.box(cx - 2.8 * cs, cy - 2.8 * cs, 0.0, cx + 2.8 * cs, cy + 2.8 * cs, 5.3, 'marble')
+    ab.box(cx - 3.0 * cs, cy - 3.0 * cs, 5.3, cx + 3.0 * cs, cy + 3.0 * cs, 5.8, 'marble')
+    ab.cyl(cx, cy, 5.8, 2.15 * cs, 0.9, 'marble', seg=24, r1=1.95 * cs)
     z0, hs, nd = 6.7, 26.8, 17
     turns = 23.0
     for k in range(nd):
         za, zb = z0 + hs * k / nd, z0 + hs * (k + 1) / nd
-        ra = 1.85 - 0.2 * k / nd; rb = 1.85 - 0.2 * (k + 1) / nd
+        ra = (1.85 - 0.2 * k / nd) * cs; rb = (1.85 - 0.2 * (k + 1) / nd) * cs
         ab.life(tc + 0.6 + 0.22 * k, None, off=(0, 0, 14.0), dur=0.45)
-        ab.cyl(cx, cy, za, ra, zb - za, 'marble', seg=20, r1=rb)
+        ab.cyl(cx, cy, za, ra, zb - za, 'marble', seg=24, r1=rb)
         pts = []
         for j in range(25):
             u = (k + j / 24.0) / nd
             a = 2 * pi * turns * u
-            rr = 1.85 - 0.2 * u + 0.05
+            rr = (1.85 - 0.2 * u) * cs + 0.06
             pts.append((cx + rr * cos(a), cy + rr * sin(a), z0 + hs * u))
-        ab.tube(pts, 0.13, 'marble_warm', seg=4)
+        ab.tube(pts, 0.16, 'marble_warm', seg=4)
     ab.life(tc + 0.6 + 0.22 * nd + 0.2, None, off=(0, 0, 10.0), dur=0.5)
-    ab.cyl(cx, cy, z0 + hs, 1.7, 0.6, 'marble', seg=20, r1=2.1)
-    ab.box(cx - 2.2, cy - 2.2, z0 + hs + 0.6, cx + 2.2, cy + 2.2, z0 + hs + 1.3, 'marble')
-    ab.cyl(cx, cy, z0 + hs + 1.3, 1.1, 1.6, 'marble', seg=12)
+    ab.cyl(cx, cy, z0 + hs, 1.7 * cs, 0.6, 'marble', seg=24, r1=2.1 * cs)
+    ab.box(cx - 2.2 * cs, cy - 2.2 * cs, z0 + hs + 0.6, cx + 2.2 * cs, cy + 2.2 * cs, z0 + hs + 1.3, 'marble')
+    ab.cyl(cx, cy, z0 + hs + 1.3, 1.1 * cs, 1.6, 'marble', seg=12)
     zt = z0 + hs + 2.9
     TRAJAN.update(col=(cx, cy), zt=zt, root=r)
     # Trajan's bronze statue on top (lost in the Middle Ages; St Peter's statue goes up in 1587)
@@ -147,6 +148,34 @@ def lm_trajan():
             ab.life(T['portapia'] - 4.0 + 0.06 * i, None, off=(0, 0, -6), dur=0.5)
             column(ab, -50.0 + j * 9.0, ya - 24.0 + i * 6.0, 0.0, 0.6, 3.0 + 1.6 * ((i * 7 + j) % 3), 'granite_grey', cap=False)
     ab.build_anim('Ulpia_stumps', parent=r, c=r.users_collection[0])
+    # the forum square, laid bare when the houses go for the 1932 avenue: the porticoes' steps with broken shafts
+    # on them, the exedra's footing, the base of the equestrian statue, loose drums and blocks on the paving
+    ab = AB()
+    te = T['avenue'] + 0.2
+    rr = rng(1131)
+    for sd in (-1, 1):
+        yc = ya + sd * 56.0
+        ab.life(te, None, off=(0, 0, -3), dur=0.6)
+        ab.box(-6.0, yc - 4.0, 0.0, 86.0, yc + 4.0, 0.8, 'marble_warm')
+        ys = (yc - 5.2, yc - 4.0) if sd > 0 else (yc + 4.0, yc + 5.2)          # a step down on the square's side
+        ab.box(-5.5, ys[0], 0.0, 85.5, ys[1], 0.4, 'marble_warm')
+        for i in range(13):
+            if rr.random() < 0.3: continue
+            ab.life(te + 0.25 + 0.05 * i, None, off=(0, 0, -7), dur=0.5)
+            column(ab, -1.0 + i * 7.0, yc - sd * 2.0, 0.8, 0.55, rr.uniform(1.0, 5.5),
+                   rr.choice(('marble_warm', 'granite_grey')), cap=False)
+    ab.life(te + 0.6, None, off=(0, 0, -3), dur=0.6)
+    ring_band(ab, 22.0, 22.0, 0.0, 1.4, 1.0, 1.0, 'marble_warm', n=40, xf=XF(40.0, ya + 60.0), ths=(0.0, pi))
+    ab.box(40.0, ya - 3.0, 0.0, 50.0, ya + 3.0, 1.6, 'marble')
+    for k in range(16):
+        x, y = rr.uniform(4.0, 80.0), ya + rr.uniform(-44.0, 44.0)
+        if abs(x - 45.0) < 9.0 and abs(y - ya) < 7.0: continue
+        ab.life(te + 0.7 + 0.03 * k, None, off=(0, 0, -3), dur=0.5)
+        if k % 2: ab.cyl(x, y, 0.0, rr.uniform(0.5, 0.7), rr.uniform(0.6, 1.3), 'marble_warm', seg=10)
+        else:
+            w, d = rr.uniform(1.0, 2.2), rr.uniform(0.7, 1.4)
+            ab.box(x - w, y - d, 0.0, x + w, y + d, rr.uniform(0.5, 1.0), 'marble')
+    ab.build_anim('Forum_Trajan_ruins', parent=r, c=r.users_collection[0])
     # the Markets: brick shops in a great half-circle up the Quirinal slope, behind the exedra
     # (seated on the lowest ground under the hemicycle, so its footings never hang over the forum's terrace; the
     # upper hall backs into the slope)
@@ -404,7 +433,7 @@ def lm_caracalla():
     # paths and plane trees in the garden
     ab.life(t + 1.0, None, off=(0, 0, -1.0), dur=0.5)
     ab.box(-6.0, -151.0, 0.0, 6.0, 26.0, 0.25, 'paving')
-    ab.box(-150.0, -6.0 - 60.0, 0.0, 150.0, 6.0 - 60.0, 0.25, 'paving')
+    ab.box(-150.0, -6.0 - 60.0, 0.0, 150.0, 6.0 - 60.0, 0.21, 'paving')   # (lower than the cross path: coplanar tops render black)
     rr = rng(216)
     for k in range(26):
         x = -140.0 + 280.0 * k / 25

@@ -1,5 +1,7 @@
 """Full build test: blender -b --factory-startup -P fulltest.py -- [--exclude 41_x.py,...] [--times 8,20,...]
    [--res 640] [--samples 12] [--save file.blend] [--prefix P] [--only-board]"""
+import bpy, sys, os
+sys.stdout.reconfigure(line_buffering=True)
 import bpy, sys, os, time, glob, argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []

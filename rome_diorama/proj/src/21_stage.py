@@ -74,8 +74,14 @@ def build_stage_doors(c):
         LM['stage_' + name] = root
 
 def stage_set_top(name, mat):
-    """give the lift platform's top a material (paving, grass, sand)"""
+    """give the lift platform's top a material (paving, grass, sand). The platform is built in model units, so
+    paving gets its own version with slabs of a real size (about 5 x 3 m) instead of one huge plain block"""
     plat = STAGE_OBJ[name]['plat']
+    if mat == 'paving':
+        if 'pave_pad' not in MATS:
+            MATS['pave_pad'] = mat_ashlar('pave_pad', hexc('#e6dcc6'), hexc('#cbbd9f'), scale=0.28 * 2800 / 3.0,
+                                          row=0.6, width=1.0)
+        mat = 'pave_pad'
     plat.data.materials[0] = MATS[mat]
 
 def stage_open(name, t, dur=1.0, lift=0.022, lift_dur=1.3):
@@ -89,7 +95,10 @@ def stage_open(name, t, dur=1.0, lift=0.022, lift_dur=1.3):
     key(plug, 'location', f1, plug.location.z - depth, index=2, easing='EASE_IN')
     key_vis(plug, None, f1 + 1)
     plat.hide_render = False; plat.hide_viewport = False
-    key_vis(plat, f1, None)
+    # the platform waits a little way down the shaft while the plug sinks past it, so the opening shows the
+    # platform's top, never a black hole
+    key_vis(plat, f0, None)
+    key(plat, 'location', f0, -lift, index=2)
     key(plat, 'location', f1, -lift, index=2)
     key(plat, 'location', F(t + lift_dur), 0.0, index=2, easing='EASE_OUT')
     s['opened'] = t
@@ -100,13 +109,15 @@ def stage_close(name, t, dur=1.2, lift=0.03):
     """the platform (with whatever stands on it) sinks, the plug comes back up"""
     s = STAGE_OBJ[name]
     plug, plat = s['plug'], s['plat']
-    f0, f1, f2 = F(t), F(t + dur), F(t + dur + 1.0)
+    f0, f1, f2 = F(t), F(t + dur), F(t + 0.85 * dur)
     key(plat, 'location', f0, 0.0, index=2)
     key(plat, 'location', f1, -lift - s['top'], index=2, easing='EASE_IN')
     _append_hide(plat, f1 + 1)
     depth = s['top'] + 0.035
-    _append_show(plug, f1)
-    key(plug, 'location', f1, -depth, index=2)
+    # the plug comes up as the platform goes down: the piece sinks into the ground instead of leaving an open
+    # black shaft for a couple of seconds
+    _append_show(plug, f0)
+    key(plug, 'location', f0, -depth, index=2)
     key(plug, 'location', f2, 0.0, index=2, easing='EASE_OUT')
     s['closed'] = t
     for i, (bb, loops, a, b) in enumerate(STAGE_CLEAR):

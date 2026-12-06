@@ -57,37 +57,63 @@ def med_house(mb, x, y, w, d, h, m, xf=None, rot=0.0, roof='roof_tile'):
     mb.box(-w / 2, -d / 2, -1.0, w / 2, d / 2, h, m, xf=X)
     mb.gable(-w / 2, -d / 2, w / 2, d / 2, h, min(w, d) * 0.22, roof, along_x=(w >= d), overhang=0.3, xf=X)
 
-def road_strip(ab, pts, t0, t1, w, m, h=0.6, death=None, step=2.5, zf=None, off=(0, 0, -3.0), dur=0.4):
-    """a flat strip (a street, an inlay) along pts (real metres, world_root frame) that sits on the contour plates:
-    cut into runs of one plate level, each laid in turn from pts[0] between t0 and t1. zf(x, y) -> local z
-    overrides the plate height (on a stage's lift)."""
-    S = []
-    L = 0.0
+def road_strip(ab, pts, t0, t1, w, m, h=0.6, death=None, step=2.5, zf=None, off=(0, 0, -3.0), dur=0.4, zfloor=None):
+    """a flat strip (a street, an inlay) along pts (real metres, world_root frame) that sits on the contour plates,
+    laid as one continuous ribbon (mitred at the bends, so no seams or notches) from pts[0] between t0 and t1.
+    Each vertex sits on the plate under it, so the ribbon steps down a terrace edge in a short ramp instead of
+    breaking. Side skirts reach 1.5 m below so no edge ever shows a gap. zf(x, y) -> local z overrides the plate
+    height (on a stage's lift). zfloor(x, y): the ground under the road where it runs on an embankment (the skirts
+    then reach down to it as retaining walls)."""
+    S, L = [], 0.0
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
         d = hypot(bx - ax, by - ay)
-        n = max(1, int(d / step))
+        if d < 1e-6: continue
+        n = max(1, int(d / step + 0.5))
         for i in range(n):
             u = i / n
-            S.append((ax + (bx - ax) * u, ay + (by - ay) * u, L + d * u))
+            S.append((ax + (bx - ax) * u, ay + (by - ay) * u, L + d * u, (bx - ax) / d, (by - ay) / d))
         L += d
-    S.append((pts[-1][0], pts[-1][1], L))
+    if not S: return
+    S.append((pts[-1][0], pts[-1][1], L, S[-1][3], S[-1][4]))
     tot = L or 1.0
     def z_at(x, y): return zf(x, y) if zf else zloc(x, y)
-    runs, cur = [], [S[0]]
-    for p in S[1:]:
-        if abs(z_at(p[0], p[1]) - z_at(cur[0][0], cur[0][1])) > 1e-6 or len(cur) >= 8:
-            cur.append(p); runs.append(cur); cur = [p]
+    na = max(2, int(w / 5.0)) + 1                    # vertices across
+    verts, lives, rows = [], [], []
+    for k, (x, y, s, dx, dy) in enumerate(S):
+        # mitre: average the directions of the segments either side of a joint
+        if 0 < k < len(S) - 1:
+            px, py = S[k - 1][0], S[k - 1][1]; qx, qy = S[k + 1][0], S[k + 1][1]
+            a1 = (x - px, y - py); a2 = (qx - x, qy - y)
+            l1, l2 = hypot(*a1) or 1.0, hypot(*a2) or 1.0
+            tx, ty = a1[0] / l1 + a2[0] / l2, a1[1] / l1 + a2[1] / l2
+            tl = hypot(tx, ty) or 1.0; tx, ty = tx / tl, ty / tl
+            mit = min(1.8, 1.0 / max(0.3, tx * a2[0] / l2 + ty * a2[1] / l2))
         else:
-            cur.append(p)
-    if len(cur) > 1: runs.append(cur)
-    for r in runs:
-        (x0, y0, s0), (x1, y1, s1) = r[0], r[-1]
-        mx, my = (r[0][0] + r[1][0]) / 2, (r[0][1] + r[1][1]) / 2
-        z = z_at(mx, my)
-        ab.life(t0 + (t1 - t0) * (s0 + s1) / 2 / tot, death, off=off, dur=dur)
-        ang = degrees(atan2(y1 - y0, x1 - x0))
-        hl = hypot(x1 - x0, y1 - y0) / 2 + 0.3
-        ab.box(-hl, -w / 2, z - 1.5, hl, w / 2, z + h, m, xf=XF((x0 + x1) / 2, (y0 + y1) / 2, 0, ang))
+            tx, ty, mit = dx, dy, 1.0
+        nx, ny = -ty * mit, tx * mit
+        life = (t0 + (t1 - t0) * s / tot, death, off, dur)
+        row = []
+        for j in range(na):
+            c = (j / (na - 1) - 0.5) * w
+            vx, vy = x + nx * c, y + ny * c
+            row.append(len(verts)); verts.append((vx, vy, z_at(vx, vy) + h)); lives.append(life)
+        # skirts under the two edges
+        for j in (0, na - 1):
+            vx, vy, vz = verts[row[j]]
+            zb = vz - h - 1.5
+            if zfloor: zb = min(zb, zfloor(vx, vy) - 0.5)
+            row.append(len(verts)); verts.append((vx, vy, zb)); lives.append(life)
+        rows.append(row)
+    faces = []
+    for r0, r1 in zip(rows, rows[1:]):
+        for j in range(na - 1):
+            faces.append((r0[j], r1[j], r1[j + 1], r0[j + 1]))               # (normals up)
+        faces.append((r0[0], r0[na], r1[na], r1[0]))                       # skirt along the first edge
+        faces.append((r0[na + 1], r0[na - 1], r1[na - 1], r1[na + 1]))     # skirt along the other edge
+    for r, flip in ((rows[0], False), (rows[-1], True)):                   # end caps (facing out)
+        f = [r[na]] + r[:na] + [r[na + 1]]
+        faces.append(tuple(reversed(f)) if flip else tuple(f))
+    ab.mesh_lives(verts, faces, m, lives)
 
 HOUSE_M = ['stucco_ochre', 'stucco_cream', 'stucco_red', 'brick_med', 'stucco_ochre', 'stucco_cream']
 
@@ -153,6 +179,57 @@ def lm_late_antique():
         ab.life(tc + 0.1 + 0.05 * i, t_dig - 0.3, off=(0, 0, -10), dur=0.6, soff=(0, 0, -16), sdur=1.0)
         plane_tree(ab, cx_, cy_, 6.0, rr.uniform(9, 13))
     ab.build_anim('Cow_field', parent=r, c=r.users_collection[0])
+    # the excavated Forum (dug out from the 1870s): the two basilicas' floors with the stumps of their piers and
+    # columns, the core of the Temple of Caesar, the Rostra, part of the round Temple of Vesta set up again in 1930,
+    # and fallen blocks and drums lying on the old paving
+    ab = AB()
+    te = t_dig + 0.4
+    zb = 0.4
+    rr = rng(1878)
+    for k, (nm, L, Wd) in enumerate((('aemilia', 92.0, 28.0), ('julia', 100.0, 46.0))):
+        x, y, rot = FORUM[nm]
+        X = XF(x, y, 0, rot)
+        ab.life(te + 0.3 * k, None, off=(0, 0, -3), dur=0.6)
+        ab.box(-L / 2 - 1.6, -Wd / 2 - 1.6, 0.0, L / 2 + 1.6, Wd / 2 + 1.6, zb + 0.35, 'marble_warm', xf=X)
+        ab.box(-L / 2, -Wd / 2, 0.0, L / 2, Wd / 2, zb + 0.9, 'marble_warm', xf=X)
+        nb_ = 13 if k else 11
+        rows = (-Wd / 2 + 3.0, -Wd / 2 + 10.0, Wd / 2 - 10.0, Wd / 2 - 3.0) if k else (-Wd / 2 + 2.5, Wd / 2 - 7.0)
+        for i in range(nb_):
+            for j, yy in enumerate(rows):
+                if rr.random() < 0.25: continue
+                xx = -L / 2 + (i + 0.5) * L / nb_
+                ab.life(te + 0.3 * k + 0.3 + 0.03 * i, None, off=(0, 0, -6), dur=0.5)
+                if k:                                       # the Basilica Julia: brick pier stumps
+                    h = rr.uniform(0.6, 2.6)
+                    ab.box(xx - 0.9, yy - 0.9, zb + 0.9, xx + 0.9, yy + 0.9, zb + 0.9 + h, 'brick_r', xf=X)
+                else:                                       # the Basilica Aemilia: column stumps, a few taller
+                    h = 6.5 if (i % 5 == 2 and j == 0) else rr.uniform(0.8, 2.4)
+                    column(ab, xx, yy, zb + 0.9, 0.55, h, 'granite_grey', cap=False, xf=X)
+    # the core of the Temple of the Deified Julius, the Rostra
+    x, y, rot = FORUM['julius']
+    ab.life(te + 0.5, None, off=(0, 0, -5), dur=0.6)
+    ab.box(-9.0, -11.0, 0.0, 9.0, 8.0, zb + 3.6, 'tufa', xf=XF(x, y, 0, rot - 90))
+    x, y, rot = FORUM['rostra']
+    ab.box(x - 12, y - 4, 0.0, x + 12, y + 4, zb + 3.0, 'tufa')
+    # the Temple of Vesta: part of the round wall, three columns and their entablature, on the ruined podium
+    x, y, rot = FORUM['vesta']
+    ab.life(te + 0.7, None, off=(0, 0, -12), dur=0.7)
+    ab.cyl(x, y, 0.0, 8.0, zb + 2.0, 'tufa', seg=20)
+    ring_band(ab, 5.2, 5.2, zb + 2.0, zb + 9.0, 0.5, 0.5, 'marble_warm', n=24, xf=XF(x, y), ths=(-0.2, 1.1))
+    for a in (-0.15, 0.45, 1.05):
+        column(ab, x + 7.0 * cos(a), y + 7.0 * sin(a), zb + 2.0, 0.45, 7.5, 'marble', seg=8)
+    ring_band(ab, 7.0, 7.0, zb + 9.5, zb + 10.6, 0.8, 0.8, 'marble', n=24, xf=XF(x, y), ths=(-0.3, 1.2))
+    # fallen pieces on the paving
+    sx_, sy_ = SL('forum', 41.89283, 12.48474)
+    for i in range(26):
+        x, y = rr.uniform(-120.0, 120.0), rr.uniform(-40.0, 40.0)
+        if any(hypot(x - FORUM[n][0], y - FORUM[n][1]) < 26.0 for n in ('aemilia', 'julia', 'saturn', 'castor', 'vesta', 'julius')):
+            continue
+        if hypot(x - sx_, y - sy_) < 16.0 or not stage_inside('forum', x, y, 4.0): continue
+        ab.life(te + 0.9 + 0.02 * i, None, off=(0, 0, -3), dur=0.5)
+        if i % 3: ab.box(x - 1.6, y - 1.0, zb - 0.1, x + 1.6, y + 1.0, zb + rr.uniform(0.6, 1.2), 'marble', xf=None)
+        else: ab.cyl(x, y, zb - 0.1, rr.uniform(0.5, 0.7), rr.uniform(0.7, 1.4), 'marble_warm', seg=10)
+    ab.build_anim('Forum_excavated', parent=r, c=r.users_collection[0])
     LMLOC['cowfield'] = (r, (0.0, 0.0, 8.0))
     # Santa Maria Maggiore (c. 432) on the Esquiline: apse to the north-west; campanile 1377; obelisk 1587
     rot = 142.0
@@ -483,6 +560,15 @@ def lm_newstpeter():
         ab.box(-7.6, y0 + 0.4, 30.0, 83.6, y1 - 0.4, 30.6, 'lead')
         for i in range(3):
             ab.dome(8.0 + 26.0 * i, ya + sy * 32.5, 30.6, 6.0, 5.0, 'lead', seg=16, rings=4)
+        ya_o, ya_n = ya + sy * 44.0, ya + sy * 21.0         # the aisle's outer wall and the nave's clerestory
+        for i in range(8):                                  # giant pilasters and windows along the aisle
+            x_ = -2.0 + i * 11.6
+            ab.box(x_ - 0.9, min(ya_o, ya_o + sy * 0.8), 0.0, x_ + 0.9, max(ya_o, ya_o + sy * 0.8), 28.5, 'marble')
+            if i < 7:
+                ab.box(x_ + 3.2, min(ya_o, ya_o + sy * 0.3), 9.0, x_ + 8.4, max(ya_o, ya_o + sy * 0.3), 21.0, 'dark_in')
+        for i in range(6):
+            x_ = 4.0 + i * 13.0
+            ab.box(x_ - 2.2, min(ya_n, ya_n + sy * 0.3), 33.0, x_ + 2.2, max(ya_n, ya_n + sy * 0.3), 40.5, 'dark_in')
     tf = T['nave'] + 2.2
     ab.life(tf, None, off=(0, 0, -50), dur=1.2)
     ab.box(84.0, ya - 57.0, -0.5, 92.0, ya + 57.0, 45.5, 'travertine')

@@ -25,7 +25,7 @@ NAME_PIN = {                                   # key: (where, x, y, angle, shrin
     'stadium': ('ground', -864.4595, 968.6559, 1.5029153, 1.0, False),
     'trajan': ('ground', 206.9924, 549.9973, -2.9452351, 1.0, False),
     'hadrian': ('ground', -1430.0106, 1395.2061, 2.5757728, 1.0, False),
-    'circus': ('ground', 136.7574, -424.3600, 2.5534292, 0.85, False),
+    'circus': ('ground', 136.7574, -424.3600, -0.5881634, 0.85, False),   # (turned to read from the race shots)
     'caracalla': ('platform', 534.9417, -1352.7902, -0.7679449, 1.0, False),
     'stpeter': ('platform', -2187.3359, 1306.0545, 1.4413764, 1.0, False),
     'campidoglio': ('ground', -260.9715, 319.1154, -2.2671167, 1.0, False),
@@ -575,7 +575,7 @@ def lm_names():
             NAME_LOG.append((key_, txt.replace('|', ' '), cx, cy, ang_n, h, tf, t_next,
                              '%s dphi %d gap %d rot %d framed %.2f levels %s %s' % (where, dphi, gap,
                              round(math.degrees(ang_n - ang)), v_, sorted(set(lvs[k])), why_n)))
-        rr = _rect_ring(cx, cy, ang_n, w, dd, m=6.0)
+        rr = _rect_ring(cx, cy, ang_n, w, dd, m=9.5)          # (wide enough that no house corner reaches a letter)
         NAME_RECTS.append((rr, f0, f1))
         if where == 'ground': clear_ring(rr, f0, f1)
         LM['name_' + key_] = root

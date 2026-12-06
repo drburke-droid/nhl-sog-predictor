@@ -39,7 +39,7 @@ def roman_materials():
     MATS['stucco'] = mat_paint('stucco', hexc('#f0e8d6'), rough=0.75, grain=0.3)
     MATS['bronze'] = mat_metal('bronze', hexc('#8f6d3c'), 0.35)
     MATS['bronze_green'] = mat_paint('bronze_green', hexc('#5f7d6a'), rough=0.5, grain=0.3)
-    MATS['lead'] = mat_metal('lead', hexc('#8e9192'), 0.55)
+    MATS['lead'] = mat_paint('lead', hexc('#a3a6a6'), rough=0.5, grain=0.25, metal=0.15)   # (soft grey: a full metal mirrors the dark room)
     MATS['canvas'] = mat_paint('canvas', hexc('#eadfc4'), rough=0.9, grain=0.1)
     MATS['canvas_red'] = mat_paint('canvas_red', hexc('#a9472f'), rough=0.9, grain=0.1)
     MATS['paving'] = mat_ashlar('paving', hexc('#d2c9b6'), hexc('#ada38f'))
@@ -57,6 +57,50 @@ def roman_materials():
                     ('tunic_green', '#5d7047'), ('tunic_brown', '#7b5b3c'), ('stola', '#c9a8a0'), ('purple', '#5c2d55')):
         MATS[nm] = mat_paint(nm, hexc(col), rough=0.75, grain=0.2)
     MATS['water_r'] = MATS.get('water_mm') or mat_water('water_r')
+    MATS['aq_flow'] = mat_aq_flow('aq_flow')
+
+AQ_FLOW_SPEED = 420.0       # map metres per film second: fast enough to read as running water from any distance
+def mat_aq_flow(name):
+    """running water in an aqueduct channel: streaks and glints carried downstream. Reads the per-vertex
+    attributes flow_u (metres along the channel, downstream) and flow_v (metres across it) set by AB.flow_mark"""
+    m, nb = new_mat(name)
+    au = nb.node('ShaderNodeAttribute'); au.attribute_name = 'flow_u'
+    av = nb.node('ShaderNodeAttribute'); av.attribute_name = 'flow_v'
+    tv = nb.node('ShaderNodeValue')
+    tv.outputs[0].default_value = 0.0
+    tv.outputs[0].keyframe_insert('default_value', frame=1)
+    tv.outputs[0].default_value = DURATION
+    tv.outputs[0].keyframe_insert('default_value', frame=F(DURATION) + 1)
+    _set_linear(m.node_tree)
+    T_ = tv.outputs[0]
+    uu = nb.m('SUBTRACT', au.outputs['Fac'], nb.m('MULTIPLY', T_, AQ_FLOW_SPEED))
+    v = av.outputs['Fac']
+    # fine streaks, long along the flow, which also wobble slowly in place
+    nz = nb.node('ShaderNodeTexNoise', noise_dimensions='4D')
+    nb.link(nb.xyz(nb.m('MULTIPLY', uu, 0.32), nb.m('MULTIPLY', v, 1.7), 0.0), nz.inputs['Vector'])
+    nb.link(nb.m('MULTIPLY', T_, 1.1), nz.inputs['W'])
+    nz.inputs['Scale'].default_value = 1.0; nz.inputs['Detail'].default_value = 4.0
+    nz.inputs['Roughness'].default_value = 0.55
+    # broad light and dark bands that travel downstream (these read even when the channel is a thin line)
+    nb2 = nb.node('ShaderNodeTexNoise', noise_dimensions='2D')
+    nb.link(nb.xyz(nb.m('MULTIPLY', uu, 0.05), nb.m('MULTIPLY', v, 0.2), 0.0), nb2.inputs['Vector'])
+    nb2.inputs['Scale'].default_value = 1.0; nb2.inputs['Detail'].default_value = 1.5
+    band = nb.maprange(nb2.outputs['Fac'], 0.35, 0.68)
+    col = nb.mix(band, hexc('#17505a'), hexc('#3f8f92'))
+    foam = nb.m('MULTIPLY', nb.maprange(nz.outputs['Fac'], 0.58, 0.76), nb.maprange(band, 0.0, 1.0, 0.45, 1.0))
+    col = nb.mix(foam, col, hexc('#cfe9e4'))
+    # glints: tiny bright points riding the current (they read as moving water even when the channel is thin)
+    ns = nb.node('ShaderNodeTexNoise', noise_dimensions='3D')
+    nb.link(nb.xyz(nb.m('MULTIPLY', uu, 1.3), nb.m('MULTIPLY', v, 2.6), nb.m('MULTIPLY', T_, 0.7)), ns.inputs['Vector'])
+    ns.inputs['Scale'].default_value = 1.0; ns.inputs['Detail'].default_value = 2.0
+    glint = nb.maprange(ns.outputs['Fac'], 0.70, 0.80)
+    bp = nb.node('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.45
+    bp.inputs['Distance'].default_value = 0.00025
+    nb.link(nz.outputs['Fac'], bp.inputs['Height'])
+    p = principled(nb, col, 0.05, normal=bp.outputs[0], coat=0.8, spec=0.7, emission=(1.0, 0.97, 0.9, 1.0),
+                   emis_strength=nb.m('MULTIPLY', glint, 2.2))
+    out(nb, p)
+    return m
 
 # ---------------------------------------------------------------- the assembly builder
 class AB(MB):
@@ -69,6 +113,15 @@ class AB(MB):
         self._attr = []
         self._life = (-1e9, 1e9, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0)
         self.t_first = None
+        self.flowuv = {}
+
+    def flow_mark(self, n0, s, cx, cy, ang):
+        """vertices added since index n0 are running water: record how far downstream (s at the point cx, cy, the
+        channel heading ang in degrees) and how far across each one is, for the aq_flow material"""
+        dx, dy = cos(radians(ang)), sin(radians(ang))
+        for i in range(n0, len(self.v)):
+            p = self.v[i]
+            self.flowuv[i] = (s + (p.x - cx) * dx + (p.y - cy) * dy, -(p.x - cx) * dy + (p.y - cy) * dx)
 
     def _fill(self):
         n = len(self.v)
@@ -109,6 +162,10 @@ class AB(MB):
         for an, i in (('off', 2), ('soff', 7)):
             a = me.attributes.new(an, 'FLOAT_VECTOR', 'POINT')
             a.data.foreach_set('vector', [v for r in A for v in r[i:i + 3]])
+        if self.flowuv:
+            for an, k in (('flow_u', 0), ('flow_v', 1)):
+                a = me.attributes.new(an, 'FLOAT', 'POINT')
+                a.data.foreach_set('value', [self.flowuv.get(i, (0.0, 0.0))[k] for i in range(n)])
         md = o.modifiers.new('assemble', 'NODES')
         md.node_group = asm_gn()
         return o
@@ -353,6 +410,7 @@ def disc(mb, a, b, z, m, n=64, xf=None):
     mb.add_mesh(V, [tuple(range(n))], m, mat_xf=xf)
 
 def obelisk(mb, x, y, z, h, w, m='granite_pink', base_m='marble', xf=None, base=True):
+    w = w * 1.35                  # (a little stouter than life, so it reads from the camera)
     zz = z
     if base:
         mb.box(x - w * 1.2, y - w * 1.2, zz, x + w * 1.2, y + w * 1.2, zz + w * 1.6, base_m, xf=xf); zz += w * 1.6

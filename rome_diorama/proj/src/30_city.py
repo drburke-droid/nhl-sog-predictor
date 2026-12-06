@@ -114,13 +114,15 @@ def v_ruin_r(seed=0):
     """broken brick walls on a grassy mound: what is left once the roofs fall in"""
     r = rng(seed)
     mb = MB()
-    W, Dp, t = 19.0, 15.0, 0.9
+    W, Dp, t = 19.0, 15.0, 1.3
     mb.box(-W / 2 - 1, -Dp / 2 - 1, 0, W / 2 + 1, Dp / 2 + 1, 0.8, 'grass')
     for side in range(4):
         n = 7
+        hcur = r.uniform(1.6, 4.4)                  # each wall crumbles along a ragged but continuous top
         for i in range(n):
-            if r.random() < 0.22: continue
-            h = r.uniform(1.5, 7.0)
+            hcur = min(5.2, max(1.0, hcur + r.uniform(-1.2, 1.2)))
+            if r.random() < 0.16: continue
+            h = hcur
             if side < 2:
                 x0 = -W / 2 + i * W / n; y0 = (-Dp / 2 if side == 0 else Dp / 2 - t)
                 mb.box(x0, y0, 0, x0 + W / n * 0.98, y0 + t, h, 'roman_brick')
@@ -267,7 +269,7 @@ def points_object(name, c, recs, gn):
 EXT_WALL = {'med': 'f_med', 'casa': 'f_casa', 'palazzo': 'f_palazzo', 'church': 'f_church', 'church_b': 'f_church',
             'umbertino': 'f_umbert', 'modern': 'f_modern', 'villa': 'f_villa'}
 EXT_ROOF = {'med': 'roof_tile2', 'casa': 'roof_tile', 'palazzo': 'roof_tile', 'church': 'roof_tile2',
-            'church_b': 'lead', 'umbertino': 'roof_tile', 'modern': 'roof_terrace', 'villa': 'roof_tile'}
+            'church_b': 'roof_tile2', 'umbertino': 'roof_tile', 'modern': 'roof_terrace', 'villa': 'roof_tile'}   # (church naves are tiled; only domes are lead)
 
 def ext_gn(name, rise_s=1.2, sink_s=0.8):
     """rise out of the board at 'birth', sink back at 'death' (point attributes; heights in local metres)"""
@@ -356,9 +358,21 @@ def build_ext(c):
         z0 = lv0 * zsc
         H = hm + min(lv1 - lv0, 2) * zsc * 0.5
         z1 = z0 + H
+        # slivers (OSM building parts, wall fragments) would stand up as thin stilts: leave them out
+        r0 = rings[0]
+        ar = abs(sum(r0[i][0] * r0[(i + 1) % len(r0)][1] - r0[(i + 1) % len(r0)][0] * r0[i][1] for i in range(len(r0)))) / 2
+        pe = sum(math.hypot(r0[(i + 1) % len(r0)][0] - r0[i][0], r0[(i + 1) % len(r0)][1] - r0[i][1]) for i in range(len(r0)))
+        w_eff = 2.0 * ar / max(pe, 1e-6)
+        if ar < 40.0 or (w_eff < 3.2 and H > 9.0) or H * (VSET / K) > 7.5 * w_eff:
+            n_skip = FABRIC.setdefault('_slivers', 0); FABRIC['_slivers'] = n_skip + 1
+            continue
         bf, df = fabric_f(by), fabric_f(dy)
         if df <= bf: continue
         rv = rnd.random()
+        # overlapping footprints of the same height would share one roof plane: the two coplanar roofs shadow each
+        # other and render pure black. A few centimetres per footprint keeps every roof its own plane
+        H += ((pi_ * 7919) % 13) * 0.045
+        z1 = z0 + H
         lives = stage_clip([p for r in rings[:1] for p in r], bf, df)
         if not lives: continue
         for (bf, df) in lives:
@@ -388,7 +402,7 @@ def build_ext(c):
     c.objects.link(o)
     md = o.modifiers.new('lifespan', 'NODES')
     md.node_group = ext_gn('fabric_ext')
-    print('[city] %d footprint lives, %d verts, %d faces' % (n_b, len(verts), len(faces)))
+    print('[city] %d footprint lives, %d verts, %d faces; %d slivers left out' % (n_b, len(verts), len(faces), FABRIC.get('_slivers', 0)))
     return o
 
 # ---------------------------------------------------------------- no building hangs over a terrace step
@@ -429,6 +443,7 @@ def build_inst(c):
     gn = lifespan_gn('fabric_inst', vc)
     kinds = FABRIC['inst_kinds']
     recs = []
+    cand = []
     for (x, y, ang, kd, sx, sy, by, dy, lv, burn, sz) in FABRIC['inst']:
         k = kinds[kd]
         hx, hy = INST_HALF[k]
@@ -440,6 +455,30 @@ def build_inst(c):
         if burn:
             df = max(df, bu + 4.0 * FPS_S)                 # burn for a while before falling in
         if df <= bf: continue
+        cand.append((bf, df, x, y, ang, kd, sx, sy, lv, bu, sz, burn, min(hx * sx, hy * sy)))
+    # houses that would stand inside one another while both are up form clumps: the earlier one keeps its place
+    grid = {}; n_in = 0
+    GS = 30.0
+    for c_ in sorted(cand, key=lambda r: r[0]):
+        bf, df, x, y = c_[:4]
+        ri = c_[12]
+        gx, gy = int(x // GS), int(y // GS)
+        hit = False
+        for i in (gx - 1, gx, gx + 1):
+            for j in (gy - 1, gy, gy + 1):
+                for (x2, y2, r2, b2, d2) in grid.get((i, j), ()):
+                    if bf < d2 and b2 < df and math.hypot(x - x2, y - y2) < 0.75 * (ri + r2):
+                        hit = True; break
+                if hit: break
+            if hit: break
+        if hit:
+            n_in += 1; continue
+        grid.setdefault((gx, gy), []).append((x, y, ri, bf, df))
+    SEAT_LOG['house inside another'] = n_in
+    kept = {(x, y, bf) for v in grid.values() for (x, y, ri, bf, df) in v}
+    for (bf, df, x, y, ang, kd, sx, sy, lv, bu, sz, burn, ri) in cand:
+        if (x, y, bf) not in kept: continue
+        k = kinds[kd]
         rr = 11.0 * max(sx, sy)
         for (b2, d2) in stage_clip([(x, y), (x + rr, y), (x - rr, y), (x, y + rr), (x, y - rr)], bf, df):
             recs.append(dict(x=x * K, y=y * K, z=lv * PT, birth=b2, death=d2, kind=kd, rot=ang, sx=sx, sy=sy, sz=sz,

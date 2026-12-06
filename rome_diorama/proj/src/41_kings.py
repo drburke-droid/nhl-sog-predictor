@@ -313,9 +313,25 @@ def lm_jupiter_curia():
     wv = forum_wave_t(-110.0)
     for k, (tb, td, mw) in enumerate(((T['spqr'] + 0.4, wv, 'tufa'), (wv, None, 'brick_r'))):
         ab.life(tb, td, off=(0, 0, -24.0), dur=1.0 if not k else 0.6, soff=(0, 0, -24.0))
-        ab.box(-13.5, -9, -2, 13.5, 9, 21, mw)
-        ab.gable(-14, -9.5, 14, 9.5, 21, 5.0, 'roof_tile', along_x=False, overhang=0.4, gable_m=mw)
-        ab.box(-3, 9, -2, 3, 9.6, 8, 'wood_r' if not k else 'bronze')
-        if k:
-            ab.box(-13.8, 9.0, 12, 13.8, 9.4, 21, 'stucco')
+        trim = 'travertine' if k else 'tufa'
+        ab.box(-14.5, -10, -2, 14.5, 10, 1.2, trim)                                   # podium
+        for s_ in range(3):                                                           # steps up to the door
+            ab.box(-4.5, 9.9, -2, 4.5, 14.4 - 1.5 * s_, 0.4 + 0.4 * s_, trim)
+        ab.box(-13.5, -9, 1.2, 13.5, 9, 21, mw)
+        ab.box(-13.9, -9.4, 20.2, 13.9, 9.4, 21.0, 'stucco' if k else trim)          # cornice
+        ab.gable(-14, -9.5, 14, 9.5, 21, 5.0, 'roof_tile', along_x=False, overhang=0.4, gable_m='stucco' if k else mw)
+        if k:   # the Curia Julia front: marble below, stucco scored like marble above, corner pilasters
+            ab.box(-13.7, 9.0, 1.2, 13.7, 9.25, 11.0, 'marble_warm')
+            ab.box(-13.7, 9.0, 11.0, 13.7, 9.25, 20.2, 'stucco')
+            ab.box(-13.7, 9.0, 10.8, 13.7, 9.45, 11.3, 'travertine')
+        for sx in (-1, 1):
+            ab.box(sx * 13.9 - 0.75, 8.6, 1.2, sx * 13.9 + 0.75, 9.5, 20.2, 'stucco' if k else trim)
+        ab.box(-3.4, 9.0, 1.2, 3.4, 9.35, 10.3, 'marble' if k else trim)              # door frame
+        ab.box(-2.6, 9.0, 1.2, 2.6, 9.55, 9.5, 'bronze' if k else 'wood_r')          # the doors
+        for wx in (-7.0, 0.0, 7.0):                                                   # three tall windows high up
+            ab.box(wx - 1.9, 9.0, 12.6, wx + 1.9, 9.4, 18.6, trim)
+            ab.box(wx - 1.5, 9.0, 13.0, wx + 1.5, 9.5, 18.2, 'dark_in')
+        for sx in (-1, 1):                                                            # side windows
+            for wy in (-4.5, 0.0, 4.5):
+                ab.box(sx * 13.5 - 0.25, wy - 1.3, 13.0, sx * 13.5 + 0.25, wy + 1.3, 18.2, 'dark_in')
     ab.build_anim('Curia', parent=rc, c=rc.users_collection[0])

@@ -16,6 +16,55 @@ beside it shows Rome's territory spreading and shrinking in red enamel. As each 
 rises out of the ground beside it in bronze capitals**, set into the model like part of the city, and changes when the
 place does.
 
+## What's new in this version (v5)
+
+**Water in the aqueduct.** Water now runs along the open channel on top of the Aqua Claudia, the full length of the
+arcade, and on along the Neronian branch. The drone flight is closer and slower, level with the water. The arcade
+now runs straight into Porta Maggiore, and the Neronian arches leave from the gate's far side.
+
+**A frame-by-frame audit of the whole film**, with these fixes:
+
+- **Trap doors never show a black hole.** When a set piece comes up, its lift platform waits just under the opening
+  while the door sinks past it. When a piece goes down, the ground closes over it as it sinks. Before, the open
+  shaft showed as a black rectangle for a second or two (for example at 5:09).
+- **The 1932 avenue runs complete from Piazza Venezia to the Colosseum** on its embankment. The thin "stilts"
+  beside it are gone: 2,293 sliver footprints in the map data (wall fragments and building parts too thin to be
+  buildings) are now left out. The Appian Way runs on unbroken from the Circus Maximus to the edge of the board.
+- **No more black patches in the city.** Where two map footprints overlap at exactly the same height, their roofs
+  shared one plane and rendered black. Each roof now sits a few centimetres apart. The path crossing in the Baths of
+  Caracalla had the same fault and is fixed.
+- **No more clumps of houses.** 2,147 of the 15,318 ancient houses would have stood inside another house at the
+  same time. The earlier house now keeps its place, so the ancient city reads as separate buildings.
+- **Set pieces build more convincingly.**
+  - The Colosseum's brick core rises tier by tier with its arcades, with dark vault openings. Before, it went up
+    first as one plain brown drum.
+  - Nero's lake lies in a lawn ringed with trees, not on bare paving.
+  - Agrippa's temple starts as soon as its platform arrives, not four seconds later.
+- **Ruins look like ruins.**
+  - **The Roman Forum after the 1870s excavations:** basilica floors with column and pier stumps, the core of the
+    Temple of Caesar, the Rostra, the three columns of the Temple of Vesta (re-erected in 1930) and fallen blocks.
+  - **Trajan's Forum after 1932:** portico steps, broken shafts and the exedra's footing.
+  - Before, both forums were bare grey slabs. The ruined walls of the early Middle Ages are now low and
+    continuous, not spiky.
+- **More detail where the camera lingers.**
+  - The Curia has doors, windows and pilasters.
+  - The Golden House's octagon has a dome with an open eye.
+  - St Peter's nave has pilasters and windows.
+  - The Spanish Steps climb in flights with landings to Trinità dei Monti's terrace.
+  - Trajan's Column (1.55×) and the obelisks (1.35×) are drawn stouter so they read on screen.
+- **Colours.**
+  - Lead roofs are a matte grey instead of a mirror.
+  - Bernini's colonnade is travertine all the way up.
+  - Baroque churches have tiled roofs: their naves are tiled in Rome, and the old lead roofs showed as
+    slate-blue patches at night.
+- **Names.** CIRCUS MAXIMUS now reads the right way up from the race shots. Names keep further from buildings.
+- **The room.** A fire extinguisher standing by the chapel wall was retouched out of the room photograph. It
+  showed behind St Peter's in the low dome shot (6:29).
+- **Finishing.** `finish.bat` / `finish.sh` now add a soft glow around the brightest highlights (fires, lamps,
+  fireworks) before the vignette and grain, the way light blooms in a camera lens. Ordinary daylight shots
+  look the same. To leave it out, delete everything before `format=yuv444p` in the `LOOK=` line.
+- **Sound.** The water in the aqueduct is heard from the moment it starts to flow.
+
 ## What's in the kit
 
 | File | What it is |
@@ -26,7 +75,7 @@ place does.
 | `score_only.flac` | The score alone (24-bit FLAC), for a different mix or a trailer |
 | `captions.ass` / `captions.srt` | 60 timed history captions sized for a TV across a room (styled .ass for burning in; .srt for YouTube) |
 | `render_all.bat` | **One double-click does everything on Windows:** renders every frame on the GPU without opening Blender, resumes after a stop, then runs `finish.bat` |
-| `finish.bat` / `finish.sh` | Turns the rendered frames into the final MP4s: soundtrack, captions, vignette and light grain |
+| `finish.bat` / `finish.sh` | Turns the rendered frames into the final MP4s: soundtrack, captions, a soft glow on highlights, vignette and light grain |
 | `fonts/` | Cinzel (SIL Open Font License) |
 | `textures/room_rotunda_4k.hdr` | The room photograph. Keep it next to `rome_diorama.py` when rebuilding (the .blend already has it packed) |
 | `preview_animatic.mp4` *(sent separately)* | Low-res, low-sample animatic of the whole film rendered on CPU. For timing and camera only, not for look |

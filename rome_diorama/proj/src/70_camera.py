@@ -294,6 +294,8 @@ LIGHT_KEYS = [
     (587.0, 20, -62, 4.2, GOLD, 0.38, 0.0, 0.0),
 ]
 
+FILL_GAIN = 1.0          # (a 1.3x sky fill was tried for the v5 look pass: it washed the plates out)
+
 def _light_at(t):
     ks = LIGHT_KEYS
     if t <= ks[0][0]: return ks[0]
@@ -339,7 +341,7 @@ def build_lights():
         e, a = radians(k[1]), radians(k[2])
         se.append(pi / 2 - e); sa.append(a)
         sen.append(k[3]); sr.append(k[4][0]); sg.append(k[4][1]); sb.append(k[4][2])
-        ws.append(k[5]); ni.append(k[6]); fi.append(k[7])
+        ws.append(k[5] * (FILL_GAIN - (FILL_GAIN - 1.0) * min(1.0, k[6] * 2.0))); ni.append(k[6]); fi.append(k[7])
     # sun rotation: x tilts it down from the zenith, z turns it to come FROM azimuth a (0 = south)
     bake_fcurve(sun, 'rotation_euler', 0, frames, se)
     bake_fcurve(sun, "rotation_euler", 2, frames, sa)
@@ -408,6 +410,48 @@ def setup_render(preview=False):
     except Exception:
         pass
     sc.render.film_transparent = False
+    setup_grade()
+
+GRADE = dict(bloom=0.22, bloom_thr=1.1, lift=(0.985, 0.995, 1.02), gain=(1.025, 1.0, 0.97), disp=0.004)
+def setup_grade():
+    """the finishing grade, done in the compositor so the kit's frames carry it: a gentle bloom on the brightest
+    highlights (sun on water and travertine, lamps, floodlights), cool shadows and warm highlights, and a trace of
+    lens fringing towards the corners. Subtle by design: the look of a real lens on a real model."""
+    sc = bpy.context.scene
+    try:
+        ng = bpy.data.node_groups.new('Grade', 'CompositorNodeTree')
+        ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+        N = ng.nodes; Lk = ng.links
+        rl = N.new('CompositorNodeRLayers'); rl.location = (-600, 0)
+        gl = N.new('CompositorNodeGlare'); gl.location = (-350, 0)
+        gl.inputs['Type'].default_value = 'Bloom'
+        gl.inputs['Quality'].default_value = 'Medium'
+        gl.inputs['Threshold'].default_value = GRADE['bloom_thr']
+        gl.inputs['Strength'].default_value = GRADE['bloom']
+        try: gl.inputs['Size'].default_value = 0.5
+        except Exception: pass
+        cb = N.new('CompositorNodeColorBalance'); cb.location = (-100, 0)
+        cb.inputs['Type'].default_value = 'Lift/Gamma/Gain'
+        def setcol(name, v):
+            for i in cb.inputs:
+                if i.name == name and i.type == 'RGBA': i.default_value = (v[0], v[1], v[2], 1.0)
+        setcol('Lift', GRADE['lift']); setcol('Gain', GRADE['gain'])
+        ld = N.new('CompositorNodeLensdist'); ld.location = (150, 0)
+        ld.inputs['Dispersion'].default_value = GRADE['disp']
+        try: ld.inputs['Fit'].default_value = True
+        except Exception: pass
+        go = N.new('NodeGroupOutput'); go.location = (400, 0)
+        Lk.new(rl.outputs['Image'], gl.inputs['Image'])
+        Lk.new(gl.outputs['Image'], cb.inputs['Image'])
+        Lk.new(cb.outputs['Image'], ld.inputs['Image'])
+        Lk.new(ld.outputs['Image'], go.inputs[0])
+        sc.compositing_node_group = ng
+        sc.render.use_compositing = True
+        try: sc.render.compositor_device = 'CPU'        # (works on any machine; a few ms per frame)
+        except Exception: pass
+        print('[grade] compositor grade on')
+    except Exception as e:
+        print('[grade] skipped:', e)
 
 def build_camera_lights():
     build_camera()

@@ -9,3 +9,8 @@ Backup of the Rome film's working sources. Large inputs are not stored here and 
 (the photograph projected onto a floor and walls that only the camera sees), then renders one still:
 
     blender -b --factory-startup -P look_test/lt_room.py -- rotunda wide2 960 540 24 out.png
+
+The film itself is built from `proj/src/NN_*.py` (`proj/build.py` joins them into `rome_diorama.py`); `deliver/README.md`
+describes the render kit. `hdri/retouch.py` removes a fire extinguisher from the rotunda photograph (Blender + numpy):
+
+    blender -b --factory-startup --python-exit-code 1 -P hdri/retouch.py -- sepulchral_chapel_rotunda_4k.hdr room_rotunda_4k.hdr

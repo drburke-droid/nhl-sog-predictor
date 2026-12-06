@@ -93,7 +93,19 @@ def lm_appian():
             segs.append((a, b, (Ls[i] + (Ls[i + 1] - Ls[i]) * (u0 + u1) / 2) / Ls[-1]))
     # one continuous ribbon over the contour plates: where the road meets a higher plate it ramps up onto it on a
     # built-up bank (never buried in the plate, never left hanging over the step)
-    R = ramp_profile(pts, half_w=11.0, step=5.0)
+    # (the paving runs on: back to the Circus's curved end, inside the gate, and on to the board's edge, so the
+    # road never starts or stops in open country)
+    ex_pts = []
+    (ax, ay), (bx, by) = pts[-2], pts[-1]
+    dx, dy = bx - ax, by - ay; dl = hypot(dx, dy); dx, dy = dx / dl, dy / dl
+    x_, y_ = bx, by
+    while True:
+        x_, y_ = x_ + dx * 120.0, y_ + dy * 120.0
+        if not (BX0 / K + 40.0 < x_ < BX1 / K - 40.0 and BY0 / K + 40.0 < y_ < BY1 / K - 40.0): break
+        ex_pts.append((x_, y_))
+    pts_r = path_pts([(41.88455, 12.48880)]) + pts + ex_pts
+    R = ramp_profile(pts_r, half_w=11.0, step=5.0)
+    wall_clear(pts_r, 13.0, F(t + 0.4))                     # (no house stands on the road)
     APPIA['R'] = R
     for i in range(len(R) - 1):
         u = (R[i][2] + R[i + 1][2]) / 2 / R[-1][2]

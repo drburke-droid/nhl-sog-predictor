@@ -170,7 +170,7 @@ def lm_colonnade():
             u0, u1 = th0 + (th1 - th0) * k / 8, th0 + (th1 - th0) * (k + 1) / 8
             ab.life(t + 1.0 + 3.6 * frac((u0 + u1) / 2), None, off=(0, 0, 10), dur=0.6)
             ell_band(ab, ox_, oy_, a, b, -0.4, 16.4, u0, u1, 13.0, 16.0, 'travertine', n=8)
-            ell_band(ab, ox_, oy_, a, b, 0.6, 15.4, u0, u1, 16.0, 16.8, 'lead', n=8)
+            ell_band(ab, ox_, oy_, a, b, 0.6, 15.4, u0, u1, 16.0, 16.8, 'travertine_old', n=8)
         for (x, y, th) in ell_samples(a, b, 0.2, th0, th1, 6.5):
             ab.life(t + 5.2 + 1.2 * frac(th), None, off=(0, 0, 8), dur=0.4)
             statue(ab, ox_ + x, oy_ + y, 16.0, 3.1, 'travertine')
@@ -201,42 +201,61 @@ def lm_colonnade():
 @landmark
 def lm_steps():
     roman_materials()
-    # Trinità dei Monti (consecrated 1585): a twin-towered façade at the top of the slope, facing west
-    rc = site_root('Trinita_dei_Monti', 41.90628, 12.48371, rot_deg=0.0)
-    clear_ring(site_rect_ring(41.90628, 12.48371, 0.0, -34.0, -20.0, 34.0, 20.0), F(T['sixtus']))
-    ab = AB()
-    ts = T['sixtus'] + 1.0
-    ab.life(ts, None, off=(0, 0, -26), dur=1.0)
-    ab.box(-24.0, -15.0, -1.0, 26.0, 15.0, 20.0, 'stucco_cream')
-    ab.gable(-24.0, -15.0, 26.0, 15.0, 20.0, 5.0, 'roof_tile', along_x=True, overhang=0.3)
-    ab.box(-26.0, -16.0, -1.0, -24.0, 16.0, 22.0, 'stucco_cream')
-    for s in (-1, 1):
-        ab.life(ts + 0.5, None, off=(0, 0, -16), dur=0.7)
-        ab.box(-27.0, s * 12.0 - 3.2, 18.0, -21.0, s * 12.0 + 3.2, 33.0, 'stucco_cream')
-        ab.cyl(-24.0, s * 12.0, 33.0, 2.6, 4.5, 'lead', seg=8, r1=0.4)
-    ab.life(T['steps'] + 4.6, None, off=(0, 0, -20), dur=0.8)   # the Sallustian obelisk, 1789
-    obelisk(ab, -36.0, 0.0, -1.0, 13.9, 1.4, 'granite_pink', base_m='travertine')
-    ab.build_anim('Trinita_dei_Monti', parent=rc, c=rc.users_collection[0])
-    # the Spanish Steps (1723-1725): flights and landings from the Barcaccia up to the church
+    # the Spanish Steps (1723-1725): flights and landings from the Barcaccia up to the church's terrace
     a = XY(41.90586, 12.48262); b = XY(41.90616, 12.48330)
     ang = degrees(atan2(b[1] - a[1], b[0] - a[0]))
     L_ = hypot(b[0] - a[0], b[1] - a[1])
     rs = xy_root('Spanish_Steps', a[0], a[1], rot_deg=ang)
     z0 = rs.location.z
     zb, zt = 0.0, (land_z(b[0] * K, b[1] * K) - z0) / VSET
-    zt = max(zt, 12.0)
-    clear_ring(site_rect_ring(41.90586, 12.48262, ang, -4.0, -18.0, L_ + 4.0, 18.0), F(T['steps'] - 1.0))
+    zt = max(zt, 18.0)                 # (the board's plates are flatter than the Pincian slope: the climb is built up)
+    # Trinità dei Monti (consecrated 1585): a twin-towered façade at the top of the slope, facing west, on a terrace
+    # level with the top of the steps
+    rc = site_root('Trinita_dei_Monti', 41.90628, 12.48371, rot_deg=0.0)
+    dz = max(0.0, (z0 + zt * VSET - rc.location.z) / VSET)
+    clear_ring(site_rect_ring(41.90628, 12.48371, 0.0, -46.0, -36.0, 34.0, 22.0), F(T['sixtus']))
+    ab = AB()
+    ts = T['sixtus'] + 1.0
+    if dz > 0.5:                       # the terrace in front of the church, with its balustrade
+        ab.life(ts - 0.4, None, off=(0, 0, -(dz + 4)), dur=1.0)
+        ab.box(-44.0, -34.0, -1.5, 30.0, 20.0, dz, 'travertine_old')
+        ab.box(-44.6, -34.6, dz, -43.6, 20.6, dz + 1.2, 'travertine')
+        ab.box(-44.6, -34.6, dz, 30.6, -33.6, dz + 1.2, 'travertine')
+    ab.life(ts, None, off=(0, 0, -26 - dz), dur=1.0)
+    ab.box(-24.0, -15.0, dz - 1.0, 26.0, 15.0, dz + 20.0, 'stucco_cream')
+    ab.gable(-24.0, -15.0, 26.0, 15.0, dz + 20.0, 5.0, 'roof_tile', along_x=True, overhang=0.3)
+    ab.box(-26.0, -16.0, dz - 1.0, -24.0, 16.0, dz + 22.0, 'stucco_cream')
+    ab.box(-26.3, -2.2, dz, -25.9, 2.2, dz + 8.0, 'dark_in')
+    for s in (-1, 1):
+        ab.life(ts + 0.5, None, off=(0, 0, -16), dur=0.7)
+        ab.box(-27.0, s * 12.0 - 3.2, dz + 18.0, -21.0, s * 12.0 + 3.2, dz + 33.0, 'stucco_cream')
+        ab.cyl(-24.0, s * 12.0, dz + 33.0, 2.6, 4.5, 'lead', seg=8, r1=0.4)
+    ab.life(T['steps'] + 4.6, None, off=(0, 0, -20), dur=0.8)   # the Sallustian obelisk, 1789
+    obelisk(ab, -36.0, 0.0, dz - 1.0, 13.9, 1.4, 'granite_pink', base_m='travertine')
+    ab.build_anim('Trinita_dei_Monti', parent=rc, c=rc.users_collection[0])
+    clear_ring(site_rect_ring(41.90586, 12.48262, ang, -4.0, -20.0, L_ + 4.0, 20.0), F(T['steps'] - 1.0))
     ab = AB()
     t = T['steps']
-    N = 22
-    for i in range(N):
+    # twelve flights with landings between them: wide at the foot, narrowing to the middle landing, wide again
+    flights = [4, 4, 0, 4, 4, 0, 4, 4, 0, 4, 4, 0, 4]       # steps per run (0 = a landing)
+    seq = []
+    for n_ in flights:
+        if n_ == 0: seq.append(('land', 1))
+        else: seq.extend([('step', 1)] * n_)
+    N = len(seq); nst = sum(1 for k_, _ in seq if k_ == 'step')
+    z = zb; k_up = 0
+    for i, (kind, _) in enumerate(seq):
         u0 = i / N
-        z = zb + (zt - zb) * (i + 1) / N
-        w = 13.0 if 0.35 < u0 < 0.65 else 16.0
+        if kind == 'step': k_up += 1
+        z = zb + (zt - zb) * k_up / nst
+        w = 11.5 if 0.38 < u0 < 0.62 else 16.0
         ab.life(t + 0.5 + 2.6 * u0, None, off=(0, 0, -6), dur=0.4)
-        ab.box(L_ * u0, -w, -2.0, L_, w, z, 'travertine')
+        ab.box(L_ * u0, -w, -2.0, L_ * (i + 1) / N, w, z, 'travertine' if kind == 'step' else 'travertine_old')
+        if i < N - 1:
+            ab.box(L_ * (i + 1) / N, -w, -2.0, L_, w, z - 0.05, 'travertine_old')      # (the mass under the next steps)
         for s in (-1, 1):                                  # the balustrades
-            ab.box(L_ * u0, min(s * 16.2, s * 17.2), -2.0, L_ * (i + 1) / N, max(s * 16.2, s * 17.2), z + 1.2, 'travertine')
+            ab.box(L_ * u0, min(s * (w + 0.2), s * (w + 1.2)), -2.0, L_ * (i + 1) / N, max(s * (w + 0.2), s * (w + 1.2)),
+                   z + 1.2, 'travertine')
     ab.build_anim('Spanish_Steps', parent=rs, c=rs.users_collection[0])
     LMLOC['spanish_steps'] = (rs, (L_ / 2, 0.0, zt / 2))
     # the Barcaccia, the half-sunk boat fountain (1629)
@@ -592,7 +611,10 @@ def lm_vatican():
 
 # ---------------------------------------------------------------- the 1932 avenue
 AVENUE = {}
-AVENUE_LL = [(41.89585, 12.48265), (41.89425, 12.48540), (41.89290, 12.48770), (41.89160, 12.48965), (41.89115, 12.49035)]
+LIBERATION_LL = [(41.88930, 12.49750), (41.88975, 12.49470), (41.89235, 12.49300), (41.89160, 12.48965),
+                 (41.89290, 12.48770), (41.89425, 12.48540), (41.89585, 12.48265)]
+AVENUE_LL = [(41.89585, 12.48265), (41.89425, 12.48540), (41.89290, 12.48770), (41.89160, 12.48965), (41.89115, 12.49035),
+             (41.89078, 12.49118)]          # (on to the paved square round the Colosseum)
 
 @landmark
 def lm_avenue():
@@ -602,10 +624,15 @@ def lm_avenue():
     for p in pts:
         st = in_any_stage(p[0], p[1], 15.0)
         if st: print('[avenue] point inside stage', st, p)
-    zg = ground_or_stage(['forum', 'trajan', 'colosseum', 'vittoriano'])
+    gos = ground_or_stage(['forum', 'trajan', 'colosseum', 'vittoriano'])
+    # the avenue runs level on its embankment between the excavated fora (never down into them); its sides are
+    # retaining walls down to the digs
+    zg = lambda x, y: max(zloc(x, y), gos(x, y))
     wr = world_root('Avenue_root')
     ab = AB()
-    road_strip(ab, pts, t + 0.3, t + 2.4, 28.0, 'concrete_dark', h=0.5, zf=zg)
+    road_strip(ab, pts, t + 0.3, t + 2.4, 28.0, 'concrete_dark', h=0.5, zf=zg, zfloor=gos)
+    # Via Labicana and the street round the Colosseum's east side to Via Cavour (the 1944 convoy's way in)
+    road_strip(ab, path_pts(LIBERATION_LL[:4]), t + 1.2, t + 2.8, 18.0, 'concrete_dark', h=0.45, zf=zg, zfloor=gos)
     ab.build_anim('Avenue_1932', parent=wr, c=wr.users_collection[0])
     wall_clear(pts, 15.0, F(t + 0.2))
     AVENUE['pts'] = pts
@@ -628,8 +655,6 @@ def truck(mb, xf=None):
         for ly in (-1.1, 1.1):
             mb.box(lx - 0.45, ly - 0.15, 0.0, lx + 0.45, ly + 0.15, 0.9, 'paint_black', xf=xf)
 
-LIBERATION_LL = [(41.88930, 12.49750), (41.88975, 12.49470), (41.89235, 12.49300), (41.89160, 12.48965),
-                 (41.89290, 12.48770), (41.89425, 12.48540), (41.89585, 12.48265)]
 
 @event
 def ev_liberation():

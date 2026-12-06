@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #  ROME - THE ETERNAL CITY - finishing script (macOS / Linux)
 #  Turns the rendered PNG frames into the final film:
-#    frames + soundtrack.wav + burned-in captions (Cinzel) + vignette + light grain
+#    frames + soundtrack.wav + burned-in captions (Cinzel) + soft glow on fires and lamps + vignette + light grain
 #  Usage:   ./finish.sh [frames_dir] [start_frame] [pattern]
 #  Default: ./finish.sh frames 1 %04d.png        (Blender output path "//frames/")
 #  Needs ffmpeg (with libass + libx264) on the PATH.
@@ -14,7 +14,7 @@ START="${2:-1}"
 PATTERN="${3:-%04d.png}"
 FPS=24
 PRESET="${PRESET:-slow}"
-LOOK="format=yuv444p,vignette=angle=PI/5:mode=forward,noise=c0s=3:c0f=t"
+LOOK="format=gbrp,split[gA][gB];[gB]curves=all='0/0 0.86/0 1/1',gblur=sigma=28[gC];[gA][gC]blend=all_mode=screen:all_opacity=0.6,format=yuv444p,vignette=angle=PI/5:mode=forward,noise=c0s=3:c0f=t"
 SUBS="subtitles=captions.ass:fontsdir=fonts"
 
 INPUTS=(-framerate "$FPS" -start_number "$START" -i "$FRAMES/$PATTERN" -i soundtrack.wav)
