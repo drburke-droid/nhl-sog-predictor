@@ -16,7 +16,29 @@ beside it shows Rome's territory spreading and shrinking in red enamel. As each 
 rises out of the ground beside it in bronze capitals**, set into the model like part of the city, and changes when the
 place does.
 
-## What's new in this version (v5)
+## What's new in this version (v6)
+
+- **A richer, deeper board.** The contour plates are now a warm honey birch, not pale white birch. The veneer figure
+  is bold enough to read from the opening wide shot, and each plate's grain runs its own way in its own slightly
+  different tone, the way real veneer sheets do. Soft contact shadows gather where each plate meets the one below,
+  so the terraces read as stacked layers of wood all through the film, most of all in the opening minutes.
+- **The 1932 avenue (8:01) is rebuilt.** It was a light concrete ribbon that followed every plate step under it.
+  That tilted it into facets and let the dark plate edges show through it as slits, and under the low sun it read as
+  shiny. It is now a proper street:
+  - every cross-section is level, at the highest ground under it, and it eases up and down between plate levels in
+    long, gentle curves on its own embankment;
+  - a matte charcoal asphalt carriageway runs between raised travertine pavements, whose outer faces drop as
+    retaining walls to the excavated forums beside it;
+  - Via Labicana, the 1944 convoy's way in, now meets the avenue square on and level with it, across a dropped kerb.
+  The convoy (1944) and the scooters (1950s) drive on the new asphalt. The Romans who welcome the convoy stand on
+  the pavements.
+- **The Colosseum is floodlit again, at the end.** The night tour now ends there. The camera glides west from the
+  Trevi Fountain past the Pantheon, Piazza Navona and Castel Sant'Angelo with St Peter's, rises, and glides slowly
+  back east over the city. It descends to the Colosseum as its floodlights come on and circles it slowly. The finale
+  rises from there, and the title "ROME · The Eternal City" comes up over the lit Colosseum. The lamp clunks in the
+  soundtrack follow the new timings.
+
+### In v5
 
 **Water in the aqueduct.** Water now runs along the open channel on top of the Aqua Claudia, the full length of the
 arcade, and on along the Neronian branch. The drone flight is closer and slower, level with the water. The arcade
@@ -105,7 +127,9 @@ Render Devices → OptiX*, then *Render → Render Animation* (Ctrl+F12), and do
 
 These are estimates from CPU test renders here, not measurements on your card. Render chapter 1 first and multiply.
 The night chapters (the fire of 64, the walkway in 1277, the marathon, the night tour) and the haze of the sacks take
-a little longer. To change the preset, set `RENDER_PRESET` near the top of `rome_diorama.py` and rebuild, or change
+a little longer. The v6 birch board adds soft contact shadows, which made the CPU preview render about 12% slower
+overall (up to 20% in the opening, where the board fills the frame), so plan on the upper end of these ranges.
+To change the preset, set `RENDER_PRESET` near the top of `rome_diorama.py` and rebuild, or change
 resolution and samples in the .blend.
 
 ### Rendering chapter by chapter
@@ -139,11 +163,11 @@ orbits (the colonnade). Three moves are closer, like a drone's:
   past the packed stands, for a close look at two gladiators sparring and a referee, then rises out again. A high noon
   sun lights the floor for this scene.
 - **The night tour (2026):** one slow glide west from the Trevi Fountain past the Pantheon, Piazza Navona and Castel
-  Sant'Angelo to St Peter's, then a gentle pull back past the dial. The Colosseum and the Forum are seen at dawn in the
-  rise above the city and are no longer floodlit at night.
+  Sant'Angelo with St Peter's beyond, then a high, slow glide back east to the floodlit Colosseum, a slow circle round
+  it, and the rise into the finale. The camera pulls back out past the dial to the room.
 
 Measured on-screen speed: mean 0.19, median 0.13 frame-widths per second; the fastest moment is 0.85 (the dive onto the
-brass map in A.D. 476). The night tour averages 0.10 (it was 0.30) and never goes above 0.20 (it was 0.71).
+brass map in A.D. 476). The night tour averages 0.15 and never goes above 0.34, during the glide back to the Colosseum.
 
 ## Historical notes and choices
 
