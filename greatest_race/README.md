@@ -59,6 +59,7 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 | | |
 |---|---|
 | `previews/animatic_full_race.mp4` | the whole 3:49 race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
+| `previews/full_race_preview_360p15.mp4` | the whole race in Blender at 360p and 15 fps, low samples: the real look, the scrolling ice, every pass and camera move |
 | `previews/stills/` | final-quality 1080p frames from Blender: the opening, Howe 1953-54, Gretzky taking No. 1 and his 185 peak, Lindros 1994-95, today's standings and the last frame |
 | `out/ratings.csv` | every skater-season since 1917 with its score and rating |
 | `out/sniff_test.md` | No. 1 by season, seasons at No. 1, highest peaks, era leaders |
