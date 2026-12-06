@@ -28,8 +28,8 @@ FONTS = ROOT / "fonts"
 KICKER = "HOW THE RACE IS SCORED"
 CARDS = [
     ("AGAINST HIS OWN ERA",
-     "Every skater is measured against the stars of his own season. Never against other eras: "
-     "so 1920s scoring, today's, short schedules and long ones all come out even."),
+     "Each season, every skater is measured against the stars of his own league that year, "
+     "so high- and low-scoring eras, short schedules and long ones all come out even."),
     ("100 = THE NEXT TIER OF STARS",
      "100 means as productive as that season's next tier of stars, just behind the top two. "
      "150 is half again as productive."),

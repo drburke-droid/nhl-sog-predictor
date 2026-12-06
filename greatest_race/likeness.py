@@ -1,16 +1,24 @@
 """
-The players' likenesses, for the faces painted on the figures (figures.py).
+The players' likenesses, for the faces on the figures (figures.py).
 
-Each figure's face is painted from the player's own league headshot: the one
-from his best season in the race where the league has it, else his latest.
-The photos are kept out of the repository (out/photos/, re-fetched on demand);
-what is kept is faces.json: where his eyes and mouth are in that photo (found
-by matching a mean face, checked by eye, a few set by hand), and his hair
-colour where a black-and-white photo cannot show it.
+Each figure's head is a portrait painted from the player's own league headshot
+(the one from his best season in the race where the league has it, else his
+latest), by an image model working from a brief this script writes. The
+headshots are kept out of the repository (out/photos/, re-fetched on demand);
+what is kept is faces.json (where his eyes are in that photo: found by matching
+a mean face, checked by eye, a few set by hand; his hair colour where a black
+and white photo cannot show it) and the paintings, painted_faces/<id>.webp.
 
     python greatest_race/likeness.py fetch      ->  out/photos/<id>.png
     python greatest_race/likeness.py align      ->  faces.json (keeps entries marked "manual")
     python greatest_race/likeness.py sheet      ->  out/photos/aligned_<n>.jpg, for checking
+    python greatest_race/likeness.py brief [--missing]
+                                                ->  out/faces_brief.zip: faces_brief.md, players.csv, every
+                                                    headshot aligned (eyes level at fixed points), the originals,
+                                                    a contact sheet and the framing guide (--missing: only the
+                                                    players not painted yet)
+    python greatest_race/likeness.py import <zip or folder>...
+                                                ->  painted_faces/<id>.webp, from the model's <id>.png
 """
 import json
 import sys
@@ -25,6 +33,21 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
 PHOTOS = OUT / "photos"
 FACES = ROOT / "faces.json"
+PAINTED = ROOT / "painted_faces"
+BRIEF = ROOT / "faces_brief.md"
+P_SIZE, P_EYE_L, P_EYE_R = 512, (216.0, 230.0), (296.0, 230.0)     # the paintings' frame (figures.PAINT_EYES)
+NO_PHOTO = {"8445496", "8446785"}           # the league has only its blank silhouette for these
+NOTES = {
+    "8445496": "NO PHOTO EXISTS (the file is the NHL's blank silhouette). Skip unless the person asks for a stand-in face.",
+    "8446785": "NO PHOTO EXISTS (the file is the NHL's blank silhouette). Skip unless the person asks for a stand-in face.",
+    "8449494": "Photo is a side profile, looking right: turn him to face straight ahead.",
+    "8449881": "Photo is a profile in a helmet, laughing: turn him to face straight ahead, bareheaded; brown hair, "
+               "longish at the back (1980s).",
+    "8447888": "Head bowed and turned in the photo: straighten it to face ahead.",
+    "8447400": "Face turned slightly in the photo: straighten it to face ahead.",
+    "8448108": "Blond.",
+    "8448091": "Blond.",
+}
 MUG = "https://assets.nhle.com/mugs/nhl/{season}/{team}/{pid}.png"
 LATEST = "https://assets.nhle.com/mugs/nhl/latest/{pid}.png"
 
@@ -106,11 +129,10 @@ def band(g: np.ndarray) -> np.ndarray:
     return (hp / sd).astype(np.float32)
 
 
-def eye_transform(eyes, size=A_SIZE):
-    """The similarity that takes the two eyes to the aligned crop's eyes."""
-    (x0, y0), (x1, y1) = eyes
-    src = np.array([[x0, y0], [x1, y1]], np.float32)
-    dst = np.array([A_EYE_L, A_EYE_R], np.float32)
+def eye_matrix(eyes, eye_l, eye_r):
+    """The similarity that takes the two eyes to eye_l and eye_r."""
+    src = np.array(eyes, np.float32)
+    dst = np.array([eye_l, eye_r], np.float32)
     v, w = src[1] - src[0], dst[1] - dst[0]
     k = np.hypot(*w) / np.hypot(*v)
     a = np.arctan2(w[1], w[0]) - np.arctan2(v[1], v[0])
@@ -118,6 +140,11 @@ def eye_transform(eyes, size=A_SIZE):
     M = np.array([[c, -s, 0], [s, c, 0]], np.float32)
     M[:, 2] = dst[0] - M[:, :2] @ src[0]
     return M
+
+
+def eye_transform(eyes):
+    """The similarity that takes the two eyes to the aligned crop's eyes."""
+    return eye_matrix(eyes, A_EYE_L, A_EYE_R)
 
 
 def aligned(img, eyes, size=A_SIZE, border=cv2.BORDER_REPLICATE):
@@ -275,53 +302,6 @@ def is_colour(rgb: np.ndarray, fg: np.ndarray) -> bool:
     return float(lab[..., 1][m].std() + lab[..., 2][m].std()) > 9.0
 
 
-def skin_and_hair(pid, eyes, rgb=None, fg=None):
-    """Per pixel, how far it is from his skin (0 skin .. 1 not), and his hair colour
-    (sRGB) and whether the photo shows colour."""
-    rgba = load_photo(pid)
-    rgb = rgba[..., :3] if rgb is None else rgb
-    fg = head_mask(pid, eyes) if fg is None else fg
-    lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
-    fx, fy = face_coords(rgb.shape, eyes)
-    colour = is_colour(rgb, fg)
-    cheeks = (ellipse(fx, fy, -0.42, 0.55, 0.16, 0.16) | ellipse(fx, fy, 0.42, 0.55, 0.16, 0.16)
-              | ellipse(fx, fy, 0, -0.45, 0.25, 0.14))
-    s = lab[cheeks]
-    mu, sd = s.mean(axis=0), np.maximum(s.std(axis=0), [9.0, 4.0, 4.0])
-    z = ((lab - mu) / sd) ** 2
-    dist = z[..., 0] + (z[..., 1] + z[..., 2] if colour else 0)
-    notskin = np.clip((dist - 3.0) / 6.0, 0, 1)
-    hair_zone = fg > 0.5
-    hair_zone &= (fy < -0.85) | ((np.abs(fx) > 1.05) & (fy < 0.9))
-    pick = hair_zone & (notskin > 0.6)
-    if pick.sum() > 40:
-        hair = np.median(rgb[pick].astype(np.float32), axis=0)
-    else:
-        hair = np.array([60, 44, 32], np.float32)          # bald or shaved: a dark stubble
-    return notskin, hair, colour
-
-
-def background_likeness(pid, eyes, rgba=None) -> np.ndarray:
-    """0..1: how much more a pixel looks like the photo's background (its top
-    corners, beside his head) than like his skin, outside his face."""
-    rgba = load_photo(pid) if rgba is None else rgba
-    if rgba[..., 3].min() < 128:                      # a cut-out: no background to mistake
-        return np.zeros(rgba.shape[:2], np.float32)
-    lab = cv2.cvtColor(np.ascontiguousarray(rgba[..., :3]), cv2.COLOR_RGB2LAB).astype(np.float32)
-    fx, fy = face_coords(rgba.shape, eyes)
-    bg = ((np.abs(fx) > 2.2) & (fy < 0.6)) | (fy < -2.8)
-    cheeks = ellipse(fx, fy, -0.42, 0.55, 0.16, 0.16) | ellipse(fx, fy, 0.42, 0.55, 0.16, 0.16)
-    if bg.sum() < 200 or cheeks.sum() < 20:
-        return np.zeros(rgba.shape[:2], np.float32)
-    def dist(sel):
-        mu, sd = lab[sel].mean(axis=0), np.maximum(lab[sel].std(axis=0), [6.0, 3.0, 3.0])
-        return np.sqrt((((lab - mu) / sd) ** 2).sum(axis=2))
-    d_bg, d_sk = dist(bg), dist(cheeks)
-    like = np.clip((1.6 - d_bg) / 0.8, 0, 1) * np.clip((d_sk - 1.5 * d_bg) / 1.0, 0, 1)
-    like[ellipse(fx, fy, 0, 0.3, 0.95, 1.3)] = 0      # never the face
-    return cv2.GaussianBlur(like.astype(np.float32), (0, 0), 1.5)
-
-
 def sheet():
     """Every aligned face with guides at the eyes and mouth: what to check."""
     from PIL import ImageDraw
@@ -346,6 +326,158 @@ def sheet():
     print("sheets in", PHOTOS)
 
 
+def roster() -> list:
+    """(n, pid, name, first season, last season) of every race player, by first season."""
+    race = json.loads((OUT / "race.json").read_text())
+    rows = []
+    for pid, p in race["players"].items():
+        yrs = [race["seasons"][int(k)] for k in p["seasons"]]
+        rows.append((min(yrs), max(yrs), p["name"], pid))
+    return [(i, pid, name, y0, y1) for i, (y0, y1, name, pid) in enumerate(sorted(rows), 1)]
+
+
+def brief(missing_only=False):
+    """The package an image model paints the heads from (see faces_brief.md)."""
+    import csv
+    import io
+    import zipfile
+    from PIL import ImageDraw, ImageFont
+    faces = json.loads(FACES.read_text())
+    rows = [r for r in roster() if not (missing_only and (PAINTED / f"{r[1]}.webp").exists())]
+    font = ImageFont.truetype(str(ROOT / "fonts" / "Inter-SemiBold.otf"), 15)
+    grey = (200, 200, 200)
+    zpath = OUT / ("faces_brief_missing.zip" if missing_only else "faces_brief.zip")
+    table, tiles = [], []
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        def put(name, im, **kw):
+            b = io.BytesIO()
+            im.save(b, format="JPEG" if name.endswith(".jpg") else "PNG", **kw)
+            z.writestr(f"faces_brief/{name}", b.getvalue())
+        z.write(BRIEF, "faces_brief/INSTRUCTIONS.md")
+        for n, pid, name, y0, y1 in rows:
+            f = faces[pid]
+            rgba = load_photo(pid)
+            a = rgba[..., 3:4].astype(np.float32) / 255
+            rgb = (rgba[..., :3] * a + np.array(grey, np.float32) * (1 - a)).astype(np.uint8)
+            M = eye_matrix(f["eyes"], P_EYE_L, P_EYE_R)
+            usable = pid not in NO_PHOTO
+            if usable:
+                put(f"aligned/{pid}.jpg", Image.fromarray(cv2.warpAffine(
+                    rgb, M, (P_SIZE, P_SIZE), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_CONSTANT,
+                    borderValue=grey)), quality=93)
+            z.write(PHOTOS / f"{pid}.png", f"faces_brief/originals/{pid}.png")
+            cut = bool(rgba[..., 3].min() < 128)
+            kind = ("none (blank silhouette)" if not usable else "colour, transparent cut-out" if cut else
+                    "colour" if is_colour(rgba[..., :3], head_mask(pid, f["eyes"])) else "black-and-white or sepia")
+            table.append({"n": n, "nhl_id": pid, "name": name, "first_season": y0, "last_season": y1,
+                          "photo": kind, "hair_colour_hint": f.get("hair", ""), "notes": NOTES.get(pid, ""),
+                          "input": f"aligned/{pid}.jpg" if usable else f"originals/{pid}.png",
+                          "output_file": f"{pid}.png"})
+            tile = Image.new("RGB", (240, 286), (255, 255, 255))
+            tile.paste(Image.fromarray(rgb).resize((240, 240), Image.LANCZOS))
+            ImageDraw.Draw(tile).text((120, 248), f"#{n} {name}", font=font, fill=(0, 0, 0), anchor="ma")
+            tiles.append(tile)
+        b = io.StringIO()
+        wr = csv.DictWriter(b, fieldnames=list(table[0]))
+        wr.writeheader()
+        wr.writerows(table)
+        z.writestr("faces_brief/players.csv", b.getvalue())
+        for s0 in range(0, len(tiles), 50):                         # contact sheets, 50 to a page
+            page = tiles[s0:s0 + 50]
+            sh = Image.new("RGB", (10 * 246 + 6, ((len(page) + 9) // 10) * 292 + 6), (255, 255, 255))
+            for j, tile in enumerate(page):
+                sh.paste(tile, (6 + (j % 10) * 246, 6 + (j // 10) * 292))
+            put(f"sheets/portraits_{s0 // 50 + 1}.jpg", sh, quality=90)
+        # the framing guide, alone and over one aligned headshot
+        g = Image.new("RGBA", (P_SIZE, P_SIZE), (0, 0, 0, 0))
+        d = ImageDraw.Draw(g)
+        d.rectangle([0, 0, P_SIZE - 1, P_SIZE - 1], outline=(120, 120, 120, 255))
+        d.ellipse([256 - 112, 40, 256 + 112, 370], outline=(0, 150, 255, 255), width=2)
+        for x, y in (P_EYE_L, P_EYE_R):
+            d.line([x - 12, y, x + 12, y], fill=(255, 0, 0, 255), width=3)
+            d.line([x, y - 12, x, y + 12], fill=(255, 0, 0, 255), width=3)
+        d.line([150, 370, 362, 370], fill=(0, 170, 0, 255), width=2)
+        d.text((300, 374), "chin about y 340-380", font=font, fill=(0, 140, 0, 255))
+        d.text((8, 212), "eyes at\n(216,230), (296,230)", font=font, fill=(220, 0, 0, 255))
+        d.text((160, 16), "top of hair about y 40 to 110", font=font, fill=(0, 120, 220, 255))
+        d.text((8, 488), "512 x 512, transparent outside the head", font=font, fill=(90, 90, 90, 255))
+        white = Image.new("RGBA", g.size, (255, 255, 255, 255))
+        white.alpha_composite(g)
+        put("reference/framing_guide.png", white.convert("RGB"))
+        f = faces["8471675"]                                        # Crosby, a clean front view
+        rgba = load_photo("8471675")
+        a = rgba[..., 3:4].astype(np.float32) / 255
+        rgb = (rgba[..., :3] * a + np.array(grey, np.float32) * (1 - a)).astype(np.uint8)
+        al = cv2.warpAffine(rgb, eye_matrix(f["eyes"], P_EYE_L, P_EYE_R), (P_SIZE, P_SIZE),
+                            flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_CONSTANT, borderValue=grey)
+        ex = Image.fromarray(al).convert("RGBA")
+        ex.alpha_composite(g)
+        put("reference/framing_example_crosby.jpg", ex.convert("RGB"), quality=92)
+        fig = sorted((OUT / "assets").glob("fig_8447400_*.png"))
+        if fig:
+            im = Image.open(fig[0])
+            put("reference/tin_figure.png", im.crop((0, 0, im.width // 2, im.height)))
+    print(f"{len(rows)} players -> {zpath}")
+
+
+def import_(paths):
+    """The model's paintings, <id>.png (512 x 512, transparent around the head; a
+    flat #00FF00 ground is keyed out), from zips or folders -> painted_faces/<id>.webp."""
+    import io
+    import zipfile
+    ids = {r[1] for r in roster()}
+    PAINTED.mkdir(exist_ok=True)
+    done, bad = [], []
+
+    def take(name, data):
+        pid = Path(name).stem
+        if Path(name).suffix.lower() != ".png" or not pid.isdigit() or pid not in ids:
+            return
+        try:
+            im = Image.open(io.BytesIO(data)).convert("RGBA")
+        except Exception as e:                                      # noqa: BLE001
+            bad.append((pid, f"unreadable: {e}"))
+            return
+        if im.size != (P_SIZE, P_SIZE):
+            if im.width != im.height:
+                bad.append((pid, f"not square: {im.size}"))
+                return
+            im = im.resize((P_SIZE, P_SIZE), Image.LANCZOS)
+        px = np.asarray(im).copy()
+        if px[..., 3].min() > 250:                                  # no transparency: a green ground?
+            g = px[..., :3].astype(int)
+            key = (g[..., 1] > 180) & (g[..., 0] < 90) & (g[..., 2] < 90)
+            if key.mean() < 0.2:
+                bad.append((pid, "no transparent or green background"))
+                return
+            px[..., 3] = np.where(key, 0, 255)
+            px[..., 3] = cv2.GaussianBlur(px[..., 3], (0, 0), 0.8)
+        Image.fromarray(px).save(PAINTED / f"{pid}.webp", quality=90, method=6, exact=True)
+        done.append(pid)
+
+    for p in map(Path, paths):
+        if p.is_dir():
+            for f in sorted(p.rglob("*.png")):
+                take(f.name, f.read_bytes())
+        else:
+            with zipfile.ZipFile(p) as z:
+                for zi in z.infolist():
+                    if not zi.is_dir():
+                        take(zi.filename, z.read(zi))
+    have = {f.stem for f in PAINTED.glob("*.webp")}
+    print(f"imported {len(done)}; {len(have)} of {len(ids)} players painted")
+    for pid, why in bad:
+        print(f"  skipped {pid}: {why}")
+    missing = [f"#{n} {name}" for n, pid, name, _, _ in roster() if pid not in have]
+    if missing:
+        print(f"  not painted yet ({len(missing)}): " + ", ".join(missing))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "fetch"
-    {"fetch": fetch, "align": align, "sheet": sheet}[cmd]()
+    if cmd == "brief":
+        brief("--missing" in sys.argv[2:])
+    elif cmd == "import":
+        import_(sys.argv[2:])
+    else:
+        {"fetch": fetch, "align": align, "sheet": sheet}[cmd]()

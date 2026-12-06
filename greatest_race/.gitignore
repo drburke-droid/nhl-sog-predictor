@@ -8,3 +8,5 @@ out/*.log
 *.blend1
 __pycache__/
 out/photos/
+out/faces_brief*.zip
+out/overlay_*
