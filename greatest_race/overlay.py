@@ -51,7 +51,7 @@ POP_IN, FOLD_OUT, GAP = 0.45, 0.35, 0.3     # seconds
 
 def timeline(race: dict):
     """(start, end) seconds of each card: after the opening crane, until just
-    before the first push-in (Howe, 1950-51)."""
+    before the first close shot (Howe, 1950-51)."""
     fps = race["fps"]
     t0 = race["move_start"][1] / fps + 1.0
     t1 = min(q["frame"] for q in race["push_ins"]) / fps - 1.2

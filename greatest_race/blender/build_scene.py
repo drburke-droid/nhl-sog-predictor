@@ -76,7 +76,7 @@ OUTRO_FSTOP = 6.3             # the last shot: steep, so a standing figure is de
 SHOTS = {
     "star": {"angles": ((22, 30), (26, 22), (24, 40), (22, 12), (30, 34), (34, 18), (40, 38), (28, 50), (46, 20),
                         (36, 48), (54, 0)),
-             "arc": 12.0, "fstop": 5.6, "creep": 0.3},
+             "arc": 12.0, "fstop": 5.6, "creep": 0.18},
     "change": {"angles": ((28, 26), (30, 18), (32, 36), (36, 10), (42, 28), (30, 48), (48, 12), (54, 0)),
                "arc": 8.0, "fstop": 5.0, "creep": 0.12},
     "carry": {"angles": ((20, 36), (22, 28), (24, 44), (28, 20), (34, 34), (42, 16), (54, 0)),
@@ -643,8 +643,8 @@ def shot_target(at, k):
     """Where a close shot looks, for a figure at (x, y): at first the figure and his name card
     (k = 0); as it holds and creeps in, his face, hands and the puck (k = 1)."""
     x, y = at
-    a = Vector((x - 0.045, y + 0.006, 0.040))
-    b = Vector((x + 0.014, y, 0.052))
+    a = Vector((x - 0.032, y + 0.004, 0.036))
+    b = Vector((x + 0.026, y - 0.004, 0.045))
     return a.lerp(b, k)
 
 

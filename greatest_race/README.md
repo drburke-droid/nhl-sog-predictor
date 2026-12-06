@@ -30,6 +30,13 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
   not, so the faces show. 167 of the 199 players are painted so far; the rest keep the generic
   painted face until theirs arrive (`likeness.py brief --missing` packages them,
   `likeness.py import` takes the results).
+- **Bodies to go with the faces.** The rest of the figure is painted to the same standard as the
+  heads, lit from the same side. The sweater is knit, with ribbing you can see and folds at the
+  elbows, waist and cuffs. The pants are satin with a sheen, and the numbers are sewn-on twill with
+  a stitched edge. The gloves are stitched leather. Every part casts a soft shadow on what is
+  behind it. The skates are leather boots with crossed laces, eyelets and a shine on the toe cap,
+  on a steel blade: steel holders before 1965, white plastic after, a tendon guard from 1985. The
+  back of the plate shows the back of his own head, his hair continued from the painting.
 - **Their builds.** A figure is widened or narrowed by the player's height and weight: shoulders,
   arms, legs, sweater and pants.
 - **Their sticks.** Wood until 1992-93, an aluminium shaft with a wooden blade from 1993-94, and a
@@ -40,6 +47,25 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
   own era, what 100 means, points per game, four seasons of form, and what else counts. They are
   laid over the frames when the film is encoded (`encode.sh`, `overlay.py`), so the depth of field
   never blurs them.
+- **Puck handling.** The No. 1 stickhandles: he works the puck from the heel to the toe of his
+  forehand and back, about one and a half times a second, and his hands turn the blade a little
+  with it. Each time he takes over, he draws the puck round the toe of his blade onto his backhand,
+  spins, and carries it round the turn on the back of the blade. The blade's sweep holds it there,
+  and the spin throws it out toward the toe. Then he draws it back round the toe onto his forehand.
+  It never passes through the blade.
+- **Close shots.** Now that the players look like themselves, the camera leaves the race view 27
+  times to come in close and low on them, for about a third of the race from 1950 on:
+  - the great No. 1s (three seasons or more at the top) the first time they take over, through
+    the spin-o-rama: Howe, Beliveau, Mikita, Orr, Lafleur, Gretzky, Lemieux, Jagr, Ovechkin,
+    Crosby and McDavid. Bobby Hull's takeovers come too hard on Mikita's to get their own;
+  - other new No. 1s as they take the puck;
+  - No. 1s deep in a long reign, stickhandling at the head of the pack (Gretzky three times,
+    McDavid twice).
+
+  It comes in from ahead of the pack, where nobody stands between it and the leader, and drifts
+  round in an arc. As it holds, it creeps in from the figure and his name card to his face, hands
+  and puck, with a shallow depth of field on his face. The scoreboard ducks out of the way. When the pack hides him
+  from every low angle, it comes in steeper instead (six of the 27).
 
 ## New in v3
 
@@ -96,8 +122,8 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 | | |
 |---|---|
 | `previews/animatic_full_race.mp4` | the whole 3:16 race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
-| `previews/full_race_preview_360p15.mp4` | the whole race in Blender at 360p and 15 fps, low samples: the real look, the scrolling ice, every pass, push-in and camera move |
-| `previews/stills/` | 1080p frames from Blender: the opening, Howe 1953-54, Dionne passing to Gretzky and the push-in on Gretzky as he takes No. 1, his 185 peak, Lemieux passing to Lindros in 1994-95, today's standings and the last frame |
+| `previews/full_race_preview_360p15.mp4` | the whole race in Blender at 360p and 15 fps, low samples: the real look, the scrolling ice, every pass, close shot and camera move |
+| `previews/stills/` | 1080p frames from Blender: the opening, close on Howe in 1953-54, Dionne passing to Gretzky, Gretzky's spin-o-rama with the puck on his backhand and the close shot after it, his 185 peak, Lemieux passing to Lindros in 1994-95, close on Crosby as he takes No. 1, today's standings and the last frame |
 | `out/ratings.csv` | every skater-season since 1917 with its score and rating |
 | `out/sniff_test.md` | No. 1 by season, seasons at No. 1, highest peaks, era leaders |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
@@ -116,7 +142,7 @@ data/nhl_history/skater_games.csv.gz        every skater-game since 1917 (in the
   race.py         -> out/race.json            the choreography: every figure's x, y, spin and card rating
                                               per frame, lanes, the puck (place, hop, tilt, spin) and its
                                               passes, the ice's scroll, the camera's framing, focus and
-                                              push-ins, "NEW NO. 1" and ticker events
+                                              close shots, "NEW NO. 1" and ticker events
   likeness.py     -> out/photos/<id>.png      fetch: each player's NHL headshot (not committed; re-fetched on demand)
                   -> faces.json               align: where his eyes are in it (a few set by hand)
                   -> out/faces_brief.zip      brief: the package an image model paints the heads from
@@ -190,11 +216,13 @@ Some frames worth looking at:
 | frame | |
 |---|---|
 | 90 | the opening: 1917-18, seen low as the first eight skate in, before the camera cranes up |
-| 1300 | 1953-54: Howe at 155 |
-| 2948 | 1981-82: Dionne's lead pass to Gretzky as Gretzky takes No. 1 |
-| 3000 | the camera pushed in on Gretzky, puck on his stick after his spin-o-rama |
+| 1300 | 1953-54: close on Howe at the head of the pack, stickhandling |
+| 2948 | 1981-82: Dionne's lead pass to Gretzky as Gretzky takes No. 1, the camera coming in |
+| 2981 | Gretzky's spin-o-rama, the puck on the back of his blade |
+| 3012 | close on Gretzky after it, working the puck on his forehand |
 | 3168 | 1984-85: Gretzky at 185, the highest rating in the race |
 | 3758 | 1994-95: Lemieux, sitting the season out, passes to Lindros and falls back out of the race |
+| 4855 | 2013-14: close on Crosby as he takes No. 1 from Stamkos |
 | 5660 | the standings today, McDavid with the puck |
 | 5868 | the last frame: close on McDavid |
 
@@ -203,13 +231,18 @@ Some frames worth looking at:
 - **Pacing** (`race.py`): `--seconds-per-season 2.0` (3:16 in total), `--move 0.8` (the share of each
   season spent moving), `--outro 8`, `--first 1967` to start at expansion, `--no-fast-start` to give
   the seasons before 1950 full time too (`FAST` sets how fast they go).
-- **The race** (`race.py`): `ON_BOARD` skaters in `LANES` grooves; `MARQUEE`, how many seasons at
-  No. 1 earn a push-in.
+- **The race** (`race.py`): `ON_BOARD` skaters in `LANES` grooves.
+- **The close shots** (`race.py`): `MARQUEE`, how many seasons at No. 1 earn a close shot the first
+  time he takes over; `REIGN`, how long a reign gets close shots during it; `SHOT_W`, how much of
+  the board each kind shows; `SHOT_TIMES`, when each comes in, holds and goes back out. Their
+  angles, the arc, the stop and the creep are `SHOTS` in `blender/build_scene.py`.
 - **The skating** (`race.py`): `--skate-speed 0.18` (m/s the ice scrolls; 0 stops it),
   `FACING` and `ROCK` for the figures' turn and stride.
 - **The puck** (`race.py`): `DECEL` (how fast a sliding puck slows), `PASS_MAX` (the hardest pass),
   `LEAD_WAIT` (how long a lead pass lies before it is picked up), `BANK_COST` (lower it for more
-  passes off the boards), `BOUNCE`, `HOP` (the hop over a groove), `SPINO` (the spin-o-rama). The
+  passes off the boards), `BOUNCE`, `HOP` (the hop over a groove), `SPINO` (the spin-o-rama),
+  `SPIN_AFTER` (how soon after he has it he starts it), `DRIBBLE` (the stickhandling: how often,
+  how far along the blade, how much his hands turn it). The
   slots' width and the puck's size are `SLOT_W`, `PUCK_R` and `PUCK_T` in `blender/build_scene.py`.
 - **The rating** (`metric.py`): see METRIC.md. Rerun `run_all.sh` afterwards.
 - **Team colours** (`team_colors.py`): every franchise and its era looks (jersey, stripe, trim, pants).
@@ -222,10 +255,10 @@ Some frames worth looking at:
   player in the race needs `likeness.py fetch`, `align` (check his eyes with `sheet`), `brief --missing`,
   then `import` of what comes back.
 - **The scoring cards** (`overlay.py`): their words are `CARDS`; they run from just after the opening
-  crane to just before the first push-in (`timeline()`); `CARD_W` and the margins size them.
+  crane to just before the first close shot (`timeline()`); `CARD_W` and the margins size them.
 - **The board, the lights, the camera** (`blender/build_scene.py`): constants at the top (`SWAY_AZ`,
-  `SWAY_EL` and `HANDHELD` for the camera's drift; `FSTOP`, `PUSH_FSTOP` and `OUTRO_FSTOP` for the
-  depth of field; `PUSH_W` for how close a push-in gets), `build_lights()`, `build_world()`,
+  `SWAY_EL` and `HANDHELD` for the camera's drift; `FSTOP` and `OUTRO_FSTOP` for the depth of
+  field; `SHOTS` for the close shots), `build_lights()`, `build_world()`,
   `build_camera()`; the ice, its wear and the scale strip are painted by `rink.py`.
 
 ## Credits
