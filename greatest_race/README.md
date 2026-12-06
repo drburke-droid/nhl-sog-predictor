@@ -59,7 +59,7 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 | | |
 |---|---|
 | `previews/animatic_full_race.mp4` | the whole 3:49 race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
-| `previews/stills/` | final-quality 1080p frames from Blender |
+| `previews/stills/` | final-quality 1080p frames from Blender: the opening, Howe 1953-54, Gretzky taking No. 1 and his 185 peak, Lindros 1994-95, today's standings and the last frame |
 | `out/ratings.csv` | every skater-season since 1917 with its score and rating |
 | `out/sniff_test.md` | No. 1 by season, seasons at No. 1, highest peaks, era leaders |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
@@ -143,10 +143,11 @@ Some frames worth looking at:
 |---|---|
 | 90 | the opening: 1917-18, the first ten rise out of the board |
 | 2298 | 1953-54: Howe at 155 |
-| 3934 | 1981-82: Dionne passes to Gretzky as Gretzky takes No. 1 |
+| 3930 | 1981-82: Dionne passes to Gretzky as Gretzky takes No. 1 |
 | 4158 | 1984-85: Gretzky at 185, the highest rating in the race |
-| 4750 | 1994-95: Lemieux sits out; Lindros gathers the loose puck in Lemieux's lane |
-| 6690 | the standings today, McDavid with the puck in lane 7 |
+| 4728 | 1994-95: Lemieux sits out and leaves the puck lying; Lindros rises in his lane and gathers it |
+| 4764 | 1994-95 settled: six newcomers in one season, Lindros No. 1 at 102 |
+| 6660 | the standings today, McDavid with the puck in lane 7 |
 | 6858 | the last frame: close on McDavid |
 
 ## Knobs
