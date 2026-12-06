@@ -39,9 +39,13 @@ ASSETS = os.path.join(ROOT, "out", "assets")
 FONTS = os.path.join(ROOT, "fonts")
 
 # ---- board layout (metres; must agree with race.py and rink.py) ----
-X0, X1 = -0.10, 1.30          # board top along the grooves
+X0, X1 = -1.2, 3.6            # board top along the grooves: far past anything the camera sees
 Y0, Y1 = -0.355, 0.355        # and across
-SLOT_X0, SLOT_X1 = -0.05, 1.255
+SLOT_X0, SLOT_X1 = X0 + 0.05, X1 - 0.05
+TILE = 1.2                    # one repeat of the ice markings (rink.py)
+ADS_REPEAT = 0.85             # one repeat of the board ads (rink.py: 5 panels of 0.17)
+RULER = (-10, 250)            # the scale strip's range in rating points (rink.py)
+RULER_W = 0.042
 SLOT_W = 0.012
 TOP_T = 0.004                 # thickness of the enamel top
 FLOOR_Z = -0.03               # the board's floor / the table top
@@ -319,7 +323,7 @@ def reset(race, a):
 
 def build_board(mats):
     # table and the board's dark floor (seen through the grooves)
-    box("Table", -3, 4.5, -3, 3, FLOOR_Z - 0.04, FLOOR_Z, mats["wood"])
+    box("Table", X0 - 1.5, X1 + 1.5, -3, 3, FLOOR_Z - 0.04, FLOOR_Z, mats["wood"])
     box("BoardFloor", X0, X1, Y0, Y1, FLOOR_Z, -TOP_T - 0.001, mats["slot"])
 
     # enamel top: two end pieces, strips between the grooves
@@ -331,104 +335,21 @@ def build_board(mats):
     for i, (a, b, c, d) in enumerate(pieces):
         box(f"Top{i}", a, b, c, d, -TOP_T, 0.0, mats["rink"], bevel=0.0007)
 
-    # the boards: a rounded ring, white with a red cap rail
-    ring("Boards", X0 - WALL_T, X1 + WALL_T, Y0 - WALL_T, Y1 + WALL_T, 0.06, WALL_T,
-         FLOOR_Z, WALL_H, mats["boards"])
-    ring("BoardsCap", X0 - WALL_T - 0.001, X1 + WALL_T + 0.001, Y0 - WALL_T - 0.001, Y1 + WALL_T + 0.001,
-         0.061, WALL_T + 0.002, WALL_H, WALL_H + 0.004, mats["cap"])
-    ring("BoardsKick", X0 - WALL_T - 0.0004, X1 + WALL_T + 0.0004, Y0 - WALL_T - 0.0004, Y1 + WALL_T + 0.0004,
-         0.0604, 0.0008, 0.0, 0.004, mats["kick"])
-    # advertising panels inside the far boards: the title and the legend
-    ads = os.path.join(ASSETS, "boards_ads.png")
-    if os.path.exists(ads):
-        img = bpy.data.images.load(ads, check_existing=True)
-        length = 0.17 * round(img.size[0] / (0.17 * 6000))
-        xa = (X0 + X1) / 2 - length / 2
-        y = Y1 - 0.0003
-        ob = mesh_obj("BoardsAds", [(xa, y, 0.0018), (xa + length, y, 0.0018), (xa + length, y, 0.0208), (xa, y, 0.0208)],
-                      [(0, 1, 2, 3)], uvs=[(0, 0), (1, 0), (1, 1), (0, 1)], mats=[print_material("Ads", ads, rough=0.35, coat=0.2)])
-    net("NetRight", 200 * race["scale"], +1, mats)
-    net("NetLeft", 0.0, -1, mats)
-
-
-def ring(name, x0, x1, y0, y1, r, t, z0, z1, mat, n=10):
-    """A rounded-rectangle wall: outer outline (x0..x1, y0..y1, corner r), t thick."""
-    def outline(x0, x1, y0, y1, r):
-        pts = []
-        for cx, cy, a0 in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
-            for i in range(n + 1):
-                a = math.radians(a0 + 90 * i / n)
-                pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-        return pts
-    outer = outline(x0, x1, y0, y1, r)
-    inner = outline(x0 + t, x1 - t, y0 + t, y1 - t, max(r - t, 0.001))
-    m = len(outer)
-    verts = [(x, y, z0) for x, y in outer] + [(x, y, z0) for x, y in inner] + \
-            [(x, y, z1) for x, y in outer] + [(x, y, z1) for x, y in inner]
-    faces = []
-    for i in range(m):
-        j = (i + 1) % m
-        o0, o1, i0, i1 = i, j, m + i, m + j
-        O0, O1, I0, I1 = 2 * m + i, 2 * m + j, 3 * m + i, 3 * m + j
-        faces += [(O0, O1, I1, I0), (o0, i0, i1, o1), (o0, o1, O1, O0), (i0, I0, I1, i1)]
-    ob = mesh_obj(name, verts, faces, mats=[mat])
-    for p in ob.data.polygons:
-        p.use_smooth = True
-    return ob
-
-
-def net(name, x, direction, mats):
-    """A white plastic goal: tube frame and a lattice net behind the goal line."""
-    w, h, dpt = 0.078, 0.048, 0.042
-    root = link(bpy.data.objects.new(name, None))
-    root.location = (x, 0, 0)
-    root.scale = (direction, 1, 1)
-    # frame: posts and crossbar, base hoop
-    cu = bpy.data.curves.new(name + "Frame", "CURVE")
-    cu.dimensions = "3D"
-    cu.bevel_depth = 0.0018
-    cu.bevel_resolution = 3
-    for pts in ([(0, -w / 2, 0), (0, -w / 2, h), (0, w / 2, h), (0, w / 2, 0)],
-                [(0, -w / 2, 0.0015), (dpt * 0.8, -w / 2, 0.0015), (dpt, -w * 0.35, 0.0015),
-                 (dpt, w * 0.35, 0.0015), (dpt * 0.8, w / 2, 0.0015), (0, w / 2, 0.0015)]):
-        sp = cu.splines.new("POLY")
-        sp.points.add(len(pts) - 1)
-        for p, c in zip(sp.points, pts):
-            p.co = (*c, 1)
-    fr = bpy.data.objects.new(name + "Frame", cu)
-    fr.data.materials.append(mats["netframe"])
-    link(fr, root)
-    # mesh: a shell (top, back, sides) as a grid, turned into a lattice
-    bm = bmesh.new()
-    nu, nv = 16, 10
-    def P(u, v):          # u across the mouth, v from the crossbar over the top and down the back
-        y = (u - 0.5) * w * (1 - 0.3 * v)
-        if v < 0.4:
-            t = v / 0.4
-            return (dpt * 0.75 * t, y, h - 0.004 * t)
-        t = (v - 0.4) / 0.6
-        return (dpt * 0.75 + dpt * 0.25 * math.sin(t * math.pi / 2), y, (h - 0.004) * (1 - t))
-    grid = [[bm.verts.new(P(i / nu, j / nv)) for j in range(nv + 1)] for i in range(nu + 1)]
-    for i in range(nu):
-        for j in range(nv):
-            bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
-    for side in (0, nu):            # side panels
-        ys = (side / nu - 0.5)
-        col = [bm.verts.new((P(side / nu, j / nv)[0], P(side / nu, j / nv)[1], 0.0)) for j in range(nv + 1)]
-        for j in range(nv):
-            a, b = grid[side][j], grid[side][j + 1]
-            try:
-                bm.faces.new((a, b, col[j + 1], col[j]))
-            except ValueError:
-                pass
-    me = bpy.data.meshes.new(name + "Mesh")
-    bm.to_mesh(me)
-    bm.free()
-    ob = link(bpy.data.objects.new(name + "Mesh", me), root)
-    me.materials.append(mats["net"])
-    mod = ob.modifiers.new("lattice", "WIREFRAME")
-    mod.thickness = 0.0009
-    mod.use_even_offset = True
+    # the boards: two long straight sides, white with a red cap rail and a yellow kick strip.
+    # No ends and no nets: the rink goes on past the frame both ways.
+    for side, (ya, yb) in (("Near", (Y0 - WALL_T, Y0)), ("Far", (Y1, Y1 + WALL_T))):
+        box(f"Boards{side}", X0, X1, ya, yb, FLOOR_Z, WALL_H, mats["boards"], bevel=0.001)
+        box(f"BoardsCap{side}", X0, X1, ya - 0.001, yb + 0.001, WALL_H, WALL_H + 0.004, mats["cap"], bevel=0.0012)
+        yk = (yb, yb + 0.0008) if side == "Near" else (ya - 0.0008, ya)
+        box(f"BoardsKick{side}", X0, X1, *yk, 0.0, 0.004, mats["kick"])
+    # advertising panels inside the far boards (the title and the legend), scrolling with the ice
+    y = Y1 - 0.0009
+    mesh_obj("BoardsAds", [(X0, y, 0.0018), (X1, y, 0.0018), (X1, y, 0.0208), (X0, y, 0.0208)],
+             [(0, 1, 2, 3)], mats=[mats["ads"]])
+    # the scale: an enamelled strip along the near edge that stays put while the ice slides under it
+    ry0 = Y0 + 0.003
+    box("Ruler", RULER[0] * race["scale"], RULER[1] * race["scale"], ry0, ry0 + RULER_W, 0.0, 0.0009,
+        mats["ruler"], bevel=0.0004)
 
 
 # ------------------------------------------------------------------ figures
@@ -578,7 +499,7 @@ def build_figures(race, mats, fonts):
 # --------------------------------------------------------- props and camera
 
 def build_bars(race, mats):
-    """One lit bar per groove, from the goal line to the lane's figure, in its
+    """One lit bar per groove, from off-screen left to the lane's figure, in its
     colours (object colour, read by the material through Object Info)."""
     lanes = race["lanes"]
     me = None
@@ -591,7 +512,8 @@ def build_bars(race, mats):
             ob.data.vertices.foreach_set("co", [c for v in ob.data.vertices for c in (v.co.x, v.co.y - y, v.co.z)])
         ob.location.y = y
         frames = list(range(len(bar["x"])))
-        keys(ob, "scale", 0, frames, [max(0.001, x - 0.03) for x in bar["x"]])
+        ob.location.x = X0          # from off-screen left to just behind the lane's figure
+        keys(ob, "scale", 0, frames, [max(0.001, x - 0.03 - X0) if x > 0.001 else 0.001 for x in bar["x"]])
         for c in range(3):
             keys(ob, "color", c, frames, [rgb[c] for rgb in bar["rgb"]])
 
@@ -634,23 +556,73 @@ def look_at(loc, target):
     return d.to_track_quat("-Z", "Y").to_euler()
 
 
-def outro_pose(race, lead_x):
-    """The last shot: (camera location, target).  A low diagonal down the line of
-    leaders, No. 1 at its head, when he stands clear of No. 2 from that side;
-    otherwise a push-in from close to the race angle, where the lanes never hide
-    one another."""
-    lane_w = race["lane_w"]
-    lane1 = (race["lanes"] - 1) / 2 * lane_w
-    second = [p["x"][-1] for p in race["players"].values()
-              if p["frame0"] + len(p["x"]) >= race["frames"] and p["x"][-1] is not None
-              and abs(p["y"][-1] - (lane1 - lane_w)) < 1e-3]
-    dx = lead_x - second[0] if second else 1.0
-    if abs(math.sqrt(0.5) * (dx - lane_w)) >= 0.022:   # No. 1 and No. 2 apart on screen in the diagonal
-        el, az, dist, target = 30, -45, 0.75, Vector((lead_x - 0.06, lane1 - 0.03, 0.03))
-    else:
-        el, az, dist, target = 48, -4, 0.62, Vector((lead_x - 0.05, lane1 - 0.01, 0.03))
-    e, a = math.radians(el), math.radians(az)
-    return target + dist * Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))), target
+def figure_at(race, pid, f):
+    """(x, y) of a figure standing on the board at frame f, else None."""
+    p = race["players"][str(pid)]
+    i = f - p["frame0"]
+    if 0 <= i < len(p["x"]) and p["x"][i] is not None and p["z"][i] > -0.02:
+        return p["x"][i], p["y"][i]
+    return None
+
+
+def hidden_share(loc, target, lead, others):
+    """How much of the leader's figure and name card the others' figures and
+    cards hide, seen from loc looking at target (0 = none, 1 = all)."""
+    fwd = (target - loc).normalized()
+    right = fwd.cross(Vector((0, 0, 1))).normalized()
+    up = right.cross(fwd)
+
+    def boxes(x, y):            # the figure, then its name card (build_figures: card_root)
+        return [((x - 0.02, x + 0.02), (y - 0.002, y + 0.002), (0.0, 0.085)),
+                ((x - 0.147, x - 0.037), (y + 0.0115, y + 0.033), (0.0, 0.018))]
+
+    def rect(bx):
+        pts = [Vector((x, y, z)) - loc for x in bx[0] for y in bx[1] for z in bx[2]]
+        sx = [q.dot(right) / q.dot(fwd) for q in pts]
+        sy = [q.dot(up) / q.dot(fwd) for q in pts]
+        return min(sx), max(sx), min(sy), max(sy), min(q.dot(fwd) for q in pts)
+
+    worst = 0.0
+    for lb in boxes(*lead):
+        L = rect(lb)
+        area = (L[1] - L[0]) * (L[3] - L[2])
+        hid = 0.0
+        for o in others:
+            for ob in boxes(*o):
+                Q = rect(ob)
+                if Q[4] >= L[4]:
+                    continue                      # behind it
+                w = max(0.0, min(L[1], Q[1]) - max(L[0], Q[0]))
+                h = max(0.0, min(L[3], Q[3]) - max(L[2], Q[2]))
+                hid += w * h
+        worst = max(worst, min(1.0, hid / area))
+    return worst
+
+
+def outro_pose(race):
+    """The last shot: (camera location, target), on the last No. 1 wherever his
+    lane is.  First choice is a low diagonal down the line of leaders with him at
+    its head; if the figures and cards in front of him hide him from there, a
+    push-in from close to the race angle, then a steeper one."""
+    f = race["frames"] - 1
+    lead = race["leaders"][-1]
+    lx, ly = figure_at(race, lead, f)
+    others = [xy for pid in race["players"] if int(pid) != lead
+              for xy in [figure_at(race, pid, f)] if xy is not None]
+    best = None
+    for el, az, dist, (dx, dy) in ((30, -45, 0.75, (-0.06, -0.03)),
+                                   (48, -4, 0.62, (-0.05, -0.01)),
+                                   (58, 0, 0.70, (-0.05, -0.01))):
+        target = Vector((lx + dx, ly + dy, 0.03))
+        e, a = math.radians(el), math.radians(az)
+        loc = target + dist * Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+        hid = hidden_share(loc, target, (lx, ly), others)
+        print(f"outro shot {el}/{az}: {hid:.0%} of the leader hidden")
+        if best is None or hid < best[0] - 0.05:
+            best = (hid, loc, target)
+        if hid < 0.12:
+            break
+    return best[1], best[2]
 
 
 def build_camera(race, hud):
@@ -676,19 +648,18 @@ def build_camera(race, hud):
     first = race["settle"][0]
     crane_a = first + fps // 5
     intro_end = race["settle"][1] - race["move"]
-    lead_x0 = race["puck"][first][0] - 0.041
+    lead_x0 = figure_at(race, race["leaders"][0], first)[0]
     low_t = Vector((lead_x0 - 0.06, 0.04, 0.03))
     lows = low_t + Vector((-0.30, -0.80, 0.11)), low_t
-    last = race["settle"][-1] + fps // 2
-    lead_x = race["puck"][-1][0] - 0.041
-    l2, t2 = outro_pose(race, lead_x)
+    last = race["settle"][-1] + 2 * fps        # hold the final standings, then go down to the leader
+    l2, t2 = outro_pose(race)
     locs, rots, tgts = [], [], []
     def smooth(t):
         t = max(0.0, min(1.0, t))
         return t * t * t * (t * (6 * t - 15) + 10)
     for f in range(F):
         loc, tgt = race_pose(f)
-        if f < intro_end:          # open low behind the left net, looking down the grooves, then crane up
+        if f < intro_end:          # open low on the first leaders as they come up, then crane up
             u = smooth((f - crane_a) / (intro_end - crane_a))
             loc = lows[0].lerp(loc, u)
             tgt = lows[1].lerp(tgt, u)
@@ -715,8 +686,10 @@ def build_camera(race, hud):
     end_fade = [1.0 if f < last else max(0.0, 1 - (f - last) / fps) for f in frames]
     keys(hud, "location", 0, frames, hx)
     keys(hud, "location", 1, frames, [TARGET_Y] * F)
+    board = bpy.data.objects["GR_Scoreboard"]       # pops up and folds away about its own base
     for i in range(3):
-        keys(hud, "scale", i, frames, [s * p * e for s, p, e in zip(hs, pop, end_fade)])
+        keys(hud, "scale", i, frames, hs)
+        keys(board, "scale", i, frames, [max(0.001, p * e) for p, e in zip(pop, end_fade)])
     return cam
 
 
@@ -733,22 +706,46 @@ def build_lights():
     area("Rim", (0.6, 1.6, 0.45), (math.radians(-75), 0, 0), 2.6, 0.4, 45, (1.0, 0.92, 0.82))
 
 
+def scroll_empty(race):
+    """An empty that slides toward -x as the race goes on; the ice and the ads
+    take their texture coordinates from it, so they scroll under the figures."""
+    ob = link(bpy.data.objects.new("GR_Scroll", None))
+    keys(ob, "location", 0, list(range(race["frames"])), [-v for v in race["scroll"]])
+    return ob
+
+
+def scroll_coords(nt, scroll, scale, offset, use_z=False):
+    """A texture vector from the scroll empty's space: (x, y) - or (x, z) for a
+    vertical surface - shifted by offset, then scaled."""
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    tc.object = scroll
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    comb = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["X"], comb.inputs["X"])
+    nt.links.new(sep.outputs["Z" if use_z else "Y"], comb.inputs["Y"])
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Location"].default_value = (offset[0] * scale[0], offset[1] * scale[1], 0)
+    mp.inputs["Scale"].default_value = (scale[0], scale[1], 1)
+    nt.links.new(comb.outputs["Vector"], mp.inputs["Vector"])
+    return mp.outputs["Vector"]
+
+
 def build_materials():
     m = {}
     m["rink"] = material("Rink", rough=0.24, coat=0.25 if QUALITY == "final" else 0.0)
     nt = m["rink"].node_tree
     b = nt.nodes["Principled BSDF"]
-    tex = image_node(m["rink"], os.path.join(ASSETS, "rink.png"))
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Location"].default_value = (-X0 / (X1 - X0), -Y0 / (Y1 - Y0), 0)
-    mp.inputs["Scale"].default_value = (1 / (X1 - X0), 1 / (Y1 - Y0), 1)
-    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
-    nt.links.new(mp.outputs["Vector"], tex.inputs["Vector"])
+    scroll = scroll_empty(race)
+    tex = image_node(m["rink"], os.path.join(ASSETS, "ice_tile.png"))
+    tex.extension = "REPEAT"
+    ice_uv = scroll_coords(nt, scroll, (1 / TILE, 1 / (Y1 - Y0)), (0.0, -Y0))
+    nt.links.new(ice_uv, tex.inputs["Vector"])
     nt.links.new(tex.outputs["Color"], b.inputs["Base Color"])
     if QUALITY == "final":       # orange-peel enamel and uneven gloss: slow on a CPU, so final only
         noise = nt.nodes.new("ShaderNodeTexNoise")
         noise.inputs["Scale"].default_value = 900
+        nt.links.new(scroll_coords(nt, scroll, (1, 1), (0, 0)), noise.inputs["Vector"])
         bump = nt.nodes.new("ShaderNodeBump")
         bump.inputs["Strength"].default_value = 0.03
         nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
@@ -760,12 +757,29 @@ def build_materials():
         nt.links.new(rn.outputs["Fac"], mr.inputs["Value"])
         nt.links.new(mr.outputs["Result"], b.inputs["Roughness"])
 
+    m["ads"] = material("Ads", rough=0.35, coat=0.2)
+    nt = m["ads"].node_tree
+    tex = image_node(m["ads"], os.path.join(ASSETS, "boards_ads.png"))
+    tex.extension = "REPEAT"
+    nt.links.new(scroll_coords(nt, scroll, (1 / ADS_REPEAT, 1 / 0.019), (0.0, -0.0018), use_z=True), tex.inputs["Vector"])
+    nt.links.new(tex.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    m["ruler"] = material("RulerStrip", rough=0.3, coat=0.35)
+    nt = m["ruler"].node_tree
+    tex = image_node(m["ruler"], os.path.join(ASSETS, "ruler.png"))
+    tex.extension = "EXTEND"
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    r0, rl = RULER[0] * race["scale"], (RULER[1] - RULER[0]) * race["scale"]
+    mp.inputs["Location"].default_value = (-r0 / rl, -(Y0 + 0.003) / RULER_W, 0)
+    mp.inputs["Scale"].default_value = (1 / rl, 1 / RULER_W, 1)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs["Vector"], tex.inputs["Vector"])
+    nt.links.new(tex.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+
     m["slot"] = material("Slot", (0.012, 0.011, 0.010), rough=0.8)
     m["boards"] = material("Boards", (0.86, 0.85, 0.82), rough=0.28, coat=0.3)
     m["cap"] = material("Cap", hex_linear("#c4202c"), rough=0.3, coat=0.4)
     m["kick"] = material("Kick", hex_linear("#e8c21c"), rough=0.35)
-    m["net"] = material("Net", (0.85, 0.85, 0.83), rough=0.45)
-    m["netframe"] = material("NetFrame", hex_linear("#c4202c"), rough=0.3, coat=0.3)
     m["tin"] = material("Tin", (0.72, 0.72, 0.70), rough=0.28, metal=1.0)
     m["base"] = material("Base", hex_linear("#e9e2cf"), rough=0.35, coat=0.2)
     m["rod"] = material("Rod", (0.5, 0.5, 0.5), rough=0.3, metal=1.0)
@@ -831,9 +845,9 @@ def gr_update(scene, *args):
             k = i
     _set(bpy.data.objects.get("GR_SeasonText"), m["labels"][k])
     ticker = ""
-    for fe, txt in m["events"]:
-        if fe <= f < fe + m["ticker_frames"]:
-            ticker = txt
+    for e in m["events"]:
+        if e[0] <= f < e[0] + (e[2] if len(e) > 2 else m["ticker_frames"]):
+            ticker = e[1]
     _set(bpy.data.objects.get("GR_BannerText"), ticker)
     year = m["seasons"][k] + 1
     for name, car in m["carriers"]:
@@ -866,7 +880,7 @@ def install_handler(race, carriers):
         "label_frames": [0] + [s - move for s in race["settle"][1:]],
         "labels": race["season_labels"],
         "seasons": race["seasons"],
-        "events": [[e["frame"], e["text"]] for e in race["events"]],
+        "events": [[e["frame"], e["text"]] + ([e["frames"]] if e.get("frames") else []) for e in race["events"]],
         "ticker_frames": int(race["fps"] * 1.8),
         "carriers": carriers,
     }

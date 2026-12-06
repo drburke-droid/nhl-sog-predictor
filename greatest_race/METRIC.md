@@ -5,7 +5,8 @@ What the race measures: **how far a skater stood above the league's other stars,
 
 ## Why this and not something else
 
-The race runs 1917-18 to 2025-26, so the metric can only use what was recorded for all 108 seasons:
+The race runs from 1917-18 to the present day (2026-27, games through Dec. 5, 2026), so the metric
+can only use what was recorded for all 110 seasons:
 games, goals and assists (regular season and playoffs), team and position. Plus-minus starts in 1959-60,
 shots in the late 1960s, ice time in 1997-98, and the modern models (GAR, WAR, xG) in the 2000s.
 Anything built on those would change meaning partway through the video.
@@ -43,7 +44,15 @@ times 100.
   his second season, 1st in his third) but one big year cannot top the board.
 - A player appears only in seasons he played. When he retires he sinks through his slot.
 
-This is deliberately slow: the leader changes 49 times in 108 seasons, and the long reigns stay intact.
+This is deliberately slow: the No. 1 changes 48 times in 110 seasons, and the long reigns stay intact.
+
+## The season in progress
+
+2026-27 is a third played (teams have played 29.7 of 84 games), so it counts a third: its rating is
+65% the player's rating at the end of 2025-26 and 35% his rating as if 2026-27 were complete. A hot
+30-game start moves the race a third of the way; the end of the season lands on the full rating.
+Nobody has playoff games yet, so the stars lose their small playoff term for this season (about a
+point). To bring it up to date, rerun `nhl_history_collector.py 20262027` (see README.md).
 
 ## Sniff test (full table in `out/sniff_test.md`)
 
@@ -51,7 +60,7 @@ This is deliberately slow: the leader changes 49 times in 108 seasons, and the l
 |---|---|---|---|
 | Wayne Gretzky | **185** (1984-85) | Wayne Gretzky | 10 |
 | Bobby Orr (D) | 169 (1971-72) | Gordie Howe | 8 |
-| Gordie Howe | 155 (1953-54) | Connor McDavid | 7 (2019-2026, running) |
+| Gordie Howe | 155 (1953-54) | Connor McDavid | 8 (2019-2027, running) |
 | Phil Esposito | 152 (1973-74) | Jaromír Jágr | 6 |
 | Mario Lemieux | 145 (1988-89) | Bobby Orr | 6 |
 | Guy Lafleur | 140 (1977-78) | Mario Lemieux | 5 |
@@ -59,8 +68,9 @@ This is deliberately slow: the leader changes 49 times in 108 seasons, and the l
 
 The succession of No. 1s: Malone → Lalonde → Denneny / Dye → **Morenz** → Conacher → Apps / Cowley
 → Richard → **Howe** → Béliveau → Hull / Mikita → **Orr** → Lafleur → **Gretzky** → **Lemieux** → **Jágr**
-→ Thornton → Ovechkin → Stamkos → **Crosby** → **McDavid**, with Kucherov (125) and MacKinnon (124)
-closing in on McDavid (129) in 2025-26.
+→ Thornton → Ovechkin → Stamkos → **Crosby** → **McDavid**. McDavid finished 2025-26 at 129 with
+Kucherov (125) and MacKinnon (124) closing in; 67 points in his first 31 games of 2026-27 have
+pushed him back out to 132, with Kucherov and MacKinnon at 120.
 
 ## What it does not see
 

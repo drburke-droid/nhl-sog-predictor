@@ -37,6 +37,9 @@ DB_PATH = "nhl_history.db"
 ROW_CAP = 10000
 ROWS_PER_WINDOW = 7000
 WORKERS = 2
+PAGE = 100
+SORT = requests.utils.quote('[{"property":"gameId","direction":"ASC"},'
+                            '{"property":"playerId","direction":"ASC"}]')
 
 # table -> (endpoint, rough rows per game, used to size the date windows)
 ENDPOINTS = {
@@ -68,21 +71,29 @@ def fetch_seasons() -> list:
 
 
 def fetch_window(endpoint: str, season_id: int, start: date, end: date) -> list:
-    """All regular season and playoff rows for one season between two dates."""
+    """All regular season and playoff rows for one season between two dates.
+    The API serves at most 100 rows a request whatever the limit asked, so the
+    window is read a page at a time in a fixed order."""
     exp = (f'seasonId={season_id} and gameTypeId>=2 and gameTypeId<=3 '
            f'and gameDate>="{start}" and gameDate<="{end} 23:59:59"')
-    url = (f"{STATS_URL}/{endpoint}?isAggregate=false&isGame=true"
-           f"&limit=-1&start=0&cayenneExp={requests.utils.quote(exp)}")
-    data = _get(url)
+    url = (f"{STATS_URL}/{endpoint}?isAggregate=false&isGame=true&sort={SORT}"
+           f"&cayenneExp={requests.utils.quote(exp)}")
+    data = _get(f"{url}&limit={PAGE}&start=0")
     if data["total"] >= ROW_CAP:
         if start == end:
             raise RuntimeError(f"{endpoint} {start}: one day over the row cap")
         mid = start + (end - start) // 2
         return (fetch_window(endpoint, season_id, start, mid)
                 + fetch_window(endpoint, season_id, mid + timedelta(days=1), end))
-    if len(data["data"]) != data["total"]:
-        raise RuntimeError(f"{endpoint} {start}..{end}: got {len(data['data'])} of {data['total']}")
-    return data["data"]
+    rows = data["data"]
+    while len(rows) < data["total"]:
+        page = _get(f"{url}&limit={PAGE}&start={len(rows)}")["data"]
+        if not page:
+            break
+        rows += page
+    if len(rows) != data["total"]:
+        raise RuntimeError(f"{endpoint} {start}..{end}: got {len(rows)} of {data['total']}")
+    return rows
 
 
 def fetch_season(endpoint: str, rows_per_game: int, season: dict) -> list:

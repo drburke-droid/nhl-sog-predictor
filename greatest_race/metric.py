@@ -28,7 +28,14 @@ played seasons (40/30/20/10, most recent heaviest), times 100.  Slots before
 his debut count as ROOKIE_PRIOR, so a phenom rises fast but one big year
 cannot top the board.
 A player is in the race only in seasons he played.
+
+A season in progress counts in proportion to how much of it has been played:
+its rating is (1 - share) x the rating at the end of last season + share x the
+rating as if it were complete.  Thirty games of a hot start move the race a
+third of the way, and the end of the season lands on the full rating.
 """
+import json
+
 from pathlib import Path
 
 import numpy as np
@@ -37,7 +44,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
 
-LAST_SEASON = 2025            # 2025-26: the last finished season
+LAST_SEASON = 2026            # 2026-27: the season in progress
+IN_PROGRESS = {2026: 84}      # season in progress: games per team on its schedule
 QUALIFY = 0.5                 # share of team games to count in the benchmark
 AVAIL_EXP = 0.5               # games-played penalty: pace * share ** AVAIL_EXP
 D_BLEND = 0.25                # defencemen: weight on the defence-only benchmark
@@ -97,13 +105,15 @@ def season_scores(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def ratings(df: pd.DataFrame) -> pd.DataFrame:
+def ratings(df: pd.DataFrame, partial=None) -> pd.DataFrame:
     """Weighted average of each player's last len(WEIGHTS) played seasons.
 
     The window runs over seasons he actually played, so a year lost to war,
     injury or a sabbatical (Lemieux 1994-95) neither counts as zero nor shows
     him in the race; games missed within a season already cost him through
     the games-played penalty.  Slots before his debut count as ROOKIE_PRIOR.
+    partial = (season, share played): that season's rating is blended with the
+    player's previous one in proportion to how much of it has been played.
     """
     df = df.sort_values(["player_id", "season"]).copy()
     w = np.array(WEIGHTS)
@@ -113,15 +123,22 @@ def ratings(df: pd.DataFrame) -> pd.DataFrame:
         padded = np.concatenate([np.full(len(w) - 1, ROOKIE_PRIOR), sc])
         # rating at played season j: sum_k w[k] * score[j - k]
         r = np.array([(w * padded[j + len(w) - 1 - np.arange(len(w))]).sum() for j in range(len(sc))])
-        out.append(r / w.sum())
+        r = r / w.sum()
+        if partial and g.season.iloc[-1] == partial[0]:
+            before = r[-2] if len(r) > 1 else ROOKIE_PRIOR
+            r[-1] = (1 - partial[1]) * before + partial[1] * r[-1]
+        out.append(r)
     df["rating"] = np.concatenate(out) * 100
     return df
 
 
-def sniff_report(r: pd.DataFrame) -> str:
+def sniff_report(r: pd.DataFrame, info=None) -> str:
     lines = ["# Sniff test", "",
              f"Parameters: weights {WEIGHTS}, playoff weight {PLAYOFF_WEIGHT}, "
              f"defence blend {D_BLEND}, games-played exponent {AVAIL_EXP}", ""]
+    if info:
+        lines += [f"{info['label']} is in progress (games through {info['through']}): "
+                  f"{info['share']:.0%} of its schedule played, and it counts that much.", ""]
     r = r.sort_values(["season", "rating"], ascending=[True, False])
     r["rank"] = r.groupby("season").cumcount() + 1
 
@@ -149,11 +166,18 @@ def sniff_report(r: pd.DataFrame) -> str:
 def main():
     df = pd.read_csv(OUT / "seasons.csv")
     df = df[df.season <= LAST_SEASON]
-    r = ratings(season_scores(df))
+    info = None
+    if LAST_SEASON in IN_PROGRESS:
+        last = df[df.season == LAST_SEASON]
+        share = min(1.0, last.groupby("team").team_games.first().mean() / IN_PROGRESS[LAST_SEASON])
+        info = {"season": LAST_SEASON, "share": round(float(share), 4), "through": str(last.last_date.max()),
+                "label": f"{LAST_SEASON}-{(LAST_SEASON + 1) % 100:02d}"}
+    (OUT / "season_info.json").write_text(json.dumps(info))
+    r = ratings(season_scores(df), (info["season"], info["share"]) if info else None)
     keep = ["season", "player_id", "name", "pos", "pos_code", "team", "teams", "gp", "g", "a", "pts",
             "po_gp", "po_g", "po_a", "score", "rating"]
     r[keep].sort_values(["season", "rating"], ascending=[True, False]).to_csv(OUT / "ratings.csv", index=False)
-    (OUT / "sniff_test.md").write_text(sniff_report(r))
+    (OUT / "sniff_test.md").write_text(sniff_report(r, info))
     print(f"wrote {OUT / 'ratings.csv'} and {OUT / 'sniff_test.md'}")
 
 

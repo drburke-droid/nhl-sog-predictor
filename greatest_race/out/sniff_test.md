@@ -2,6 +2,8 @@
 
 Parameters: weights [0.4, 0.3, 0.2, 0.1], playoff weight 0.1, defence blend 0.25, games-played exponent 0.5
 
+2026-27 is in progress (games through 2026-12-05): 35% of its schedule played, and it counts that much.
+
 ## Number one, season by season
 
 | Season | #1 | Rating | #2 | #3 |
@@ -114,14 +116,15 @@ Parameters: weights [0.4, 0.3, 0.2, 0.1], playoff weight 0.1, defence blend 0.25
 | 2023-24 | **Connor McDavid** (EDM) | 137 | Nathan MacKinnon (COL) 116 | Leon Draisaitl (EDM) 116 |
 | 2024-25 | **Connor McDavid** (EDM) | 129 | Leon Draisaitl (EDM) 120 | Nathan MacKinnon (COL) 119 |
 | 2025-26 | **Connor McDavid** (EDM) | 129 | Nikita Kucherov (TBL) 125 | Nathan MacKinnon (COL) 124 |
+| 2026-27 | **Connor McDavid** (EDM) | 132 | Nikita Kucherov (TBL) 120 | Nathan MacKinnon (COL) 120 |
 
 ## Seasons at number one
 
 | Player | Seasons at #1 | Span |
 |---|---|---|
 | Wayne Gretzky | 10 | 1981-1992 |
+| Connor McDavid | 8 | 2019-2027 |
 | Gordie Howe | 8 | 1950-1963 |
-| Connor McDavid | 7 | 2019-2026 |
 | Jaromir Jagr | 6 | 1997-2003 |
 | Bobby Orr | 6 | 1969-1975 |
 | Mario Lemieux | 5 | 1989-1997 |
@@ -177,7 +180,7 @@ Parameters: weights [0.4, 0.3, 0.2, 0.1], playoff weight 0.1, defence blend 0.25
 | Jean Beliveau (F) | 125 | 1956-57 | 147 |
 | Nikita Kucherov (F) | 125 | 2025-26 | 130 |
 | Nathan MacKinnon (F) | 124 | 2025-26 | 130 |
-| Leon Draisaitl (F) | 123 | 2022-23 | 129 |
+| Leon Draisaitl (F) | 123 | 2022-23 | 130 |
 | Sidney Crosby (F) | 120 | 2016-17 | 128 |
 | Ted Lindsay (F) | 120 | 1952-53 | 127 |
 | Newsy Lalonde (F) | 119 | 1919-20 | 144 |

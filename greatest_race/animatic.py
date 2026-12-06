@@ -102,7 +102,7 @@ def main():
                        px(pk[0] / scale) + 5 * s, py((lanes + 1) / 2 - pk[1] / lane_w) + 5 * s], fill=(10, 10, 10))
         d.text((right, H - 22 * s), race["season_labels"][k], font=f_big, fill=(30, 28, 26), anchor="rb")
         for e in race["events"]:
-            if e["frame"] <= f < e["frame"] + fps * 2:
+            if e["frame"] <= f < e["frame"] + (e.get("frames") or fps * 2):
                 d.text((right - 230 * s, H - 30 * s), e["text"], font=f_name, fill=(196, 32, 44), anchor="rb")
         proc.stdin.write(im.tobytes())
     proc.stdin.close()
