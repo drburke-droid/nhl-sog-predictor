@@ -64,7 +64,7 @@ SKIP_TOP = 2                  # the benchmark leaves out the top this-many (the 
 # major pro teams that year (out of FULL_LEAGUE), and his all-time number is the average of his
 # best ALL_TIME_BEST seasons, a missing one counting ROOKIE_PRIOR
 ALL_TIME_SINCE = 1970         # None: every season since 1932
-ALL_TIME_BEST = 8
+ALL_TIME_BEST = 5
 FULL_LEAGUE = 32
 NFL_TEAMS = [(1932, 8), (1933, 10), (1934, 11), (1935, 9), (1937, 10), (1943, 8), (1944, 10), (1950, 13),
              (1951, 12), (1960, 13), (1961, 14), (1966, 15), (1967, 16), (1970, 26), (1976, 28), (1995, 30),

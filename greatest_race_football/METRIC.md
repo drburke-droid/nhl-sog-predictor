@@ -98,13 +98,13 @@ No. 1 in 1990-92. That fails the sniff test, and the reasons were in the formula
 because his greatness was thirteen seasons long: the rating rewards dominance, not longevity, and he
 still holds No. 1 for three seasons. Against his own day, Jim Brown (210) is the most dominant back,
 then Steve Van Buren (178), the dominant back of the late 1940s. In the top ten since the merger
-(below), Sanders is first and Payton fourth; Brown, before it, would top that list too.
+(below), Sanders is first and Payton seventh; Brown, before it, would top that list too.
 
 **Receivers.** Don Hutson (235 in 1942) is the most dominant player in either film, and Jerry Rice
 is No. 1 for eleven straight seasons (1986-96), as Hutson was (1935-45). Then Benton, Hirsch,
 Berry, Alworth, Largent, Harrison, Calvin Johnson and Antonio Brown in their eras. Randy Moss (115)
 tops only 2000: his windows always carry a down year (2001, 2004-06) next to the great ones. All
-time since the merger (below), Rice is first and Moss second; Hutson, before it, would be second.
+time since the merger (below), Rice is first and Moss second; Hutson, before it, would edge Rice.
 
 The succession of No. 1s, running backs: Battles → Feathers → Dutch Clark → … → **Van Buren** →
 Price → Towler → Perry → Casares → **Jim Brown** → Taylor → Brown → Sayers → Nance → Kelly → Larry
@@ -137,67 +137,69 @@ the backs, and Rice fourth. Two things were wrong.
   the 1950s the gap has been 6 to 15%. The first AFL seasons (8 teams) and the strike year of 1982
   did the same for a few men. Beating the stars of a ten-team league is not beating the stars of 32.
 - **A four-season peak rewards a spike**, not a career. Jerry Rice's eleven years at No. 1 counted
-  no more than any one four-year window of them.
+  no more than any one four-year window of them. (Five separate seasons, below, need not be in a
+  row, and they are each counted by the size of the league.)
 
 So the top ten has a number of its own:
 
 1. **Only the seasons since the 1970 merger.** From 1970 there is one league of 26 to 32 teams, so
    the seasons being compared are alike. Counting every season since 1932, even with step 2, still
    filled the list with names a fan of today has to look up (Van Buren, Jim Taylor, Alworth,
-   Maynard), and an NFL fan who saw that version named the men it left out: Tomlinson, Faulk,
-   Largent, Antonio Brown. All four are in now. The best before the merger is still named on the
+   Maynard), and an NFL fan who saw that version named the men it left out: Calvin Johnson,
+   Largent, Fitzgerald, Antonio Brown, Tomlinson, Faulk and Campbell. Calvin Johnson, Antonio
+   Brown, Tomlinson and Faulk are in now. The best before the merger is still named on the
    scoreboard, on the page before the list.
 2. **Each season counts by the size of the league that year.** His season score (the race's number
    for that one season) keeps its margin over 100 in proportion to the teams that season, out of
    32: the 26 of 1970-75 count 81%, the 28 of 1976-94 seven eighths, the 32 of 2002 on in full. A
    1975 score of 150 becomes 141; a 2005 score of 150 stays 150.
-3. **His best eight seasons, averaged.** If he played fewer than eight, each missing season counts 70
-   (the race's rookie prior), so a short, brilliant career still places but cannot top a long one.
+3. **His best five seasons, averaged.** If he played fewer than five, each missing season counts
+   70 (the race's rookie prior). Five rewards the stretch in which a man was the best in the game,
+   which is how fans remember the greats; eight made the list a test of staying power (below).
 
 | | Running backs | All time | Peak | | Receivers | All time | Peak |
 |---|---|---|---|---|---|---|---|
-| 1 | Barry Sanders | 148 | 166 | 1 | Jerry Rice | 131 | 137 |
-| 2 | Emmitt Smith | 137 | 168 | 2 | Randy Moss | 115 | 115 |
-| 3 | Derrick Henry | 129 | 145 | 3 | Marvin Harrison | 113 | 122 |
-| 4 | Walter Payton | 128 | 144 | 4 | Julio Jones | 111 | 121 |
-| 5 | Adrian Peterson | 126 | 136 | 5 | Tyreek Hill | 110 | 123 |
-| 6 | Eric Dickerson | 125 | 143 | 6 | Terrell Owens | 110 | 114 |
-| 7 | O.J. Simpson | 118 | 168 | 7 | Michael Irvin | 109 | 121 |
-| 8 | Thurman Thomas | 118 | 149 | 8 | Antonio Brown | 108 | 128 |
-| 9 | Marshall Faulk | 116 | 152 | 9 | Davante Adams | 107 | 117 |
-| 10 | LaDainian Tomlinson | 116 | 137 | 10 | Steve Largent | 106 | 109 |
+| 1 | Barry Sanders | 160 | 166 | 1 | Jerry Rice | 133 | 137 |
+| 2 | Emmitt Smith | 156 | 168 | 2 | Randy Moss | 122 | 115 |
+| 3 | Derrick Henry | 147 | 145 | 3 | Antonio Brown | 122 | 128 |
+| 4 | Eric Dickerson | 146 | 143 | 4 | Marvin Harrison | 121 | 122 |
+| 5 | O.J. Simpson | 143 | 168 | 5 | Tyreek Hill | 119 | 123 |
+| 6 | Adrian Peterson | 141 | 136 | 6 | Michael Irvin | 119 | 121 |
+| 7 | Walter Payton | 136 | 144 | 7 | Julio Jones | 118 | 121 |
+| 8 | Marshall Faulk | 135 | 152 | 8 | Ja'Marr Chase | 117 | 117 |
+| 9 | Thurman Thomas | 135 | 149 | 9 | Cliff Branch | 117 | 125 |
+| 10 | LaDainian Tomlinson | 130 | 137 | 10 | Calvin Johnson | 116 | 121 |
 
 Simpson's 1969 is left out; his best years were after it. Before the merger, counted the same way,
-Jim Brown leads the backs at 153 (Van Buren 119, Jim Taylor 118) and Don Hutson the receivers at
-128 (Alworth and Maynard 110). Brown's 153 would top the list since the merger too; Hutson's would
-be second to Rice.
+Jim Brown leads the backs at 170 (Van Buren and Jim Taylor 136) and Don Hutson the receivers at
+134 (Alworth 120). Brown's 170 would top the list since the merger too; Hutson's would put him
+just ahead of Rice.
 
 **Just outside**, and why:
 
-- **Calvin Johnson** is 12th at 106, a third of a point behind Largent, with Torry Holt between
-  them. His three great seasons (2011-13) came in the deepest era of receivers on record, so his
-  margins over the next best were smaller than Rice's or Moss's; his 1,964-yard 2012 had five
-  touchdowns. He retired after nine seasons, so his best eight include 2008-10 and 2014-15.
-- **Larry Fitzgerald** is 15th at 104. He was very good for seventeen seasons and is second only
-  to Rice in career yards, but his season score passed 110 only once (2008). The list measures how
-  far a man stood above his day, not how long he stayed near the top.
-- **Earl Campbell** is 18th at 103. His first three seasons (1978-80) were among the best of any
-  back's since the merger, then he faded fast. He played eight seasons, so all eight count,
-  including 1984-85, when he ran for 468 and 643 yards.
-- Also close: Tony Dorsett and Christian McCaffrey (109), Terrell Davis (107); Cliff Branch (106),
-  James Lofton (104).
+- **Terrell Owens** (11th, 114) and **Davante Adams** (12th, 113) were in the top ten on eight
+  seasons. Owens was very good for a long time without many seasons far above the rest.
+- **Steve Largent** (23rd, 109) and **Larry Fitzgerald** (19th, 110) were consistent for many
+  years rather than dominant for a few. Fitzgerald is second only to Rice in career yards, but his
+  season score passed 110 only once (2008). Largent was 10th on eight seasons.
+- **Earl Campbell** is 14th at 123. His first three seasons (1978-80) were among the best of any
+  back's since the merger, but his next best were 99 (1983) and 88 (1981), so five seasons still
+  reach into his fade.
+- **Ja'Marr Chase** is in after six seasons (2026 in progress), and **Cliff Branch**, the Raiders'
+  deep threat of the 1970s, on 1974-76. Also close: Terrell Davis (129) and Christian McCaffrey
+  (128) among the backs; Torry Holt (113) among the receivers.
 
-Other ways to count were tried on the seasons since 1970. The best five seasons puts Calvin
-Johnson in (10th), but drops Largent, Owens and Adams for Ja'Marr Chase (six seasons) and Cliff
-Branch. A career total (each season's margin over 70, summed) puts Fitzgerald 10th, but drops
-Antonio Brown and Irvin, and Calvin Johnson falls to 17th. Campbell is 13th to 19th in every
-version, and every version puts Sanders and Rice first.
+Other ways to count were tried on the seasons since 1970. The best eight seasons keeps Owens,
+Adams and Largent in the top ten and leaves out Calvin Johnson (12th), Chase and Branch, with
+Sanders and Rice still first. A career total (each season's margin over 70, summed) puts
+Fitzgerald 10th, but drops Antonio Brown and Irvin, and Calvin Johnson falls to 17th. Campbell is
+13th to 19th in every version, and every version puts Sanders and Rice first.
 
 What was tried and dropped:
 
-- **Counting every season since 1932** (the previous version of this list, with the league's size
-  doing all the work). It put Jim Brown first and Hutson second, then Van Buren, Jim Taylor,
-  Alworth and Maynard in the top ten; see above.
+- **Counting every season since 1932** (an earlier version of this list, with the league's size
+  doing all the work, on the best eight seasons). It put Jim Brown first and Hutson second, then
+  Van Buren, Jim Taylor, Alworth and Maynard in the top ten; see above.
 - **Counting the league's size in the race itself.** It flattens the early race (the 1930s pack
   within 15 points, the leader barely over 100) and hands 1991 to Thomas. The race stays a race
   against each man's own day.

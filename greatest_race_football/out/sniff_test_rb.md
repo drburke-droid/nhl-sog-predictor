@@ -6,50 +6,50 @@ Parameters: {'pos': 'RB', 'title': 'running backs', 'other': 0.4, 'eff': 1.0, 'c
 
 ## All time
 
-The scoreboard's top ten at the end: the seasons since 1970, the average of his best 8 seasons, each season's margin over 100 counted in proportion to the major pro teams that year (out of 32); a missing season counts 70. Span is his whole career; peak is his best 4-season rating in the race, against his own day.
+The scoreboard's top ten at the end: the seasons since 1970, the average of his best 5 seasons, each season's margin over 100 counted in proportion to the major pro teams that year (out of 32); a missing season counts 70. Span is his whole career; peak is his best 4-season rating in the race, against his own day.
 
 | # | Player | All time | Seasons | Span | Peak | Seasons at #1 |
 |---|---|---|---|---|---|---|
-| 1 | Barry Sanders | 148 | 10 | 1989-1998 | 166 | 4 |
-| 2 | Emmitt Smith | 137 | 15 | 1990-2004 | 168 | 3 |
-| 3 | Derrick Henry | 129 | 11 | 2016-2026 | 145 | 5 |
-| 4 | Walter Payton | 128 | 13 | 1975-1987 | 144 | 3 |
-| 5 | Adrian Peterson | 126 | 15 | 2007-2021 | 136 | 4 |
-| 6 | Eric Dickerson | 125 | 11 | 1983-1993 | 143 | 6 |
-| 7 | O.J. Simpson | 118 | 11 | 1969-1979 | 168 | 4 |
-| 8 | Thurman Thomas | 118 | 13 | 1988-2000 | 149 | 1 |
-| 9 | Marshall Faulk | 116 | 12 | 1994-2005 | 152 | 4 |
-| 10 | LaDainian Tomlinson | 116 | 11 | 2001-2011 | 137 | 2 |
-| 11 | Tony Dorsett | 109 | 12 | 1977-1988 | 115 | 1 |
-| 12 | Christian McCaffrey | 109 | 10 | 2017-2026 | 128 | 1 |
-| 13 | Terrell Davis | 107 | 7 | 1995-2001 | 164 | 1 |
-| 14 | Jonathan Taylor | 106 | 7 | 2020-2026 | 133 | 0 |
-| 15 | Franco Harris | 105 | 13 | 1972-1984 | 115 | 0 |
-| 16 | LeSean McCoy | 105 | 12 | 2009-2020 | 115 | 0 |
-| 17 | Curtis Martin | 105 | 11 | 1995-2005 | 103 | 0 |
-| 18 | Earl Campbell | 103 | 8 | 1978-1985 | 148 | 2 |
-| 19 | Marcus Allen | 102 | 16 | 1982-1997 | 124 | 0 |
-| 20 | Saquon Barkley | 102 | 9 | 2018-2026 | 131 | 0 |
-| 21 | Ricky Watters | 101 | 10 | 1992-2001 | 112 | 0 |
-| 22 | Edgerrin James | 101 | 11 | 1999-2009 | 115 | 0 |
-| 23 | Ezekiel Elliott | 100 | 9 | 2016-2024 | 119 | 1 |
-| 24 | Tiki Barber | 100 | 10 | 1997-2006 | 123 | 0 |
-| 25 | Jamaal Charles | 100 | 11 | 2008-2018 | 109 | 0 |
+| 1 | Barry Sanders | 160 | 10 | 1989-1998 | 166 | 4 |
+| 2 | Emmitt Smith | 156 | 15 | 1990-2004 | 168 | 3 |
+| 3 | Derrick Henry | 147 | 11 | 2016-2026 | 145 | 5 |
+| 4 | Eric Dickerson | 146 | 11 | 1983-1993 | 143 | 6 |
+| 5 | O.J. Simpson | 143 | 11 | 1969-1979 | 168 | 4 |
+| 6 | Adrian Peterson | 141 | 15 | 2007-2021 | 136 | 4 |
+| 7 | Walter Payton | 136 | 13 | 1975-1987 | 144 | 3 |
+| 8 | Marshall Faulk | 135 | 12 | 1994-2005 | 152 | 4 |
+| 9 | Thurman Thomas | 135 | 13 | 1988-2000 | 149 | 1 |
+| 10 | LaDainian Tomlinson | 130 | 11 | 2001-2011 | 137 | 2 |
+| 11 | Terrell Davis | 129 | 7 | 1995-2001 | 164 | 1 |
+| 12 | Christian McCaffrey | 128 | 10 | 2017-2026 | 128 | 1 |
+| 13 | Jonathan Taylor | 123 | 7 | 2020-2026 | 133 | 0 |
+| 14 | Earl Campbell | 123 | 8 | 1978-1985 | 148 | 2 |
+| 15 | Saquon Barkley | 119 | 9 | 2018-2026 | 131 | 0 |
+| 16 | Jamaal Charles | 117 | 11 | 2008-2018 | 109 | 0 |
+| 17 | LeSean McCoy | 117 | 12 | 2009-2020 | 115 | 0 |
+| 18 | Tony Dorsett | 116 | 12 | 1977-1988 | 115 | 1 |
+| 19 | Ezekiel Elliott | 116 | 9 | 2016-2024 | 119 | 1 |
+| 20 | Tiki Barber | 115 | 10 | 1997-2006 | 123 | 0 |
+| 21 | Nick Chubb | 115 | 8 | 2018-2025 | 125 | 0 |
+| 22 | Edgerrin James | 115 | 11 | 1999-2009 | 115 | 0 |
+| 23 | Shaun Alexander | 114 | 9 | 2000-2008 | 132 | 1 |
+| 24 | Jahmyr Gibbs | 114 | 4 | 2023-2026 | 126 | 1 |
+| 25 | Marcus Allen | 113 | 16 | 1982-1997 | 124 | 0 |
 
 Before 1970, counted the same way (not on the scoreboard; the scoreboard names the first of these):
 
 | # | Player | All time | Seasons | Span | Peak | Seasons at #1 |
 |---|---|---|---|---|---|---|
-| 1 | Jim Brown | 153 | 9 | 1957-1965 | 210 | 7 |
-| 2 | Steve Van Buren | 119 | 8 | 1944-1951 | 178 | 6 |
-| 3 | Jim Taylor | 118 | 10 | 1958-1967 | 164 | 1 |
-| 4 | Leroy Kelly | 105 | 10 | 1964-1973 | 156 | 2 |
-| 5 | Joe Perry | 104 | 14 | 1950-1963 | 145 | 2 |
-| 6 | Gale Sayers | 102 | 7 | 1965-1971 | 131 | 1 |
-| 7 | Paul Lowe | 100 | 9 | 1960-1969 | 127 | 0 |
-| 8 | Abner Haynes | 100 | 8 | 1960-1967 | 154 | 0 |
-| 9 | Clem Daniels | 99 | 9 | 1960-1968 | 122 | 0 |
-| 10 | Cliff Battles | 96 | 5 | 1932-1937 | 145 | 3 |
+| 1 | Jim Brown | 170 | 9 | 1957-1965 | 210 | 7 |
+| 2 | Jim Taylor | 136 | 10 | 1958-1967 | 164 | 1 |
+| 3 | Steve Van Buren | 136 | 8 | 1944-1951 | 178 | 6 |
+| 4 | Leroy Kelly | 126 | 10 | 1964-1973 | 156 | 2 |
+| 5 | Gale Sayers | 122 | 7 | 1965-1971 | 131 | 1 |
+| 6 | Paul Lowe | 118 | 9 | 1960-1969 | 127 | 0 |
+| 7 | Abner Haynes | 117 | 8 | 1960-1967 | 154 | 0 |
+| 8 | Clem Daniels | 113 | 9 | 1960-1968 | 122 | 0 |
+| 9 | Cliff Battles | 112 | 5 | 1932-1937 | 145 | 3 |
+| 10 | Joe Perry | 110 | 14 | 1950-1963 | 145 | 2 |
 
 ## Head to head
 
@@ -57,15 +57,15 @@ Peak rating (rank among all peaks), seasons at No. 1, and all time (rank; - for 
 
 | Player | Peak | Seasons at #1 | All time | Contemporary | Peak | Seasons at #1 | All time |
 |---|---|---|---|---|---|---|---|
-| Barry Sanders | 166 (#5) | 4 | 148 (#1) | Thurman Thomas | 149 (#11) | 1 | 118 (#8) |
-| Barry Sanders | 166 (#5) | 4 | 148 (#1) | Emmitt Smith | 168 (#3) | 3 | 137 (#2) |
+| Barry Sanders | 166 (#5) | 4 | 160 (#1) | Thurman Thomas | 149 (#11) | 1 | 135 (#9) |
+| Barry Sanders | 166 (#5) | 4 | 160 (#1) | Emmitt Smith | 168 (#3) | 3 | 156 (#2) |
 | Jim Brown | 210 (#1) | 7 | - | Jim Taylor | 164 (#6) | 1 | - |
-| Walter Payton | 144 (#16) | 3 | 128 (#4) | Tony Dorsett | 115 (#59) | 1 | 109 (#11) |
-| Eric Dickerson | 143 (#17) | 6 | 125 (#6) | Marcus Allen | 124 (#35) | 0 | 102 (#19) |
-| O.J. Simpson | 168 (#4) | 4 | 118 (#7) | Larry Csonka | 110 (#74) | 0 | 90 (#57) |
-| LaDainian Tomlinson | 137 (#19) | 2 | 116 (#10) | Shaun Alexander | 132 (#23) | 1 | 98 (#27) |
-| Adrian Peterson | 136 (#20) | 4 | 126 (#5) | Chris Johnson | 127 (#29) | 2 | 96 (#33) |
-| Derrick Henry | 145 (#15) | 5 | 129 (#3) | Ezekiel Elliott | 119 (#43) | 1 | 100 (#23) |
+| Walter Payton | 144 (#16) | 3 | 136 (#7) | Tony Dorsett | 115 (#59) | 1 | 116 (#18) |
+| Eric Dickerson | 143 (#17) | 6 | 146 (#4) | Marcus Allen | 124 (#35) | 0 | 113 (#25) |
+| O.J. Simpson | 168 (#4) | 4 | 143 (#5) | Larry Csonka | 110 (#74) | 0 | 102 (#52) |
+| LaDainian Tomlinson | 137 (#19) | 2 | 130 (#10) | Shaun Alexander | 132 (#23) | 1 | 114 (#23) |
+| Adrian Peterson | 136 (#20) | 4 | 141 (#6) | Chris Johnson | 127 (#29) | 2 | 109 (#34) |
+| Derrick Henry | 145 (#15) | 5 | 147 (#3) | Ezekiel Elliott | 119 (#43) | 1 | 116 (#19) |
 
 ## Number one, season by season
 

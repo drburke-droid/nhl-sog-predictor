@@ -48,7 +48,7 @@ best and the average player at his position, and his last four seasons making
 his rating.  Then back down to the race.  At the end the camera comes down on the
 last No. 1, then rises to the scoreboard: a page on which seasons the list counts,
 then the top ten since the 1970 merger (metric.all_time: each man's best
-eight seasons, each counted by the size of the league that year).
+five seasons, each counted by the size of the league that year).
 """
 import argparse
 import json

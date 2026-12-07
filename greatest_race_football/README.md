@@ -12,7 +12,7 @@ his own position that year, smoothed over four seasons. The running backs' versi
 yards by yards per carry, so Barry Sanders (peak 166, No. 1 in four seasons) rates well above
 Thurman Thomas (149). The race rates each man against his own day, from 1932 on. The top ten at
 the end counts only the seasons since the 1970 merger, one league of 26 to 32 teams: each player's
-best eight, each season's margin over 100 counted by the size of the league that year. That puts
+best five, each season's margin over 100 counted by the size of the league that year. That puts
 Barry Sanders first among backs and Jerry Rice first among receivers. The board names the best
 before the merger, Jim Brown and Don Hutson, on the page before the list. The method and the
 sniff test are in **[METRIC.md](METRIC.md)**. The full results are in `out/sniff_test_rb.md` and
@@ -92,16 +92,17 @@ grandstand (`scoreboard.py` draws its faces). It is out of sight in the race vie
 - **The end.** When the last season settles, the camera holds on the standings, comes down on the
   last No. 1 (Gibbs, Smith-Njigba), then pulls back and pans up to the board as the field slows to a
   stop. One page, SINCE THE MERGER, says what the list counts: only the seasons since the 1970
-  merger, his best eight, each margin over 100 counted by the size of the league (26 teams to 32).
+  merger, his best five, each margin over 100 counted by the size of the league (26 teams to 32).
   Its last line, in amber, names the best before it: Jim Brown, Don Hutson. Then, under "TOP 10
   SINCE THE MERGER", the list lights up line by line in two columns of five: the jersey number in
   red, the name in white, the all-time number in amber. Then the No. 1's line blinks, and the film
   fades out.
-  - Running backs: Barry Sanders 148, Emmitt Smith 137, Derrick Henry 129, Walter Payton 128,
-    Adrian Peterson 126, Eric Dickerson 125, O.J. Simpson 118, Thurman Thomas 118, Marshall
-    Faulk 116, LaDainian Tomlinson 116.
-  - Receivers: Jerry Rice 131, Randy Moss 115, Marvin Harrison 113, Julio Jones 111, Tyreek Hill 110,
-    Terrell Owens 110, Michael Irvin 109, Antonio Brown 108, Davante Adams 107, Steve Largent 106.
+  - Running backs: Barry Sanders 160, Emmitt Smith 156, Derrick Henry 147, Eric Dickerson 146,
+    O.J. Simpson 143, Adrian Peterson 141, Walter Payton 136, Marshall Faulk 135, Thurman
+    Thomas 135, LaDainian Tomlinson 130.
+  - Receivers: Jerry Rice 133, Randy Moss 122, Antonio Brown 122, Marvin Harrison 121, Tyreek
+    Hill 119, Michael Irvin 119, Julio Jones 118, Ja'Marr Chase 117, Cliff Branch 117, Calvin
+    Johnson 116.
 
 **The look** (`filmlook.py`, applied by `encode.sh`) is an old 16 mm print of a toy on a table:
 
@@ -152,7 +153,7 @@ scoreboard works through his 1942 rating.
 | `previews/clip_rb_1990_sanders_takes_the_ball.mp4` | 1989-91 in Blender, small, low-sample and graded: Sanders takes the ball from Dickerson |
 | `previews/clip_wr_1986_rice_catches_the_spiral.mp4` | 1985-87: Rice catches the spiral as he overtakes Largent, and Largent's ball goes loose |
 | `out/ratings_rb.csv`, `ratings_wr.csv` | every rated season at the position since 1932, with score and rating |
-| `out/alltime_rb.csv`, `alltime_wr.csv` | the list behind the top ten at the end: each player's best eight seasons since the 1970 merger, counted by the size of the league |
+| `out/alltime_rb.csv`, `alltime_wr.csv` | the list behind the top ten at the end: each player's best five seasons since the 1970 merger, counted by the size of the league |
 | `out/sniff_test_rb.md`, `sniff_test_wr.md` | the top 25 since the merger and the top ten before it, head-to-head checks, No. 1 by season, seasons at No. 1, highest peaks, best single seasons |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
 
