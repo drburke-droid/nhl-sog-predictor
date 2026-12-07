@@ -17,7 +17,7 @@ field.py).
     --race FILE              a different race file (e.g. a short test cut)
 
 Tested with Blender 4.5 LTS, Cycles.  The name tags' live numbers, the season
-scoreboard and the "new no. 1" ticker are updated by a frame handler; it runs
+box and the "new no. 1" ticker are updated by a frame handler; it runs
 automatically from the command line, and in the Blender app once "Auto Run
 Python Scripts" is allowed (it is stored in the .blend as the text block
 gr_handlers.py).
@@ -28,6 +28,13 @@ painted plastic man standing in a base in his team's colour; his name tag rides
 behind him, towed on a wire and turned to the camera.  Running backs: the No. 1
 pushes a felt ball.  Receivers: the No. 1 carries one, and the dropped ones lie
 about the field.
+
+The stadium scoreboard stands on legs behind the grandstand: a face of bulbs
+printed by scoreboard.py (out/assets_<position>/scoreboard_*.png).  In the early
+years the camera rises to it while it explains the rating page by page, with the
+race still running below; at the end the camera drops to the last No. 1, then
+rises to it for the all-time top ten.  Which bulbs are lit is driven by the
+board's Reveal, Blink and Tile values (race["board"]).
 """
 import argparse
 import json
@@ -37,7 +44,7 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -60,6 +67,17 @@ STANDS_REPEAT = 0.6           # one repeat of the crowd print (field.py)
 FASCIA_H = 0.02               # the band of panels below the crowd (field.py)
 FASCIA_REPEAT = 0.85          # one repeat of the panels (field.py: 5 x 0.17)
 STAND_RUN, STAND_RISE = 0.07, 0.085   # the raked crowd: back and up from the fascia's top
+# the stadium scoreboard behind the grandstand, which the camera rises to in the early years and at
+# the end (scoreboard.py draws its faces): its face's plane and bottom edge, bulb pitch (m), case
+# border, title band and depth, how bright the bulbs burn, and the camera on it at the end
+# (elevation, how much of the frame's width the case fills, stop)
+BOARD = {"y": Y1 + STAND_RUN + 0.09, "z": 0.15, "pitch": 0.004, "border": 0.022, "band": 0.075, "depth": 0.05,
+         "glow": 6.0, "el": 4.0, "fill": 0.86, "fstop": 8.0}
+# the explainer's view: the board with the race going on below it (elevation, the share of the
+# frame's width the case fills, where its top sits in the frame (1: the top edge), the stop, how
+# far it creeps in while it holds, and how much it drifts round)
+EXPLAIN_VIEW = {"el": 33.0, "fill": 0.62, "top": 0.95, "fstop": 11.0, "creep": 0.05, "sway": 0.3}
+BOARD_PX = 12                 # texture pixels per bulb (scoreboard.py PX)
 BALL_LONG = 1.7               # the ball: its length over its width (race.py BALL_R is its half-width)
 BASE_X = (-0.026, 0.034)      # the plastic base along x from its centre (the nose pushes the ball)
 BASE_W = 0.030                # across
@@ -93,6 +111,8 @@ SHOTS = {
                "arc": 8.0, "fstop": 5.0, "creep": 0.12},
     "carry": {"angles": ((20, 36), (22, 28), (24, 44), (28, 20), (34, 34), (42, 16), (54, 0)),
               "arc": 14.0, "fstop": 6.3, "creep": 0.2},
+    "explain": {"angles": ((18, 28), (22, 20), (20, 38), (26, 12), (30, 30), (36, 18), (46, 10), (54, 0)),
+                "arc": 10.0, "fstop": 5.6, "creep": 0.18},
 }
 
 
@@ -131,9 +151,14 @@ def link(obj, parent=None):
     return obj
 
 
-def mesh_obj(name, verts, faces, parent=None, mats=None):
+def mesh_obj(name, verts, faces, parent=None, mats=None, uvs=None):
     me = bpy.data.meshes.new(name)
     me.from_pydata(verts, [], faces)
+    if uvs is not None:
+        uvl = me.uv_layers.new(name="UVMap")
+        for poly in me.polygons:
+            for li in poly.loop_indices:
+                uvl.data[li].uv = uvs[me.loops[li].vertex_index]
     me.update()
     ob = bpy.data.objects.new(name, me)
     for m in mats or []:
@@ -689,6 +714,152 @@ def hidden_share(loc, target, lead, others, extra=(), weights=(1.0, 1.0)):
     return worst
 
 
+def board_frame(race):
+    """The stadium scoreboard: (centre x, face width, face height); None if scoreboard.py has
+    not drawn it."""
+    path = os.path.join(FIG_ASSETS, "scoreboard_base.png")
+    if "board" not in race or not os.path.exists(path):
+        return None
+    img = bpy.data.images.load(path, check_existing=True)
+    w, h = img.size[0] / BOARD_PX * BOARD["pitch"], img.size[1] / BOARD_PX * BOARD["pitch"]
+    return race["board"]["x"], w, h
+
+
+def build_arena_board(race, mats, fonts):
+    """A red tin scoreboard on two legs behind the grandstand, its face a 1980s bulb matrix
+    (scoreboard.py: a tile per face it shows, stacked in one texture): out of every shot but
+    the explainer's, where its pages light line by line, and the end, where the top ten light
+    up line by line, the No. 1 blinking (race.json's "board": which tile, how much is lit)."""
+    fr = board_frame(race)
+    if fr is None:
+        print("no stadium scoreboard: run scoreboard.py")
+        return None
+    xc, W_, H_ = fr
+    bd_, F = race["board"], race["frames"]
+    n_tiles = len(bd_["tiles"])
+    root = link(bpy.data.objects.new("GR_ArenaBoard", None))
+    root.location = (xc, BOARD["y"], BOARD["z"])
+    bd, band, dep = BOARD["border"], BOARD["band"], BOARD["depth"]
+    parts = [box("GR_OB_case", -W_ / 2 - bd, W_ / 2 + bd, 0.0, dep, -bd, H_ + band, mats["sb_case"],
+                 bevel=0.004, parent=root)]
+    m = bpy.data.materials.new("OutroBoardFace")
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    node_input(b, ["Roughness"], 0.32)
+    node_input(b, ["Coat Weight", "Clearcoat"], 0.25)
+    base = tex(nt, bpy.data.images.load(os.path.join(FIG_ASSETS, "scoreboard_base.png"), check_existing=True), "EXTEND")
+    glow = tex(nt, bpy.data.images.load(os.path.join(FIG_ASSETS, "scoreboard_glow.png"), check_existing=True), "EXTEND")
+    order = tex(nt, bpy.data.images.load(os.path.join(FIG_ASSETS, "scoreboard_order.png"), check_existing=True), "EXTEND")
+    order.image.colorspace_settings.name = "Non-Color"
+    order.interpolation = "Closest"
+    nt.links.new(base.outputs["Color"], b.inputs["Base Color"])
+    reveal = nt.nodes.new("ShaderNodeValue")
+    reveal.name = "Reveal"
+    blink = nt.nodes.new("ShaderNodeValue")
+    blink.name = "Blink"
+    tile = nt.nodes.new("ShaderNodeValue")
+    tile.name = "Tile"
+
+    def math_node(op, a, c):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        for i, v in enumerate((a, c)):
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                nt.links.new(v, n.inputs[i])
+        return n.outputs[0]
+    # the tile showing: v' = (v + n - 1 - tile) / n (the first tile is at the top of the texture)
+    uv = nt.nodes.new("ShaderNodeTexCoord")
+    xyz = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(uv.outputs["UV"], xyz.inputs[0])
+    v = math_node("DIVIDE", math_node("ADD", xyz.outputs["Y"], math_node("SUBTRACT", float(n_tiles - 1), tile.outputs[0])),
+                  float(n_tiles))
+    comb = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(xyz.outputs["X"], comb.inputs["X"])
+    nt.links.new(v, comb.inputs["Y"])
+    for t in (glow, order):
+        nt.links.new(comb.outputs[0], t.inputs["Vector"])
+    nt.links.new(glow.outputs["Color"], b.inputs["Emission Color" if "Emission Color" in b.inputs else "Emission"])
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(order.outputs["Color"], sep.inputs["Color"])
+    lit = math_node("GREATER_THAN", reveal.outputs[0], sep.outputs[0])
+    out = math_node("SUBTRACT", 1.0, math_node("MULTIPLY", blink.outputs[0], sep.outputs[1]))
+    nt.links.new(math_node("MULTIPLY", math_node("MULTIPLY", lit, out), BOARD["glow"]), b.inputs["Emission Strength"])
+    for name, ks, interp in (("Reveal", bd_["reveal"], "LINEAR"), ("Blink", bd_["blink"], "CONSTANT"),
+                             ("Tile", bd_["tile"], "CONSTANT")):
+        keys(nt, f'nodes["{name}"].outputs[0].default_value', -1, [k[0] for k in ks], [float(k[1]) for k in ks], interp)
+    face = mesh_obj("GR_OB_face", [(-W_ / 2, -0.0006, 0.0), (W_ / 2, -0.0006, 0.0), (W_ / 2, -0.0006, H_),
+                                   (-W_ / 2, -0.0006, H_)], [(0, 1, 2, 3)], root,
+                    uvs=[(0, 0), (1, 0), (1, 1), (0, 1)], mats=[m])
+    parts.append(face)
+    s_ = 0.0028                     # a cream pinstripe round the face
+    g = 0.007
+    for name, x0, x1, z0, z1 in (("b", -W_ / 2 - g, W_ / 2 + g, -g - s_, -g), ("t", -W_ / 2 - g, W_ / 2 + g, H_ + g, H_ + g + s_),
+                                 ("l", -W_ / 2 - g - s_, -W_ / 2 - g, -g - s_, H_ + g + s_),
+                                 ("r", W_ / 2 + g, W_ / 2 + g + s_, -g - s_, H_ + g + s_)):
+        parts.append(box(f"GR_OB_stripe_{name}", x0, x1, -0.0009, -0.0003, z0, z1, mats["cream"], parent=root))
+    title = text_obj("GR_OB_title", "THE GREATEST OF THEIR DAY", fonts["graduate"], 0.040, mats["cream"], root)
+    title.location = (0, -0.0008, H_ + g + s_ + (band - g - s_) / 2)
+    title.rotation_euler = (math.pi / 2, 0, 0)
+    parts.append(title)
+    for side in (-1, 1):            # two posts down to the table, behind the stand
+        x = side * W_ * 0.33
+        parts.append(box(f"GR_OB_leg{side}", x - 0.011, x + 0.011, dep / 2 - 0.011, dep / 2 + 0.011,
+                         FLOOR_Z - BOARD["z"], -bd, mats["frame"], bevel=0.002, parent=root))
+    for ob in parts:                # nowhere in the race: it comes in once the camera is up high
+        visibility(ob, bd_["spans"], F)
+    return root
+
+
+def board_pose(race):
+    """The camera on the stadium scoreboard: (location, target)."""
+    xc, W_, H_ = board_frame(race)
+    case_w = W_ + 2 * BOARD["border"]
+    d = case_w / BOARD["fill"] / (2 * math.tan(math.atan(18.0 / CAM_LENS)))
+    zc = BOARD["z"] + (H_ + BOARD["band"] - BOARD["border"]) / 2
+    target = Vector((xc, BOARD["y"], zc))
+    e = math.radians(BOARD["el"])
+    return target + Vector((0.0, -math.cos(e), math.sin(e))) * d, target
+
+
+def explain_pose(race):
+    """The explainer's view: (location, target, focus): the scoreboard high in the frame,
+    its case EXPLAIN_VIEW["fill"] of the frame's width, the race going on below it."""
+    xc, W_, H_ = board_frame(race)
+    r = bpy.context.scene.render
+    tx = 18.0 / CAM_LENS
+    ty = tx * r.resolution_y / r.resolution_x
+    case_w = W_ + 2 * BOARD["border"]
+    edge = Vector((xc + case_w / 2, BOARD["y"], BOARD["z"] + H_ / 2))
+    top = Vector((xc, BOARD["y"], BOARD["z"] + H_ + BOARD["band"]))
+    e = math.radians(EXPLAIN_VIEW["el"])
+    back = Vector((0.0, -math.cos(e), math.sin(e)))
+
+    def screen(loc, tgt, pt):
+        fwd = (tgt - loc).normalized()
+        right = fwd.cross(Vector((0, 0, 1))).normalized()
+        up = right.cross(fwd)
+        q = pt - loc
+        return q.dot(right) / q.dot(fwd) / tx, q.dot(up) / q.dot(fwd) / ty
+    tgt, d = Vector((xc, 0.2, 0.15)), 3.0
+    for _ in range(60):             # the case's width, then its top, where they should be
+        sx, _ = screen(tgt + back * d, tgt, edge)
+        d *= sx / EXPLAIN_VIEW["fill"]
+        _, sy = screen(tgt + back * d, tgt, top)
+        tgt.z += (sy - EXPLAIN_VIEW["top"]) * d * ty * 0.8
+    print(f"explainer view: {d:.2f} m back, looking at z {tgt.z:.3f}")
+    return tgt + back * d, tgt, Vector((xc, (Y1 + BOARD["y"]) / 2, 0.14))
+
+
+def bezier(p0, p1, p2, u):
+    return p0 * (1 - u) ** 2 + p1 * (2 * u * (1 - u)) + p2 * u * u
+
+
 def shot_target(at, k):
     """Where a close shot looks, for a figure at (x, y): at first the figure and his name tag
     (k = 0); as it holds and creeps in, his face, hands and the ball (k = 1)."""
@@ -807,6 +978,9 @@ def build_camera(race, hud):
               f"figure {best[3][0]:.0%} and tag {best[3][1]:.0%} hidden")
         shots.append((best[1], best[2], d, sh))
     push_id = rc["push_id"]
+    ex = race.get("explainer")
+    ex_w = rc.get("explain")
+    ex_view = explain_pose(race) if ex and ex_w and board_frame(race) is not None else None
 
     first = race["settle"][0]
     crane_a = first + fps // 5
@@ -814,10 +988,18 @@ def build_camera(race, hud):
     lead_x0, lead_y0 = figure_at(race, race["leaders"][0], first)
     low_t = Vector((lead_x0 - 0.06, lead_y0 + 0.02, 0.045))
     lows = low_t + Vector((-0.30, -0.80, 0.11)), low_t
-    last = race["settle"][-1] + 2 * fps        # hold the final standings, then go down to the leader
+    o = race.get("outro")
+    last = o["down"] if o else race["settle"][-1] + 2 * fps    # hold the final standings, then down to the leader
+    low = o["low"] if o else F - 1 - 2 * fps
     l2, t2 = outro_pose(race)
     lx, ly = figure_at(race, race["leaders"][-1], F - 1)
     f2 = Vector((lx + 0.01, ly, 0.05))         # the last No. 1's chest
+    rise = None
+    if o and board_frame(race) is not None:     # then back and up to the scoreboard
+        b_loc, b_tgt = board_pose(race)
+        mid_loc = Vector(((l2.x + b_loc.x) / 2, (l2.y + b_loc.y) / 2 - 0.3, max(l2.z, b_loc.z) + 0.75))
+        mid_tgt = Vector((b_tgt.x, 0.05, 0.0))   # the whole board, on the way
+        rise = (o["rise"], o["board"])
 
     def smooth(t):
         t = max(0.0, min(1.0, t))
@@ -833,6 +1015,14 @@ def build_camera(race, hud):
         fx, fy = ball_f[f]
         fpt = Vector((fx, TARGET_Y + 0.6 * (fy - TARGET_Y), 0.03))   # focus: the ball's place, toward the middle
         stop = FSTOP
+        if ex_view is not None and ex_w[f] > 0:     # up to the scoreboard, the race below it
+            e_w = ex_w[f]
+            u = (f - ex["up"][0]) / max(1, ex["down"][1] - ex["up"][0])
+            eloc, etgt, efpt = ex_view
+            off = Matrix.Rotation(EXPLAIN_VIEW["sway"] * az, 3, "Z") @ (eloc - etgt)
+            eloc = etgt + off * (1 - EXPLAIN_VIEW["creep"] * smooth(u))
+            loc, tgt, fpt = loc.lerp(eloc, e_w), tgt.lerp(etgt, e_w), fpt.lerp(efpt, e_w)
+            stop = stop + (EXPLAIN_VIEW["fstop"] - stop) * e_w
         w = push[f]
         if w > 0 and push_id[f] >= 0:
             q = race["push_ins"][push_id[f]]
@@ -844,7 +1034,7 @@ def build_camera(race, hud):
             ploc = ptgt + orbit(pe, pa + math.radians(sh["arc"]) * (u - 0.5) + 0.3 * az) * d * (1 - sh["creep"] * k)
             loc, tgt = loc.lerp(ploc, w), tgt.lerp(ptgt, w)
             fpt = fpt.lerp(Vector((push_xy[f][0] + 0.015, push_xy[f][1], 0.06)), w)     # his face
-            stop = FSTOP + (sh["fstop"] - FSTOP) * w
+            stop = stop + (sh["fstop"] - stop) * w
         if f < intro_end:          # open low on the first leaders as they run up, then crane up
             u = smooth((f - crane_a) / (intro_end - crane_a))
             loc_c = lows[0].lerp(loc, u)
@@ -853,10 +1043,16 @@ def build_camera(race, hud):
             fpt = lows[1].lerp(fpt, u)
             stop = 3.5 + (stop - 3.5) * u
         elif f > last:              # end: settle down onto the last No. 1 and the pack behind him
-            u = smooth((f - last) / max(1, F - 1 - last - 2 * fps))
+            u = smooth((f - last) / max(1, low - last))
             loc, tgt = loc.lerp(l2, u), tgt.lerp(t2, u)
             fpt = fpt.lerp(f2, u)
             stop = stop + (OUTRO_FSTOP - stop) * u
+            if rise is not None and f > rise[0]:    # pull back, and pan up to the scoreboard
+                v = smooth((f - rise[0]) / (rise[1] - rise[0]))
+                loc = bezier(l2, mid_loc, b_loc, v)
+                tgt = bezier(t2, mid_tgt, b_tgt, smooth(v))
+                fpt = f2.lerp(b_tgt, smooth(min(1.0, 1.4 * v)))
+                stop = OUTRO_FSTOP + (BOARD["fstop"] - OUTRO_FSTOP) * v
         rot = look_at(loc, tgt)
         rot.x += HANDHELD * drift(t, (0.23, 0.41, 0.67), 0.9)
         rot.z += HANDHELD * drift(t, (0.19, 0.37, 0.71), 3.3)
@@ -877,6 +1073,7 @@ def build_camera(race, hud):
     hx = [cx[f] for f in frames]
     hs = [zoom[f] * view_w / SB_REF_W for f in frames]
     pop = [0.0 if f < first - fps // 2 else min(1.0, (f - (first - fps // 2)) / (fps / 2)) for f in frames]
+    away = [max(push[f], ex_w[f] if ex_w else 0.0) for f in frames]
     end_fade = [1.0 if f < last else max(0.0, 1 - (f - last) / fps) for f in frames]
     keys(hud, "location", 0, frames, hx)
     keys(hud, "location", 1, frames, [TARGET_Y] * F)
@@ -884,7 +1081,7 @@ def build_camera(race, hud):
     for i in range(3):
         keys(hud, "scale", i, frames, hs)
         keys(board, "scale", i, frames, [max(0.001, p * e * (1 - smooth(1.6 * w)))
-                                          for p, e, w in zip(pop, end_fade, push)])     # and ducks for a close shot
+                                          for p, e, w in zip(pop, end_fade, away)])     # and ducks for a close shot
     return cam
 
 
@@ -1255,6 +1452,7 @@ if __name__ == "__main__":
     build_board(mats)
     carriers = build_figures(race, mats, fonts)
     hud = build_props(race, mats, fonts)
+    build_arena_board(race, mats, fonts)
     build_camera(race, hud)
     build_lights()
     install_handler(race, carriers)

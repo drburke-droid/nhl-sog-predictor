@@ -10,6 +10,7 @@ python3 metric.py --position both
 python3 field.py
 for pos in rb wr; do
     python3 race.py --position "$pos" "$@"
+    python3 scoreboard.py --position "$pos"
     python3 figures.py --position "$pos"
     python3 animatic.py --position "$pos"
 done

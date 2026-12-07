@@ -3,7 +3,9 @@
 The football edition of the hockey race in `greatest_race/`, in **two films**: a bar-chart race of
 pro football's most dominant **running back**, and one of its most dominant **receiver**, season by
 season from 1932 to today (2026, games through Dec. 6). Each is staged as a vintage vibrating
-electric-football game in Blender and finished as an old, faded film print.
+electric-football game in Blender and finished as an old, faded film print. As in the hockey film
+(v6), a stadium scoreboard explains the rating in the early years while the race goes on below it,
+and lights up the all-time top ten at the end.
 
 The rating is the hockey race's, built on yards and touchdowns: each season against the elite at
 his own position that year, smoothed over four seasons. The running backs' version scales rushing
@@ -50,9 +52,47 @@ A traded figure (or one whose team changes its colours) spins and comes round in
 
 **Every season** the figures run to their new rating. A newcomer runs up from behind the frame, and
 one who drops out falls back off the end of the pack. The seasons before 1946 go by in 0.9 s,
-easing to 2 s by 1950, so each film is 3:04. The camera comes in close and low on the great No. 1s
-the first time they take over, on other new No. 1s, and now and then during a long reign. Four
-cards explain the rating through the early years (`overlay.py`, a set per film).
+easing to 2 s by 1950. With the scoreboard's explainer and ending, the running backs' film is 4:05
+and the receivers' 4:07. The camera comes in close and low on the great No. 1s the first time they
+take over, on other new No. 1s, and now and then during a long reign.
+
+**The scoreboard.** A red tin scoreboard with a 1980s bulb matrix stands on two posts behind the
+grandstand (`scoreboard.py` draws its faces). It is out of sight in the race view.
+
+- **The explainer.** Early in each film the camera pulls back and pans up to the board, and stays
+  there about 55 s while the race goes on below it. Line by line, the bulbs spell out:
+  - HOW THE RACE WORKS: every back (receiver) gets a rating each season for his yards and
+    touchdowns against the stars of his day; the top eight run; the No. 1 pushes (catches) the
+    ball.
+  - HIS YARDS: for backs, rushing yards times his yards per carry over the league's, plus 0.4 of
+    his receiving yards and 20 a touchdown. For receivers, receiving yards, a quarter of any
+    rushing yards and 20 a touchdown, with the 20-yard cushion for the thin 1930s.
+  - THE SCORE: 100 means as many yards a game as the next best at his position that season,
+    missed games cost him, and the rating weights his last four seasons 45-30-17-8.
+  - IN THE LEAD WITH THE BALL: the worked example, the No. 1 of one season. For backs it is 15
+    STEVE VAN BUREN, Philadelphia Eagles, 1947, rating 173. For receivers it is 14 DON HUTSON,
+    Green Bay Packers, 1942, rating 235.
+  - Then the camera comes down close on him with the ball, and goes back up.
+  - His season: for Van Buren, 1,008 yards on 217 carries in 12 games. Then his yards per game,
+    yards per carry, receiving and touchdowns, against the next best backs and the average back.
+    For Hutson, 1,211 yards and 17 touchdowns in 11 games, against the next best and the
+    average receiver.
+  - ERA ADJUSTED: his pace against the next best, then his last four seasons' scores and weights
+    making the rating. Van Buren's pace is 194% of the next best backs, plus 12 for the 1947
+    playoffs, which makes 206. Hutson's 1942 is 294%, the best season on record.
+
+  The pages are written from the data by `explainer_pages()` in `race.py` (`EXPLAIN` sets the
+  timing, `EXPLAIN_SEASON` the example). The seasons around the example's are lengthened so the
+  pages have time, and the race below keeps going at its early pace.
+- **The end.** When the last season settles, the camera holds on the standings, comes down on the
+  last No. 1 (Gibbs, Smith-Njigba), then pulls back and pans up to the board as the field slows to a
+  stop. Under "ALL-TIME TOP 10", the ten highest peaks light up line by line in two columns of five:
+  the jersey number in red, the name in white, the rating in amber. Then the No. 1's line blinks,
+  and the film fades out.
+  - Running backs: Jim Brown 210, Van Buren 178, Emmitt Smith 168, Simpson 168, Sanders 166,
+    Jim Taylor 164, Terrell Davis 164, Kelly 156, Haynes 154, Faulk 152.
+  - Receivers: Hutson 235, Benton 153, Hirsch 138, Rice 137, Alworth 137, Harlon Hill 135,
+    Berry 134, Hennigan 132, Groman 132, Chandler 131.
 
 **The look** (`filmlook.py`, applied by `encode.sh`) is an old 16 mm print of a toy on a table:
 
@@ -74,7 +114,8 @@ out of its way.
 
 The No. 1 changes 50 times: Battles, Feathers, Dutch Clark, Van Buren, Jim Brown, Sayers, Kelly,
 Simpson, Payton, Campbell, Dickerson, Sanders, Emmitt Smith, Davis, Faulk, Tomlinson, Peterson,
-Henry and Gibbs among them. There are 29 close shots.
+Henry and Gibbs among them. There are 28 close shots, and one more on Van Buren while the
+scoreboard works through his 1947 rating.
 
 ### Receivers: the spiral
 
@@ -90,14 +131,15 @@ back until they slip off the end of the board.
 
 The No. 1 changes 48 times: Hutson for eleven seasons, Hirsch, Pihos, Berry, Alworth, Warfield,
 Largent, Rice for eleven seasons, Moss, Harrison, Calvin Johnson, Antonio Brown, Adams, Chase,
-Nacua and Smith-Njigba among them. There are 32 close shots.
+Nacua and Smith-Njigba among them. There are 32 close shots, and one more on Hutson while the
+scoreboard works through his 1942 rating.
 
 ## Files
 
 | | |
 |---|---|
-| `previews/animatic_rb.mp4`, `animatic_wr.mp4` | each film as a flat top-down animatic: every base, heading, name tag and ball, with the camera's frame drawn on |
-| `previews/stills_rb/`, `stills_wr/` | 1080p Blender frames, graded, named by season (listed under "Some frames worth looking at" below) |
+| `previews/animatic_rb.mp4`, `animatic_wr.mp4` | each film as a flat top-down animatic: every base, heading, name tag and ball, with the camera's frame drawn on, and the scoreboard's bulbs whenever the camera is up on it |
+| `previews/stills_rb/`, `stills_wr/` | 1080p Blender frames, graded, named by season (listed under "Some frames worth looking at" below): the scoreboard's pages, the worked examples close up, the great No. 1s, and the all-time top ten |
 | `previews/clip_rb_1990_sanders_takes_the_ball.mp4` | 1989-91 in Blender, small, low-sample and graded: Sanders takes the ball from Dickerson |
 | `previews/clip_wr_1986_rice_catches_the_spiral.mp4` | 1985-87: Rice catches the spiral as he overtakes Largent, and Largent's ball goes loose |
 | `out/ratings_rb.csv`, `ratings_wr.csv` | every rated season at the position since 1932, with score and rating |
@@ -123,7 +165,10 @@ race.py           -> out/race_<pos>.json                 the choreography: every
                                                          tag rating per frame; the pushed ball and its handovers
                                                          (rb), or every thrown, caught and loose ball (wr); the
                                                          field's scroll, the camera's framing, focus and close
-                                                         shots, the "NEW NO. 1" ticker
+                                                         shots, the "NEW NO. 1" ticker; the scoreboard's pages and
+                                                         timing, the ending (its timing and the all-time top ten)
+scoreboard.py     -> out/assets_<pos>/scoreboard_*.png   the stadium scoreboard's bulb-matrix faces (the explainer's
+                                                         pages and the top ten): unlit, lit, and when each bulb lights
 figures.py        -> out/assets_<pos>/fig_*.png          the plastic men's paint (front and back) per player and look,
                      out/assets_<pos>/silhouette.json    the mould's outline and where the ball sits in his hands,
                      out/assets_<pos>/fig_relief.png     the moulding's relief and the paint wear
@@ -137,9 +182,8 @@ field.py          -> out/assets/field_tile.png           one repeat of the print
                      out/assets/ball_skin.png            the ball's cover
 animatic.py       -> previews/animatic_<pos>.mp4
 blender/build_scene.py                                   builds a film's scene from race_<pos>.json and renders it
-overlay.py        -> out/overlay_<pos>_<WxH>_<fps>.mov   the scoring cards, transparent, timed to the race
 filmlook.py                                              the film grade: one ffmpeg filter graph
-encode.sh                                                frames + the cards + the film look -> the film
+encode.sh                                                frames + the film look + a fade out -> the film
 ```
 
 `<pos>` is `rb` or `wr`. `./run_all.sh` runs it all but the Blender render, for both films: it
@@ -167,7 +211,7 @@ sync. For each film (`rb`, then `wr`):
 blender -b -P greatest_race_football/blender/build_scene.py -- --position rb \
     --render greatest_race_football/out/frames_rb --device gpu --res 1920x1080 --samples 64
 
-# encode: lays the scoring cards over the early years, then the film look over everything
+# encode: the film look over everything, and a fade to black on the last second
 greatest_race_football/encode.sh rb greatest_race_football/out/frames_rb 30 greatest_of_their_day_rb_1080p.mp4
 ```
 
@@ -180,7 +224,7 @@ Useful options for `build_scene.py`:
 | | |
 |---|---|
 | `--position rb` / `wr` | which film |
-| `--frames 2880:3360` | a range only (frame numbers are those of the full race; `encode.sh` places the cards to match) |
+| `--frames 2880:3360` | a range only (frame numbers are those of the full race) |
 | `--frame-step 2` | every other frame, for a 15 fps preview |
 | `--still 3000 --out still.png` | one frame |
 | `--stills 1200,3000,5500 --out DIR` | a few frames, built once |
@@ -204,30 +248,35 @@ Some frames worth looking at, running backs:
 | frame | |
 |---|---|
 | 90 | the opening: 1932, seen low as the first eight run in, before the camera cranes up |
-| 600 | 1948: Van Buren with the ball, well clear of the pack |
-| 1200 | 1958: the ball goes to Jim Brown as he takes No. 1, the camera coming in |
-| 2120 | 1973: close on O.J. Simpson with the ball |
-| 3160 | 1990: close on Barry Sanders as he takes the ball |
-| 3480 | 1996: Sanders takes it back from Emmitt Smith |
-| 4950 | 2020: close on Derrick Henry with the ball |
-| 5500 | the last shot: close on Gibbs |
+| 650 | 1945: the scoreboard's first page, how the race works, the race running below |
+| 1489 | 1947: close on Van Buren with the ball, the worked example |
+| 2000 | 1947: the scoreboard's last page, his four seasons and the rating they make |
+| 2784 | 1958: close on Jim Brown with the ball |
+| 3688 | 1973: close on O.J. Simpson |
+| 4728 | 1990: close on Barry Sanders with the ball he has just taken from Dickerson |
+| 5063 | 1996: Sanders takes it back from Emmitt Smith |
+| 6492 | 2020: close on Derrick Henry |
+| 6873 | the last shot: close on Gibbs |
+| 7340 | the end: the all-time top ten on the scoreboard, Jim Brown's line blinking |
 
 Receivers:
 
 | frame | |
 |---|---|
-| 420 | 1942: Hutson far ahead of everybody |
-| 762 | 1951: close on Hirsch as the spiral reaches his hands |
-| 775 | 1951: Fears' ball loose at Hirsch's feet |
-| 2880 | 1986: close on Jerry Rice with the ball, Largent's loose behind him |
-| 3700 | 2000: Moss with the ball, loose balls about the pack |
-| 4600 | 2015: close on Antonio Brown |
-| 5500 | the last shot: close on Smith-Njigba |
+| 520 | 1940: the scoreboard's first page, the race running below |
+| 1354 | 1942: close on Hutson with the ball, the worked example |
+| 1900 | 1942: the scoreboard's last page, his four seasons and the rating they make |
+| 2371 | 1951: close on Hirsch as the spiral reaches his hands |
+| 2392 | 1951: Fears' ball loose at Hirsch's feet |
+| 4474 | 1986: Jerry Rice catches the spiral, Largent's ball loose behind him |
+| 5310 | 2000: Moss with the ball, loose balls about the pack |
+| 6215 | 2015: close on Antonio Brown |
+| 7380 | the end: the all-time top ten, Hutson's line blinking |
 
 ## Knobs
 
 - **Pacing** (`race.py`): `--seconds-per-season 2.0`, `--move 0.8` (the share of each season spent
-  moving), `--outro 8`, `--first 1950` to start later, `--no-fast-start` to give the seasons before
+  moving), `--outro 17`, `--first 1950` to start later, `--no-fast-start` to give the seasons before
   1950 full time too (`FAST` sets how fast they go).
 - **The jumble** (`race.py`):
   - `FIELD_Y`: where they roam across the field;
@@ -278,7 +327,7 @@ Receivers:
   - the base: `BASE_X`, `BASE_W`;
   - the tag: `TAG_W`, `TAG_H`, `TAG_AT`;
   - the grandstand: `STAND_RUN`, `STAND_RISE`;
-  - the scoreboard: `SB_AT`;
+  - the season box in the corner: `SB_AT`;
   - the camera's drift: `SWAY_AZ`, `SWAY_EL`, `HANDHELD`;
   - depth of field: `FSTOP`, `OUTRO_FSTOP`;
   - `build_lights()`, `build_world()`.
@@ -286,8 +335,15 @@ Receivers:
   The field's print is `field.py`; the grandstand's panels for each film are `PANELS` there.
 - **The film look** (`filmlook.py`): `graph()` holds the whole chain (the curves, the olive greens,
   the halation, the grain, the weave and flicker, the vignette); `STRENGTH` or `FILM_LOOK` scales it.
-- **The scoring cards** (`overlay.py`): their words are `CARDS_BY`, a set per film. They run from
-  just after the opening crane to just before the first close shot (`timeline()`).
+- **The scoreboard** (`race.py`, `scoreboard.py`, `blender/build_scene.py`):
+  - its words: `explainer_pages()` in `race.py` (a set per film) and the top ten at the end;
+  - the timing: `EXPLAIN` (how long each page holds, the rise, the close shot on the worked
+    example) and `OUTRO` (the hold, the drop to the last No. 1, the rise, the rows, the blink);
+  - the worked example: `EXPLAIN_SEASON`, the season whose No. 1 the pages work through;
+  - `--no-explainer` leaves the explaining out, and the film is shorter by about 53 s;
+  - the bulbs: `FONT`, `COLS` and the colours in `scoreboard.py`;
+  - in Blender: `BOARD` (its place, size and glow) and `EXPLAIN_VIEW` (the camera while it
+    explains).
 
 ## Credits
 

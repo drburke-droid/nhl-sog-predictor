@@ -1,8 +1,9 @@
 """
 A flat, top-down animatic of a football race, straight from out/race_<position>.json:
 every base, heading, name tag and ball (a receiver's ball in the air drawn up off
-its shadow), with the camera's frame drawn on.  For checking the jumble, the
-handovers and the pacing before Blender.
+its shadow), with the camera's frame drawn on, and the stadium scoreboard's bulbs
+(scoreboard.py) over the top of the field whenever the camera is up on it.  For
+checking the jumble, the handovers, the explainer and the pacing before Blender.
 
     python greatest_race_football/animatic.py --position rb|wr [--res 1280x720] [--step 1] [--frames A:B]
         ->  previews/animatic_<position>.mp4
@@ -15,6 +16,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+import scoreboard
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
@@ -81,6 +84,29 @@ def main():
     d0.text((left + 300 * s, 24 * s), f"NFL {who} · 4-season dominance rating · 100 = the elite at the position  (animatic)",
             font=f_small, fill=(90, 84, 78))
 
+    # the scoreboard, when the camera is up on it: the explainer's pages and the top ten at the end
+    board, outro = race.get("board"), race.get("outro")
+    ew = cam.get("explain") or [0.0] * F
+    faces = {}
+
+    def board_face(f):
+        if not board or not any(a0 <= f < a1 for a0, a1 in board["spans"]):
+            return None
+        if not ((ew[f] > 0.5 and cam["push"][f] < 0.5) or (outro and f >= (outro["rise"] + outro["board"]) // 2)):
+            return None
+        t = max((fr, i) for fr, i in board["tile"] if fr <= f)[1]
+        if t not in faces:
+            lit, col, order, blink = scoreboard.bulbs(board["tiles"][t])
+            faces[t] = (lit, col, order, blink)
+        lit, col, order, blink = faces[t]
+        rv = np.interp(f, [v[0] for v in board["reveal"]], [v[1] for v in board["reveal"]])
+        off = max((fr, v) for fr, v in board["blink"] if fr <= f)[1] > 0.5
+        on = lit & (order < rv) & ~(blink & off)
+        px_ = np.where(on[..., None], col, 22).astype(np.uint8)
+        im_ = Image.fromarray(px_)
+        k_ = max(1, int((right - left) * 0.62 / im_.width))
+        return im_.resize((im_.width * k_, im_.height * k_), Image.NEAREST)
+
     def poly(cx, cy, ang, pts):
         c, sn = math.cos(ang), math.sin(ang)
         return [(px(cx + u * c - v * sn), py(cy + u * sn + v * c)) for u, v in pts]
@@ -144,6 +170,12 @@ def main():
             if e["frame"] <= f < e["frame"] + (e.get("frames") or fps * 2):
                 d.text((right - 190 * s, H - 24 * s), e["text"], font=f_title, fill=(196, 32, 44), anchor="rb")
         d.text((left, H - 24 * s), f"frame {f}", font=f_small, fill=(90, 84, 78), anchor="lb")
+        face = board_face(f)
+        if face is not None:
+            x0, y0_ = int((left + right - face.width) / 2), int(field_top - 40 * s)
+            d.rectangle([x0 - 10 * s, y0_ - 10 * s, x0 + face.width + 10 * s, y0_ + face.height + 10 * s],
+                        fill=(168, 40, 31))
+            im.paste(face, (x0, max(0, y0_)))
         proc.stdin.write(im.tobytes())
     proc.stdin.close()
     proc.wait()

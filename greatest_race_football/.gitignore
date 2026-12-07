@@ -10,7 +10,7 @@ out/seasons.csv
 out/*.log
 previews/frames_*/
 previews/*.log
-out/overlay_*
+out/scoreboard_preview_*.png
 *.blend
 *.blend1
 __pycache__/

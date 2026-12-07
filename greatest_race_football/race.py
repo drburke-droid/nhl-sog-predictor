@@ -39,11 +39,20 @@ What happens between two seasons (the "move" part of each season's slot):
   * a traded figure spins and changes uniform while edge-on (so does one whose
     team changes its colours).
 The seasons before 1950, short on household names, go by faster.
+
+The stadium scoreboard (scoreboard.py lights it): in the early years the camera
+rises to it and stays on it while the race goes on below.  It spells out how the
+race works, the yards and the score, then the No. 1 of one season as a worked
+example (EXPLAIN): a close shot on him with the ball, his season against the next
+best and the average player at his position, and his last four seasons making
+his rating.  Then back down to the race.  At the end the camera comes down on the
+last No. 1, then rises to the scoreboard for the all-time top ten.
 """
 import argparse
 import json
 import math
 import re
+import unicodedata
 import warnings
 from pathlib import Path
 
@@ -96,9 +105,22 @@ CARD_BACK = 0.225        # room left of the last figure for his name tag
 VIEW_W = 0.95            # visible board width at the camera's baseline distance
 MARQUEE = 3              # push in on a new No. 1 the first time, if he is No. 1 this many seasons
 REIGN = 3                # and come in on a No. 1 during a reign this long, every other season
-SHOT_W = {"star": 0.24, "change": 0.34, "carry": 0.28}          # board width in view, close in
+SHOT_W = {"star": 0.24, "change": 0.34, "carry": 0.28, "explain": 0.25}   # board width in view, close in
 SHOT_TIMES = {"star": (-0.9, 0.2, 1.9, 2.9), "change": (-0.6, 0.2, 1.2, 1.9), "carry": (0.0, 0.8, 1.8, 2.5)}
 SUFFIX = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "v"}
+# the explainer (the hockey race's): the camera rises to the stadium scoreboard during the move into
+# season - 2 and stays on it (seconds): page one starts `first` into the rise; the pages before the
+# example's season settles; its No. 1 is shown `lead_at` after it settles, for `lead` seconds, then
+# the camera comes down on him (a close shot, c0..c3 from the end of `lead`) and goes back up
+# `back` after c2 to the pages after; it comes down `early` before the last of them ends, and the
+# race goes on `resume` after that.  A line of a page lights in `wipe`, a page goes dark in `clear`.
+EXPLAIN = {"up": 2.8, "down": 2.8, "first": 1.4, "lead_at": 1.0, "lead": 3.0,
+           "shot": (0.0, 1.6, 4.8, 6.4), "back": 0.5, "early": 1.0, "resume": 0.8, "after_move": 1.6,
+           "wipe": 0.3, "clear": 0.35,
+           "before": (("rules", 9.0), ("yards", 9.0), ("score", 8.5)), "after": (("stats", 9.5), ("era", 10.0))}
+EXPLAIN_SEASON = {"rb": 1947, "wr": 1942}     # the worked example: Van Buren, Hutson
+OUTRO = {"hold": 2.0, "down": 2.5, "linger": 1.0, "rise": 4.5,   # seconds: the final standings, down onto
+         "first_row": 0.5, "row": 0.42, "blink": 1.0}            # the No. 1, then up to the scoreboard
 RNG = np.random.default_rng(1932)
 
 # receivers: the ball in his hands, the throws, and the loose balls
@@ -183,6 +205,105 @@ def card_names(players, bios, top, r):
     for p in dup:
         out[p] = f"{last[p][0]} {last[p][1]}".upper()
     return out, last
+
+
+def plain(v: str) -> str:
+    """Upper case, no accents: what the scoreboard's bulb font can spell."""
+    return unicodedata.normalize("NFKD", str(v)).encode("ascii", "ignore").decode().upper()
+
+
+def explainer_pages(position: str, season: int, pid: str, rating: float, first: str, last: str,
+                    number, team: str) -> dict:
+    """The stadium scoreboard's pages for the explainer (scoreboard.py lights them): how the race
+    works, what counts as his yards, how they are scored; then the season's No. 1 as the worked
+    example: his season per game against the next best at his position (the benchmark: metric.py)
+    and its average player, his pace against them, and his last four seasons making his rating."""
+    import metric
+    cfg = metric.POSITIONS[position]
+    sc = metric.season_scores(metric.load()[0], cfg)
+    me = sc[(sc.player_id == pid) & (sc.season == season)].iloc[0]
+    yr = sc[(sc.season == season) & (sc.league == me.league)]
+    q = yr[yr.qual].sort_values("pace", ascending=False)
+    stars = q.iloc[metric.SKIP_TOP:metric.SKIP_TOP + int(me.k) - 1]
+    W, A, R = "white", "amber", "red"
+    rb = position == "rb"
+    who, one = ("BACKS", "BACK") if rb else ("RECEIVERS", "RECEIVER")
+    weights = [round(w * 100) for w in metric.WEIGHTS]
+
+    def line(*segs, center=True):
+        return {"segs": [list(sg) for sg in segs], "center": center}
+
+    def block(rows):
+        """Lines left-aligned with each other, the block centred."""
+        w = max(sum(len(t) for t, _ in r) for r in rows)
+        return [line(*r, (" " * (w - sum(len(t) for t, _ in r)), W)) for r in rows]
+
+    def fits(*options):
+        return next(o for o in options if len(o) <= 37)
+
+    def per_game(d):
+        gp = d.gp.clip(lower=1)
+        return {"rush": (d.rush_yds / gp).mean(), "ypc": d.rush_yds.sum() / max(1, d.rush_att.sum()),
+                "rec": (d.rec_yds / gp).mean(), "td": (d.td / gp).mean()}
+    if rb:
+        head = [(f"{'PER GAME':<15}{'RUSH':>6}{'YPC':>5}{'REC':>5}{'TD':>5}", R)]
+
+        def row(name, v):
+            return [(f"{name:<15}", W), (f"{v['rush']:>6.1f}{v['ypc']:>5.1f}{v['rec']:>5.1f}{v['td']:>5.2f}", A)]
+        summary = fits(f"{me.rush_yds:.0f} YARDS ON {me.rush_att:.0f} CARRIES IN {me.gp:.0f} GAMES",
+                       f"{me.rush_yds:.0f} YDS, {me.rush_att:.0f} CARRIES, {me.gp:.0f} GAMES")
+    else:
+        head = [(f"{'PER GAME':<20}{'YARDS':>8}{'TD':>7}", R)]
+
+        def row(name, v):
+            return [(f"{name:<20}", W), (f"{v['rec']:>8.1f}{v['td']:>7.2f}", A)]
+        summary = fits(f"{me.rec_yds:.0f} YARDS AND {me.td:.0f} TOUCHDOWNS IN {me.gp:.0f} GAMES",
+                       f"{me.rec_yds:.0f} YARDS, {me.td:.0f} TD IN {me.gp:.0f} GAMES")
+    mine = per_game(yr[yr.player_id == pid])
+    past = sc[(sc.player_id == pid) & (sc.season <= season)].sort_values("season").tail(len(weights))
+    wt = weights[:len(past)][::-1]
+    pace_pc, score_pc = round(me.s_reg * 100), round(me.score * 100)
+    pace_line = (line(("PACE: ", W), (f"{pace_pc}%", A), (f" OF THE NEXT BEST {who}", W))
+                 if score_pc == pace_pc else
+                 line(("PACE ", W), (f"{pace_pc}%", A), (f", + {score_pc - pace_pc} PLAYOFFS = ", W), (f"{score_pc}", A)))
+    name = plain(f"{first} {last}")
+    yards = ([[("RUSHING YARDS, TIMES HIS YARDS", W)],
+              [("PER CARRY OVER THE LEAGUE'S,", W)],
+              [("+ 0.4 X HIS RECEIVING YARDS", W)],
+              [("+ 20 YARDS FOR EACH TOUCHDOWN.", W)],
+              [("QUARTERBACKS ARE LEFT OUT.", A)]] if rb else
+             [[("RECEIVING YARDS", W)],
+              [("+ A QUARTER OF ANY RUSHING YARDS", W)],
+              [("+ 20 YARDS FOR EACH TOUCHDOWN.", W)],
+              [("A 20-YARD CUSHION KEEPS THE THIN", A)],
+              [("PASSING YEARS OF THE 1930S FAIR.", A)]])
+    return {
+        "rules": {"title": "HOW THE RACE WORKS", "lines": block([
+            [(f"EVERY {one} GETS A RATING EACH", W)],
+            [("SEASON, FOR HIS YARDS AND TOUCHDOWNS", W)],
+            [("AGAINST THE STARS OF HIS DAY.", W)],
+            [(f"THE TOP {ON_BOARD} RUN IN THE RACE.", W)],
+            [("THE NO. 1 PUSHES THE BALL." if rb else "THE NO. 1 CATCHES THE BALL.", A)]])},
+        "yards": {"title": "HIS YARDS", "lines": block(yards)},
+        "score": {"title": "THE SCORE", "lines": block([
+            [("100 MEANS AS MANY YARDS A GAME AS", W)],
+            [(f"THE NEXT BEST {who} THAT SEASON.", W)],
+            [("MISSED GAMES COST HIM.", W)],
+            [(f"THE RATING: HIS LAST {len(weights)} SEASONS,", W)],
+            [("WEIGHTED " + "-".join(str(w) for w in weights) + ".", A)]])},
+        "lead": {"title": "IN THE LEAD WITH THE BALL", "lines": [
+            line(), line(*([(f"{number}  ", R)] if number else []), (name, W)),
+            line((plain(team), A)), line(),
+            line(("RATING ", W), (f"{round(rating)}", A))]},
+        "stats": {"title": name, "lines": [line((summary, W))] + block([
+            head, row(plain(last), mine), row(f"NEXT BEST {who}", per_game(stars)),
+            row(f"AVERAGE {one}", per_game(q))])},
+        "era": {"title": "ERA ADJUSTED", "lines": [pace_line] + block([
+            [(f"{'SEASON':<8}" + "".join(f"{v:>6}" for v in past.season), R)],
+            [(f"{'SCORE':<8}", W), ("".join(f"{round(v * 100):>6}" for v in past.score), A)],
+            [(f"{'WEIGHT':<8}" + "".join(f"{f'{w}%':>6}" for w in wt), W)]]) + [
+            line(("RATING ", W), (f"{round(rating)}", A), (": THE BEST OF HIS DAY", W))]},
+    }
 
 
 # ------------------------------------------------------------------ receivers' balls
@@ -394,7 +515,8 @@ def receiver_balls(F, fps, shown, X, Y, R, BX, BY, BR, catches, cam_left, dscrol
 
 
 def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
-          first: int, last: int, skate_speed: float = SKATE_SPEED, fast: bool = True, position: str = "rb") -> dict:
+          first: int, last: int, skate_speed: float = SKATE_SPEED, fast: bool = True, position: str = "rb",
+          explain: bool = True) -> dict:
     rb = position == "rb"
     ball_r = BALL_RADII[position]
     r = pd.read_csv(OUT / f"ratings_{position}.csv")
@@ -411,6 +533,21 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     quick = [fast and s < FAST[0] - FAST[1] for s in seasons]
     spf = [round(v * fps) for v in sps]
     move = [round(INTRO_MOVE * fps)] + [round(spf[k] * (FAST[3] if quick[k] else move_frac)) for k in range(1, n)]
+    E = EXPLAIN
+    kS = seasons.index(EXPLAIN_SEASON[position]) if explain and EXPLAIN_SEASON[position] in seasons else None
+    if kS is not None and kS < 3:
+        kS = None
+    if kS is not None:
+        # the explainer's seasons: long enough for the pages before the example's season
+        # settles, and its hold for the No. 1, the close shot on him and the pages after
+        # (their moves stay as they were)
+        kA = kS - 2
+        before = round((E["first"] + sum(d for _, d in E["before"]) - E["lead_at"]) * fps) - move[kA]
+        spf[kA + 1], spf[kS] = before // 2, before - before // 2
+        hold = (E["lead_at"] + E["lead"] + E["shot"][2] + E["back"] + sum(d for _, d in E["after"])
+                - E["early"] + E["resume"])
+        spf[kS + 1] = round(hold * fps) + round(E["after_move"] * fps)
+        move[kS + 1] = round(E["after_move"] * fps)
     settle = [round(ENTRY_AT * fps) + move[0]]
     for k in range(1, n):
         settle.append(settle[-1] + spf[k] + (round(INTRO_HOLD * fps) if k == 1 else 0))
@@ -418,6 +555,38 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     F = n_frames = settle[-1] + round(outro_s * fps) + 1
     brisk = [spf[k] < 1.2 * fps for k in range(n)]     # too quick for flourishes
     k_at = np.searchsorted(mstart, np.arange(F), side="right") - 1
+
+    # ---- the explainer's frames: the camera's rise and descent, the pages, the close shot
+    ex = None
+    if kS is not None:
+        sec = lambda v: round(v * fps)
+        up0 = mstart[kA]
+        lead_on = settle[kS] + sec(E["lead_at"])
+        pages, t = [], up0 + sec(E["first"])
+        for name, d in E["before"]:
+            pages.append([name, t, t + sec(d)])
+            t = pages[-1][2]
+        pages[-1][2] = lead_on
+        shot = [lead_on + sec(E["lead"] + v) for v in E["shot"]]
+        t = shot[2] + sec(E["back"])
+        pages.append(["lead", lead_on, t])
+        for name, d in E["after"]:
+            pages.append([name, t, t + sec(d)])
+            t = pages[-1][2]
+        down0 = t - sec(E["early"])
+        pages[-1][2] = down0 + sec(E["down"])      # the last stays lit till the board is out of sight
+        ex = {"season": int(seasons[kS]), "k": kS, "up": [up0, up0 + sec(E["up"])],
+              "down": [down0, down0 + sec(E["down"])], "pages": pages, "shot": shot}
+
+    # ---- the end (build_scene.py: build_camera): the final standings held, the camera down
+    # onto the No. 1 and then up to the scoreboard, the field slowing to a stop as it rises
+    o_down = settle[-1] + round(OUTRO["hold"] * fps)
+    o_rise = o_down + round((OUTRO["down"] + OUTRO["linger"]) * fps)
+    o_board = o_rise + round(OUTRO["rise"] * fps)
+    o_rows = [o_board - round(0.6 * fps) + round((OUTRO["first_row"] + i * OUTRO["row"]) * fps) for i in range(11)]
+    o_blink = o_rows[-1] + round(0.5 * fps)
+    assert o_blink + 2 * fps < F, f"--outro is too short for the ending: {(o_blink + 2 * fps - settle[-1]) / fps:.1f} s"
+    stop_a, stop_n = min(F - 2, o_rise - round(0.3 * fps)), round(2.5 * fps)
 
     # rating, rank and team of every active player, by season index
     rating, rank, team = {}, {}, {}
@@ -524,6 +693,9 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     ramp = SKATE_RAMP * fps
     fr_ = frames_all - go
     scroll = skate_speed / fps * np.where(fr_ < ramp, np.clip(fr_, 0, None) ** 2 / (2 * ramp), fr_ - ramp / 2)
+    running = np.ones(F)                 # at the end the board is switched off: the field slows to a stop
+    running[stop_a:] = 1 - ease_io((frames_all[stop_a:] - stop_a) / stop_n)
+    scroll[stop_a:] = scroll[stop_a] + skate_speed / fps * (np.cumsum(running[stop_a:]) - running[stop_a])
     dscroll = np.diff(scroll, prepend=scroll[0])
 
     # ---- the lead changes, planned: who goes for the ball, and the window for the old No. 1
@@ -898,6 +1070,13 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                       "season": season_label(seasons[k])})
         return True
 
+    if ex is not None:                  # the explainer's No. 1, between its pages
+        add_shot("explain", leader[kS], kS, ex["shot"][0], E["shot"], SHOT_W["explain"])
+        f_lead = ex["pages"][3][1]
+        held = (holder[f_lead] == leader[kS]) if rb else any(b["catch"] is not None and b["catch"] <= f_lead < (b["drop"] or F)
+                                                               for b in balls)
+        if not held:
+            print("warning: the explainer's No. 1 has not got the ball when he is shown")
     changes = [(f, p, k) for f, p, k in pickups if seasons[k] >= FAST[0] and p == leader[k]]
     seen = set()
     for f, N, k in changes:
@@ -943,6 +1122,71 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         status = f"{labels[-1]} SO FAR: GAMES THROUGH {through.strftime('%b').upper()}. {through.day}"
         events.append({"frame": int(settle[-1] - move[-1] // 2), "season": labels[-1], "text": status,
                        "player": None, "frames": int(F - settle[-1] + move[-1] // 2)})
+
+    # the scoreboard at the end: the all-time top ten, by each player's highest rating,
+    # with the number he wore, his name and the rating
+    peaks = r.loc[r.groupby("player_id").rating.idxmax()].sort_values(["rating", "player_id"],
+                                                                      ascending=[False, True]).head(10)
+    ten = []
+    for row in peaks.itertuples():
+        b = bios.get(row.player_id, {})
+        first_name, last_name = split_name(b.get("name") or row.name)
+        num = re.sub(r"\D", "", str(b.get("number"))) if b.get("number") not in (None, "nan") else ""
+        ten.append({"player": row.player_id, "number": int(num) if num else None, "team": row.team,
+                    "season": season_label(int(row.season)), "first": plain(first_name), "last": plain(last_name),
+                    "rating": int(round(row.rating))})
+    for e in ten:
+        e["name"] = e["last"] if sum(o["last"] == e["last"] for o in ten) == 1 else f"{e['first'][0]}.{e['last']}"
+    outro = {"down": int(o_down), "low": int(o_down + round(OUTRO["down"] * fps)), "rise": int(o_rise),
+             "board": int(o_board), "rows": [int(v) for v in o_rows], "blink": int(o_blink),
+             "stop": [int(stop_a), int(stop_a + stop_n)], "title": "ALL-TIME TOP 10", "top_ten": ten}
+
+    # the scoreboard: a tile (a whole face of bulbs) for each page and season the explainer
+    # shows, and one for the top ten at the end; which tile is up, and how much of it is lit
+    tiles, tile_keys, reveal, tile_ix = [], [], [[0, 0.0]], {}
+
+    def tile(spec):
+        key = json.dumps(spec, sort_keys=True)
+        if key not in tile_ix:
+            tile_ix[key] = len(tiles)
+            tiles.append(spec)
+        return tile_ix[key]
+    spans = [[o_down, F + 1]]
+    if ex is not None:
+        N = leader[kS]
+        num = re.sub(r"\D", "", str(bios.get(N, {}).get("number") or ""))
+        content = explainer_pages(position, seasons[kS], N, rating[(N, kS)], *names[N], num or None, team[(N, kS)])
+        for i, (name, on, off) in enumerate(ex["pages"]):
+            pg = content[name]
+            fixed = name not in dict(EXPLAIN["before"])      # the example's pages: its season throughout
+            for k in range(n):           # the season in its corner, as it changes
+                at = max(on, mstart[k]) if k else on
+                if at < off and (k + 1 == n or mstart[k + 1] > on) and not (fixed and k != kS):
+                    tile_keys.append([int(on if fixed else at), tile(pg | {"season": season_label(seasons[k])})])
+            lines = 1 + sum(1 for ln in pg["lines"] if any(t.strip() for t, _ in ln["segs"]))
+            reveal += [[on, 0.0], [on + round(EXPLAIN["wipe"] * lines * fps), 1.0]]
+            if i + 1 < len(ex["pages"]):
+                reveal += [[off - round(EXPLAIN["clear"] * fps), 1.0], [off, 0.0]]
+            else:
+                reveal += [[off, 1.0], [off + 1, 0.0]]
+        spans.insert(0, [ex["up"][0], ex["down"][1] + 1])
+    tile_keys.append([o_down, tile({"title": outro["title"], "top_ten": ten})])
+    step = (o_rows[-1] - o_rows[0]) / (len(o_rows) - 1)
+    reveal += [[o_rows[0], 0.0], [round(o_rows[0] + step * len(o_rows)), 1.0]]
+    rv = {}
+    for f, v in sorted(reveal, key=lambda e: e[0]):
+        rv[int(f)] = v
+    blink = [[0, 0.0], [o_blink, 1.0]]
+    for i in range(3):
+        blink += [[o_blink + round((0.45 * i + 0.22) * fps), 0.0], [o_blink + round(0.45 * (i + 1) * fps), 1.0]]
+    blink[-1][1] = 0.0
+    xb = cx[F - 1] if ex is None else np.mean(cx[ex["up"][0]:ex["down"][1]])     # over the race, as framed then
+    board = {"x": round(float(xb), 4), "tiles": tiles, "spans": spans, "tile": tile_keys,
+             "reveal": [[f, v] for f, v in rv.items()], "blink": blink}
+    ew = np.zeros(F)
+    if ex is not None:
+        (u0, u1), (d0, d1) = ex["up"], ex["down"]
+        ew = np.minimum(ease_io((frames_all - u0) / (u1 - u0)), 1 - ease_io((frames_all - d0) / (d1 - d0)))
 
     players = {}
     for p in shown:
@@ -994,7 +1238,8 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         "facing": FACING, "seasons": [int(s) for s in seasons],
         "season_labels": labels, "status": status, "settle": settle, "move_start": mstart, "moves": move,
         "leaders": leader, "passes": passes, "pickups": [[int(f), p, int(k)] for f, p, k in pickups], "spins": n_spins,
-        "push_ins": shots, "players": players, "events": events,
+        "push_ins": shots, "players": players, "events": events, "outro": outro, "board": board,
+        "explainer": ex,
         "ball": [[round(float(x + bx), 5), round(float(y + by), 5), round(float(z), 5)]
                  for (x, y), (bx, by), z in zip(ball, ball_buzz, ball_z)],
         "ball_rot": [[round(float(a), 4), 0.0, round(float(b), 4)] for a, b in zip(roll, yaw)],
@@ -1006,7 +1251,8 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                    "focus": [[round(float(x), 4), round(float(y), 4)] for x, y in focus],
                    "push": [round(float(v), 4) for v in push],
                    "push_xy": [[round(float(x), 4), round(float(y), 4)] for x, y in push_xy],
-                   "push_id": [int(v) for v in push_id]},
+                   "push_id": [int(v) for v in push_id],
+                   "explain": [round(float(v), 4) for v in ew]},
     }
 
 
@@ -1015,17 +1261,18 @@ def main():
     ap.add_argument("--seconds-per-season", type=float, default=2.0)
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--move", type=float, default=0.8, help="share of each season spent moving")
-    ap.add_argument("--outro", type=float, default=8.0)
+    ap.add_argument("--outro", type=float, default=17.0, help="seconds after the last season (OUTRO)")
     ap.add_argument("--first", type=int, default=1932)
     ap.add_argument("--last", type=int, default=2026)
     ap.add_argument("--skate-speed", type=float, default=SKATE_SPEED, help="m/s the field scrolls")
     ap.add_argument("--no-fast-start", action="store_true", help="give the seasons before 1950 full time too")
     ap.add_argument("--position", choices=["rb", "wr"], default="rb", help="running backs or receivers")
+    ap.add_argument("--no-explainer", action="store_true", help="no rise to the scoreboard in the early years")
     ap.add_argument("--out", help="default out/race_<position>.json")
     a = ap.parse_args()
     a.out = a.out or str(OUT / f"race_{a.position}.json")
     race = build(a.seconds_per_season, a.fps, a.move, a.outro, a.first, a.last, a.skate_speed,
-                 fast=not a.no_fast_start, position=a.position)
+                 fast=not a.no_fast_start, position=a.position, explain=not a.no_explainer)
     Path(a.out).write_text(json.dumps(race, separators=(",", ":")))
     lead_changes = sum(1 for i in range(1, len(race["leaders"])) if race["leaders"][i] != race["leaders"][i - 1])
     print(f"{a.out}: {race['frames']} frames ({race['frames'] / a.fps / 60:.2f} min), "
