@@ -130,7 +130,7 @@ def logo_layer(s, logo, channel):
     parts = []
     if logo and Path(logo).exists():
         im = Image.open(logo).convert("RGBA")
-        h = int(110 * s)
+        h = int(135 * s)
         im = im.resize((max(1, round(im.width * h / im.height)), h), Image.LANCZOS)
         parts.append(im)
     if channel:

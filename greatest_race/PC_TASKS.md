@@ -67,7 +67,7 @@ Pull the branch again first. Needs Blender 4.5 LTS or newer, Python 3.10+ with
 4. **Encode** (adds the vignette, the title with the logo, grain and the organ music):
 
    ```bash
-   CRF=20 CHANNEL="<channel name>" bash greatest_race/encode.sh greatest_race/out/frames_gpu720 15 greatest_race/out/full_race_preview_720p15.mp4
+   CRF=20 bash greatest_race/encode.sh greatest_race/out/frames_gpu720 15 greatest_race/out/full_race_preview_720p15.mp4
    ```
 
 5. **Deliver.** If the MP4 is under 95 MB, copy it to `greatest_race/previews/full_race_preview_720p15.mp4`,

@@ -40,11 +40,12 @@ explained in **[METRIC.md](METRIC.md)**. Its sniff test is in `out/sniff_test.md
   racing stripes in red, orange and gold sweep across the frame, THE GREATEST drops onto them in
   chunky italic letters, cream to gold with a red and navy extrude, OF THEIR DAY slides in on a
   slanted navy plate under it, then "NHL SKATERS · 1917 TO TODAY" above, and the channel's logo
-  in the lower right. At 6.6 s it all sweeps off to the right, before the camera rises to the
-  scoreboard. It is drawn by `intro.py` and laid over the frames by `encode.sh`, after the
+  in the lower right (the CVC TV mark). At 6.6 s it all sweeps off to the right, before the camera
+  rises to the scoreboard. It is drawn by `intro.py` and laid over the frames by `encode.sh`, after the
   vignette and under the grain, so it sits on the film like a broadcast graphic. The logo is
-  `brand/logo.png` (a PNG with a transparent background); `CHANNEL="..." ./encode.sh ...` puts
-  the channel's name under it. With no logo the title goes without one. `INTRO=none` leaves it off.
+  `brand/logo.png` (a PNG with a transparent background); `CHANNEL="..." ./encode.sh ...` would
+  put a name under it (the film goes without). With no logo the title goes without one.
+  `INTRO=none` leaves the title off.
 - **The scoreboard hangs from the rafters.** It no longer stands on legs behind the far boards,
   which looked wrong over a rink that scrolls. It hangs from two cables on a steel bar
   (`cable` and `drop` in `BOARD`).
@@ -337,7 +338,7 @@ blender -b -P greatest_race/blender/build_scene.py -- \
 
 # encode: adds the vignette, the title (with brand/logo.png, if it is there), a little grain
 # and the music
-CHANNEL="Your Channel" greatest_race/encode.sh greatest_race/out/frames_final 30 greatest_of_their_day_1080p.mp4
+greatest_race/encode.sh greatest_race/out/frames_final 30 greatest_of_their_day_1080p.mp4
 ```
 
 Useful options for `build_scene.py`:
