@@ -951,7 +951,6 @@ def figure_material(key):
     nt.links.new(paint.outputs["BSDF"], mix.inputs[1])
     nt.links.new(metal.outputs["BSDF"], mix.inputs[2])
     nt.links.new(mix.outputs["Shader"], nt.nodes["Material Output"].inputs["Surface"])
-    # a little of its alpha: the print's own soft edge where it meets the cut
     return m
 
 

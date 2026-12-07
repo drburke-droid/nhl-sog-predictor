@@ -11,8 +11,8 @@ The top eight each season are flat lithographed tin runners in their teams' colo
 in a plastic base in his team's colour on a humming tin field. There are no grooves. Up the field, a
 figure stands exactly where his rating puts him. Across it, the pack is a jumble: each figure
 wanders, veers and jostles, turning the way he drifts, and now and then one spins out, as they do
-on a real vibrating board. They shove each other aside so that no two bases (and no two name
-tags) ever sit on top of each other.
+on a real vibrating board. They shove each other aside so that no two bases ever touch and the
+name tags behind them seldom overlap (in about 3% of frames, briefly).
 
 The field has no ends. It scrolls under the figures, so the whole pack seems to run up the field
 together. The rating scale is an enamelled strip along the near apron (0 to 240, with the red mark
