@@ -10,4 +10,7 @@ out/*.log
 __pycache__/
 out/photos/
 out/faces_brief*.zip
+out/body_brief.zip
+out/body_model/
+out/backs_match_*.jpg
 out/overlay_*
