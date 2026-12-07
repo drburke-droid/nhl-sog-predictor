@@ -258,7 +258,7 @@ def stands():
 
 PANELS = {  # per film, (text, background, ink): the band below the crowd, carrying the title and the legend
     kind: [("THE GREATEST OF THEIR DAY", (190, 36, 40), (246, 238, 220)),
-           (f"{who} · 1932 TO TODAY", (246, 238, 220), (24, 44, 110)),
+           (f"{who} · 1970 TO TODAY", (246, 238, 220), (24, 44, 110)),
            ("DOMINANCE RATING · 4-SEASON AVERAGE", (24, 44, 110), (246, 238, 220)),
            ("100 = THE ELITE AT THE POSITION", (246, 238, 220), (190, 36, 40)),
            (f"{what} + TDS VS. THE NEXT BEST, ERA BY ERA", (232, 186, 40), (28, 24, 22))]

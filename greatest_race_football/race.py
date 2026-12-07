@@ -38,7 +38,8 @@ What happens between two seasons (the "move" part of each season's slot):
     a newcomer runs up from behind to his place;
   * a traded figure spins and changes uniform while edge-on (so does one whose
     team changes its colours).
-The seasons before 1950, short on household names, go by faster.
+The race starts in 1970, the season of the AFL-NFL merger (--first).  With --first
+earlier, the seasons before 1950, short on household names, go by faster.
 
 The stadium scoreboard (scoreboard.py lights it): in the early years the camera
 rises to it and stays on it while the race goes on below.  It spells out how the
@@ -121,7 +122,7 @@ EXPLAIN = {"up": 2.8, "down": 2.8, "first": 1.4, "lead_at": 1.0, "lead": 3.0,
            "shot": (0.0, 1.6, 4.8, 6.4), "back": 0.5, "early": 1.0, "resume": 0.8, "after_move": 1.6,
            "wipe": 0.3, "clear": 0.35,
            "before": (("rules", 9.0), ("yards", 9.0), ("score", 8.5)), "after": (("stats", 9.5), ("era", 10.0))}
-EXPLAIN_SEASON = {"rb": 1947, "wr": 1942}     # the worked example: Van Buren, Hutson
+EXPLAIN_SEASON = {"rb": 1973, "wr": 1976}     # the worked example: O.J. Simpson, Cliff Branch
 OUTRO = {"hold": 2.0, "down": 2.5, "linger": 1.0, "rise": 4.5,   # seconds: the final standings, down onto
          "page": 8.0,                                            # the No. 1, up to the scoreboard; its
          "first_row": 0.5, "row": 0.42, "blink": 1.0}            # all-time page, then the top ten
@@ -285,8 +286,8 @@ def explainer_pages(position: str, season: int, pid: str, rating: float, first: 
              [[("RECEIVING YARDS", W)],
               [("+ A QUARTER OF ANY RUSHING YARDS", W)],
               [("+ 20 YARDS FOR EACH TOUCHDOWN.", W)],
-              [("A 20-YARD CUSHION KEEPS THE THIN", A)],
-              [("PASSING YEARS OF THE 1930S FAIR.", A)]])
+              [("A 20-YARD CUSHION A GAME KEEPS", A)],
+              [("THE RUN-FIRST 1970S FAIR.", A)]])
     return {
         "rules": {"title": "HOW THE RACE WORKS", "lines": block([
             [(f"EVERY {one} GETS A RATING EACH", W)],
@@ -1102,6 +1103,11 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         pad = round(0.35 * fps)
         if any(c[0] - pad < q["c"][3] and q["c"][0] < c[3] + pad for q in shots):
             return False
+        if kind != "explain":           # not in the opening crane, nor while the camera is up on the board
+            if c[0] < settle[1] + pad:
+                return False
+            if ex is not None and c[0] - pad < ex["down"][1] and ex["up"][0] < c[3] + pad:
+                return False
         shots.append({"kind": kind, "player": N, "frame": int(b), "c": c, "width": width,
                       "season": season_label(seasons[k])})
         return True
@@ -1166,7 +1172,8 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     at = pd.read_csv(OUT / f"alltime_{position}.csv").head(10)
     before = None
     if metric.ALL_TIME_SINCE:
-        b0 = metric.all_time(r, since=None, until=metric.ALL_TIME_SINCE - 1).iloc[0]
+        b0 = metric.all_time(pd.read_csv(OUT / f"ratings_{position}.csv"), since=None,
+                             until=metric.ALL_TIME_SINCE - 1).iloc[0]
         before = plain(" ".join(split_name(bios.get(b0.name, {}).get("name") or b0["name"])))
     peak_rows = r.loc[r.groupby("player_id").rating.idxmax()].set_index("player_id")
     ten = []
@@ -1311,7 +1318,7 @@ def main():
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--move", type=float, default=0.8, help="share of each season spent moving")
     ap.add_argument("--outro", type=float, default=27.0, help="seconds after the last season (OUTRO)")
-    ap.add_argument("--first", type=int, default=1932)
+    ap.add_argument("--first", type=int, default=1970, help="the first season (1970: the merger)")
     ap.add_argument("--last", type=int, default=2026)
     ap.add_argument("--skate-speed", type=float, default=SKATE_SPEED, help="m/s the field scrolls")
     ap.add_argument("--no-fast-start", action="store_true", help="give the seasons before 1950 full time too")

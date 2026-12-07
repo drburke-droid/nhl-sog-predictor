@@ -8,6 +8,10 @@ position that year"; 150 means half again as productive. It is the hockey race's
 There are **two films and two ratings**: one for running backs (`out/ratings_rb.csv`) and one for
 receivers (`out/ratings_wr.csv`). Each player is measured only against his own position.
 
+The films run from **1970**, the season of the AFL-NFL merger, to today. The ratings are computed
+from 1932 on, so a 1970 rating already counts a man's 1967-69 seasons, and the checks below cover
+the whole record.
+
 ## Who is in it
 
 A season counts for the position he played that season: halfbacks and fullbacks are running
@@ -111,14 +115,16 @@ Price → Towler → Perry → Casares → **Jim Brown** → Taylor → Brown �
 Brown → **Simpson** → **Payton** → Campbell → Dorsett → Andrews → **Dickerson** → **Sanders** →
 Thomas → **Emmitt Smith** → **Sanders** → Davis → **Faulk** → Holmes → Alexander → **Tomlinson** →
 **Peterson** → Chris Johnson → Jones-Drew → Peterson → Lynch → Peterson → Bell → Gurley → Elliott →
-**Henry** → McCaffrey → Henry → **Gibbs** (50 changes in 95 seasons).
+**Henry** → McCaffrey → Henry → **Gibbs** (50 changes in 95 seasons; the films start at Larry Brown
+in 1970, 28 changes).
 
 Receivers: Flaherty → Hewitt → **Hutson** → Benton → Kutner → Fears → **Hirsch** → Pihos → Hill →
 Howton → **Berry** → Hennigan → Powell → Hennigan → **Alworth** → Maynard → Wells → Warfield →
 Washington → Gilliam → Branch → Swann → **Largent** → Jefferson → Largent → Chandler → Lofton →
 Largent → **Rice** → Moore → Freeman → Jimmy Smith → **Moss** → **Harrison** → Holt → Harrison →
 Wayne → Fitzgerald → Andre Johnson → **Calvin Johnson** → Demaryius Thomas → **Antonio Brown** →
-Julio Jones → Michael Thomas → Adams → Hill → **Chase** → Nacua → **Smith-Njigba** (48 changes).
+Julio Jones → Michael Thomas → Adams → Hill → **Chase** → Nacua → **Smith-Njigba** (48 changes; the
+films start at Wells in 1970, 32 changes).
 
 Full tables, including more head-to-head checks, are in `out/sniff_test_rb.md` and
 `out/sniff_test_wr.md`.

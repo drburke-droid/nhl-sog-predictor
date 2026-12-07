@@ -667,11 +667,11 @@ def main(kind: str, only=None):
     print(f"{len(jobs)} figure prints in {assets(kind)}")
 
 
-SAMPLES = {"rb": [("Green Bay Packers", 1936, "14", "HINKLE"), ("Cleveland Browns", 1963, "32", "BROWN"),
+SAMPLES = {"rb": [("Buffalo Bills", 1973, "32", "SIMPSON"), ("Los Angeles Rams", 1984, "29", "DICKERSON"),
                   ("Chicago Bears", 1977, "34", "PAYTON"), ("Detroit Lions", 1997, "20", "SANDERS"),
                   ("Dallas Cowboys", 1995, "22", "SMITH"), ("Baltimore Ravens", 2024, "22", "HENRY")],
-           "wr": [("Green Bay Packers", 1942, "14", "HUTSON"), ("Baltimore Colts", 1959, "82", "BERRY"),
-                  ("San Diego Chargers", 1965, "19", "ALWORTH"), ("San Francisco 49ers", 1989, "80", "RICE"),
+           "wr": [("Oakland Raiders", 1976, "21", "BRANCH"), ("Seattle Seahawks", 1985, "80", "LARGENT"),
+                  ("Minnesota Vikings", 1998, "84", "MOSS"), ("San Francisco 49ers", 1989, "80", "RICE"),
                   ("Detroit Lions", 2012, "81", "JOHNSON"), ("Seattle Seahawks", 2026, "11", "SMITH-NJIGBA")]}
 
 

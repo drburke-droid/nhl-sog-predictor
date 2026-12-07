@@ -2,7 +2,7 @@
 
 The football edition of the hockey race in `greatest_race/`, in **two films**: a bar-chart race of
 pro football's most dominant **running back**, and one of its most dominant **receiver**, season by
-season from 1932 to today (2026, games through Dec. 6). Each is staged as a vintage vibrating
+season from the 1970 merger to today (2026, games through Dec. 6). Each is staged as a vintage vibrating
 electric-football game in Blender and finished as an old, faded film print. As in the hockey film
 (v6), a stadium scoreboard explains the rating in the early years while the race goes on below it,
 and lights up the top ten since the 1970 merger at the end.
@@ -10,9 +10,10 @@ and lights up the top ten since the 1970 merger at the end.
 The rating is the hockey race's, built on yards and touchdowns: each season against the elite at
 his own position that year, smoothed over four seasons. The running backs' version scales rushing
 yards by yards per carry, so Barry Sanders (peak 166, No. 1 in four seasons) rates well above
-Thurman Thomas (149). The race rates each man against his own day, from 1932 on. The top ten at
-the end counts only the seasons since the 1970 merger, one league of 26 to 32 teams: each player's
-best five, each season's margin over 100 counted by the size of the league that year. That puts
+Thurman Thomas (149). The race rates each man against his own day. The films start in 1970, the
+first season of one league of 26 to 32 teams, and the top ten at the end counts the same seasons:
+each player's best five, each season's margin over 100 counted by the size of the league that year.
+(The ratings go back to 1932, so a 1970 rating already counts his 1967-69 seasons.) That puts
 Barry Sanders first among backs and Jerry Rice first among receivers. The board names the best
 before the merger, Jim Brown and Don Hutson, on the page before the list. The method and the
 sniff test are in **[METRIC.md](METRIC.md)**. The full results are in `out/sniff_test_rb.md` and
@@ -46,19 +47,18 @@ close, the whole man leaning into his run.
 - **The paint.** The paint is flat team colour, softly shaded as if over the moulding. The edges
   of the piece are painted too, and the high spots are worn through to the cream plastic.
 - **The kit follows the era:**
-  - a leather helmet before 1950;
-  - no face mask until 1955, then a single bar to 1962, and a cage after;
-  - grey masks until 1985, coloured ones after;
-  - names on the back from 1970 (from 1960 in the AFL);
+  - grey face masks until 1985, coloured ones after;
   - bare hands before 1975;
+  - the name on the back;
   - period team colours by uniform era (`team_colors.py`), with no logos.
+  - (`figures.py` also knows the leather helmets, bare faces and single bars of the earlier
+    decades, for a race started before 1970 with `--first`.)
 
 A traded figure (or one whose team changes its colours) spins and comes round in his new uniform.
 
 **Every season** the figures run to their new rating. A newcomer runs up from behind the frame, and
-one who drops out falls back off the end of the pack. The seasons before 1946 go by in 0.9 s,
-easing to 2 s by 1950. With the scoreboard's explainer and ending, the running backs' film is 4:15
-and the receivers' 4:17. The camera comes in close and low on the great No. 1s the first time they
+one who drops out falls back off the end of the pack. Each season takes 2 s. With the
+scoreboard's explainer and ending, each film is 3:13. The camera comes in close and low on the great No. 1s the first time they
 take over, on other new No. 1s, and now and then during a long reign.
 
 **The scoreboard.** A red tin scoreboard with a 1980s bulb matrix stands on two posts behind the
@@ -71,20 +71,21 @@ grandstand (`scoreboard.py` draws its faces). It is out of sight in the race vie
     ball.
   - HIS YARDS: for backs, rushing yards times his yards per carry over the league's, plus 0.4 of
     his receiving yards and 20 a touchdown. For receivers, receiving yards, a quarter of any
-    rushing yards and 20 a touchdown, with the 20-yard cushion for the thin 1930s.
+    rushing yards and 20 a touchdown, with a 20-yard cushion a game for the run-first 1970s.
   - THE SCORE: 100 means as many yards a game as the next best at his position that season,
     missed games cost him, and the rating weights his last four seasons 45-30-17-8.
-  - IN THE LEAD WITH THE BALL: the worked example, the No. 1 of one season. For backs it is 15
-    STEVE VAN BUREN, Philadelphia Eagles, 1947, rating 173. For receivers it is 14 DON HUTSON,
-    Green Bay Packers, 1942, rating 235.
+  - IN THE LEAD WITH THE BALL: the worked example, the No. 1 of one season. For backs it is 32
+    O.J. SIMPSON, Buffalo Bills, 1973, rating 147. For receivers it is 21 CLIFF BRANCH, Oakland
+    Raiders, 1976, rating 125.
   - Then the camera comes down close on him with the ball, and goes back up.
-  - His season: for Van Buren, 1,008 yards on 217 carries in 12 games. Then his yards per game,
+  - His season: for Simpson, 2,003 yards on 332 carries in 14 games. Then his yards per game,
     yards per carry, receiving and touchdowns, against the next best backs and the average back.
-    For Hutson, 1,211 yards and 17 touchdowns in 11 games, against the next best and the
+    For Branch, 1,111 yards and 12 touchdowns in 14 games, against the next best and the
     average receiver.
   - ERA ADJUSTED: his pace against the next best, then his last four seasons' scores and weights
-    making the rating. Van Buren's pace is 194% of the next best backs, plus 12 for the 1947
-    playoffs, which makes 206. Hutson's 1942 is 294%, the best season on record.
+    making the rating. Simpson's pace is 219% of the next best backs; his 1970 and 1971 (74 and
+    72) hold his rating to 147. Branch's pace is 127%, plus 6 for the 1976 playoffs, which makes
+    133.
 
   The pages are written from the data by `explainer_pages()` in `race.py` (`EXPLAIN` sets the
   timing, `EXPLAIN_SEASON` the example). The seasons around the example's are lengthened so the
@@ -122,10 +123,10 @@ ahead of the pack, curls back across the field and dies in front of the new No. 
 into its line, and he takes it up. A loose ball never runs through anybody's base: the pack steps
 out of its way.
 
-The No. 1 changes 50 times: Battles, Feathers, Dutch Clark, Van Buren, Jim Brown, Sayers, Kelly,
-Simpson, Payton, Campbell, Dickerson, Sanders, Emmitt Smith, Davis, Faulk, Tomlinson, Peterson,
-Henry and Gibbs among them. There are 28 close shots, and one more on Van Buren while the
-scoreboard works through his 1947 rating.
+The No. 1 changes 28 times: Larry Brown, Simpson, Payton, Campbell, Dorsett, Dickerson, Sanders,
+Thomas, Emmitt Smith, Davis, Faulk, Tomlinson, Peterson, Lynch, Henry, McCaffrey and Gibbs among
+them. There are 20 close shots, and one more on Simpson while the scoreboard works through his 1973
+rating.
 
 ### Receivers: the spiral
 
@@ -135,14 +136,14 @@ It falls, bounces and tumbles, then slides about the field while the hum nudges 
 figures' bases knock it aside, loose balls shove one another, and the scrolling field carries them
 back until they slip off the end of the board.
 
-- **Throws.** There are 49 throws, every one caught.
-- **Drops.** A dropped ball bounces about four times and stays in play about 6 s.
-- **Loose balls.** Up to six are on the field at once.
+- **Throws.** There are 33 throws, every one caught.
+- **Drops.** A dropped ball bounces about four times and stays in play about 7 s.
+- **Loose balls.** Up to five are on the field at once.
 
-The No. 1 changes 48 times: Hutson for eleven seasons, Hirsch, Pihos, Berry, Alworth, Warfield,
-Largent, Rice for eleven seasons, Moss, Harrison, Calvin Johnson, Antonio Brown, Adams, Chase,
-Nacua and Smith-Njigba among them. There are 32 close shots, and one more on Hutson while the
-scoreboard works through his 1942 rating.
+The No. 1 changes 32 times: Warfield, Branch, Swann, Largent, Lofton, Rice for eleven seasons,
+Moss, Harrison, Fitzgerald, Calvin Johnson, Antonio Brown, Adams, Hill, Chase, Nacua and
+Smith-Njigba among them. There are 21 close shots, and one more on Branch while the scoreboard
+works through his 1976 rating.
 
 ## Files
 
@@ -259,39 +260,40 @@ Some frames worth looking at, running backs:
 
 | frame | |
 |---|---|
-| 90 | the opening: 1932, seen low as the first eight run in, before the camera cranes up |
-| 650 | 1945: the scoreboard's first page, how the race works, the race running below |
-| 1489 | 1947: close on Van Buren with the ball, the worked example |
-| 2000 | 1947: the scoreboard's last page, his four seasons and the rating they make |
-| 2784 | 1958: close on Jim Brown with the ball |
-| 3688 | 1973: close on O.J. Simpson |
-| 4728 | 1990: close on Barry Sanders with the ball he has just taken from Dickerson |
-| 5063 | 1996: Sanders takes it back from Emmitt Smith |
-| 6492 | 2020: close on Derrick Henry |
-| 6873 | the last shot: close on Gibbs |
-| 7275 | the end: SINCE THE MERGER, what the list counts, and Jim Brown the best before it |
-| 7600 | the end: the top ten since the merger on the scoreboard, Barry Sanders first |
+| 90 | the opening: 1970, seen low as the first eight run in, before the camera cranes up |
+| 400 | 1971: the scoreboard's first page, how the race works, the race running below |
+| 1180 | 1973: close on O.J. Simpson with the ball, the worked example |
+| 1750 | 1973: the scoreboard's last page, his four seasons and the rating they make |
+| 2065 | 1977: close on Walter Payton |
+| 2466 | 1984: close on Eric Dickerson |
+| 2835 | 1990: close on Barry Sanders with the ball he has just taken from Dickerson |
+| 3195 | 1996: Sanders takes it back from Emmitt Smith |
+| 4644 | 2020: close on Derrick Henry |
+| 4995 | the last shot: close on Gibbs |
+| 5406 | the end: SINCE THE MERGER, what the list counts, and Jim Brown the best before it |
+| 5731 | the end: the top ten since the merger on the scoreboard, Barry Sanders first |
 
 Receivers:
 
 | frame | |
 |---|---|
-| 520 | 1940: the scoreboard's first page, the race running below |
-| 1354 | 1942: close on Hutson with the ball, the worked example |
-| 1900 | 1942: the scoreboard's last page, his four seasons and the rating they make |
-| 2371 | 1951: close on Hirsch as the spiral reaches his hands |
-| 2392 | 1951: Hirsch with the ball, Fears' ball loose behind him |
-| 4474 | 1986: close on Jerry Rice as the spiral reaches his hands |
-| 5310 | 2000: Moss with the ball, loose balls about the pack |
-| 6215 | 2015: close on Antonio Brown |
-| 7315 | the end: SINCE THE MERGER, and Don Hutson the best before it |
-| 7640 | the end: the top ten since the merger, Jerry Rice first |
+| 560 | 1974: the scoreboard's first page, the race running below |
+| 1353 | 1976: close on Cliff Branch with the ball, the worked example |
+| 1930 | 1976: the scoreboard's last page, his four seasons and the rating they make |
+| 2146 | 1979: close on Steve Largent |
+| 2562 | 1986: close on Jerry Rice as the spiral reaches his hands |
+| 3400 | 2000: Moss with the ball, loose balls about the pack |
+| 3466 | 2001: close on Marvin Harrison |
+| 4088 | 2011: close on Calvin Johnson |
+| 4306 | 2015: close on Antonio Brown |
+| 5406 | the end: SINCE THE MERGER, and Don Hutson the best before it |
+| 5731 | the end: the top ten since the merger, Jerry Rice first |
 
 ## Knobs
 
 - **Pacing** (`race.py`): `--seconds-per-season 2.0`, `--move 0.8` (the share of each season spent
-  moving), `--outro 27`, `--first 1950` to start later, `--no-fast-start` to give the seasons before
-  1950 full time too (`FAST` sets how fast they go).
+  moving), `--outro 27`, `--first 1970` (the merger; an earlier season starts the race there, and
+  then the seasons before 1950 go by faster: `FAST`, or `--no-fast-start` for full time).
 - **The jumble** (`race.py`):
   - `FIELD_Y`: where they roam across the field;
   - `WANDER`: how far and how fast they drift;
@@ -358,7 +360,7 @@ Receivers:
     page becomes ACROSS THE ERAS), `ALL_TIME_BEST`, `FULL_LEAGUE` and the team counts in
     `metric.py`, and the words of its page, `all_time_page()` in `race.py`;
   - the worked example: `EXPLAIN_SEASON`, the season whose No. 1 the pages work through;
-  - `--no-explainer` leaves the explaining out, and the film is shorter by about 53 s;
+  - `--no-explainer` leaves the explaining out, and the film is shorter by about 50 s;
   - the bulbs: `FONT`, `COLS` and the colours in `scoreboard.py`;
   - in Blender: `BOARD` (its place, size and glow) and `EXPLAIN_VIEW` (the camera while it
     explains).

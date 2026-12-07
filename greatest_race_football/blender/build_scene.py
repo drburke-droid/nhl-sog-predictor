@@ -654,7 +654,7 @@ def build_props(race, mats, fonts):
     box("GR_SB_face", -W_ / 2 + 0.008, W_ / 2 - 0.008, 0.008, H_ - 0.024, 0.0, 0.0006, mats["sb_face"], parent=sb)
     head = text_obj("GR_SB_head", "SEASON", fonts["graduate"], 0.0115, mats["cream"], sb)
     head.location = (0, H_ - 0.0125, 0.0008)
-    season = text_obj("GR_SeasonText", "1932", fonts["anton"], 0.062, mats["bulb"], sb)
+    season = text_obj("GR_SeasonText", "1970", fonts["anton"], 0.062, mats["bulb"], sb)
     season.location = (0, 0.052, 0.0012)
     ticker = text_obj("GR_BannerText", "", fonts["anton"], 0.0145, mats["bulb_red"], sb)
     ticker.location = (0, 0.0175, 0.0012)
