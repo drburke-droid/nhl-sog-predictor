@@ -13,12 +13,45 @@ slides under it.
 
 Every season the figures skate to their new rating. A figure spins when he passes someone. A traded
 figure spins and comes round in his new sweater. A newcomer skates up from behind the pack, and a
-player who drops out falls back off the end of it. The No. 1 carries the puck and passes it to the
-man who overtakes him, who takes it round in a spin-o-rama.
+player who drops out eases off, turns for the bench and glides back off the end of it. The No. 1
+carries the puck and passes it to the man who overtakes him, who takes it round in a spin-o-rama.
+When the race is over, the camera rises to an arena scoreboard with the season's top ten, all to an
+organ score.
 
 The rating (a four-season, era-adjusted dominance score) is explained in **[METRIC.md](METRIC.md)**.
 Its sniff test is in `out/sniff_test.md`. Gretzky peaks at 185 and is No. 1 for ten seasons.
 Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks through.
+
+## New in v5
+
+- **The scoreboard at the end.** When the last season settles, the camera holds on the standings,
+  comes down on the No. 1, then pulls back over the board and pans up to a scoreboard standing
+  behind the far boards. It is a red tin case with a 1980s bulb matrix (`scoreboard.py`). Under
+  "2026-27 LEADERS", the top ten light up line by line in two columns of five: number in red, name in
+  white, rating in amber. Then the No. 1's line blinks. The ice slows to a stop as the camera rises.
+  The ending is now 20 s, and the film is 3:28.
+- **Organ music.** An original arena-organ score (`audio/organ_score.mp3`), generated with the
+  ElevenLabs music model from a plan timed to the film (`audio/organ_score_plan.json`): a fanfare as
+  the first eight skate in, a lighter old-time feel through the early years, the main theme from
+  the first close shot, up a key and building through the modern era, a final-buzzer flourish when
+  the race ends, and a closing chorale on the scoreboard. `encode.sh` lays it under the picture
+  and fades both out on the last second.
+- **Puck carries.** Not every No. 1 stickhandles now. Of the 37, 15 still work it heel to toe
+  (Howe, Hull, Jagr). The rest push it a few centimetres ahead and skate back onto it, about once a
+  second, the blade swinging out with each push. Ten push it on the forehand (Gretzky, Crosby,
+  Beliveau, Esposito). Twelve draw it round the toe and push it on the backhand (McDavid, Lafleur,
+  Ovechkin, Morenz).
+- **Graceful exits.** A player dropping out no longer gets yanked off the board. He lets the pack
+  go, steadily faster, over the whole of the season's slot instead of two-thirds of its move. As he
+  goes, he turns the way he is going, so his back is to us on his way to the bench. When a newcomer
+  takes his lane the same season, both get more time for the swap.
+- **Readable scoring cards.** The five cards are about half as wordy, with type about 40% bigger,
+  and they still get six seconds each.
+- **The Oilers' blue.** The figures' lacquer mirrored the white ice into the camera, the more so the
+  higher the camera, so from the race view the royal blue rendered at half its saturation (powder
+  blue) and the orange went yellow. The lacquer is now a soft satin with little specular
+  (`LACQUER`): the royal blue keeps 90% of its saturation from overhead. The Gretzky-era orange is
+  a shade redder (#ea5a14).
 
 ## New in v4
 
@@ -56,11 +89,9 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
   - the first Jets' royal blue.
 
   When a player's team changes its colours while he is on the board, he spins and changes his
-  sweater, as he does when traded (Crosby and Malkin in 2016, McDavid in 2022). The lacquer's sheen
-  and the render's view transform wash pale inks out, so the old Oilers blue (#1f4ea3) read as light
-  blue and its orange as yellow. The period colours are deeper and stay deep in the render (royal
-  blue #0039a6 renders at 84% saturation). `--ink` can push the saturation further, but it tans the
-  faces.
+  sweater, as he does when traded (Crosby and Malkin in 2016, McDavid in 2022). The period colours
+  are deeper than before. `--ink` can push their saturation further, but it tans the faces. (v5 fixed
+  the rest: see the lacquer, above.)
 - **Their sticks.** Wood until 1992-93, an aluminium shaft with a wooden blade from 1993-94, and a
   black composite from 2003-04, going by the seasons of each look. Gretzky has his sweater tucked
   in on his stick side.
@@ -143,8 +174,9 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 
 | | |
 |---|---|
-| `previews/animatic_full_race.mp4` | the whole 3:16 race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
-| `previews/full_race_preview_360p15.mp4` | the whole race in Blender at 360p and 15 fps, low samples: the real look, the scrolling ice, every pass, close shot and camera move |
+| `previews/animatic_full_race.mp4` | the whole race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
+| `previews/full_race_preview_360p15.mp4` | the whole film in Blender at 360p and 15 fps, low samples, with the organ score: the real look, the scrolling ice, every pass, close shot and camera move, the scoreboard at the end |
+| `audio/organ_score.mp3` | the organ score, 3:28, and `organ_score_plan.json`, the plan it was generated from |
 | `previews/stills/` | 1080p frames from Blender: the opening, close on Howe in 1953-54, Dionne passing to Gretzky, Gretzky's spin-o-rama with the puck on his backhand and the close shot after it, his 185 peak, Lemieux passing to Lindros in 1994-95, close on Crosby as he takes No. 1, today's standings and the last frame |
 | `out/ratings.csv` | every skater-season since 1917 with its score and rating |
 | `out/sniff_test.md` | No. 1 by season, seasons at No. 1, highest peaks, era leaders |
@@ -164,7 +196,10 @@ data/nhl_history/skater_games.csv.gz        every skater-game since 1917 (in the
   race.py         -> out/race.json            the choreography: every figure's x, y, spin and card rating
                                               per frame, lanes, the puck (place, hop, tilt, spin) and its
                                               passes, the ice's scroll, the camera's framing, focus and
-                                              close shots, "NEW NO. 1" and ticker events
+                                              close shots, "NEW NO. 1" and ticker events, the ending
+                                              (its timing and the top ten for the scoreboard)
+  scoreboard.py   -> out/assets/scoreboard_*.png  the arena scoreboard's bulb-matrix face: unlit, lit,
+                                              and when each bulb lights
   likeness.py     -> out/photos/<id>.png      fetch: each player's NHL headshot (not committed; re-fetched on demand)
                   -> faces.json               align: where his eyes are in it (a few set by hand)
                   -> out/faces_brief.zip      brief: the package an image model paints the heads from
@@ -184,7 +219,7 @@ data/nhl_history/skater_games.csv.gz        every skater-game since 1917 (in the
   animatic.py     -> previews/animatic_full_race.mp4
   blender/build_scene.py                      builds the scene from race.json and renders it
   overlay.py      -> out/overlay_<WxH>_<fps>.mov  the scoring cards, transparent, timed to the race
-  encode.sh                                   frames + the cards + vignette and grain -> the film
+  encode.sh                                   frames + the cards + vignette and grain + the organ score -> the film
 ```
 
 `./run_all.sh` runs it all (everything but the Blender render). Only `players.py` needs the network,
@@ -207,11 +242,11 @@ minutes on four cores), so a player new to the top eight gets his.
 Blender 4.5 LTS or 5.x. The scene is generated by a script, so there is no .blend to keep in sync:
 
 ```bash
-# 1080p, GPU (OptiX/CUDA/HIP/Metal, whichever you have), 5,869 frames
+# 1080p, GPU (OptiX/CUDA/HIP/Metal, whichever you have), 6,229 frames
 blender -b -P greatest_race/blender/build_scene.py -- \
     --render greatest_race/out/frames_final --device gpu --res 1920x1080 --samples 64
 
-# encode: lays the scoring cards over the early years, adds the vignette and a little grain
+# encode: lays the scoring cards over the early years, adds the vignette, a little grain and the music
 greatest_race/encode.sh greatest_race/out/frames_final 30 greatest_of_their_day_1080p.mp4
 ```
 
@@ -248,14 +283,19 @@ Some frames worth looking at:
 | 3168 | 1984-85: Gretzky at 185, the highest rating in the race |
 | 3758 | 1994-95: Lemieux, sitting the season out, passes to Lindros and falls back out of the race |
 | 4855 | 2013-14: close on Crosby as he takes No. 1 from Stamkos |
-| 5660 | the standings today, McDavid with the puck |
-| 5868 | the last frame: close on McDavid |
+| 5660 | the standings today, McDavid with the puck on his backhand |
+| 5763 | the camera down on McDavid, before it rises |
+| 5860 | on its way up to the scoreboard |
+| 6228 | the last frame: the scoreboard with today's top ten |
 
 ## Knobs
 
-- **Pacing** (`race.py`): `--seconds-per-season 2.0` (3:16 in total), `--move 0.8` (the share of each
-  season spent moving), `--outro 8`, `--first 1967` to start at expansion, `--no-fast-start` to give
-  the seasons before 1950 full time too (`FAST` sets how fast they go).
+- **Pacing** (`race.py`): `--seconds-per-season 2.0` (3:28 in total), `--move 0.8` (the share of each
+  season spent moving), `--outro 20` (the ending; `OUTRO` times its parts), `--first 1967` to start
+  at expansion, `--no-fast-start` to give the seasons before 1950 full time too (`FAST` sets how
+  fast they go). A new length wants a new score: the plan's section lengths add up to the film's.
+- **Comings and goings** (`race.py`): `ENTRY_T`, `EXIT_T` and the `SHARED_` pair (when, in a season's
+  move, newcomers come in and those dropping out leave), `EXIT_TURN` (how far one leaving turns).
 - **The race** (`race.py`): `ON_BOARD` skaters in `LANES` grooves.
 - **The close shots** (`race.py`): `MARQUEE`, how many seasons at No. 1 earn a close shot the first
   time he takes over; `REIGN`, how long a reign gets close shots during it; `SHOT_W`, how much of
@@ -267,11 +307,13 @@ Some frames worth looking at:
   `LEAD_WAIT` (how long a lead pass lies before it is picked up), `BANK_COST` (lower it for more
   passes off the boards), `BOUNCE`, `HOP` (the hop over a groove), `SPINO` (the spin-o-rama),
   `SPIN_AFTER` (how soon after he has it he starts it), `DRIBBLE` (the stickhandling: how often,
-  how far along the blade, how much his hands turn it). The
+  how far along the blade, how much his hands turn it), `CARRY` (the shares of leaders who stickhandle,
+  push it on the forehand or on the backhand), `PUSH` and `PUSH_T` (how far ahead, how often). The
   slots' width and the puck's size are `SLOT_W`, `PUCK_R` and `PUCK_T` in `blender/build_scene.py`.
 - **The rating** (`metric.py`): see METRIC.md. Rerun `run_all.sh` afterwards.
 - **Team colours** (`team_colors.py`): every franchise and its era looks (jersey, stripe, trim, pants).
-  `INK_SAT` in `blender/build_scene.py` (or `--ink`) raises their saturation in the render (1.0: as printed).
+  `INK_SAT` in `blender/build_scene.py` (or `--ink`) raises their saturation in the render (1.0: as printed);
+  `LACQUER` (or `--lacquer 0.6,0,0.06`: roughness, clear coat, specular) is the figures' finish.
 - **Figures** (`figures.py`): the pose and the plate are laid out at the top (reference pixels); the
   painting is `paint_side()`, the wear `wear_masks()`. `python figures.py --sample` makes a contact sheet;
   `--only <id>,<id>` remakes just those players' prints.
@@ -288,6 +330,9 @@ Some frames worth looking at:
   of the figure's.
 - **The scoring cards** (`overlay.py`): their words are `CARDS`; they run from just after the opening
   crane to just before the first close shot (`timeline()`); `CARD_W` and the margins size them.
+- **The scoreboard** (`scoreboard.py`, `blender/build_scene.py`): its layout (`NAME_W`, the colours,
+  the bulb font) in `scoreboard.py`; where it stands, how bright it burns and how the camera frames
+  it in `BOARD`.
 - **The board, the lights, the camera** (`blender/build_scene.py`): constants at the top (`SWAY_AZ`,
   `SWAY_EL` and `HANDHELD` for the camera's drift; `FSTOP` and `OUTRO_FSTOP` for the depth of
   field; `SHOTS` for the close shots), `build_lights()`, `build_world()`,
@@ -295,7 +340,8 @@ Some frames worth looking at:
 
 ## Credits
 
-Data: NHL stats API (`api.nhle.com`, `api-web.nhle.com`). Fonts: Anton, Graduate, Alfa Slab One and
+Data: NHL stats API (`api.nhle.com`, `api-web.nhle.com`). Music: an original organ score generated
+with the ElevenLabs music model (`audio/`). Fonts: Anton, Graduate, Alfa Slab One and
 Inter, SIL Open Font License (`fonts/OFL-*.txt`). The figures, boards and graphics are drawn by the
 scripts, and no logos are used. The players' heads are portraits painted by an image model from the
 NHL's headshots (`assets.nhle.com`); the headshots themselves are not kept in the repository. Team

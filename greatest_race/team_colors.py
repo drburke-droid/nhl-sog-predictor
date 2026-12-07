@@ -72,9 +72,9 @@ TEAMS = {
             (1992, dict(jersey="#ce1126", stripe=BLACK, trim=WHITE, pants=BLACK, city="NEW JERSEY"))],
     # royal blue and orange; the navy and copper of 1996; royal again at home from 2011,
     # orange at home from 2017 and royal again from 2022
-    "EDM": [(1979, dict(jersey="#0039a6", stripe="#f2661e", trim=WHITE, pants="#0039a6", city="EDMONTON")),
+    "EDM": [(1979, dict(jersey="#0039a6", stripe="#ea5a14", trim=WHITE, pants="#0039a6", city="EDMONTON")),
             (1996, dict(jersey="#041e42", stripe="#d9541e", trim=WHITE, pants="#041e42", city="EDMONTON")),
-            (2011, dict(jersey="#0039a6", stripe="#f2661e", trim=WHITE, pants="#0039a6", city="EDMONTON")),
+            (2011, dict(jersey="#0039a6", stripe="#ea5a14", trim=WHITE, pants="#0039a6", city="EDMONTON")),
             (2017, dict(jersey="#fc4c02", stripe="#041e42", trim=WHITE, pants="#041e42", city="EDMONTON")),
             (2022, dict(jersey="#0039a6", stripe="#fc4c02", trim=WHITE, pants="#0039a6", city="EDMONTON"))],
     "HFD": [(1979, dict(jersey="#00843d", stripe="#00205b", trim=WHITE, pants="#00205b", city="HARTFORD"))],

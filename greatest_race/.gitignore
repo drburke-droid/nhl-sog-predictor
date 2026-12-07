@@ -17,3 +17,8 @@ out/overlay_*
 out/ink_test/
 out/audit/
 out/audit_*/
+out/lacq_test/
+out/outro_test*/
+out/scoreboard_preview.png
+out/render_*.sh
+out/frames_preview_v5.DONE

@@ -1,0 +1,130 @@
+{
+ "composition_plan": {
+  "positive_global_styles": [
+   "solo arena organ",
+   "classic 1970s-1980s hockey rink organist",
+   "Hammond-style tonewheel organ with rotary speaker",
+   "bouncy staccato riffs and rising chromatic runs",
+   "major key",
+   "playful, proud, nostalgic",
+   "big empty-arena reverb",
+   "instrumental",
+   "original melodies"
+  ],
+  "negative_global_styles": [
+   "vocals",
+   "singing",
+   "drums",
+   "drum kit",
+   "guitar",
+   "bass guitar",
+   "synthesizer pads",
+   "electronic beats",
+   "crowd noise",
+   "orchestra",
+   "quotes of existing songs"
+  ],
+  "sections": [
+   {
+    "section_name": "Opening fanfare",
+    "positive_local_styles": [
+     "short bright organ fanfare announcing the game",
+     "held chord swelling up"
+    ],
+    "negative_local_styles": [],
+    "duration_ms": 5700,
+    "lines": []
+   },
+   {
+    "section_name": "The early years",
+    "positive_local_styles": [
+     "light, jaunty and old-timey",
+     "quick staccato organ figures",
+     "1920s-1940s ballpark flavour",
+     "moderate tempo around 120 bpm"
+    ],
+    "negative_local_styles": [],
+    "duration_ms": 32100,
+    "lines": []
+   },
+   {
+    "section_name": "Main theme",
+    "positive_local_styles": [
+     "catchy original arena-organ theme",
+     "steady bouncy pulse",
+     "call-and-response phrases",
+     "tempo around 126 bpm"
+    ],
+    "negative_local_styles": [],
+    "duration_ms": 42200,
+    "lines": []
+   },
+   {
+    "section_name": "Main theme, up a key",
+    "positive_local_styles": [
+     "the main theme modulated up a whole step",
+     "fuller chords",
+     "more drive"
+    ],
+    "negative_local_styles": [],
+    "duration_ms": 45000,
+    "lines": []
+   },
+   {
+    "section_name": "Building",
+    "positive_local_styles": [
+     "rising sequences",
+     "growing excitement",
+     "faster runs",
+     "climbing chromatic lines"
+    ],
+    "negative_local_styles": [],
+    "duration_ms": 35000,
+    "lines": []
+   },
+   {
+    "section_name": "Modern era peak",
+    "positive_local_styles": [
+     "the theme at its fullest and most triumphant",
+     "full organ, all drawbars out",
+     "big energy"
+    ],
+    "negative_local_styles": [],
+    "duration_ms": 27600,
+    "lines": []
+   },
+   {
+    "section_name": "Final buzzer",
+    "positive_local_styles": [
+     "the race is over: a bold rising organ fanfare",
+     "short triumphant flourish ending on a held chord"
+    ],
+    "negative_local_styles": [],
+    "duration_ms": 5500,
+    "lines": []
+   },
+   {
+    "section_name": "Rise to the scoreboard",
+    "positive_local_styles": [
+     "soft held chord with a slow rising arpeggio",
+     "anticipation, swelling"
+    ],
+    "negative_local_styles": [],
+    "duration_ms": 4500,
+    "lines": []
+   },
+   {
+    "section_name": "Scoreboard finale",
+    "positive_local_styles": [
+     "warm, proud closing chorale on full organ",
+     "final cadence",
+     "last chord rings out and fades into the arena"
+    ],
+    "negative_local_styles": [],
+    "duration_ms": 10000,
+    "lines": []
+   }
+  ]
+ },
+ "model_id": "music_v1"
+}

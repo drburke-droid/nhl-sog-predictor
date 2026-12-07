@@ -69,7 +69,13 @@ SWAY_AZ = 7.0                 # degrees it drifts round either way, slowly
 SWAY_EL = 3.0                 # and up and down
 HANDHELD = 0.0011             # radians of slow hand-held drift
 FSTOP = 5.0                   # depth of field in the race view (focus on the puck)
-OUTRO_FSTOP = 6.3             # the last shot: steep, so a standing figure is deep
+OUTRO_FSTOP = 6.3             # the shot down on the last No. 1: steep, so a standing figure is deep
+# the arena scoreboard the camera rises to at the end (scoreboard.py draws its face): its face's
+# plane and bottom edge, bulb pitch (m), case border, title band and depth, how bright the bulbs
+# burn, and the camera on it (elevation, how much of the frame's width the case fills, stop)
+BOARD = {"y": Y1 + 0.15, "z": 0.12, "pitch": 0.004, "border": 0.022, "band": 0.075, "depth": 0.05,
+         "glow": 6.0, "el": 4.0, "fill": 0.86, "fstop": 8.0}
+BOARD_PX = 12                 # texture pixels per bulb (scoreboard.py PX)
 # the close shots race.py schedules (push_ins): the angles to try (elevation, azimuth: from in
 # front of the figures, + swinging round ahead of them), the arc the camera drifts through,
 # the stop, and how far it creeps in on his face while it holds (share of the shot's width)
@@ -105,6 +111,8 @@ def args():
                     help="gpu: the best of OptiX, CUDA, HIP, oneAPI, Metal that this machine has")
     ap.add_argument("--ink", type=float, default=INK_SAT,
                     help="the figures' inks' saturation, against the light and the view's washing them out")
+    ap.add_argument("--lacquer", default=",".join(f"{v:g}" for v in LACQUER),
+                    help="the figures' lacquer: roughness, clear coat, specular level")
     ap.add_argument("--quality", choices=["preview", "final"], default="final",
                     help="preview drops the slow procedural textures and extra bounces")
     return ap.parse_args(argv)
@@ -580,6 +588,113 @@ def build_props(race, mats, fonts):
     return hud
 
 
+def board_frame(race):
+    """The arena scoreboard: (centre x, face width, face height); None if scoreboard.py has
+    not drawn it."""
+    path = os.path.join(ASSETS, "scoreboard_base.png")
+    if "outro" not in race or not os.path.exists(path):
+        return None
+    img = bpy.data.images.load(path, check_existing=True)
+    w, h = img.size[0] / BOARD_PX * BOARD["pitch"], img.size[1] / BOARD_PX * BOARD["pitch"]
+    return race["camera"]["x"][race["frames"] - 1], w, h
+
+
+def build_outro_board(race, mats, fonts):
+    """A red tin scoreboard on two legs behind the far boards, its face a 1980s bulb matrix
+    (scoreboard.py): out of every shot until the end, when the camera rises to it and the
+    top ten light up line by line, the No. 1 blinking."""
+    fr = board_frame(race)
+    if fr is None:
+        print("no arena scoreboard: run scoreboard.py")
+        return None
+    xc, W_, H_ = fr
+    o, F, fps = race["outro"], race["frames"], race["fps"]
+    root = link(bpy.data.objects.new("GR_OutroBoard", None))
+    root.location = (xc, BOARD["y"], BOARD["z"])
+    bd, band, dep = BOARD["border"], BOARD["band"], BOARD["depth"]
+    parts = [box("GR_OB_case", -W_ / 2 - bd, W_ / 2 + bd, 0.0, dep, -bd, H_ + band, mats["sb_case"],
+                 bevel=0.004, parent=root)]
+    m = bpy.data.materials.new("OutroBoardFace")
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    node_input(b, ["Roughness"], 0.32)
+    node_input(b, ["Coat Weight", "Clearcoat"], 0.25)
+    base = tex(nt, bpy.data.images.load(os.path.join(ASSETS, "scoreboard_base.png"), check_existing=True), "EXTEND")
+    glow = tex(nt, bpy.data.images.load(os.path.join(ASSETS, "scoreboard_glow.png"), check_existing=True), "EXTEND")
+    order = tex(nt, bpy.data.images.load(os.path.join(ASSETS, "scoreboard_order.png"), check_existing=True), "EXTEND")
+    order.image.colorspace_settings.name = "Non-Color"
+    order.interpolation = "Closest"
+    nt.links.new(base.outputs["Color"], b.inputs["Base Color"])
+    nt.links.new(glow.outputs["Color"], b.inputs["Emission Color" if "Emission Color" in b.inputs else "Emission"])
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(order.outputs["Color"], sep.inputs["Color"])
+    reveal = nt.nodes.new("ShaderNodeValue")
+    reveal.name = "Reveal"
+    blink = nt.nodes.new("ShaderNodeValue")
+    blink.name = "Blink"
+
+    def math_node(op, a, c):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        for i, v in enumerate((a, c)):
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                nt.links.new(v, n.inputs[i])
+        return n.outputs[0]
+    lit = math_node("GREATER_THAN", reveal.outputs[0], sep.outputs[0])
+    out = math_node("SUBTRACT", 1.0, math_node("MULTIPLY", blink.outputs[0], sep.outputs[1]))
+    nt.links.new(math_node("MULTIPLY", math_node("MULTIPLY", lit, out), BOARD["glow"]), b.inputs["Emission Strength"])
+    rows = o["rows"]
+    step = (rows[-1] - rows[0]) / (len(rows) - 1)
+    end = rows[0] + step * len(rows)
+    keys(nt, 'nodes["Reveal"].outputs[0].default_value', -1, [0, rows[0], end, F], [0.0, 0.0, 1.0, 1.0])
+    bf = [0, o["blink"]]
+    for i in range(3):
+        bf += [o["blink"] + round((0.45 * i + 0.22) * fps), o["blink"] + round(0.45 * (i + 1) * fps)]
+    keys(nt, 'nodes["Blink"].outputs[0].default_value', -1, bf, [0.0] + [1.0, 0.0] * 3 + [0.0], "CONSTANT")
+    face = mesh_obj("GR_OB_face", [(-W_ / 2, -0.0006, 0.0), (W_ / 2, -0.0006, 0.0), (W_ / 2, -0.0006, H_),
+                                   (-W_ / 2, -0.0006, H_)], [(0, 1, 2, 3)], root,
+                    uvs=[(0, 0), (1, 0), (1, 1), (0, 1)], mats=[m])
+    parts.append(face)
+    s_ = 0.0028                     # a cream pinstripe round the face
+    g = 0.007
+    for name, x0, x1, z0, z1 in (("b", -W_ / 2 - g, W_ / 2 + g, -g - s_, -g), ("t", -W_ / 2 - g, W_ / 2 + g, H_ + g, H_ + g + s_),
+                                 ("l", -W_ / 2 - g - s_, -W_ / 2 - g, -g - s_, H_ + g + s_),
+                                 ("r", W_ / 2 + g, W_ / 2 + g + s_, -g - s_, H_ + g + s_)):
+        parts.append(box(f"GR_OB_stripe_{name}", x0, x1, -0.0009, -0.0003, z0, z1, mats["cream"], parent=root))
+    title = text_obj("GR_OB_title", "THE GREATEST OF THEIR DAY", fonts["graduate"], 0.040, mats["cream"], root)
+    title.location = (0, -0.0008, H_ + g + s_ + (band - g - s_) / 2)
+    title.rotation_euler = (math.pi / 2, 0, 0)
+    parts.append(title)
+    for side in (-1, 1):            # two legs down to the table
+        leg = link(bpy.data.objects.new(f"GR_OB_leg{side}", cylinders(f"OB_leg{side}", 0.011, [(FLOOR_Z - BOARD["z"], -bd)],
+                                                                         (side * W_ * 0.33, dep / 2), mats["rod"])), root)
+        parts.append(leg)
+    for ob in parts:                # nowhere in the race: it comes in once the camera is up high
+        visibility(ob, [[o["down"], F + 1]], F)
+    return root
+
+
+def board_pose(race):
+    """The camera on the arena scoreboard: (location, target)."""
+    xc, W_, H_ = board_frame(race)
+    case_w = W_ + 2 * BOARD["border"]
+    d = case_w / BOARD["fill"] / (2 * math.tan(math.atan(18.0 / CAM_LENS)))
+    zc = BOARD["z"] + (H_ + BOARD["band"] - BOARD["border"]) / 2
+    target = Vector((xc, BOARD["y"], zc))
+    e = math.radians(BOARD["el"])
+    return target + Vector((0.0, -math.cos(e), math.sin(e))) * d, target
+
+
+def bezier(p0, p1, p2, u):
+    return p0 * (1 - u) ** 2 + p1 * (2 * u * (1 - u)) + p2 * u * u
+
+
 def look_at(loc, target):
     d = Vector(target) - Vector(loc)
     return d.to_track_quat("-Z", "Y").to_euler()
@@ -767,10 +882,18 @@ def build_camera(race, hud):
     lead_x0 = figure_at(race, race["leaders"][0], first)[0]
     low_t = Vector((lead_x0 - 0.06, 0.04, 0.03))
     lows = low_t + Vector((-0.30, -0.80, 0.11)), low_t
-    last = race["settle"][-1] + 2 * fps        # hold the final standings, then go down to the leader
+    o = race.get("outro")
+    last = o["down"] if o else race["settle"][-1] + 2 * fps    # hold the final standings, then down to the leader
+    low = o["low"] if o else F - 1 - 2 * fps
     l2, t2 = outro_pose(race)
     lx, ly = figure_at(race, race["leaders"][-1], F - 1)
     f2 = Vector((lx + 0.033, ly + 0.01, 0.054))     # the last No. 1's chest
+    rise = None
+    if o and board_frame(race) is not None:     # then back and up to the arena scoreboard
+        b_loc, b_tgt = board_pose(race)
+        mid_loc = Vector(((l2.x + b_loc.x) / 2, (l2.y + b_loc.y) / 2 - 0.3, max(l2.z, b_loc.z) + 0.75))
+        mid_tgt = Vector((b_tgt.x, 0.05, 0.0))   # the whole board, on the way
+        rise = (o["rise"], o["board"])
 
     def smooth(t):
         t = max(0.0, min(1.0, t))
@@ -806,10 +929,16 @@ def build_camera(race, hud):
             fpt = lows[1].lerp(fpt, u)
             stop = 3.5 + (stop - 3.5) * u
         elif f > last:              # end: settle down onto the last No. 1 and the pack behind him
-            u = smooth((f - last) / max(1, F - 1 - last - 2 * fps))
+            u = smooth((f - last) / max(1, low - last))
             loc, tgt = loc.lerp(l2, u), tgt.lerp(t2, u)
             fpt = fpt.lerp(f2, u)
             stop = stop + (OUTRO_FSTOP - stop) * u
+            if rise is not None and f > rise[0]:    # pull back, and pan up to the scoreboard
+                v = smooth((f - rise[0]) / (rise[1] - rise[0]))
+                loc = bezier(l2, mid_loc, b_loc, v)
+                tgt = bezier(t2, mid_tgt, b_tgt, smooth(v))
+                fpt = f2.lerp(b_tgt, smooth(min(1.0, 1.4 * v)))
+                stop = OUTRO_FSTOP + (BOARD["fstop"] - OUTRO_FSTOP) * v
         rot = look_at(loc, tgt)
         rot.x += HANDHELD * drift(t, (0.23, 0.41, 0.67), 0.9)
         rot.z += HANDHELD * drift(t, (0.19, 0.37, 0.71), 3.3)
@@ -919,10 +1048,11 @@ def figure_material(key):
     m = bpy.data.materials.get(f"fig_{key}")
     if m is not None:
         return m
-    m = material(f"fig_{key}", rough=0.5, coat=0.1)     # a satin lacquer: a glossier one mirrors the
-    nt = m.node_tree                                     # white ice and washes the inks out
+    rough, coat, spec = LACQUER
+    m = material(f"fig_{key}", rough=rough, coat=coat)
+    nt = m.node_tree
     paint = nt.nodes["Principled BSDF"]
-    node_input(paint, ["Specular IOR Level", "Specular"], 0.3)
+    node_input(paint, ["Specular IOR Level", "Specular"], spec)
     t = tex(nt, bpy.data.images.load(os.path.join(ASSETS, f"fig_{key}.png"), check_existing=True), "EXTEND")
     ink = nt.nodes.new("ShaderNodeHueSaturation")        # the inks as printed, under the lacquer's sheen
     ink.inputs["Saturation"].default_value = INK_SAT
@@ -1217,12 +1347,16 @@ def install_handler(race, carriers):
 # --------------------------------------------------------------------- main
 
 QUALITY = "final"
+LACQUER = (0.6, 0.0, 0.06)  # the figures' satin lacquer (roughness, coat, specular): a glossier one
+                            # mirrors the white ice and washes the inks out, the more the higher the camera
+                            # (0.5, 0.1, 0.3 turned the Oilers' royal blue powder blue from overhead)
 INK_SAT = 1.0          # more saturates the figures' inks against the lacquer's sheen and the view transform (and their faces)
 
 if __name__ == "__main__":
     a = args()
     QUALITY = a.quality
     INK_SAT = a.ink
+    LACQUER = tuple(float(v) for v in a.lacquer.split(","))
     race = json.load(open(a.race))
     sc = reset(race, a)
     fonts = {
@@ -1233,6 +1367,7 @@ if __name__ == "__main__":
     build_board(mats)
     carriers = build_figures(race, mats, fonts)
     hud = build_props(race, mats, fonts)
+    build_outro_board(race, mats, fonts)
     build_camera(race, hud)
     build_lights()
     install_handler(race, carriers)

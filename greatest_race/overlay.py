@@ -26,27 +26,24 @@ OUT = ROOT / "out"
 FONTS = ROOT / "fonts"
 
 KICKER = "HOW THE RACE IS SCORED"
-CARDS = [
+CARDS = [            # short enough to read twice in the time each is up
     ("AGAINST HIS OWN ERA",
-     "Each season, every skater is measured against the stars of his own league that year, "
-     "so high- and low-scoring eras, short schedules and long ones all come out even."),
+     "Every season, each skater is measured against the stars of his own league that year."),
     ("100 = THE NEXT TIER OF STARS",
-     "100 means as productive as that season's next tier of stars, just behind the top two. "
-     "150 is half again as productive."),
+     "100 is as productive as that year's next tier of stars. 150 is half again as productive."),
     ("POINTS PER GAME, EVENED OUT",
-     "A goal counts 1. An assist counts a little less in eras that handed them out freely. "
-     "Games missed cost him."),
+     "Goals count 1. Assists count a little less in eras that handed them out freely. "
+     "Missed games cost him."),
     ("FOUR SEASONS OF FORM",
-     "The rating blends his last four seasons, 40-30-20-10, so one big year can't top the board "
-     "and the long reigns hold."),
+     "Each rating blends his last four seasons, 40-30-20-10, so one big year can't top the board."),
     ("ALSO COUNTED",
      "A little credit for playoff scoring. Defencemen are judged partly against other defencemen."),
 ]
 # colours: the scoreboard's (build_scene.py: SBCase, SBFace, Cream, Bulb)
 CASE, FACE, CREAM, BULB = (168, 40, 31), (24, 21, 19), (241, 233, 210), (255, 176, 74)
 REF_W = 1920                    # layout in 1080p pixels, scaled to the output
-CARD_W, MARGIN_X, MARGIN_Y = 590, 44, 40
-POP_IN, FOLD_OUT, GAP = 0.45, 0.35, 0.3     # seconds
+CARD_W, MARGIN_X, MARGIN_Y = 760, 40, 36
+POP_IN, FOLD_OUT, GAP = 0.45, 0.35, 0.25    # seconds
 
 
 def timeline(race: dict):
@@ -78,13 +75,13 @@ def card_image(i: int, scale: float) -> Image.Image:
     title, body = CARDS[i]
     w = int(CARD_W * k)
     pad = int(30 * k)
-    f_kick = ImageFont.truetype(str(FONTS / "Graduate-Regular.ttf"), int(19 * k))
-    f_title = ImageFont.truetype(str(FONTS / "Anton-Regular.ttf"), int(46 * k))
-    f_body = ImageFont.truetype(str(FONTS / "Inter-SemiBold.otf"), int(26 * k))
+    f_kick = ImageFont.truetype(str(FONTS / "Graduate-Regular.ttf"), int(23 * k))
+    f_title = ImageFont.truetype(str(FONTS / "Anton-Regular.ttf"), int(58 * k))
+    f_body = ImageFont.truetype(str(FONTS / "Inter-SemiBold.otf"), int(36 * k))
     probe = ImageDraw.Draw(Image.new("L", (8, 8)))
     lines = wrap(probe, body, f_body, w - 2 * pad)
-    lh = int(35 * k)
-    h = pad + int(26 * k) + int(60 * k) + len(lines) * lh + int(18 * k) + pad
+    lh = int(47 * k)
+    h = pad + int(32 * k) + int(76 * k) + len(lines) * lh + int(14 * k) + pad
     sh = int(18 * k)                                             # room for the shadow
     im = Image.new("RGBA", (w + 2 * sh, h + 2 * sh), (0, 0, 0, 0))
     # the shadow it casts
@@ -113,14 +110,14 @@ def card_image(i: int, scale: float) -> Image.Image:
     y = y0 + pad
     d.text((x0 + pad, y), KICKER, font=f_kick, fill=CREAM)
     # which card of how many: lamps
-    r = 5.5 * k
+    r = 6.5 * k
     for j in range(len(CARDS)):
-        cx = x0 + w - pad - (len(CARDS) - 1 - j) * 17 * k - r
-        cy = y + 11 * k
+        cx = x0 + w - pad - (len(CARDS) - 1 - j) * 20 * k - r
+        cy = y + 13 * k
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=BULB if j == i else (70, 60, 52))
-    y += int(26 * k)
+    y += int(32 * k)
     d.text((x0 + pad, y), title, font=f_title, fill=BULB)
-    y += int(60 * k)
+    y += int(76 * k)
     for ln in lines:
         d.text((x0 + pad, y), ln, font=f_body, fill=CREAM)
         y += lh

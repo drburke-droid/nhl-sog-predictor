@@ -35,6 +35,7 @@ The seasons before 1950, short on household names, go by faster.
 import argparse
 import json
 import math
+import unicodedata
 import warnings
 from pathlib import Path
 
@@ -56,10 +57,13 @@ FACING = math.radians(8)             # figures turned this far toward +x, the wa
 ROCK, ROCK_PERIOD = math.radians(2.5), 0.9   # a little side-to-side stride, radians and seconds
 SPIN_T = (0.25, 0.75)    # overtaking spins happen in this part of the move
 ENTRY_T = (0.10, 1.00)   # a newcomer skates up from behind the frame
-EXIT_T = (0.00, 0.70)    # one leaving falls back off the end of the pack
-SHARED_EXIT_T = (0.00, 0.42)    # when a newcomer takes his lane the same season: out first...
-SHARED_ENTRY_T = (0.40, 1.00)   # ...then the newcomer in, both behind the frame at the change
-LEADER_EXIT_T = (0.45, 1.00)    # a leader on his way out stays long enough to pass the puck on
+EXIT_T = (0.00, None)    # one leaving eases off the pace and glides back off the end of the pack,
+                         # over the move and the hold after it (None: to the end of the slot)
+EXIT_TURN = math.radians(-158)   # and turns the way he is going, his back to us, if there is time
+EXIT_TURN_MIN = 30       # frames: the least exit he has time to turn in
+SHARED_EXIT_T = (0.00, 0.55)    # when a newcomer takes his lane the same season: out first...
+SHARED_ENTRY_T = (0.50, None)   # ...then the newcomer in (by the end of the slot), both behind the frame at the change
+LEADER_EXIT_T = (0.45, None)    # a leader on his way out stays long enough to pass the puck on
 ENTRY_AT = 0.4           # seconds in: the first eight start skating in
 INTRO_MOVE = 1.6         # and take this long to reach their places
 INTRO_HOLD = 2.6         # then this long for the camera to crane up
@@ -77,6 +81,12 @@ HOP = 0.0022             # metres: the hop over a groove at full pass speed
 SPINO = 0.6              # seconds: the new No. 1's spin-o-rama with the puck
 SPIN_AFTER = 8           # frames from taking the puck to starting the spin (drawing it to the backhand)
 DRIBBLE = (1.4, 0.0055, 0.03)   # stickhandling: Hz, how far the puck is worked heel to toe (m), the hands' turn (rad)
+CARRY = {"hands": 0.40, "forehand": 0.35, "backhand": 0.25}   # how the leaders carry it: shares of players
+PUSH = {"forehand": (0.022, 0.038), "backhand": (0.014, 0.026)}  # how far ahead of the blade a push sends it (m)
+PUSH_T = (0.75, 1.05)    # seconds from one push to the next
+PUSH_CONTACT = 0.22      # share of each that the puck is on the blade (the push is at its end)
+OUTRO = {"hold": 2.0, "down": 2.5, "linger": 1.0, "rise": 4.5,   # seconds: the final standings, down onto
+         "first_row": 0.5, "row": 0.42, "blink": 1.0}            # the No. 1, then up to the arena scoreboard
 CARD_X = (-0.200, -0.044)   # a name card's extent along x from its figure (build_scene: CARD_*)
 CARD_Y = (0.004, 0.040)     # and across, behind the slot
 FIG_X = (-0.016, 0.094)   # a figure's tin plate along x from its rod: the tab to the blade's end (figures.py)
@@ -286,6 +296,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     RAT = {p: np.full(F, np.nan) for p in shown}
     swaps = {p: [] for p in shown}       # (frame, team, season, look) sweater changes
     spin_total = {p: 0.0 for p in shown}  # rotations accumulate so keys never jump
+    exit_turn, entry = {}, {}
     events, n_spins = [], 0
     for k in range(n):
         a0, a1 = mstart[k], settle[k]
@@ -314,18 +325,26 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
             elif now:                          # skating up from behind the frame
                 xb = x_of(p, k)
                 w = (0.0, 1.0) if k == 0 else SHARED_ENTRY_T if lanes[k][p] in shared else ENTRY_T
-                u = np.clip((t - w[0]) / (w[1] - w[0]), 0, 1)
-                xs = x_off[fr] + (xb - x_off[fr]) * (1 - (1 - u) ** 3)
+                w1 = w[1] if w[1] is not None else (hold_end(k) - a0) / move[k]
+                fx = np.arange(a0, min(F, a0 + int(math.ceil(w1 * move[k]))))
+                u = np.clip(((fx - a0) / move[k] - w[0]) / (w1 - w[0]), 0, 1)
+                xs = x_off[fx] + (xb - x_off[fx]) * (1 - (1 - u) ** 3)
                 xs[u <= 0] = np.nan
-                X[p][fr], RAT[p][fr], Y[p][fr] = xs, rating[(p, k)], lane_y(lanes[k][p])
-            else:                              # falling back off the end of the pack
+                X[p][fr], RAT[p][fr], Y[p][fr] = np.nan, rating[(p, k)], lane_y(lanes[k][p])
+                entry[p] = (fx, xs)
+            else:                              # easing off and gliding back off the end of the pack
                 xa, ln = x_of(p, k - 1), lanes[k - 1][p]
                 w = (SHARED_EXIT_T if ln in shared else LEADER_EXIT_T if p == lead_prev
                      else EXIT_T)
-                u = np.clip((t - w[0]) / (w[1] - w[0]), 0, 1)
-                xs = xa + (x_off[fr] - xa) * u ** 2.2
+                w1 = w[1] if w[1] is not None else (hold_end(k) - a0) / move[k]
+                fx = np.arange(a0, min(F, a0 + int(math.ceil(w1 * move[k])) + 1))
+                tx = (fx - a0) / move[k]
+                u = np.clip((tx - w[0]) / (w1 - w[0]), 0, 1)
+                xs = xa + (x_off[fx] - xa) * u * u      # no jerk away: he lets the pack go, steadily faster
                 xs[u >= 1] = np.nan
-                X[p][fr], RAT[p][fr], Y[p][fr] = xs, rating[(p, k - 1)], lane_y(ln)
+                X[p][fx], RAT[p][fx], Y[p][fx] = xs, rating[(p, k - 1)], lane_y(ln)
+                if (w1 - w[0]) * move[k] >= EXIT_TURN_MIN and not brisk[k]:
+                    exit_turn[p] = (fx, EXIT_TURN * ease_io(u / 0.55))
             traded = was and now and (team.get((p, k - 1)) != team.get((p, k)) or   # or his team's new sweater
                                       look_id(team[(p, k - 1)], seasons[k - 1]) != look_id(team[(p, k)], seasons[k]))
             if traded:
@@ -335,6 +354,9 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
             rot = base + 2 * np.pi * spins * window(t, SPIN_T)
             spin_total[p] = base + 2 * np.pi * spins
             R[p][fr] = rot
+            if p in exit_turn:                 # turning to skate off (spin_total stays: if he comes
+                fx, tu = exit_turn.pop(p)      # back, it is facing us)
+                R[p][fx] = base + tu
             if now:
                 if traded:   # change sweaters the first time it is edge-on
                     edge = np.argmax(rot - base >= np.pi / 2 - FACING)
@@ -344,19 +366,34 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                     swaps[p].append((int(a0), team[(p, k)], int(seasons[k]),
                                      look_id(team[(p, k)], seasons[k])))
                 X[p][a1:hold_end(k)], Y[p][a1:hold_end(k)] = x_of(p, k), lane_y(lanes[k][p])
+                if p in entry:                 # (one coming in may still be on his way in the hold)
+                    fx, xs = entry.pop(p)
+                    X[p][fx], Y[p][fx] = xs, lane_y(lanes[k][p])
                 R[p][a1:hold_end(k)], RAT[p][a1:hold_end(k)] = spin_total[p], rating[(p, k)]
 
-    # a little stride, and everyone turned toward the way they skate
+    # ---- the end (build_scene.py: build_camera): the final standings held, the camera down
+    # onto the No. 1 and then up to the arena scoreboard, the ice slowing to a stop as it rises
     frames_all = np.arange(F)
+    o_down = settle[-1] + round(OUTRO["hold"] * fps)
+    o_rise = o_down + round((OUTRO["down"] + OUTRO["linger"]) * fps)
+    o_board = o_rise + round(OUTRO["rise"] * fps)
+    o_rows = [o_board - round(0.6 * fps) + round((OUTRO["first_row"] + i * OUTRO["row"]) * fps) for i in range(11)]
+    o_blink = o_rows[-1] + round(0.5 * fps)
+    stop_a, stop_n = min(F - 2, o_rise - round(0.3 * fps)), round(2.5 * fps)
+    skating = np.ones(F)
+    skating[stop_a:] = 1 - ease_io((frames_all[stop_a:] - stop_a) / stop_n)
+
+    # a little stride (none once they stop), and everyone turned toward the way they skate
     for i, p in enumerate(shown):
         phase = (i * 2.399) % (2 * np.pi)
-        R[p] += FACING + ROCK * np.sin(2 * np.pi * frames_all / (ROCK_PERIOD * fps) + phase)
+        R[p] += FACING + ROCK * skating * np.sin(2 * np.pi * frames_all / (ROCK_PERIOD * fps) + phase)
 
-    # ---- the ice: scrolls under everyone from the moment they skate in
+    # ---- the ice: scrolls under everyone from the moment they skate in, until the end
     go = mstart[0]
     ramp = SKATE_RAMP * fps
     fr_ = frames_all - go
     scroll = skate_speed / fps * np.where(fr_ < ramp, np.clip(fr_, 0, None) ** 2 / (2 * ramp), fr_ - ramp / 2)
+    scroll[stop_a:] = scroll[stop_a] + skate_speed / fps * (np.cumsum(skating[stop_a:]) - skating[stop_a])
 
     # ---- the puck
     def vis(p, f):
@@ -570,6 +607,26 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     def dribble(h, f):
         return 2 * math.pi * DRIBBLE[0] * f / fps + 1.7 * (h % 5)
 
+    # how each one carries it: stickhandling it heel to toe ("hands"), or pushing it a little
+    # way ahead on his forehand or on his backhand and skating onto it again
+    shares = np.cumsum(list(CARRY.values()))
+    carry = {p: list(CARRY)[int(np.searchsorted(shares, ((p * 2654435761) % 1000) / 1000, side="right"))]
+             for p in shown}
+    push_T = {p: fps * (PUSH_T[0] + (PUSH_T[1] - PUSH_T[0]) * ((p * 40503) % 997) / 997) for p in shown}
+
+    def push_cycle(h, f):
+        """(how far ahead of the blade the puck is, the push stroke 0..1) on frame f: on the
+        blade for the first PUSH_CONTACT of each cycle, pushed at its end; it slides out ahead,
+        slowing, and he skates back onto it."""
+        ph = f / push_T[h] + (h % 7) / 7
+        i, u = int(math.floor(ph)), ph % 1.0
+        if u < PUSH_CONTACT:
+            return 0.0, math.sin(math.pi * u / PUSH_CONTACT)
+        lo, hi = PUSH[carry[h]]
+        far = lo + (hi - lo) * ((math.sin(i * 12.9898 + h * 78.233) * 43758.5453) % 1.0)
+        v = (u - PUSH_CONTACT) / (1 - PUSH_CONTACT)
+        return far * 4 * v * (1 - v), 0.0
+
     def phases(h, f0):
         """A spin-o-rama starting at f0, in frames: he starts drawing the puck round the toe
         (no sooner than he has it), has it on his backhand, starts drawing it back, has it
@@ -604,7 +661,11 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     for f in range(F):
         h = holder[f]
         if h >= 0 and h in offsets:
-            offsets[h][f] += DRIBBLE[2] * calm(h, f) * math.cos(dribble(h, f))
+            if carry[h] == "hands":
+                offsets[h][f] += DRIBBLE[2] * calm(h, f) * math.cos(dribble(h, f))
+            else:                        # the push: the blade swings out with it a little
+                sgn = -1.0 if carry[h] == "forehand" else 1.0      # (turning +z swings the blade toward +y)
+                offsets[h][f] += 0.035 * sgn * calm(h, f) * push_cycle(h, f)[1]
     for p in shown:
         R[p] += offsets[p]
     for p, f0 in spino:
@@ -651,8 +712,17 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                 lx, ly = round_toe(1 - ease_io((f - c1) / (e - c1)))
         if lx is None:
             w = calm(h, f)
-            lx = BLADE[0] + w * (DRIBBLE[1] * math.sin(dribble(h, f)) + 0.0008 * hold_noise[0][f])
-            ly = BLADE[1] - w * 0.0007 * (1 + hold_noise[1][f])          # never into the blade
+            if carry[h] == "hands":
+                lx = BLADE[0] + w * (DRIBBLE[1] * math.sin(dribble(h, f)) + 0.0008 * hold_noise[0][f])
+                ly = BLADE[1] - w * 0.0007 * (1 + hold_noise[1][f])          # never into the blade
+            else:
+                ahead = w * push_cycle(h, f)[0]
+                if carry[h] == "forehand":   # toward the toe, pushed ahead and a little out
+                    lx = BLADE[0] + 0.010 * w + ahead
+                    ly = BLADE[1] - w * 0.0006 - 0.3 * ahead
+                else:                        # drawn round the toe onto the backhand, pushed ahead there
+                    lx, ly = round_toe(ease_io(w))
+                    lx, ly = lx + ahead, ly + 0.0004 * w + 0.3 * ahead
         a = R[h][f]
         return np.array([X[h][f] + lx * math.cos(a) - ly * math.sin(a), Y[h][f] + lx * math.sin(a) + ly * math.cos(a)])
 
@@ -660,7 +730,8 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         h = holder[f]
         if h >= 0 and vis(h, f):
             P[f] = held(h, f)
-            SPIN[f] = calm(h, f) * (0.03 * hold_noise[1][f] + 0.04 * math.cos(dribble(h, f)))
+            SPIN[f] = calm(h, f) * (0.03 * hold_noise[1][f] + (0.04 * math.cos(dribble(h, f)) if carry[h] == "hands"
+                                                                else 0.02 + 0.06 * push_cycle(h, f)[1]))
 
     def groove_hops(path, a, speed):
         """Hops where a puck path [(f, x, y)] crosses a groove, scaled by its speed then."""
@@ -841,6 +912,23 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         events.append({"frame": int(settle[-1] - move[-1] // 2), "season": labels[-1], "text": status,
                        "player": None, "frames": int(F - settle[-1] + move[-1] // 2)})
 
+    # the arena scoreboard at the end: the top ten of the last season, number, name and rating
+    def plain(v):
+        return unicodedata.normalize("NFKD", v).encode("ascii", "ignore").decode().upper()
+    final = r[r.season == seasons[-1]].sort_values(["rating", "player_id"], ascending=[False, True]).head(10)
+    ten = []
+    for row in final.itertuples():
+        b = bios.get(str(row.player_id), {})
+        first_name = b.get("first") or row.name.split()[0]
+        last_name = b.get("last") or row.name.split()[-1]
+        ten.append({"player": int(row.player_id), "number": b.get("number"), "team": row.team,
+                    "first": plain(first_name), "last": plain(last_name), "rating": int(round(row.rating))})
+    for e in ten:
+        e["name"] = e["last"] if sum(o["last"] == e["last"] for o in ten) == 1 else f"{e['first'][0]}.{e['last']}"
+    outro = {"down": int(o_down), "low": int(o_down + round(OUTRO["down"] * fps)), "rise": int(o_rise), "board": int(o_board), "rows": [int(v) for v in o_rows],
+             "blink": int(o_blink), "stop": [int(stop_a), int(stop_a + stop_n)], "season": season_label(seasons[-1]),
+             "top_ten": ten}
+
     players = {}
     for p in shown:
         b = bios.get(str(p), {})
@@ -887,7 +975,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         "sink": SINK, "blade": list(BLADE), "facing": FACING, "seasons": [int(s) for s in seasons],
         "season_labels": labels, "status": status, "settle": settle, "move_start": mstart, "moves": move,
         "leaders": [int(p) for p in leader], "lane_stats": lane_stats, "passes": passes, "spins": n_spins,
-        "push_ins": push_who, "players": players, "events": events,
+        "push_ins": push_who, "players": players, "events": events, "outro": outro,
         "puck": [[round(float(x), 5), round(float(y), 5), round(float(z), 5)] for (x, y), z in zip(P, puck_z)],
         "puck_rot": [[round(float(a), 4), round(float(b), 4), round(float(c), 4)] for (a, b), c in zip(TILT, rz)],
         "holder": [int(h) for h in holder],       # who has the puck on his stick (-1: nobody)
@@ -906,7 +994,7 @@ def main():
     ap.add_argument("--seconds-per-season", type=float, default=2.0)
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--move", type=float, default=0.8, help="share of each season spent moving")
-    ap.add_argument("--outro", type=float, default=8.0)
+    ap.add_argument("--outro", type=float, default=20.0, help="seconds after the last season (OUTRO)")
     ap.add_argument("--first", type=int, default=1917)
     ap.add_argument("--last", type=int, default=2026)
     ap.add_argument("--skate-speed", type=float, default=SKATE_SPEED, help="m/s the ice scrolls")
