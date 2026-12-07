@@ -2,7 +2,7 @@
 The title: a retro sports-broadcast title laid over the cold open while the first eight skate
 in, gone before the camera rises to the scoreboard.  Racing stripes sweep in, THE GREATEST
 drops in, chunky and italic with a two-colour extrude, OF THEIR DAY slides in on a plate under
-it, then the years and the channel's logo.  It is drawn flat, with alpha, and laid over the
+it, then the years, and the channel's logo centred under it all.  It is drawn flat, with alpha, and laid over the
 render when the frames are encoded (encode.sh), like a broadcast graphic.
 
     python greatest_race/intro.py --res 1920x1080 --fps 30
@@ -230,7 +230,8 @@ class Intro:
         place(self.sub, T["sub"], w / 2 + 40 * s, self.cy + self.title.height * 0.48 + 10 * s, "slide")
         place(self.years, T["years"], w / 2, self.cy - self.title.height * 0.62, "fade")
         if self.logo is not None:
-            place(self.logo, T["logo"], w - self.logo.width / 2 - 48 * s, h - self.logo.height / 2 - 40 * s, "fade")
+            below = self.cy + self.title.height * 0.48 + 10 * s + self.sub.height / 2     # the plate's foot
+            place(self.logo, T["logo"], w / 2, below + 28 * s + self.logo.height / 2, "fade")
         return im
 
 

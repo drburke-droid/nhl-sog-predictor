@@ -40,7 +40,7 @@ explained in **[METRIC.md](METRIC.md)**. Its sniff test is in `out/sniff_test.md
   racing stripes in red, orange and gold sweep across the frame, THE GREATEST drops onto them in
   chunky italic letters, cream to gold with a red and navy extrude, OF THEIR DAY slides in on a
   slanted navy plate under it, then "NHL SKATERS · 1917 TO TODAY" above, and the channel's logo
-  in the lower right (the CVC TV mark). At 6.6 s it all sweeps off to the right, before the camera
+  (the CVC TV mark) centred under it all. At 6.6 s it all sweeps off to the right, before the camera
   rises to the scoreboard. It is drawn by `intro.py` and laid over the frames by `encode.sh`, after the
   vignette and under the grain, so it sits on the film like a broadcast graphic. The logo is
   `brand/logo.png` (a PNG with a transparent background); `CHANNEL="..." ./encode.sh ...` would
