@@ -15,12 +15,67 @@ Every season the figures skate to their new rating. A figure spins when he passe
 figure spins and comes round in his new sweater. A newcomer skates up from behind the pack, and a
 player who drops out eases off, turns for the bench and glides back off the end of it. The No. 1
 carries the puck and passes it to the man who overtakes him, who takes it round in a spin-o-rama.
-When the race is over, the camera rises to an arena scoreboard with the all-time top ten, all to an
-organ score.
+In the early years the camera rises to the arena scoreboard, which explains the rating while the
+race goes on below it. When the race is over, the camera rises to the scoreboard again for the
+all-time top ten. The music throughout is an arena organist's medley of public-domain tunes.
 
 The rating (a four-season, era-adjusted dominance score) is explained in **[METRIC.md](METRIC.md)**.
 Its sniff test is in `out/sniff_test.md`. Gretzky peaks at 185 and is No. 1 for ten seasons.
 Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks through.
+
+## New in v6
+
+- **Five minutes.** The film is 5:02 (9,058 frames). It starts as before, cold, straight into the
+  action. The war years go by quickly (1.2 s a season), the Original Six years take 1.9 s, and from
+  Orr on every season gets 2.7 s (`PACE` in `race.py`). A season's move is never more than 2 s
+  (`MOVE_MAX`), so the longer seasons hold longer on the standings, and the close shots have room.
+- **The scoreboard explains the score.** During the move into 1920-21 (8.9 s in) the camera pulls
+  back and pans up to the arena scoreboard, and the race goes on in the foreground below it, at
+  its early pace. The scoreboard's bulbs spell out:
+  - HOW THE RACE WORKS: every skater rated against the stars of his own day; the top eight skate;
+    the No. 1 carries the puck.
+  - THE SCORE: points a game against the next best stars that season, even with them scores 100,
+    missed games cost him, and the rating weights his last four seasons 40-30-20-10.
+  - IN THE LEAD WITH THE PUCK: the 1922-23 No. 1, 4 BABE DYE, Toronto St. Patricks, rating 113.
+  - Then the camera comes down close on Dye with the puck, and goes back up.
+  - His season: 27 goals and 12 assists in 22 games, a game against the next best stars and the
+    average skater (1.23 and 0.55 goals and assists a game, against 0.87 and 0.39, and 0.41 and
+    0.27).
+  - ERA ADJUSTED: his pace was 137% of the next best stars, and his last four seasons' scores and
+    weights make the 113, "the best of his day".
+
+  Then it comes back down to the race (57 s in). The pages are written from the data by
+  `explainer_pages()` in `race.py` (`EXPLAIN` sets the season and the timing), and lit by
+  `scoreboard.py`. The scoring cards of v4 and v5 (`overlay.py`) are gone.
+- **Forehand carries.** Every No. 1 now carries the puck on his forehand. While he has it he turns
+  14 degrees further toward the way he is skating (`CARRY_YAW`), so his blade is angled forward
+  and pushes the puck straight up the ice instead of dragging it along its side. That is little
+  enough that his face stays to the camera.
+- **A public-domain organ medley.** The music is now ten tunes an arena organist would play, end to
+  end, synthesized from scratch by `organ.py`. It models a tonewheel organ: drawbars, percussion,
+  key click, a rotary speaker that slows to chorale under the explainer, and the arena's reverb.
+  Each tune is fitted to its stretch of the film: whole choruses at close to its own tempo, the
+  last one taken up a key, a glissando or the tune's pickup into the next. Every melody here is
+  traditional or was published before 1929, and these performances are the project's own (see
+  Credits):
+
+  | from | tune | |
+  |---|---|---|
+  | 0:00 | a fanfare (original) | the cold open |
+  | 0:09 | La Cucaracha | the scoreboard explainer, soft |
+  | 0:32 | The Entertainer (Joplin, 1902) | the explainer: Babe Dye |
+  | 0:57 | the Mexican Hat Dance (Jarabe Tapatío) | back to the race, 1923-24 to 1945-46, three times round, faster each time |
+  | 1:24 | When the Saints Go Marching In | 1946-47 to 1965-66 |
+  | 2:01 | In the Hall of the Mountain King (Grieg, 1875) | the Orr years, 1966-67 to 1978-79, from slow to twice as fast and up a key |
+  | 2:36 | The Stars and Stripes Forever, the trio (Sousa, 1896) | Gretzky and Lemieux, 1979-80 to 1991-92 |
+  | 3:11 | The Liberty Bell (Sousa, 1893) | 1992-93 to 2004-05 |
+  | 3:43 | Rondo alla Turca (Mozart, 1783) | Crosby and Ovechkin, 2005-06 to 2014-15 |
+  | 4:10 | Jingle Bells (Pierpont, 1857) | McDavid, 2015-16 to today (the data run to December; Ode to Joy, Beethoven, the rest of the year) |
+  | 4:47 | a drum roll on the organ, then the fanfare | up to the scoreboard; the No. 1 blinks on the final chord |
+
+  The usual arena staples are left out on purpose, because they are under copyright: Brass
+  Bonanza, the "Charge!" call, Zorba, Hey Baby, Na Na Hey Hey, Seven Nation Army and the rest.
+  `audio/organ_medley_cues.json` lists where each part falls, at what tempo and from what score.
 
 ## New in v5
 
@@ -35,12 +90,8 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 - **Sweater numbers by team.** The NHL gives a player one number, his last, so Esposito and Coffey
   wore 77 in Boston and Edmonton. They wear 7 there now (`SWEATER` in `team_colors.py`), on the
   figures, the name cards and the scoreboard.
-- **Organ music.** An original arena-organ score (`audio/organ_score.mp3`), generated with the
-  ElevenLabs music model from a plan timed to the film (`audio/organ_score_plan.json`): a fanfare as
-  the first eight skate in, a lighter old-time feel through the early years, the main theme from
-  the first close shot, up a key and building through the modern era, a final-buzzer flourish when
-  the race ends, and a closing chorale on the scoreboard. `encode.sh` lays it under the picture
-  and fades both out on the last second.
+- **Organ music.** An original arena-organ score, generated with the ElevenLabs music model from a
+  plan timed to the film. (v6 replaced it with the public-domain medley.)
 - **Puck carries.** Not every No. 1 stickhandles now. Of the 37, 15 still work it heel to toe
   (Howe, Hull, Jagr). The rest push it a few centimetres ahead and skate back onto it, about once a
   second, the blade swinging out with each push. Ten push it on the forehand (Gretzky, Crosby,
@@ -51,7 +102,7 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
   goes, he turns the way he is going, so his back is to us on his way to the bench. When a newcomer
   takes his lane the same season, both get more time for the swap.
 - **Readable scoring cards.** The five cards are about half as wordy, with type about 40% bigger,
-  and they still get six seconds each.
+  and they still get six seconds each. (v6 moved the explanation onto the scoreboard.)
 - **The Oilers' blue.** The figures' lacquer mirrored the white ice into the camera, the more so the
   higher the camera, so from the race view the royal blue rendered at half its saturation (powder
   blue) and the orange went yellow. The lacquer is now a soft satin with little specular
@@ -181,8 +232,8 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 | | |
 |---|---|
 | `previews/animatic_full_race.mp4` | the whole race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
-| `previews/full_race_preview_360p15.mp4` | the whole film in Blender at 360p and 15 fps, low samples, with the organ score: the real look, the scrolling ice, every pass, close shot and camera move, the scoreboard at the end |
-| `audio/organ_score.mp3` | the organ score, 3:28, and `organ_score_plan.json`, the plan it was generated from |
+| `previews/full_race_preview_360p15.mp4` | the whole film in Blender at 360p and 15 fps, low samples, with the organ medley: the real look, the scrolling ice, every pass, close shot and camera move, the scoreboard explainer and the scoreboard at the end |
+| `audio/organ_medley.mp3` | the organ medley, 5:02 (`organ.py`), and `organ_medley_cues.json`, where each tune falls |
 | `previews/stills/` | 1080p frames from Blender: the opening, close on Howe in 1953-54, Dionne passing to Gretzky, Gretzky's spin-o-rama with the puck on his backhand and the close shot after it (pushing the puck ahead), his 185 peak, Lemieux passing to Lindros in 1994-95, close on Crosby as he takes No. 1, today's standings, close on McDavid, and the scoreboard with the all-time top ten |
 | `out/ratings.csv` | every skater-season since 1917 with its score and rating |
 | `out/sniff_test.md` | No. 1 by season, seasons at No. 1, highest peaks, era leaders |
@@ -202,10 +253,11 @@ data/nhl_history/skater_games.csv.gz        every skater-game since 1917 (in the
   race.py         -> out/race.json            the choreography: every figure's x, y, spin and card rating
                                               per frame, lanes, the puck (place, hop, tilt, spin) and its
                                               passes, the ice's scroll, the camera's framing, focus and
-                                              close shots, "NEW NO. 1" and ticker events, the ending
-                                              (its timing and the top ten for the scoreboard)
-  scoreboard.py   -> out/assets/scoreboard_*.png  the arena scoreboard's bulb-matrix face: unlit, lit,
-                                              and when each bulb lights
+                                              close shots, "NEW NO. 1" and ticker events, the explainer's
+                                              pages and timing, the ending (its timing and the top ten)
+  organ.py        -> audio/organ_medley.mp3   the organ medley, timed to race.json (and .wav, not committed)
+  scoreboard.py   -> out/assets/scoreboard_*.png  the arena scoreboard's bulb-matrix faces (the explainer's
+                                              pages and the top ten): unlit, lit, and when each bulb lights
   likeness.py     -> out/photos/<id>.png      fetch: each player's NHL headshot (not committed; re-fetched on demand)
                   -> faces.json               align: where his eyes are in it (a few set by hand)
                   -> out/faces_brief.zip      brief: the package an image model paints the heads from
@@ -224,8 +276,7 @@ data/nhl_history/skater_games.csv.gz        every skater-game since 1917 (in the
                      out/assets/puck_top.png
   animatic.py     -> previews/animatic_full_race.mp4
   blender/build_scene.py                      builds the scene from race.json and renders it
-  overlay.py      -> out/overlay_<WxH>_<fps>.mov  the scoring cards, transparent, timed to the race
-  encode.sh                                   frames + the cards + vignette and grain + the organ score -> the film
+  encode.sh                                   frames + vignette and grain + the organ medley -> the film
 ```
 
 `./run_all.sh` runs it all (everything but the Blender render). Only `players.py` needs the network,
@@ -248,11 +299,11 @@ minutes on four cores), so a player new to the top eight gets his.
 Blender 4.5 LTS or 5.x. The scene is generated by a script, so there is no .blend to keep in sync:
 
 ```bash
-# 1080p, GPU (OptiX/CUDA/HIP/Metal, whichever you have), 6,229 frames
+# 1080p, GPU (OptiX/CUDA/HIP/Metal, whichever you have), 9,058 frames
 blender -b -P greatest_race/blender/build_scene.py -- \
     --render greatest_race/out/frames_final --device gpu --res 1920x1080 --samples 64
 
-# encode: lays the scoring cards over the early years, adds the vignette, a little grain and the music
+# encode: adds the vignette, a little grain and the music
 greatest_race/encode.sh greatest_race/out/frames_final 30 greatest_of_their_day_1080p.mp4
 ```
 
@@ -296,10 +347,17 @@ Some frames worth looking at:
 
 ## Knobs
 
-- **Pacing** (`race.py`): `--seconds-per-season 2.0` (3:28 in total), `--move 0.8` (the share of each
-  season spent moving), `--outro 20` (the ending; `OUTRO` times its parts), `--first 1967` to start
-  at expansion, `--no-fast-start` to give the seasons before 1950 full time too (`FAST` sets how
-  fast they go). A new length wants a new score: the plan's section lengths add up to the film's.
+- **Pacing** (`race.py`): `PACE`, seconds a season by season (5:02 in total), and `--pace 0.8` to
+  scale it all; `MOVE_MAX` and `--move 0.8` (the share of each season spent moving), `QUICK` and
+  `QUICK_MOVE` for the brisk early seasons, `--outro 20` (the ending; `OUTRO` times its parts),
+  `--first 1967` to start at expansion. `organ.py` refits the music to whatever length comes out.
+- **The explainer** (`race.py`): `EXPLAIN` (the example season and how long each page and camera
+  move takes), `explainer_pages()` (the words), `--no-explainer` to leave it out. Where the camera
+  stands for it is `EXPLAIN_VIEW` in `blender/build_scene.py`.
+- **The music** (`organ.py`): `TUNES` (each melody in LilyPond notation, its chords bar by bar, tempo,
+  key and left-hand style), `parts()` (which tune goes where), `REG` (the drawbars), `leslie()` and
+  `reverb()`. `python greatest_race/organ.py --tune saints` plays one tune alone. `MUSIC=` gives
+  `encode.sh` another track.
 - **Comings and goings** (`race.py`): `ENTRY_T`, `EXIT_T` and the `SHARED_` pair (when, in a season's
   move, newcomers come in and those dropping out leave), `EXIT_TURN` (how far one leaving turns).
 - **The race** (`race.py`): `ON_BOARD` skaters in `LANES` grooves.
@@ -312,10 +370,9 @@ Some frames worth looking at:
 - **The puck** (`race.py`): `DECEL` (how fast a sliding puck slows), `PASS_MAX` (the hardest pass),
   `LEAD_WAIT` (how long a lead pass lies before it is picked up), `BANK_COST` (lower it for more
   passes off the boards), `BOUNCE`, `HOP` (the hop over a groove), `SPINO` (the spin-o-rama),
-  `SPIN_AFTER` (how soon after he has it he starts it), `DRIBBLE` (the stickhandling: how often,
-  how far along the blade, how much his hands turn it), `CARRY` (the shares of leaders who stickhandle,
-  push it on the forehand or on the backhand), `PUSH` and `PUSH_T` (how far ahead, how often). The
-  slots' width and the puck's size are `SLOT_W`, `PUCK_R` and `PUCK_T` in `blender/build_scene.py`.
+  `SPIN_AFTER` (how soon after he has it he starts it), `CARRY_YAW` (how far a carrier turns his
+  blade up the ice), `PUSH`, `PUSH_T` and `PUSH_CONTACT` (how far ahead he pushes it, how often, how
+  long it stays on his blade). The slots' width and the puck's size are `SLOT_W`, `PUCK_R` and `PUCK_T` in `blender/build_scene.py`.
 - **The rating** (`metric.py`): see METRIC.md. Rerun `run_all.sh` afterwards.
 - **Team colours** (`team_colors.py`): every franchise and its era looks (jersey, stripe, trim, pants).
   `INK_SAT` in `blender/build_scene.py` (or `--ink`) raises their saturation in the render (1.0: as printed);
@@ -334,8 +391,6 @@ Some frames worth looking at:
 - **The body** (`body_brief.py`, `body_brief.md`): the brief for the painted body; `import` takes
   the paintings back. `BODY_GROUPS` in `figures.py` says which of the painting's parts lights which
   of the figure's.
-- **The scoring cards** (`overlay.py`): their words are `CARDS`; they run from just after the opening
-  crane to just before the first close shot (`timeline()`); `CARD_W` and the margins size them.
 - **The scoreboard** (`scoreboard.py`, `blender/build_scene.py`): its layout (`NAME_W`, the colours,
   the bulb font) in `scoreboard.py`; where it stands, how bright it burns and how the camera frames
   it in `BOARD`.
@@ -346,8 +401,17 @@ Some frames worth looking at:
 
 ## Credits
 
-Data: NHL stats API (`api.nhle.com`, `api-web.nhle.com`). Music: an original organ score generated
-with the ElevenLabs music model (`audio/`). Fonts: Anton, Graduate, Alfa Slab One and
+Data: NHL stats API (`api.nhle.com`, `api-web.nhle.com`). Music: performed by `organ.py`. The
+tunes are in the public domain:
+- La Cucaracha and the Jarabe Tapatío: traditional Mexican, the melodies as quoted on Wikipedia.
+- When the Saints Go Marching In: traditional.
+- Jingle Bells: Pierpont, 1857.
+- Ode to Joy: Beethoven, 1824.
+- From the Mutopia Project's public-domain scores (mutopiaproject.org): In the Hall of the
+  Mountain King (Grieg), The Stars and Stripes Forever and The Liberty Bell (Sousa), The
+  Entertainer (Joplin) and the Rondo alla Turca (Mozart).
+
+The fanfare is the project's own. Fonts: Anton, Graduate, Alfa Slab One and
 Inter, SIL Open Font License (`fonts/OFL-*.txt`). The figures, boards and graphics are drawn by the
 scripts, and no logos are used. The players' heads are portraits painted by an image model from the
 NHL's headshots (`assets.nhle.com`); the headshots themselves are not kept in the repository. Team

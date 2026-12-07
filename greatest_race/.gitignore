@@ -23,3 +23,5 @@ out/scoreboard_preview.png
 out/render_*.sh
 out/frames_preview_v*.DONE
 out/test_v*/
+audio/*.wav
+out/organ_*.wav

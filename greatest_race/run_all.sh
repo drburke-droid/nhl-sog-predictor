@@ -6,6 +6,7 @@ python3 aggregate.py
 python3 metric.py
 python3 players.py
 python3 race.py "$@"
+python3 organ.py
 python3 scoreboard.py
 python3 figures.py
 python3 rink.py

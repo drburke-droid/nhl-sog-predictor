@@ -1,0 +1,115 @@
+{
+ "length": 301.93,
+ "parts": [
+  {
+   "tune": "fanfare",
+   "start": 0.12,
+   "end": 8.81,
+   "bpm": 111,
+   "passes": 1,
+   "vamp_bars": 0,
+   "accel": 1.0,
+   "source": "an original bugle-call fanfare (the natural trumpet's notes), this project's own"
+  },
+  {
+   "tune": "cucaracha",
+   "start": 8.87,
+   "end": 31.92,
+   "bpm": 141,
+   "passes": 1,
+   "vamp_bars": 2,
+   "accel": 1.0,
+   "source": "La Cucaracha, traditional Mexican (the melody as quoted on Wikipedia)"
+  },
+  {
+   "tune": "entertainer",
+   "start": 32.37,
+   "end": 56.92,
+   "bpm": 78,
+   "passes": 1,
+   "vamp_bars": 0,
+   "accel": 1.0,
+   "source": "The Entertainer, Scott Joplin (1902), the first strain: the Mutopia Project's public-domain piano score"
+  },
+  {
+   "tune": "hatdance",
+   "start": 57.37,
+   "end": 83.29,
+   "bpm": 155,
+   "passes": 3,
+   "vamp_bars": 0,
+   "accel": 1.15,
+   "source": "Jarabe Tapat\u00edo (the Mexican Hat Dance), traditional (the melody as quoted on Wikipedia)"
+  },
+  {
+   "tune": "saints",
+   "start": 83.63,
+   "end": 120.63,
+   "bpm": 208,
+   "passes": 2,
+   "vamp_bars": 2,
+   "accel": 1.0,
+   "source": "When the Saints Go Marching In, traditional"
+  },
+  {
+   "tune": "mountainking",
+   "start": 120.97,
+   "end": 155.36,
+   "bpm": 97,
+   "passes": 2,
+   "vamp_bars": 4,
+   "accel": 2.0,
+   "source": "In the Hall of the Mountain King, Grieg (1875): the Mutopia Project's public-domain piano score"
+  },
+  {
+   "tune": "starsandstripes",
+   "start": 155.7,
+   "end": 190.46,
+   "bpm": 214,
+   "passes": 1,
+   "vamp_bars": 4,
+   "accel": 1.0,
+   "source": "The Stars and Stripes Forever, Sousa (1896), the trio: the Mutopia Project's public-domain piano score"
+  },
+  {
+   "tune": "libertybell",
+   "start": 190.8,
+   "end": 222.72,
+   "bpm": 192,
+   "passes": 2,
+   "vamp_bars": 2,
+   "accel": 1.0,
+   "source": "The Liberty Bell, Sousa (1893), the first strain: the Mutopia Project's public-domain piano score"
+  },
+  {
+   "tune": "rondo",
+   "start": 223.2,
+   "end": 249.86,
+   "bpm": 144,
+   "passes": 2,
+   "vamp_bars": 0,
+   "accel": 1.0,
+   "source": "Rondo alla Turca, Mozart (1783), the opening strains: the Mutopia Project's public-domain piano score"
+  },
+  {
+   "tune": "jinglebells",
+   "start": 250.2,
+   "end": 283.9,
+   "bpm": 228,
+   "passes": 2,
+   "vamp_bars": 0,
+   "accel": 1.0,
+   "source": "Jingle Bells, James Lord Pierpont (1857), the chorus (the film's data run to December)"
+  },
+  {
+   "tune": "fanfare",
+   "start": 291.9,
+   "end": 296.5,
+   "bpm": 157,
+   "passes": 1,
+   "vamp_bars": 0,
+   "accel": 1.0,
+   "source": "an original bugle-call fanfare (the natural trumpet's notes), this project's own"
+  }
+ ]
+}
