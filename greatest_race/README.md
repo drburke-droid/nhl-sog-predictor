@@ -273,7 +273,8 @@ Some frames worth looking at:
 - **Team colours** (`team_colors.py`): every franchise and its era looks (jersey, stripe, trim, pants).
   `INK_SAT` in `blender/build_scene.py` (or `--ink`) raises their saturation in the render (1.0: as printed).
 - **Figures** (`figures.py`): the pose and the plate are laid out at the top (reference pixels); the
-  painting is `paint_side()`, the wear `wear_masks()`. `python figures.py --sample` makes a contact sheet.
+  painting is `paint_side()`, the wear `wear_masks()`. `python figures.py --sample` makes a contact sheet;
+  `--only <id>,<id>` remakes just those players' prints.
   `FIG_EYES` places the painted heads (move the two points apart for bigger heads), `HELMETS` puts
   helmets back on the players from 1974-75 on (the generic heads only), `ALLOY_FROM` and
   `COMPOSITE_FROM` date the sticks, and `kit_for()` sets how much a player's build widens his figure.
