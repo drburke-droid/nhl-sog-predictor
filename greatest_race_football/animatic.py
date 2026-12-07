@@ -1,0 +1,137 @@
+"""
+A flat, top-down animatic of the football race, straight from out/race.json:
+every base, heading, name tag and the ball, with the camera's frame drawn on.
+For checking the jumble, the handovers and the pacing before Blender.
+
+    python greatest_race_football/animatic.py [--res 1280x720] [--step 1] [--frames A:B]
+        ->  previews/animatic_full_race.mp4
+"""
+import argparse
+import json
+import math
+import subprocess
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "out"
+FONTS = ROOT / "fonts"
+LO, HI = 30, 205                       # rating axis shown
+BASE = (0.05, 0.03)                    # a base, along and across (m)
+TAG = (-0.20, -0.07, 0.030)          # the name tag behind him: from, to (m along), and how deep it draws
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--res", default="1280x720")
+    ap.add_argument("--step", type=int, default=1)
+    ap.add_argument("--frames", default="", help="A:B, a stretch of the race only")
+    ap.add_argument("--race", default=str(OUT / "race.json"))
+    ap.add_argument("--out", default=str(ROOT / "previews" / "animatic_full_race.mp4"))
+    a = ap.parse_args()
+    W, H = (int(v) for v in a.res.split("x"))
+    race = json.loads(Path(a.race).read_text())
+    F, fps, scale, sink = (race[k] for k in ("frames", "fps", "scale", "sink"))
+    y0, y1 = race["field_y"]
+    label_frames = [0] + race["move_start"][1:]
+    k_of = np.searchsorted(label_frames, np.arange(F), side="right") - 1
+    fa, fb = (int(v) for v in a.frames.split(":")) if a.frames else (0, F)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+
+    s = H / 720
+    font = lambda name, size: ImageFont.truetype(str(FONTS / name), int(size * s))
+    f_big, f_title, f_small = font("Anton-Regular.ttf", 64), font("Anton-Regular.ttf", 26), font("Anton-Regular.ttf", 14)
+    f_tag, f_num = font("Anton-Regular.ttf", 13), font("Graduate-Regular.ttf", 11)
+
+    left, right, top, bottom = 50 * s, W - 30 * s, 64 * s, H - 70 * s
+    mpp = (HI - LO) * scale / (right - left)            # metres per pixel along the field
+    sq = (y1 + 0.05 - (y0 - 0.03)) / mpp / (bottom - top)   # and across it squashed to fit, as a camera above would
+    px = lambda x: left + (x / scale - LO) * scale / mpp
+    py = lambda y: bottom - (y - (y0 - 0.03)) / mpp / sq    # +y (far side of the field) is up the picture
+    field_top = py(y1 + 0.05)
+
+    players = []
+    for pid, p in race["players"].items():
+        x = np.array([np.nan if v is None else v for v in p["x"]])
+        players.append((pid, p, p["frame0"], x, np.array(p["y"]), np.array(p["z"]), np.array(p["rz"]), np.array(p["r"])))
+    ball, ball_rot, holder = np.array(race["ball"]), np.array(race["ball_rot"]), race["holder"]
+    cam = race["camera"]
+
+    proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                             "-s", f"{W}x{H}", "-r", str(fps / a.step), "-i", "-", "-c:v", "libx264",
+                             "-pix_fmt", "yuv420p", "-crf", "20", a.out], stdin=subprocess.PIPE)
+    bg = Image.new("RGB", (W, H), (236, 231, 218))
+    d0 = ImageDraw.Draw(bg)
+    d0.rectangle([left, field_top, right, py(y0 - 0.03)], fill=(64, 122, 68))
+    for r in range(LO - LO % 10 + 10, HI, 10):
+        col = (240, 200, 60) if r == 100 else (236, 240, 230)
+        d0.line([(px(r * scale), field_top), (px(r * scale), py(y0 - 0.03))], fill=col,
+                width=max(1, int((3 if r == 100 else 1) * s)))
+        if r % 20 == 0:
+            d0.text((px(r * scale), py(y0 - 0.03) + 6 * s), str(r), font=f_small, fill=(90, 84, 78), anchor="mt")
+    d0.text((left, 14 * s), "THE GREATEST OF THEIR DAY", font=f_title, fill=(196, 32, 44))
+    d0.text((left + 300 * s, 24 * s), "NFL backs & receivers · 4-season dominance rating · 100 = the league's elite  (animatic)",
+            font=f_small, fill=(90, 84, 78))
+
+    def poly(cx, cy, ang, pts):
+        c, sn = math.cos(ang), math.sin(ang)
+        return [(px(cx + u * c - v * sn), py(cy + u * sn + v * c)) for u, v in pts]
+
+    for f in range(fa, fb, a.step):
+        im = bg.copy()
+        d = ImageDraw.Draw(im)
+        k = int(k_of[f])
+        # the camera's frame
+        cl = cam["x"][f] - cam["view_w"] * cam["zoom"][f] / 2
+        cr = cam["x"][f] + cam["view_w"] * cam["zoom"][f] / 2
+        d.rectangle([px(cl), field_top - 4 * s, px(cr), py(y0 - 0.03) + 2 * s], outline=(30, 28, 26), width=max(1, int(s)))
+        if cam["push"][f] > 0.05:
+            fx, fy = cam["push_xy"][f]
+            d.ellipse([px(fx) - 5 * s, py(fy) - 5 * s, px(fx) + 5 * s, py(fy) + 5 * s], outline=(196, 32, 44), width=2)
+        live = []
+        for pid, p, f0, xs, ys, zs, rz, rs in players:
+            i = f - f0
+            if i < 0 or i >= len(xs) or np.isnan(xs[i]) or zs[i] < sink * 0.7 or xs[i] / scale < LO - 40:
+                continue
+            live.append((ys[i], pid, p, xs[i], rz[i], rs[i]))
+        live.sort(key=lambda t: -t[0])                  # far side first
+        for yy, pid, p, xx, ang, rat in live:
+            season_key = str(min(k, max(int(q) for q in p["seasons"])))
+            team = p["seasons"].get(season_key, list(p["seasons"].values())[-1])["team"]
+            lk = next((v for lid, v in p["looks"].items() if lid.startswith(team.replace(" ", "_") + "_")),
+                      next(iter(p["looks"].values())))
+            # the tag rides behind him, square to the camera (it does not turn with the base)
+            tx0, tx1 = px(xx + TAG[0]), px(xx + TAG[1])
+            ty = py(yy) - 2 * s
+            d.rectangle([tx0, ty - TAG[2] / mpp, tx1, ty], fill=(250, 246, 236), outline=(60, 56, 52))
+            d.text(((tx0 + tx1) / 2, ty - TAG[2] / mpp * 0.62), p["card"], font=f_tag, fill=(30, 28, 26), anchor="mm")
+            d.text((tx1 - 3 * s, ty - 2 * s), f"{rat:.0f}", font=f_small, fill=(196, 32, 44), anchor="rb")
+            hl, hw = BASE[0] / 2, BASE[1] / 2
+            d.polygon(poly(xx, yy, ang, [(-hl, -hw), (hl, -hw), (hl + 0.006, 0), (hl, hw), (-hl, hw)]),
+                      fill=(70, 66, 60), outline=(20, 20, 20))
+            r = 0.012 / mpp
+            cx, cy = px(xx), py(yy)
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=lk["jersey"], outline=lk["helmet"], width=max(1, int(2 * s)))
+            d.text((cx, cy), str(p["number"] or ""), font=f_num, fill=lk["number"], anchor="mm")
+            if pid == holder[f]:
+                d.ellipse([cx - r - 3 * s, cy - r - 3 * s, cx + r + 3 * s, cy + r + 3 * s], outline=(240, 200, 60), width=2)
+        bx, by, bz = ball[f]
+        if not np.isnan(bx):
+            d.polygon(poly(bx, by, ball_rot[f][2] - math.pi / 2, [(0.011 * math.cos(t), 0.0065 * math.sin(t))
+                                                                   for t in np.linspace(0, 2 * math.pi, 14)]),
+                      fill=(122, 66, 36), outline=(250, 246, 236))
+        d.text((right, H - 14 * s), race["season_labels"][k], font=f_big, fill=(30, 28, 26), anchor="rb")
+        for e in race["events"]:
+            if e["frame"] <= f < e["frame"] + (e.get("frames") or fps * 2):
+                d.text((right - 190 * s, H - 24 * s), e["text"], font=f_title, fill=(196, 32, 44), anchor="rb")
+        d.text((left, H - 24 * s), f"frame {f}", font=f_small, fill=(90, 84, 78), anchor="lb")
+        proc.stdin.write(im.tobytes())
+    proc.stdin.close()
+    proc.wait()
+    print(f"wrote {a.out}")
+
+
+if __name__ == "__main__":
+    main()

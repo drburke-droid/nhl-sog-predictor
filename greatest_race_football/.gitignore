@@ -1,0 +1,12 @@
+# regenerable with run_all.sh
+out/cache/
+out/assets/
+out/frames_*/
+out/stills_*/
+out/race.json
+out/seasons.csv
+out/*.log
+previews/
+*.blend
+*.blend1
+__pycache__/

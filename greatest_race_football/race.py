@@ -1,0 +1,765 @@
+"""
+Choreograph the race on a vibrating football board: turn season ratings into
+per-frame motion for every figure, the ball, the field and the camera.
+Blender only replays what this writes.
+
+    python greatest_race_football/race.py [--seconds-per-season 2.0] [--fps 30]
+        ->  out/race.json
+
+Board coordinates (metres): +x up the field (a figure's place along it is his
+rating * SCALE), y across it (+y away from the camera), z up.  A figure at
+rotation 0 faces the camera (-y) and runs toward +x; FACING turns them all a
+little toward the way they run.
+
+It plays like the old electric football games: no grooves, the figures buzz
+about on a humming tin field.  Up the field, a figure goes exactly where his
+rating puts him.  Across it, the pack is a jumble: each figure wanders, veers
+and jostles, turning the way he drifts, and they shove each other aside so
+that no two figures (or their name tags, which ride along behind them) sit on
+top of each other.  Now and then one spins out, as they do.
+
+The field scrolls under everybody, so the whole pack seems to run up the field
+together.  The No. 1 pushes the ball ahead of his base.  When somebody comes
+up to take the lead, the No. 1 veers off to the side (or spins out) and leaves
+the ball; it rolls on a little and dies on the field, which carries it back to
+the new No. 1, who has steered into its line and takes it up.
+
+What happens between two seasons (the "move" part of each season's slot):
+  * every figure slides up or down the field to his new rating (eased);
+  * one dropping out falls back off the end of the pack and out of the frame;
+    a newcomer runs up from behind to his place;
+  * a traded figure spins and changes uniform while edge-on (so does one whose
+    team changes its colours).
+The seasons before 1950, short on household names, go by faster.
+"""
+import argparse
+import json
+import math
+import re
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from team_colors import look, look_id
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "out"
+
+ON_BOARD = 8             # players in the race at a time
+SCALE = 0.006            # metres per rating point
+FIELD_Y = (-0.20, 0.34)  # where the figures roam across the field (the scale strip and scoreboard are nearer)
+SEP = 0.05               # how far apart across the field two figures keep when their name tags overlap
+FOOT = (-0.20, -0.07)    # his name tag, on its post above the heads, along x from his base
+LOOK = 0.05              # and they start making room this far before the footprints touch
+BASE = (0.08, 0.046)     # but bases themselves (with the ball's room) never touch: within this along, this across
+CHASE_LEAD = 1.2         # seconds before the lead changes that the new No. 1 starts working over to the ball
+BAND = 0.07              # the ball is kept this far in from the sidelines
+SINK = -0.13             # where a figure off the board waits, hidden
+BALL_DX = 0.046          # the ball's centre ahead of the base's centre when he pushes it
+BALL_R = 0.0085          # the ball lies on its side: this high off the field
+FACING = math.radians(8)  # figures turned this far toward +x, the way they run
+TURN = 0.9               # how much a figure turns toward the way he drifts across the field
+WOBBLE = (math.radians(7), 1.6)     # the slow wander of his heading (radians, seconds)
+BUZZ = (0.0005, math.radians(1.4))  # the hum: a jiggle every frame (metres, radians)
+WANDER = (0.10, 2.6, 0.02, 0.7)    # across the field: slow drift (m, s) and a quicker one
+V_PACK, V_CHASE, ACCEL = 0.10, 0.26, 0.9   # m/s across the field; the new No. 1 going for the ball; m/s/s
+VEER = 0.12              # how far the old No. 1 veers off the ball's line
+SPIN_OUT = 0.5           # the chance that he spins out as well
+CHAOS = 0.22             # the chance, each season, that somebody in the pack spins out
+SPIN_S = 0.7             # seconds for a spin
+ROLL_T = 1.2             # seconds a released ball takes to lose its roll on the field
+BALL_ROOM = (0.040, 0.030)   # a base keeps this clear of the ball, along and across
+PASS_LEAD = 0.05         # how far ahead of the bases it skids before it comes back
+PASS = (0.35, 0.30, 0.90)  # the ball squirts out to the new No. 1: this fast (m/s), in this long (s) at least, at most
+ENTRY_T = (0.10, 1.00)   # a newcomer runs up from behind the frame
+EXIT_T = (0.00, 0.70)    # one leaving falls back off the end of the pack
+LEADER_EXIT_T = (0.45, 1.00)    # a No. 1 on his way out stays long enough to leave the ball
+ENTRY_AT = 0.4           # seconds in: the first eight start running in
+INTRO_MOVE = 1.6         # and take this long to reach their places
+INTRO_HOLD = 2.6         # then this long for the camera to crane up
+FAST = (1950, 4, 0.9, 0.85)   # seasons before 1946 take 0.9 s (85% of it moving); normal from 1950
+SKATE_SPEED = 0.18       # m/s the field scrolls under the figures
+SKATE_RAMP = 1.5         # seconds to get up to speed
+OFF = 0.16               # figures enter and leave this far behind the frame's left edge
+CARD_BACK = 0.225        # room left of the last figure for his name tag
+VIEW_W = 1.05            # visible board width at the camera's baseline distance
+MARQUEE = 3              # push in on a new No. 1 the first time, if he is No. 1 this many seasons
+REIGN = 3                # and come in on a No. 1 during a reign this long, every other season
+SHOT_W = {"star": 0.24, "change": 0.34, "carry": 0.28}          # board width in view, close in
+SHOT_TIMES = {"star": (-0.9, 0.2, 1.9, 2.9), "change": (-0.6, 0.2, 1.2, 1.9), "carry": (0.0, 0.8, 1.8, 2.5)}
+SUFFIX = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "v"}
+RNG = np.random.default_rng(1932)
+
+
+def ease(t):
+    t = np.clip(t, 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def ease_io(t):
+    """Smoother: zero velocity and acceleration at both ends."""
+    t = np.clip(t, 0.0, 1.0)
+    return t * t * t * (t * (6 * t - 15) + 10)
+
+
+def window(t, w):
+    return ease_io((t - w[0]) / (w[1] - w[0]))
+
+
+def season_label(s: int) -> str:
+    return str(s)
+
+
+def slot_seconds(season: int, normal: float) -> float:
+    end, ramp, fast, _ = FAST
+    if season >= end:
+        return normal
+    if season < end - ramp:
+        return fast
+    return fast + (normal - fast) * (season - (end - ramp) + 1) / (ramp + 1)
+
+
+def noise1(n, freqs, rng, fps):
+    """Smooth noise in -1..1: a few sines at random phases (frequencies in Hz)."""
+    t = np.arange(n) / fps
+    out = sum(np.sin(2 * np.pi * f * t + rng.uniform(0, 2 * np.pi)) / (i + 1) for i, f in enumerate(freqs))
+    return out / sum(1 / (i + 1) for i in range(len(freqs)))
+
+
+def split_name(full: str):
+    parts = [w for w in str(full).split() if w.lower() not in SUFFIX]
+    if len(parts) < 2:
+        return parts[0] if parts else "", parts[0] if parts else ""
+    # 'Van Buren', 'St. Brown', 'Smith-Njigba' stay whole
+    if len(parts) >= 3 and parts[-2].lower() in {"van", "von", "de", "la", "st.", "mc", "da", "del", "le"}:
+        return " ".join(parts[:-2]), " ".join(parts[-2:])
+    return " ".join(parts[:-1]), parts[-1]
+
+
+def card_names(players, bios, top, r):
+    """The big name on each tag: the last name, or initial and last name when two
+    players of that name are in the race at the same time."""
+    last = {}
+    for p in players:
+        full = bios.get(p, {}).get("name") or r[r.player_id == p].iloc[0]["name"]
+        last[p] = split_name(full)
+    clash = set()
+    for t in top:
+        names = {}
+        for p in t:
+            names.setdefault(last[p][1].upper(), []).append(p)
+        for ps in names.values():
+            if len(ps) > 1:
+                clash.update(ps)
+    out = {p: (f"{last[p][0][:1]}. {last[p][1]}" if p in clash else last[p][1]).upper() for p in players}
+    dup = [p for p in clash if sum(out[q] == out[p] for q in clash) > 1]
+    for p in dup:
+        out[p] = f"{last[p][0]} {last[p][1]}".upper()
+    return out, last
+
+
+def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
+          first: int, last: int, skate_speed: float = SKATE_SPEED, fast: bool = True) -> dict:
+    r = pd.read_csv(OUT / "ratings.csv")
+    r = r[(r.season >= first) & (r.season <= last)]
+    bios = json.loads((OUT / "players.json").read_text())
+    info_path = OUT / "season_info.json"
+    info = json.loads(info_path.read_text()) if info_path.exists() else None
+    seasons = sorted(r.season.unique())
+    n = len(seasons)
+    dt = 1.0 / fps
+
+    # ---- pacing: a slot per season, its move at the end of it
+    sps = [slot_seconds(s, seconds_per_season) if fast else seconds_per_season for s in seasons]
+    quick = [fast and s < FAST[0] - FAST[1] for s in seasons]
+    spf = [round(v * fps) for v in sps]
+    move = [round(INTRO_MOVE * fps)] + [round(spf[k] * (FAST[3] if quick[k] else move_frac)) for k in range(1, n)]
+    settle = [round(ENTRY_AT * fps) + move[0]]
+    for k in range(1, n):
+        settle.append(settle[-1] + spf[k] + (round(INTRO_HOLD * fps) if k == 1 else 0))
+    mstart = [settle[k] - move[k] for k in range(n)]
+    F = n_frames = settle[-1] + round(outro_s * fps) + 1
+    brisk = [spf[k] < 1.2 * fps for k in range(n)]     # too quick for flourishes
+    k_at = np.searchsorted(mstart, np.arange(F), side="right") - 1
+
+    # rating, rank and team of every active player, by season index
+    rating, rank, team = {}, {}, {}
+    for k, s in enumerate(seasons):
+        g = r[r.season == s].sort_values(["rating", "player_id"], ascending=[False, True])
+        for i, row in enumerate(g.itertuples(), 1):
+            rating[(row.player_id, k)] = row.rating
+            rank[(row.player_id, k)] = i
+            team[(row.player_id, k)] = row.team
+    top = [[p for p, _ in sorted(((p, rk) for (p, kk), rk in rank.items() if kk == k and rk <= ON_BOARD),
+                                 key=lambda v: v[1])] for k in range(n)]
+    shown = sorted({p for t in top for p in t})
+    leader = [t[0] for t in top]
+    big_name, names = card_names(shown, bios, top, r)
+
+    def x_of(p, k):
+        return rating[(p, k)] * SCALE
+
+    def hold_end(k):
+        return mstart[k + 1] if k + 1 < n else F
+
+    # ---- where the camera frames everyone: those staying on their path, newcomers
+    # already at their places; those leaving are let go
+    XF = np.full((len(shown), F), np.nan)
+    idx = {p: i for i, p in enumerate(shown)}
+    for k in range(n):
+        a0, a1 = mstart[k], settle[k]
+        t = (np.arange(a0, a1) - a0) / move[k]
+        prev = set(top[k - 1]) if k else set()
+        for p in top[k]:
+            xb = x_of(p, k)
+            xs = x_of(p, k - 1) + (xb - x_of(p, k - 1)) * ease_io(t) if p in prev else np.full_like(t, xb)
+            XF[idx[p], a0:a1] = xs
+            XF[idx[p], a1:hold_end(k)] = xb
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        lo = pd.Series(np.nanmin(XF, axis=0)).bfill().ffill().to_numpy()
+        hi = pd.Series(np.nanmax(XF, axis=0)).bfill().ffill().to_numpy()
+    left, right = lo - CARD_BACK, hi + 0.13        # room for the name tags, and the ball ahead of the leader
+    zoom = np.maximum(1.0, (right - left) / VIEW_W)
+    cx = np.maximum(right - VIEW_W * zoom / 2, left + VIEW_W * zoom / 2)
+    sigma = 0.9 * fps
+    ker = np.exp(-0.5 * (np.arange(-3 * sigma, 3 * sigma + 1) / sigma) ** 2)
+    ker /= ker.sum()
+    smooth = lambda a, k=ker: np.convolve(np.pad(a, len(k) // 2, mode="edge"), k, mode="valid")
+    cx, zoom = smooth(cx), smooth(zoom)
+    cam_left = cx - VIEW_W * zoom / 2
+    x_off = cam_left - OFF
+
+    # ---- up the field: every figure's x and the rating on his tag, frame by frame
+    X = {p: np.full(F, np.nan) for p in shown}
+    RAT = {p: np.full(F, np.nan) for p in shown}
+    swaps = {p: [] for p in shown}       # (frame, team, season, look) uniform changes
+    spin_list = []                       # (player, first frame, turns)
+    events = []
+    transitions = []                     # lead changes: (k, old, new)
+    for k in range(n):
+        a0, a1 = mstart[k], settle[k]
+        fr = np.arange(a0, a1)
+        t = (fr - a0) / move[k]
+        prev_top, now_top = (set(top[k - 1]) if k else set()), set(top[k])
+        lead_prev = leader[k - 1] if k else None
+        if leader[k] != lead_prev:
+            events.append({"frame": int(a0), "season": season_label(seasons[k]),
+                           "text": f"NEW NO. 1: {' '.join(names[leader[k]]).upper()}", "player": leader[k]})
+            if k:
+                transitions.append((k, lead_prev, leader[k]))
+        for p in prev_top | now_top:
+            was, now = p in prev_top, p in now_top
+            if was and now:
+                xa, xb = x_of(p, k - 1), x_of(p, k)
+                X[p][fr] = xa + (xb - xa) * ease_io(t)
+                RAT[p][fr] = rating[(p, k - 1)] + (rating[(p, k)] - rating[(p, k - 1)]) * ease_io(t)
+            elif now:                          # running up from behind the frame
+                xb = x_of(p, k)
+                w = (0.0, 1.0) if k == 0 else ENTRY_T
+                u = np.clip((t - w[0]) / (w[1] - w[0]), 0, 1)
+                xs = x_off[fr] + (xb - x_off[fr]) * (1 - (1 - u) ** 3)
+                xs[u <= 0] = np.nan
+                X[p][fr], RAT[p][fr] = xs, rating[(p, k)]
+            else:                              # falling back off the end of the pack
+                xa = x_of(p, k - 1)
+                w = LEADER_EXIT_T if p == lead_prev else EXIT_T
+                u = np.clip((t - w[0]) / (w[1] - w[0]), 0, 1)
+                xs = xa + (x_off[fr] - xa) * u ** 2.2
+                xs[u >= 1] = np.nan
+                X[p][fr], RAT[p][fr] = xs, rating[(p, k - 1)]
+            traded = was and now and (team.get((p, k - 1)) != team.get((p, k)) or   # or his team's new uniform
+                                      look_id(team[(p, k - 1)], seasons[k - 1]) != look_id(team[(p, k)], seasons[k]))
+            if traded:
+                f0 = int(a0 + 0.25 * move[k])
+                spin_list.append((p, f0, 1, "trade"))
+                edge = f0 + round(SPIN_S * fps * 0.25)      # the first time he is edge-on
+                swaps[p].append((int(edge), team[(p, k)], int(seasons[k]), look_id(team[(p, k)], seasons[k])))
+            elif now and (not swaps[p] or not was):
+                swaps[p].append((int(a0), team[(p, k)], int(seasons[k]), look_id(team[(p, k)], seasons[k])))
+            if now:
+                X[p][a1:hold_end(k)] = x_of(p, k)
+                RAT[p][a1:hold_end(k)] = rating[(p, k)]
+
+    # ---- the field: scrolls under everyone from the moment they run in
+    frames_all = np.arange(F)
+    go = mstart[0]
+    ramp = SKATE_RAMP * fps
+    fr_ = frames_all - go
+    scroll = skate_speed / fps * np.where(fr_ < ramp, np.clip(fr_, 0, None) ** 2 / (2 * ramp), fr_ - ramp / 2)
+    dscroll = np.diff(scroll, prepend=scroll[0])
+
+    # ---- the lead changes, planned: who goes for the ball, and the window for the old No. 1
+    # to let it go (as soon as the new one is alongside, and by the deadline whatever happens)
+    plans = []                           # (chase from, cut through the pack from, earliest, deadline, old, new)
+    for k, O, N in transitions:
+        a0, a1, lim = mstart[k], settle[k], hold_end(k)
+        on = lambda p, f: not np.isnan(X[p][f])
+        cand = [f for f in range(a0, lim) if on(O, f) and on(N, f) and X[N][f] >= X[O][f] - 0.04]
+        if O not in top[k]:              # he is on his way out: he leaves it as he goes
+            exit_go = a0 + int(LEADER_EXIT_T[0] * move[k])
+            a = min(cand[0], exit_go) if cand else exit_go
+        else:
+            a = cand[0] if cand else a0 + move[k] // 2
+        d = max(a, a0 + int(0.75 * move[k]) if O not in top[k] else min(a + int(0.6 * fps), lim - 2))
+        c0 = min(a, max(mstart[k - 1] + move[k - 1] // 2, a0 - int(2.5 * fps)))
+        plans.append((c0, max(c0, a - int(CHASE_LEAD * fps)), a, d, O, N))
+    pi = 0                               # the next lead change still to happen on the field
+
+    # ---- across the field: a little simulation of the jumble
+    Y = {p: np.full(F, np.nan) for p in shown}
+    VY = {p: 0.0 for p in shown}
+    home = {}
+    wander = {p: (noise1(F, (1 / WANDER[1], 1 / (1.7 * WANDER[1])), RNG, fps) * WANDER[0]
+                  + noise1(F, (1 / WANDER[3], 1 / (0.6 * WANDER[3])), RNG, fps) * WANDER[2]) for p in shown}
+    ball = np.full((F, 2), np.nan)
+    holder = np.full(F, "", dtype=object)
+    roll = np.zeros(F)
+    yaw = np.zeros(F)
+    h = None                             # who has the ball
+    loose = None                         # (x, y, forward speed over the field) of a ball left lying
+    pas = None                           # the ball on its way to the new No. 1
+    passes = []                          # (from frame, to frame, from, to, how far)
+    picker = None
+    veer = {}                            # old No. 1 -> (target y, until frame)
+    snap = 0                             # frames left blending the ball onto its new pusher
+    pickups = []                         # (frame, player, season index)
+    steer = {p: 0.0 for p in shown}
+    final_x = lambda p, f: (x_of(p, k_at[f]) if (p, k_at[f]) in rating else X[p][f])
+
+    def pass_at(pas, tgt, u):
+        """Where a squirted ball is, u of the way: out ahead of both bases, then back onto the
+        new No. 1's, so he runs onto it rather than it coming through anybody's feet."""
+        e = 1 - (1 - u) ** 2.2
+        b0 = pas["b0"]
+        c = np.array([max(b0[0], tgt[0]) + PASS_LEAD, 0.5 * (b0[1] + tgt[1])])
+        return (1 - e) ** 2 * b0 + 2 * (1 - e) * e * c + e ** 2 * tgt
+
+    def chasing(p, f, cut=False):
+        return pi < len(plans) and plans[pi][5] == p and f >= plans[pi][1 if cut else 0]
+
+    def foot(p, f):
+        x = X[p][f]
+        return x + FOOT[0], x + FOOT[1]
+
+    def free_y(p, f, active):
+        """A place across the field for a newcomer: the most room at the x he is headed for."""
+        xp = final_x(p, f)
+        cands = np.linspace(FIELD_Y[0] + 0.02, FIELD_Y[1] - 0.02, 33)
+        cost = np.zeros_like(cands)
+        for q in active:
+            if q == p or np.isnan(Y[q][f - 1] if f else np.nan):
+                continue
+            xq = final_x(q, f)
+            ov = min(xp, xq) + FOOT[1] - (max(xp, xq) + FOOT[0])
+            if ov > -LOOK:
+                cost += np.clip(1.6 * SEP - np.abs(cands - Y[q][f - 1]), 0, None)
+        if chasing(p, f) and loose is None and h is not None and h != p and not np.isnan(Y[h][f - 1]):
+            cost += 0.5 * np.abs(cands - Y[h][f - 1])        # coming to take the lead: near the ball's line
+        ok = np.flatnonzero(cost <= cost.min() + 0.012)      # any of the roomy places, not the roomiest
+        return float(cands[ok[RNG.integers(len(ok))]])
+
+    for f in range(F):
+        active = [p for p in shown if not np.isnan(X[p][f])]
+        for p in active:
+            if f == 0 or np.isnan(Y[p][f - 1]):
+                Y[p][f - 1 if f else 0] = home[p] = free_y(p, f, active)
+                VY[p] = 0.0
+        # the ball: who has it, and the lead changes
+        rel = None
+        if pi < len(plans) and f >= plans[pi][2] and pas is None:      # (a ball in flight lands first)
+            O, N, d = plans[pi][4], plans[pi][5], plans[pi][3]
+            yn = Y[N][f - 1] if not np.isnan(X[N][f]) else np.nan
+            lined = h is None or np.isnan(ball[f - 1][0]) or abs(yn - ball[f - 1][1]) <= SEP + 0.015
+            if lined or f >= d or (pi + 1 < len(plans) and f >= plans[pi + 1][2]):
+                rel, pi = (O, N), pi + 1
+        if rel is not None and rel[1] in (h, pas and pas["to"]):
+            rel = None                           # he has it already (it was on its way to him)
+        if rel is not None:
+            O, N = rel
+            if h is not None and not np.isnan(ball[f - 1][0]):
+                G = h                            # whoever has it lets it go
+                bx, by = ball[f - 1]
+                dx = np.nan_to_num((X[G][f] - X[G][f - 1]) * fps)
+                loose, h = (bx, by, skate_speed + max(0.0, dx)), None
+                nb = [q for q in active if q not in (G, N) and abs(X[q][f] - X[G][f]) < 0.2]
+                room = lambda s: min([abs(by + s * VEER - Y[q][f - 1]) for q in nb] or [1.0])
+                yn = Y[N][f - 1] if N in Y and not np.isnan(Y[N][f - 1]) else None
+                away = (1.0 if by >= yn else -1.0) if yn is not None else 0.0
+                side = max((1.0, -1.0), key=lambda s: (FIELD_Y[0] < by + s * VEER < FIELD_Y[1], s == away, room(s)))
+                if G != N and not np.isnan(X[G][f]):
+                    veer[G] = (float(np.clip(by + side * VEER, *FIELD_Y)), f + int(1.6 * fps))
+                    home[G] = veer[G][0]          # and he stays off the line afterwards
+                    if not brisk[k_at[f]] and RNG.random() < SPIN_OUT:
+                        spin_list.append((G, f + 2, 1, "out"))
+            elif loose is None and pas is None:
+                h = N
+        lp = leader[k_at[f]]
+        on_lp = not np.isnan(X[lp][f]) and not np.isnan(Y[lp][f - 1])
+        if h is None and loose is None and pas is None and on_lp:
+            h = lp                               # the opening kick: the first No. 1 has it
+        if h is not None and np.isnan(X[h][f]):
+            h = None                             # gone off the board with it: it is left lying
+            if not np.isnan(ball[f - 1][0]):
+                loose = (ball[f - 1][0], ball[f - 1][1], skate_speed)
+        if pas is not None and np.isnan(X[pas["to"]][f]):
+            loose, pas = (ball[f - 1][0], ball[f - 1][1], 0.0), None      # he has gone: to whoever leads
+        if loose is not None and on_lp:
+            # it squirts out from under the old No. 1 and skids across to the new one's base
+            b0 = np.array(loose[:2])
+            dist = float(np.hypot(X[lp][f] + BALL_DX - b0[0], Y[lp][f - 1] - b0[1]))
+            dur = round(float(np.clip(dist / PASS[0], PASS[1], PASS[2])) * fps)
+            if pi < len(plans):              # it must land before the next lead change comes due
+                dur = min(dur, max(6, plans[pi][2] - f - 3))
+            dur = max(2, dur)
+            pas, loose = {"f0": f, "dur": dur, "b0": b0, "to": lp}, None
+            passes.append([f, f + dur, holder[f - 1] if f else "", lp, round(dist, 3)])
+        picker = pas["to"] if pas is not None else None
+
+        # where each wants to go across the field
+        targets, vmax, mass = {}, {}, {}
+        for p in active:
+            y = Y[p][f - 1]
+            if p == h:
+                lane = np.clip(home[p] + 0.3 * wander[p][f], FIELD_Y[0] + BAND, FIELD_Y[1] - BAND)
+                tgt, vm, ms = y + 0.05 * (lane - y), V_PACK * 0.4, 0.15
+            elif p == picker:
+                tgt, vm, ms = ball[f - 1][1], V_CHASE * 0.6, 0.12      # going to meet it
+            elif chasing(p, f) and h is not None and h != p:
+                tgt, vm, ms = Y[h][f - 1], V_CHASE * 0.7, 0.3      # coming up beside the No. 1
+            elif p in veer and f < veer[p][1]:
+                tgt, vm, ms = veer[p][0], V_CHASE * 0.8, 0.6
+            else:
+                tgt, vm, ms = home[p] + wander[p][f], V_PACK, 0.5
+                if X[p][f] < cam_left[f] - 0.02:
+                    ms = 1.0                     # off the frame's edge: everyone else has right of way
+            targets[p], vmax[p], mass[p] = float(np.clip(tgt, *FIELD_Y)), vm, ms
+        ynew = {}
+        for p in active:
+            y = Y[p][f - 1]
+            want = np.clip((targets[p] - y) * 2.2, -vmax[p], vmax[p])
+            VY[p] += float(np.clip(want - VY[p], -ACCEL * dt, ACCEL * dt))
+            ynew[p] = y + VY[p] * dt
+        # make room: figures whose footprints (nearly) overlap along the field keep SEP apart across it
+        obstacles = []                       # where the ball is and will be: (x, y, now?)
+        if loose is not None:
+            obstacles.append((loose[0], loose[1], True))
+        elif pas is not None and f:
+            q = pas["to"]
+            T = np.array([X[q][f] + BALL_DX, Y[q][f - 1]])
+            for j in range(0, 8):
+                u = min(1.0, (f + j - pas["f0"] + 1) / pas["dur"])
+                b = pass_at(pas, T, u)
+                obstacles.append((b[0], b[1], j == 0))
+                if u >= 1.0:
+                    break
+        # the one going for the ball cuts through the pack: only bases keep apart from him
+        # (he still settles alongside the No. 1 rather than on top of his tag)
+        ghost = {picker} if picker is not None else set()
+        if h is not None:
+            ghost |= {p for p in active if p != h and chasing(p, f, cut=True)}
+        pairs = []                           # (p, q, room for the tags, room for the bases)
+        for i, p in enumerate(active):
+            a0p, a1p = foot(p, f)
+            for q in active[i + 1:]:
+                a0q, a1q = foot(q, f)
+                ov = min(a1p, a1q) - max(a0p, a0q) + LOOK
+                if ov <= 0:
+                    continue
+                hard = BASE[1] if abs(X[p][f] - X[q][f]) < BASE[0] else 0.0
+                soft = SEP * min(1.0, ov / LOOK)
+                if (p in ghost or q in ghost) and h not in (p, q):
+                    soft = hard
+                pairs.append((p, q, max(soft, hard), hard))
+        lo_y, hi_y = FIELD_Y
+        for it in range(10):                 # tags where there is room; bases always, and last
+            for p, q, soft, hard in pairs:
+                need = soft if it < 6 else hard
+                dy = ynew[p] - ynew[q]
+                if abs(dy) >= need:
+                    continue
+                sgn = 1.0 if dy > 0 or (dy == 0 and mass[p] < mass[q]) else -1.0
+                push = min(need - abs(dy), 0.02)
+                mp = sgn * push * mass[p] / (mass[p] + mass[q])
+                mq = -sgn * push * mass[q] / (mass[p] + mass[q])
+                ynew[p] += mp
+                ynew[q] += mq
+                for a, b in ((p, q), (q, p)):    # one against the sideline: the other gives the lot
+                    cut = float(np.clip(ynew[a], lo_y, hi_y)) - ynew[a]
+                    if cut:
+                        ynew[a] += cut
+                        ynew[b] += cut
+            for p in active:
+                if p in (picker, h):
+                    continue
+                for bx, by, now in obstacles:     # the ball: nobody stands where it is going
+                    if abs(X[p][f] - bx) >= BALL_ROOM[0]:
+                        continue
+                    dy = ynew[p] - by
+                    if abs(dy) < BALL_ROOM[1]:
+                        cap = BALL_ROOM[1] if now else 0.003
+                        sgn = (1.0 if dy >= 0 else -1.0) if abs(dy) > 1e-4 else (1.0 if ynew[p] < 0.05 else -1.0)
+                        ynew[p] = float(np.clip(ynew[p] + sgn * min(BALL_ROOM[1] - abs(dy), cap), lo_y, hi_y))
+        for p in active:
+            ynew[p] = float(np.clip(ynew[p], *FIELD_Y))
+            VY[p] = (ynew[p] - Y[p][f - 1]) * fps
+            Y[p][f] = ynew[p]
+            dxf = (X[p][f] - X[p][f - 1]) * fps if f and not np.isnan(X[p][f - 1]) else 0.0
+            st = math.atan2(VY[p], max(skate_speed + dxf, 0.06)) * TURN
+            steer[p] += (float(np.clip(st, -0.55, 0.55)) - steer[p]) * 0.15
+
+        # the ball itself
+        if h is not None:
+            a = FACING + steer[h]
+            want = np.array([X[h][f] + BALL_DX * math.cos(a), Y[h][f] + BALL_DX * math.sin(a)])
+            if snap > 0 and not np.isnan(ball[f - 1][0]):
+                ball[f] = ball[f - 1] + (want - ball[f - 1]) / snap
+                snap -= 1
+            else:
+                ball[f] = want
+            holder[f] = h
+            yaw[f] = yaw[f - 1] + 0.12 * (a + math.pi / 2 - yaw[f - 1]) if f else a + math.pi / 2
+            over = skate_speed / fps + (float(np.nan_to_num(X[h][f] - X[h][f - 1])) if f else 0.0)
+            roll[f] = roll[f - 1] + over / BALL_R if f else 0.0
+        elif pas is not None:
+            p = pas["to"]
+            a = FACING + steer[p]
+            tgt = np.array([X[p][f] + BALL_DX * math.cos(a), Y[p][f] + BALL_DX * math.sin(a)])
+            u = min(1.0, (f - pas["f0"] + 1) / pas["dur"])
+            ball[f] = pass_at(pas, tgt, u)
+            step = ball[f] - ball[f - 1] + np.array([dscroll[f], 0.0])      # over the field, which moves too
+            if np.hypot(*step) > 1e-5:
+                tw = math.atan2(step[1], step[0]) + math.pi / 2
+                yaw[f] = yaw[f - 1] + 0.3 * ((tw - yaw[f - 1] + math.pi / 2) % math.pi - math.pi / 2)
+            else:
+                yaw[f] = yaw[f - 1]
+            roll[f] = roll[f - 1] + float(np.hypot(*step)) / BALL_R
+            if u >= 1.0:                     # it fetches up against his base: his to push now
+                h, pas, snap = p, None, 0
+                home[h] = float(Y[h][f])
+                pickups.append((f, h, int(k_at[f])))
+        elif loose is not None:              # nobody to take it yet: it skids to a stop
+            bx, by, v = loose
+            v *= math.exp(-dt / ROLL_T)
+            bx += v * dt - dscroll[f]
+            loose = (bx, by, v)
+            ball[f] = (bx, by)
+            yaw[f] = yaw[f - 1]
+            roll[f] = roll[f - 1] + v * dt / BALL_R
+        elif f:
+            ball[f], yaw[f], roll[f] = ball[f - 1], yaw[f - 1], roll[f - 1]
+
+    # a few spin-outs in the pack, as they do on a humming board
+    for k in range(1, n):
+        if brisk[k] or RNG.random() > CHAOS:
+            continue
+        busy = {leader[k], leader[k - 1]}
+        pool = [p for p in top[k] if p not in busy and p in top[k - 1]]
+        if pool:
+            p = pool[RNG.integers(len(pool))]
+            f0 = int(settle[k] + RNG.uniform(0.1, 0.5) * (hold_end(k) - settle[k]))
+            spin_list.append((p, f0, 1, "chaos"))
+
+    # ---- headings: the way he drifts, a slow wobble, the spins, and the hum
+    R = {}
+    for p in shown:
+        wob = noise1(F, (1 / WOBBLE[1], 1 / (0.45 * WOBBLE[1])), RNG, fps) * WOBBLE[0]
+        vy = np.gradient(pd.Series(Y[p]).ffill().bfill().fillna(0).to_numpy()) * fps
+        vx = skate_speed + np.gradient(pd.Series(X[p]).ffill().bfill().fillna(0).to_numpy()) * fps
+        st = np.clip(np.arctan2(vy, np.maximum(vx, 0.06)) * TURN, -0.55, 0.55)
+        k_s = np.exp(-0.5 * (np.arange(-12, 13) / 4.0) ** 2)
+        st = np.convolve(np.pad(st, 12, mode="edge"), k_s / k_s.sum(), mode="valid")
+        R[p] = FACING + st + wob
+    # the ball he pushes sits square in front of his base, whichever way the base is turned
+    held_f = [f for f in range(F) if holder[f]]
+    start, n_snap = None, 0
+    for f in held_f:
+        p = holder[f]
+        a = R[p][f]
+        want = np.array([X[p][f] + BALL_DX * math.cos(a), Y[p][f] + BALL_DX * math.sin(a)])
+        if f and holder[f - 1] != p and not np.isnan(ball[f - 1][0]):
+            start, n_snap = ball[f - 1].copy(), 6      # he has just taken it up: it settles against his base
+        if n_snap > 0:
+            ball[f] = start + (want - start) * (1 - (n_snap - 1) / 6)
+            n_snap -= 1
+        else:
+            ball[f] = want
+        yaw[f] = a + math.pi / 2
+    n_spins = 0
+    L = round(SPIN_S * fps)
+    for p, f0, turns, why in spin_list:
+        if f0 >= F:
+            continue
+        sgn = -1.0 if RNG.random() < 0.5 and why == "chaos" else 1.0
+        u = np.arange(F - f0)
+        R[p][f0:] += sgn * 2 * np.pi * turns * ease_io(u / L)
+        n_spins += 1
+    BX, BY, BR = {}, {}, {}
+    for p in shown:                        # the hum: a jiggle every frame
+        BX[p] = RNG.normal(0, BUZZ[0], F)
+        BY[p] = RNG.normal(0, BUZZ[0], F)
+        BR[p] = RNG.normal(0, BUZZ[1], F)
+
+    ball = pd.DataFrame(ball).bfill().ffill().to_numpy()
+    ball_z = np.full(F, BALL_R)
+    first_seen = int(np.flatnonzero(~np.isnan(X[leader[0]]))[0])
+    ball_z[:first_seen] = SINK
+    ball_buzz = RNG.normal(0, BUZZ[0] * 0.6, (F, 2))
+
+    # ---- camera: the framing above, focus on the ball, and push-ins on the great ones
+    sig_f = 0.25 * fps
+    kf = np.exp(-0.5 * (np.arange(-3 * sig_f, 3 * sig_f + 1) / sig_f) ** 2)
+    kf /= kf.sum()
+    focus = np.stack([smooth(ball[:, 0], kf), smooth(ball[:, 1], kf)], axis=1)
+    seasons_at_1 = pd.Series(leader).value_counts()
+    shots = []
+
+    def vis(p, f):
+        return 0 <= f < F and not np.isnan(X[p][f])
+
+    def add_shot(kind, N, k, b, times, width):
+        c = [b + round(t * fps) for t in times]
+        if c[0] < 0 or c[3] >= F:
+            return False
+        pad = round(0.35 * fps)
+        if any(c[0] - pad < q["c"][3] and q["c"][0] < c[3] + pad for q in shots):
+            return False
+        shots.append({"kind": kind, "player": N, "frame": int(b), "c": c, "width": width,
+                      "season": season_label(seasons[k])})
+        return True
+
+    changes = [(f, p, k) for f, p, k in pickups if seasons[k] >= FAST[0] and p == leader[k]]
+    seen = set()
+    for f, N, k in changes:
+        if N not in seen and seasons_at_1.get(N, 0) >= MARQUEE:
+            add_shot("star", N, k, f, SHOT_TIMES["star"], SHOT_W["star"])
+        seen.add(N)
+    for f, N, k in changes:
+        if not brisk[k]:
+            add_shot("change", N, k, f, SHOT_TIMES["change"], SHOT_W["change"])
+    k = 0
+    while k < n:
+        e = k
+        while e + 1 < n and leader[e + 1] == leader[k]:
+            e += 1
+        if e - k + 1 >= REIGN:
+            for j in range(k + 1, e):
+                if seasons[j] >= FAST[0]:
+                    add_shot("carry", leader[j], j, mstart[j] + round(0.2 * fps), SHOT_TIMES["carry"], SHOT_W["carry"])
+        k = e + 1
+    shots.sort(key=lambda q: q["c"][0])
+    push = np.zeros(F)
+    push_id = np.full(F, -1, dtype=np.int64)
+    push_xy = np.full((F, 2), np.nan)
+    for i, q in enumerate(shots):
+        N, (c0, c1, c2, c3) = q["player"], q["c"]
+        last_xy = None
+        for f in range(c0, c3):
+            w = ease_io((f - c0) / (c1 - c0)) if f < c1 else 1.0 if f < c2 else 1 - ease_io((f - c2) / (c3 - c2))
+            push[f], push_id[f] = w, i
+            if vis(N, f):
+                last_xy = (X[N][f], Y[N][f])
+            push_xy[f] = last_xy if last_xy is not None else (np.nan, np.nan)
+    push_xy = np.stack([smooth(pd.Series(push_xy[:, j]).bfill().ffill().to_numpy(), kf) for j in (0, 1)], axis=1)
+    close = (push > 0.5) & (np.array(seasons)[k_at] >= FAST[0])
+    kinds = pd.Series([q["kind"] for q in shots]).value_counts().to_dict()
+    modern = (np.array(seasons)[k_at] >= FAST[0]).sum()
+    print(f"close shots {kinds}: {close.sum() / fps:.0f} s close of {modern / fps:.0f} s since {FAST[0]}")
+
+    labels = [season_label(s) for s in seasons]
+    status = None
+    if info and info["season"] == seasons[-1]:
+        through = pd.Timestamp(info["through"])
+        status = f"{labels[-1]} SO FAR: GAMES THROUGH {through.strftime('%b').upper()}. {through.day}"
+        events.append({"frame": int(settle[-1] - move[-1] // 2), "season": labels[-1], "text": status,
+                       "player": None, "frames": int(F - settle[-1] + move[-1] // 2)})
+
+    players = {}
+    for p in shown:
+        b = bios.get(p, {})
+        row = r[r.player_id == p].iloc[0]
+        first_name, last_name = names[p]
+        vis_ = ~np.isnan(X[p])
+        ix = np.flatnonzero(vis_)
+        f_a, f_b = int(ix[0]), int(ix[-1]) + 1
+        spans, run = [], None
+        for f in range(f_a, f_b):
+            if vis_[f] and run is None:
+                run = f
+            if not vis_[f] and run is not None:
+                spans.append([run, f])
+                run = None
+        if run is not None:
+            spans.append([run, f_b])
+        rat = pd.Series(RAT[p][f_a:f_b]).ffill().bfill().to_numpy()
+        ys = pd.Series(Y[p][f_a:f_b]).ffill().bfill().to_numpy()
+        number = b.get("number")
+        number = re.sub(r"\D", "", str(number)) if number not in (None, "nan") else ""
+        players[p] = {
+            "name": f"{first_name} {last_name}".strip(),
+            "label": f"{first_name[:1]}. {last_name}".upper(),
+            "card": big_name[p],
+            "last": last_name.upper(),
+            "number": number or None,
+            "birth": b.get("birth"),
+            "height": b.get("height"), "weight": b.get("weight"),
+            "pos": row["pos"],
+            "seasons": {str(k): {"team": team[(p, k)], "rating": round(rating[(p, k)], 2)}
+                        for k in range(n) if (p, k) in rating},
+            "swaps": swaps[p],
+            "looks": {lid: look(tm, s) for (_, tm, s, lid) in swaps[p]},
+            "spans": spans,
+            "frame0": f_a,
+            "x": [None if math.isnan(v) else round(float(v + BX[p][f_a + i]), 5)
+                  for i, v in enumerate(X[p][f_a:f_b])],
+            "y": [round(float(v + BY[p][f_a + i]), 5) for i, v in enumerate(ys)],
+            "z": [0.0 if vis_[f] else SINK for f in range(f_a, f_b)],
+            "rz": [round(float(R[p][f] + BR[p][f]), 4) for f in range(f_a, f_b)],
+            "r": [round(float(v), 2) for v in rat],
+        }
+
+    return {
+        "fps": fps, "frames": n_frames, "on_board": ON_BOARD, "scale": SCALE, "field_y": list(FIELD_Y),
+        "sink": SINK, "ball_dx": BALL_DX, "ball_r": BALL_R, "facing": FACING, "seasons": [int(s) for s in seasons],
+        "season_labels": labels, "status": status, "settle": settle, "move_start": mstart, "moves": move,
+        "leaders": leader, "passes": passes, "pickups": [[int(f), p, int(k)] for f, p, k in pickups], "spins": n_spins,
+        "push_ins": shots, "players": players, "events": events,
+        "ball": [[round(float(x + bx), 5), round(float(y + by), 5), round(float(z), 5)]
+                 for (x, y), (bx, by), z in zip(ball, ball_buzz, ball_z)],
+        "ball_rot": [[round(float(a), 4), 0.0, round(float(b), 4)] for a, b in zip(roll, yaw)],
+        "holder": [str(v) for v in holder],
+        "scroll": [round(float(v), 5) for v in scroll],
+        "camera": {"x": [round(float(v), 5) for v in cx], "zoom": [round(float(v), 4) for v in zoom],
+                   "view_w": VIEW_W,
+                   "focus": [[round(float(x), 4), round(float(y), 4)] for x, y in focus],
+                   "push": [round(float(v), 4) for v in push],
+                   "push_xy": [[round(float(x), 4), round(float(y), 4)] for x, y in push_xy],
+                   "push_id": [int(v) for v in push_id]},
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seconds-per-season", type=float, default=2.0)
+    ap.add_argument("--fps", type=int, default=30)
+    ap.add_argument("--move", type=float, default=0.8, help="share of each season spent moving")
+    ap.add_argument("--outro", type=float, default=8.0)
+    ap.add_argument("--first", type=int, default=1932)
+    ap.add_argument("--last", type=int, default=2026)
+    ap.add_argument("--skate-speed", type=float, default=SKATE_SPEED, help="m/s the field scrolls")
+    ap.add_argument("--no-fast-start", action="store_true", help="give the seasons before 1950 full time too")
+    ap.add_argument("--out", default=str(OUT / "race.json"))
+    a = ap.parse_args()
+    race = build(a.seconds_per_season, a.fps, a.move, a.outro, a.first, a.last, a.skate_speed,
+                 fast=not a.no_fast_start)
+    Path(a.out).write_text(json.dumps(race, separators=(",", ":")))
+    lead_changes = sum(1 for i in range(1, len(race["leaders"])) if race["leaders"][i] != race["leaders"][i - 1])
+    print(f"{a.out}: {race['frames']} frames ({race['frames'] / a.fps / 60:.2f} min), "
+          f"{len(race['players'])} figures, {lead_changes} lead changes, {len(race['pickups'])} ball pickups, "
+          f"{race['spins']} spins, passes {np.round(np.percentile([q[4] for q in race['passes']], [50, 90, 100]), 3) if race['passes'] else []} m (median, 90%, max), push-ins {[(q['season']) for q in race['push_ins']]}")
+
+
+if __name__ == "__main__":
+    main()
