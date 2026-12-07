@@ -1,6 +1,7 @@
 # regenerable with run_all.sh
 out/assets/
 out/frames_*/
+out/stills_*/
 out/race.json
 out/seasons.csv
 out/*.log
