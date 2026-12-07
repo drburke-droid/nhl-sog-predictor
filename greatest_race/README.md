@@ -32,15 +32,15 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 - **The scoreboard explains the score.** During the move into 1920-21 (8.9 s in) the camera pulls
   back and pans up to the arena scoreboard, and the race goes on in the foreground below it, at
   its early pace. The scoreboard's bulbs spell out:
-  - HOW THE RACE WORKS: every skater rated against the stars of his own day; the top eight skate;
-    the No. 1 carries the puck.
-  - THE SCORE: points a game against the next best stars that season, even with them scores 100,
-    missed games cost him, and the rating weights his last four seasons 40-30-20-10.
+  - HOW THE RACE WORKS: every skater gets a rating each season for his scoring against the stars
+    of his day; the top eight skate; the No. 1 carries the puck.
+  - THE SCORE: 100 means as many points per game as the next best stars that season, missed games
+    cost him, and the rating weights his last four seasons 40-30-20-10.
   - IN THE LEAD WITH THE PUCK: the 1922-23 No. 1, 4 BABE DYE, Toronto St. Patricks, rating 113.
   - Then the camera comes down close on Dye with the puck, and goes back up.
-  - His season: 27 goals and 12 assists in 22 games, a game against the next best stars and the
-    average skater (1.23 and 0.55 goals and assists a game, against 0.87 and 0.39, and 0.41 and
-    0.27).
+  - His season: 27 goals and 12 assists in 22 games, and per game against the next best stars
+    and the average skater (1.23 goals and 0.55 assists per game, against 0.87 and 0.39, and 0.41
+    and 0.27).
   - ERA ADJUSTED: his pace was 137% of the next best stars, and his last four seasons' scores and
     weights make the 113, "the best of his day".
 

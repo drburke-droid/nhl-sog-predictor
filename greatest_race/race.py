@@ -231,7 +231,7 @@ def card_names(players, bios, top, r):
 def explainer_pages(season: int, pid: int, rating: float, first: str, last: str, number, team: str) -> dict:
     """The arena scoreboard's pages for the explainer (scoreboard.py lights them): how the race
     works and how it is scored, then the season's No. 1 as the worked example: his goals and
-    assists a game against the league's next best stars (the benchmark: metric.py) and its
+    assists per game against the league's next best stars (the benchmark: metric.py) and its
     average skater, his pace against the stars, and his last four seasons making his rating."""
     import metric
     sc = metric.season_scores(pd.read_csv(OUT / "seasons.csv"))
@@ -261,15 +261,15 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
     name = f"{first} {last}".upper()
     return {
         "rules": {"title": "HOW THE RACE WORKS", "lines": block([
-            [("EVERY SEASON, EVERY SKATER GETS A", W)],
-            [("RATING FOR HIS SCORING AGAINST THE", W)],
-            [("STARS OF HIS OWN DAY.", W)],
+            [("EVERY SKATER GETS A RATING", W)],
+            [("EACH SEASON, FOR HIS SCORING", W)],
+            [("AGAINST THE STARS OF HIS DAY.", W)],
             [(f"THE TOP {ON_BOARD} SKATE IN THE RACE.", W)],
             [("THE NO. 1 CARRIES THE PUCK.", A)]])},
         "score": {"title": "THE SCORE", "lines": block([
-            [("POINTS A GAME AGAINST THE NEXT BEST", W)],
-            [("STARS THAT SEASON: EVEN WITH THEM", W)],
-            [("SCORES 100. MISSED GAMES COST HIM.", W)],
+            [("100 MEANS AS MANY POINTS PER GAME", W)],
+            [("AS THE NEXT BEST STARS THAT SEASON.", W)],
+            [("MISSED GAMES COST HIM.", W)],
             [(f"THE RATING: HIS LAST {len(weights)} SEASONS,", W)],
             [("WEIGHTED " + "-".join(str(w) for w in weights) + ".", A)]])},
         "lead": {"title": "IN THE LEAD WITH THE PUCK", "lines": [
@@ -278,7 +278,7 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
             line(("RATING ", W), (f"{round(rating)}", A))]},
         "stats": {"title": name, "lines": [
             line((f"{me.g} GOALS, {me.a} ASSISTS IN {me.gp} GAMES", W))] + block([
-                [(f"{'A GAME':<16}{'GOALS':>7}{'ASSISTS':>10}", R)],
+                [(f"{'PER GAME':<16}{'GOALS':>7}{'ASSISTS':>10}", R)],
                 row(last.upper(), (me.g / me.gp, me.a / me.gp)),
                 row("NEXT BEST STARS", per_game(stars)),
                 row("AVERAGE SKATER", per_game(q))])},
