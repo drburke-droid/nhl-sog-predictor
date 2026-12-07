@@ -1217,7 +1217,7 @@ def install_handler(race, carriers):
 # --------------------------------------------------------------------- main
 
 QUALITY = "final"
-INK_SAT = 1.3          # the lacquer's sheen and the view transform wash the inks out: royal blue reads as light blue
+INK_SAT = 1.0          # more saturates the figures' inks against the lacquer's sheen and the view transform (and their faces)
 
 if __name__ == "__main__":
     a = args()

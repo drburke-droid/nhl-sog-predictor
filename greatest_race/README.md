@@ -55,8 +55,10 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 
   When a player's team changes its colours while he is on the board, he spins and changes his
   sweater, as he does when traded (Crosby and Malkin in 2016, McDavid in 2022). The lacquer's sheen
-  and the render's view transform had washed the inks out (royal blue read as light blue, orange
-  as yellow), so the renderer raises the figures' ink saturation to compensate (`INK_SAT`).
+  and the render's view transform wash pale inks out, so the old Oilers blue (#1f4ea3) read as light
+  blue and its orange as yellow. The period colours are deeper and stay deep in the render (royal
+  blue #0039a6 renders at 84% saturation). `--ink` can push the saturation further, but it tans the
+  faces.
 - **Their sticks.** Wood until 1992-93, an aluminium shaft with a wooden blade from 1993-94, and a
   black composite from 2003-04, going by the seasons of each look. Gretzky has his sweater tucked
   in on his stick side.
@@ -267,7 +269,7 @@ Some frames worth looking at:
   slots' width and the puck's size are `SLOT_W`, `PUCK_R` and `PUCK_T` in `blender/build_scene.py`.
 - **The rating** (`metric.py`): see METRIC.md. Rerun `run_all.sh` afterwards.
 - **Team colours** (`team_colors.py`): every franchise and its era looks (jersey, stripe, trim, pants).
-  `INK_SAT` in `blender/build_scene.py` (or `--ink`) sets how much the render raises their saturation.
+  `INK_SAT` in `blender/build_scene.py` (or `--ink`) raises their saturation in the render (1.0: as printed).
 - **Figures** (`figures.py`): the pose and the plate are laid out at the top (reference pixels); the
   painting is `paint_side()`, the wear `wear_masks()`. `python figures.py --sample` makes a contact sheet.
   `FIG_EYES` places the painted heads (move the two points apart for bigger heads), `HELMETS` puts
