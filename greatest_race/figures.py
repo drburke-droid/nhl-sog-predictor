@@ -1244,7 +1244,8 @@ def paint_look(job):
     return pid
 
 
-def main():
+def main(only=None):
+    """Every figure's print (only: just these players')."""
     from multiprocessing import Pool
     race = json.loads((OUT / "race.json").read_text())
     ASSETS.mkdir(parents=True, exist_ok=True)
@@ -1259,6 +1260,8 @@ def main():
         debut = race["seasons"][min(int(k) for k in p["seasons"])]
         helmet = HELMETS and (debut >= HELMET_FROM or p["name"] in HELMET_ANYWAY)
         hair = HAIR[int(hashlib.md5(pid.encode()).hexdigest(), 16) % len(HAIR)]
+        if only and pid not in only:
+            continue
         for lid, lk in p["looks"].items():
             team, y0 = lid.split("_")[0], int(lid.split("_")[1])
             used = sorted(race["seasons"][int(i)] for i, sv in p["seasons"].items()
@@ -1296,5 +1299,7 @@ if __name__ == "__main__":
         (ASSETS / "silhouette.json").write_text(json.dumps(silhouette()))
     elif len(sys.argv) > 1 and sys.argv[1] == "--sample":
         sample(sys.argv[2] if len(sys.argv) > 2 else None)
+    elif len(sys.argv) > 2 and sys.argv[1] == "--only":
+        main(set(sys.argv[2].split(",")))
     else:
         main()

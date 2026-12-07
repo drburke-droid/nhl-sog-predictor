@@ -210,18 +210,22 @@
  },
  "8445496": {
   "name": "Odie Cleghorn",
-  "variant": "vintage_hockey_card_hair_portrait",
-  "why": "not painted: short",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
   "hair": [
-   22.5,
-   9.7,
-   15.0
+   26.8,
+   6.0,
+   10.4
   ],
   "skin": [
-   66.0,
-   18.0,
-   24.0
-  ]
+   61.2,
+   20.2,
+   25.8
+  ],
+  "cover": 0.93,
+  "line": 0.85,
+  "long": false,
+  "curl": 1.88
  },
  "8445497": {
   "name": "Sprague Cleghorn",
@@ -377,18 +381,22 @@
  },
  "8446785": {
   "name": "Jimmy Herberts",
-  "variant": "vintage_wavy_haired_sports_portrait",
-  "why": "not painted: short",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
   "hair": [
-   9.4,
-   0.8,
-   1.1
+   32.8,
+   8.6,
+   17.4
   ],
   "skin": [
-   66.0,
-   18.0,
-   24.0
-  ]
+   60.3,
+   21.8,
+   28.3
+  ],
+  "cover": 0.82,
+  "line": 0.83,
+  "long": false,
+  "curl": 1.69
  },
  "8445854": {
   "name": "Hap Day",
