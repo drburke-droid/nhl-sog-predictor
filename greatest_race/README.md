@@ -55,7 +55,8 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 - **The Oilers' blue.** The figures' lacquer mirrored the white ice into the camera, the more so the
   higher the camera, so from the race view the royal blue rendered at half its saturation (powder
   blue) and the orange went yellow. The lacquer is now a soft satin with little specular
-  (`LACQUER`): the royal blue keeps 90% of its saturation from overhead. The Gretzky-era orange is
+  (`LACQUER`): seen from the race camera in 1988-89, Messier's and Kurri's royal blue went from
+  about 50% saturation to 95%. The Gretzky-era orange is
   a shade redder (#ea5a14).
 
 ## New in v4
