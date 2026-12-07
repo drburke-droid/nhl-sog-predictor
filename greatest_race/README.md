@@ -183,7 +183,7 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 | `previews/animatic_full_race.mp4` | the whole race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
 | `previews/full_race_preview_360p15.mp4` | the whole film in Blender at 360p and 15 fps, low samples, with the organ score: the real look, the scrolling ice, every pass, close shot and camera move, the scoreboard at the end |
 | `audio/organ_score.mp3` | the organ score, 3:28, and `organ_score_plan.json`, the plan it was generated from |
-| `previews/stills/` | 1080p frames from Blender: the opening, close on Howe in 1953-54, Dionne passing to Gretzky, Gretzky's spin-o-rama with the puck on his backhand and the close shot after it, his 185 peak, Lemieux passing to Lindros in 1994-95, close on Crosby as he takes No. 1, today's standings and the last frame |
+| `previews/stills/` | 1080p frames from Blender: the opening, close on Howe in 1953-54, Dionne passing to Gretzky, Gretzky's spin-o-rama with the puck on his backhand and the close shot after it (pushing the puck ahead), his 185 peak, Lemieux passing to Lindros in 1994-95, close on Crosby as he takes No. 1, today's standings, close on McDavid, and the scoreboard with the all-time top ten |
 | `out/ratings.csv` | every skater-season since 1917 with its score and rating |
 | `out/sniff_test.md` | No. 1 by season, seasons at No. 1, highest peaks, era leaders |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
@@ -285,7 +285,7 @@ Some frames worth looking at:
 | 1300 | 1953-54: close on Howe at the head of the pack, stickhandling |
 | 2948 | 1981-82: Dionne's lead pass to Gretzky as Gretzky takes No. 1, the camera coming in |
 | 2981 | Gretzky's spin-o-rama, the puck on the back of his blade |
-| 3012 | close on Gretzky after it, working the puck on his forehand |
+| 3012 | close on Gretzky after it, pushing the puck ahead on his forehand |
 | 3168 | 1984-85: Gretzky at 185, the highest rating in the race |
 | 3758 | 1994-95: Lemieux, sitting the season out, passes to Lindros and falls back out of the race |
 | 4855 | 2013-14: close on Crosby as he takes No. 1 from Stamkos |
