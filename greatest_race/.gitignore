@@ -25,3 +25,5 @@ out/frames_preview_v*.DONE
 out/test_v*/
 audio/*.wav
 out/organ_*.wav
+out/*.DONE
+out/full_race_preview_*.mp4

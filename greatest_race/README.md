@@ -333,17 +333,22 @@ Some frames worth looking at:
 | frame | |
 |---|---|
 | 90 | the opening: 1917-18, seen low as the first eight skate in, before the camera cranes up |
-| 1300 | 1953-54: close on Howe at the head of the pack, stickhandling |
-| 2948 | 1981-82: Dionne's lead pass to Gretzky as Gretzky takes No. 1, the camera coming in |
-| 2981 | Gretzky's spin-o-rama, the puck on the back of his blade |
-| 3012 | close on Gretzky after it, pushing the puck ahead on his forehand |
-| 3168 | 1984-85: Gretzky at 185, the highest rating in the race |
-| 3758 | 1994-95: Lemieux, sitting the season out, passes to Lindros and falls back out of the race |
-| 4855 | 2013-14: close on Crosby as he takes No. 1 from Stamkos |
-| 5660 | the standings today, McDavid with the puck on his backhand |
-| 5763 | the camera down on McDavid, before it rises |
-| 5860 | on its way up to the scoreboard |
-| 6228 | the last frame: the scoreboard with the all-time top ten |
+| 420 | the scoreboard explainer: HOW THE RACE WORKS, the race going on below |
+| 700 | THE SCORE |
+| 1020 | close on Babe Dye, 1922-23's No. 1, pushing the puck ahead on his forehand |
+| 1240 | Dye's season against the next best stars and the average skater |
+| 1500 | ERA ADJUSTED: his four seasons make his 113 |
+| 2925 | 1953-54: close on Howe at the head of the pack with the puck |
+| 4842 | 1981-82: Dionne's lead pass to Gretzky as Gretzky takes No. 1, the camera coming in |
+| 4872 | Gretzky's spin-o-rama, the puck on the back of his blade |
+| 4905 | close on Gretzky after it, pushing the puck ahead on his forehand |
+| 5150 | 1984-85: Gretzky at 185, the highest rating in the race |
+| 5935 | 1994-95: Lemieux, sitting the season out, passes to Lindros and falls back out of the race |
+| 7410 | 2013-14: close on Crosby as he takes No. 1 from Stamkos |
+| 8040 | 2021-22: close on McDavid carrying the puck |
+| 8480 | the standings today |
+| 8600 | the camera down on McDavid, before it rises |
+| 9057 | the last frame: the scoreboard with the all-time top ten |
 
 ## Knobs
 
