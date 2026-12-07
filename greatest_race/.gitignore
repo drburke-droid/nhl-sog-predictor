@@ -21,4 +21,5 @@ out/lacq_test/
 out/outro_test*/
 out/scoreboard_preview.png
 out/render_*.sh
-out/frames_preview_v5.DONE
+out/frames_preview_v*.DONE
+out/test_v*/

@@ -1,15 +1,18 @@
 """
-The arena scoreboard the camera rises to at the end: a 1980s bulb-matrix board
-with the all-time top ten (each player's highest rating) in two columns of five,
-sweater number, name and rating, under a header (race.py: outro).  Drawn here as three textures for
-blender/build_scene.py (build_outro_board), from race.json's "outro":
+The arena scoreboard: a 1980s bulb-matrix board behind the far boards.  In the
+early years the camera rises to it and it spells out how the race works and
+the worked example (race.py: EXPLAIN); at the end it shows the all-time top ten
+(each player's highest rating) in two columns of five, sweater number, name and
+rating.  Each face it shows is a tile (race.json's "board": "tiles"), drawn here
+as textures for blender/build_scene.py (build_arena_board), the tiles stacked
+top to bottom, the first at the top:
 
     python greatest_race/scoreboard.py
         ->  out/assets/scoreboard_base.png    the face as it is unlit: black tin, a socket per bulb
-            out/assets/scoreboard_glow.png    what the lit bulbs give off (their colour and halo)
+            out/assets/scoreboard_glow.png    what the lit bulbs give off (their colour and halo), per tile
             out/assets/scoreboard_order.png   per bulb, when it lights (R: 0..1, the scene's reveal
                                               value passing it) and whether it blinks (G: the No. 1)
-            out/scoreboard_preview.png        everything lit, to look at
+            out/scoreboard_preview.png        every tile lit, to look at
 
 The letters are a 5x7 bulb font; numbers burn red, names warm white, ratings amber.
 """
@@ -44,6 +47,10 @@ FONT = {   # 5 x 7, top row first
     "8": ".###. #...# #...# .###. #...# #...# .###.", "9": ".###. #...# #...# .#### ....# ...#. .##..",
     "-": "..... ..... ..... ##### ..... ..... .....", ".": "..... ..... ..... ..... ..... .##.. .##..",
     "'": "..#.. ..#.. .#... ..... ..... ..... .....", " ": "..... ..... ..... ..... ..... ..... .....",
+    ",": "..... ..... ..... ..... .##.. ..#.. .#...", ":": "..... .##.. .##.. ..... .##.. .##.. .....",
+    "%": "##... ##..# ...#. ..#.. .#... #..## ...##", "/": "..... ....# ...#. ..#.. .#... #.... .....",
+    "=": "..... ..... ##### ..... ##### ..... .....", "+": "..... ..#.. ..#.. ##### ..#.. ..#.. .....",
+    "!": "..#.. ..#.. ..#.. ..#.. ..#.. ..... ..#..",
 }
 GLYPHS = {c: np.array([[ch == "#" for ch in row] for row in v.split()], bool) for c, v in FONT.items()}
 
@@ -56,63 +63,82 @@ ROW_GAP, HEAD_GAP = 3, 5     # bulb rows between lines, and under the header
 PX = 12                      # texture pixels per bulb
 DOTS = (MARGIN * 2 + COLS * 6 - 1, MARGIN * 2 + 7 + HEAD_GAP + 5 * 7 + 4 * ROW_GAP)   # bulbs across, down
 RED, WHITE, AMBER = (255, 70, 40), (255, 236, 205), (255, 172, 58)
+COLOURS = {"red": RED, "white": WHITE, "amber": AMBER}
 TITLE = "GREATEST OF THEIR DAY"
 PITCH = 0.004                # metres between bulbs (build_scene.py: the face's size)
 
 
-def layout(outro):
-    """[(column, row, text, colour, order 0..1 at its left end, order span, blinks)] in characters
-    and bulb rows: the header, then the top ten, 1-5 down the left and 6-10 down the right."""
-    head = outro["title"].replace("–", "-")
-    items = [((COLS - len(head)) // 2, MARGIN, head, AMBER, 0.0, False)]
-    n = len(outro["top_ten"])
-    for i, e in enumerate(outro["top_ten"]):
-        col = 0 if i < 5 else ENTRY_W + GAP_W
-        row = MARGIN + 7 + HEAD_GAP + (i % 5) * (7 + ROW_GAP)
-        o = (i + 1) / (n + 1)
-        num = f"{e['number']:>2}" if e.get("number") is not None else "  "
-        items += [(col, row, num, RED, o, i == 0),
-                  (col + 3, row, e["name"][:NAME_W], WHITE, o, i == 0),
-                  (col + 3 + NAME_W + 1, row, f"{e['rating']:>3}", AMBER, o, i == 0)]
-    return items, n + 1
+def line_row(i):
+    """The top bulb row of line i (0: the header)."""
+    return MARGIN if i == 0 else MARGIN + 7 + HEAD_GAP + (i - 1) * (7 + ROW_GAP)
 
 
-def bulbs(outro):
+def layout(tile):
+    """[(column, row, text, colour, order at the left end of its line, the line's first column and
+    width in characters, its share of the order, blinks)]: each line wipes on left to right in the
+    first 80% of its share, one line after another."""
+    if "top_ten" in tile:          # the header, then the top ten, 1-5 down the left and 6-10 down the right
+        head = tile["title"].replace("–", "-")
+        n = len(tile["top_ten"])
+        step = 1 / (n + 1)
+        items = [((COLS - len(head)) // 2, MARGIN, head, AMBER, 0.0, (COLS - len(head)) // 2, len(head), step, False)]
+        for i, e in enumerate(tile["top_ten"]):
+            col = 0 if i < 5 else ENTRY_W + GAP_W
+            row = line_row(1 + i % 5)
+            o = (i + 1) * step
+            num = f"{e['number']:>2}" if e.get("number") is not None else "  "
+            items += [(col, row, num, RED, o, col, ENTRY_W, step, i == 0),
+                      (col + 3, row, e["name"][:NAME_W], WHITE, o, col, ENTRY_W, step, i == 0),
+                      (col + 3 + NAME_W + 1, row, f"{e['rating']:>3}", AMBER, o, col, ENTRY_W, step, i == 0)]
+        return items
+    # a page: the title on the left of the header and the season on its right, then its lines
+    lines = [ln for ln in tile["lines"]]
+    shown = [i for i, ln in enumerate(lines) if any(t.strip() for t, _ in ln["segs"])]
+    step = 1 / (1 + len(shown))
+    title = tile["title"].replace("–", "-")
+    items = [(0, MARGIN, title, AMBER, 0.0, 0, COLS, step, False)]
+    if tile.get("season"):
+        items.append((COLS - len(tile["season"]), MARGIN, tile["season"], RED, 0.0, 0, COLS, step, False))
+    for i, ln in enumerate(lines):
+        if i not in shown:
+            continue
+        text = "".join(t for t, _ in ln["segs"])          # (a block's lines are padded to one width)
+        assert len(text) <= COLS, f"too long for the board: {text!r}"
+        c0 = (COLS - len(text)) // 2 if ln.get("center", True) else 0
+        o = (1 + shown.index(i)) * step
+        c = c0
+        for t, colour in ln["segs"]:
+            items.append((c, line_row(i + 1), t.replace("–", "-"), COLOURS[colour], o, c0, max(1, len(text)), step, False))
+            c += len(t)
+    return items
+
+
+def bulbs(tile):
     """Per bulb: lit (bool), colour, reveal order, blink."""
     W, H = DOTS
     lit = np.zeros((H, W), bool)
     col = np.zeros((H, W, 3), np.float32)
     order = np.ones((H, W), np.float32)
     blink = np.zeros((H, W), bool)
-    items, steps = layout(outro)
-    for c, r, text, colour, o, bl in items:
+    for c, r, text, colour, o0, c0, span, step, bl in layout(tile):
         for j, ch in enumerate(text):
-            g = GLYPHS.get(ch, GLYPHS[" "])
+            g = GLYPHS[ch] if ch in GLYPHS else GLYPHS[" "]
+            if ch not in GLYPHS:
+                print(f"no bulb letter for {ch!r}")
             x0 = MARGIN + (c + j) * 6
             ys, xs = np.nonzero(g)
             lit[r + ys, x0 + xs] = True
             col[r + ys, x0 + xs] = colour
             blink[r + ys, x0 + xs] = bl
-    # each line wipes on left to right in the first 80% of its step, number, name and rating together
-    starts = {}
-    for c, r, text, colour, o, bl in items:
-        key = (r, c >= ENTRY_W + GAP_W if o > 0 else 0)
-        starts.setdefault(key, (c, o))
-    for c, r, text, colour, o, bl in items:
-        key = (r, c >= ENTRY_W + GAP_W if o > 0 else 0)
-        c0, o0 = starts[key]
-        span = (ENTRY_W if o > 0 else len(text)) * 6
-        for j in range(len(text)):
             for dx in range(5):
-                x = MARGIN + (c + j) * 6 + dx
-                xf = (x - (MARGIN + c0 * 6)) / span
-                order[r:r + 7, x] = o0 + 0.8 * xf / steps
+                xf = (x0 + dx - (MARGIN + c0 * 6)) / (span * 6)
+                order[r:r + 7, x0 + dx] = o0 + 0.8 * step * xf
     order[~lit] = 1.0
     return lit, col, order, blink
 
 
-def textures(outro):
-    lit, col, order, blink = bulbs(outro)
+def textures(tile):
+    lit, col, order, blink = bulbs(tile)
     H, W = lit.shape
     yy, xx = np.mgrid[0:PX, 0:PX]
     r = np.hypot(xx - (PX - 1) / 2, yy - (PX - 1) / 2) / PX          # 0 at the centre, 0.5 at the cell's edge
@@ -156,17 +182,21 @@ def save(a, path):
 
 def main():
     race = json.loads((OUT / "race.json").read_text())
-    outro = race["outro"]
-    base, glow, order = textures(outro)
+    tiles = race["board"]["tiles"]
+    made = [textures(t) for t in tiles]
+    base = made[0][0]
+    glow = np.concatenate([m[1] for m in made], axis=0)
+    order = np.concatenate([m[2] for m in made], axis=0)
     ASSETS.mkdir(parents=True, exist_ok=True)
     save(base, ASSETS / "scoreboard_base.png")
     save(glow, ASSETS / "scoreboard_glow.png")
     save(order, ASSETS / "scoreboard_order.png")
-    preview = np.clip(base + glow * 1.2, 0, 1)
-    save(preview, OUT / "scoreboard_preview.png")
+    preview = np.concatenate([np.clip(base + m[1] * 1.2, 0, 1) for m in made], axis=0)
+    small = Image.fromarray((preview * 255 + 0.5).astype(np.uint8))
+    small.resize((small.width // 3, small.height // 3), Image.LANCZOS).save(OUT / "scoreboard_preview.png")
     W, H = DOTS
     print(f"scoreboard: {W} x {H} bulbs ({W * PITCH:.3f} x {H * PITCH:.3f} m), "
-          f"{len(outro['top_ten'])} names -> {ASSETS / 'scoreboard_*.png'}")
+          f"{len(tiles)} tiles -> {ASSETS / 'scoreboard_*.png'}")
 
 
 if __name__ == "__main__":
