@@ -6,51 +6,66 @@ Parameters: {'pos': 'WR', 'title': 'receivers', 'other': 0.25, 'eff': 0.0, 'carr
 
 ## All time
 
-The scoreboard's top ten at the end: the average of his best 8 seasons, each season's margin over 100 counted in proportion to the major pro teams that year (out of 32); a missing season counts 70. Peak is his best 4-season rating in the race, against his own day.
+The scoreboard's top ten at the end: the seasons since 1970, the average of his best 8 seasons, each season's margin over 100 counted in proportion to the major pro teams that year (out of 32); a missing season counts 70. Span is his whole career; peak is his best 4-season rating in the race, against his own day.
 
 | # | Player | All time | Seasons | Span | Peak | Seasons at #1 |
 |---|---|---|---|---|---|---|
 | 1 | Jerry Rice | 131 | 20 | 1985-2004 | 137 | 11 |
-| 2 | Don Hutson | 128 | 11 | 1935-1945 | 235 | 11 |
-| 3 | Randy Moss | 115 | 14 | 1998-2012 | 115 | 1 |
-| 4 | Marvin Harrison | 113 | 13 | 1996-2008 | 122 | 4 |
-| 5 | Julio Jones | 111 | 13 | 2011-2023 | 121 | 1 |
-| 6 | Lance Alworth | 111 | 11 | 1962-1972 | 137 | 4 |
-| 7 | Tyreek Hill | 110 | 10 | 2016-2025 | 123 | 1 |
-| 8 | Terrell Owens | 110 | 15 | 1996-2010 | 114 | 0 |
-| 9 | Don Maynard | 110 | 14 | 1960-1973 | 118 | 1 |
-| 10 | Michael Irvin | 109 | 12 | 1988-1999 | 121 | 0 |
-| 11 | Antonio Brown | 108 | 12 | 2010-2021 | 128 | 3 |
-| 12 | Jim Benton | 108 | 9 | 1938-1947 | 153 | 2 |
-| 13 | Davante Adams | 107 | 13 | 2014-2026 | 117 | 3 |
-| 14 | Steve Largent | 106 | 14 | 1976-1989 | 109 | 3 |
-| 15 | Torry Holt | 106 | 11 | 1999-2009 | 115 | 2 |
-| 16 | Calvin Johnson | 106 | 9 | 2007-2015 | 121 | 3 |
-| 17 | Cliff Branch | 106 | 14 | 1972-1985 | 125 | 3 |
-| 18 | James Lofton | 104 | 16 | 1978-1993 | 111 | 2 |
-| 19 | Larry Fitzgerald | 104 | 17 | 2004-2020 | 114 | 1 |
-| 20 | Paul Warfield | 103 | 13 | 1964-1977 | 115 | 1 |
-| 21 | Art Powell | 103 | 9 | 1960-1968 | 120 | 1 |
-| 22 | Raymond Berry | 103 | 13 | 1955-1967 | 134 | 3 |
-| 23 | Bob Hayes | 103 | 11 | 1965-1975 | 115 | 0 |
-| 24 | Reggie Wayne | 103 | 14 | 2001-2014 | 108 | 1 |
-| 25 | Gary Clark | 102 | 11 | 1985-1995 | 113 | 0 |
+| 2 | Randy Moss | 115 | 14 | 1998-2012 | 115 | 1 |
+| 3 | Marvin Harrison | 113 | 13 | 1996-2008 | 122 | 4 |
+| 4 | Julio Jones | 111 | 13 | 2011-2023 | 121 | 1 |
+| 5 | Tyreek Hill | 110 | 10 | 2016-2025 | 123 | 1 |
+| 6 | Terrell Owens | 110 | 15 | 1996-2010 | 114 | 0 |
+| 7 | Michael Irvin | 109 | 12 | 1988-1999 | 121 | 0 |
+| 8 | Antonio Brown | 108 | 12 | 2010-2021 | 128 | 3 |
+| 9 | Davante Adams | 107 | 13 | 2014-2026 | 117 | 3 |
+| 10 | Steve Largent | 106 | 14 | 1976-1989 | 109 | 3 |
+| 11 | Torry Holt | 106 | 11 | 1999-2009 | 115 | 2 |
+| 12 | Calvin Johnson | 106 | 9 | 2007-2015 | 121 | 3 |
+| 13 | Cliff Branch | 106 | 14 | 1972-1985 | 125 | 3 |
+| 14 | James Lofton | 104 | 16 | 1978-1993 | 111 | 2 |
+| 15 | Larry Fitzgerald | 104 | 17 | 2004-2020 | 114 | 1 |
+| 16 | Reggie Wayne | 103 | 14 | 2001-2014 | 108 | 1 |
+| 17 | Gary Clark | 102 | 11 | 1985-1995 | 113 | 0 |
+| 18 | Ja'Marr Chase | 102 | 6 | 2021-2026 | 117 | 1 |
+| 19 | Andre Johnson | 102 | 14 | 2003-2016 | 110 | 2 |
+| 20 | Cris Carter | 101 | 16 | 1987-2002 | 104 | 0 |
+| 21 | Harold Carmichael | 101 | 14 | 1971-1984 | 100 | 0 |
+| 22 | Justin Jefferson | 101 | 7 | 2020-2026 | 115 | 0 |
+| 23 | Steve Smith | 100 | 16 | 2001-2016 | 103 | 0 |
+| 24 | Mike Evans | 100 | 13 | 2014-2026 | 102 | 0 |
+| 25 | DeAndre Hopkins | 100 | 13 | 2013-2025 | 110 | 0 |
+
+Before 1970, counted the same way (not on the scoreboard; the scoreboard names the first of these):
+
+| # | Player | All time | Seasons | Span | Peak | Seasons at #1 |
+|---|---|---|---|---|---|---|
+| 1 | Don Hutson | 128 | 11 | 1935-1945 | 235 | 11 |
+| 2 | Lance Alworth | 110 | 11 | 1962-1972 | 137 | 4 |
+| 3 | Don Maynard | 110 | 14 | 1960-1973 | 118 | 1 |
+| 4 | Jim Benton | 108 | 9 | 1938-1947 | 153 | 2 |
+| 5 | Art Powell | 103 | 9 | 1960-1968 | 120 | 1 |
+| 6 | Raymond Berry | 103 | 13 | 1955-1967 | 134 | 3 |
+| 7 | Billy Howton | 100 | 12 | 1952-1963 | 121 | 1 |
+| 8 | Charley Hennigan | 100 | 7 | 1960-1966 | 132 | 3 |
+| 9 | Billy Wilson | 100 | 10 | 1951-1960 | 119 | 0 |
+| 10 | Tom Fears | 100 | 9 | 1948-1956 | 125 | 1 |
 
 ## Head to head
 
-Peak rating (rank among all peaks), seasons at No. 1, and all time (rank).
+Peak rating (rank among all peaks), seasons at No. 1, and all time (rank; - for a career that ended before the top ten's first season).
 
 | Player | Peak | Seasons at #1 | All time | Contemporary | Peak | Seasons at #1 | All time |
 |---|---|---|---|---|---|---|---|
-| Jerry Rice | 137 (#4) | 11 | 131 (#1) | Michael Irvin | 121 (#18) | 0 | 109 (#10) |
-| Jerry Rice | 137 (#4) | 11 | 131 (#1) | Sterling Sharpe | 118 (#26) | 0 | 99 (#47) |
-| Randy Moss | 115 (#32) | 1 | 115 (#3) | Terrell Owens | 114 (#39) | 0 | 110 (#8) |
-| Lance Alworth | 137 (#5) | 4 | 111 (#6) | Charley Hennigan | 132 (#8) | 3 | 100 (#37) |
-| Raymond Berry | 134 (#7) | 3 | 103 (#22) | Del Shofner | 107 (#67) | 0 | 90 (#111) |
-| Steve Largent | 109 (#59) | 3 | 106 (#14) | James Lofton | 111 (#48) | 2 | 104 (#18) |
-| Calvin Johnson | 121 (#17) | 3 | 106 (#16) | Andre Johnson | 110 (#55) | 2 | 102 (#28) |
-| Antonio Brown | 128 (#12) | 3 | 108 (#11) | Julio Jones | 121 (#20) | 1 | 111 (#5) |
-| Don Hutson | 235 (#1) | 11 | 128 (#2) | Jim Benton | 153 (#2) | 2 | 108 (#12) |
+| Jerry Rice | 137 (#4) | 11 | 131 (#1) | Michael Irvin | 121 (#18) | 0 | 109 (#7) |
+| Jerry Rice | 137 (#4) | 11 | 131 (#1) | Sterling Sharpe | 118 (#26) | 0 | 99 (#33) |
+| Randy Moss | 115 (#32) | 1 | 115 (#2) | Terrell Owens | 114 (#39) | 0 | 110 (#6) |
+| Lance Alworth | 137 (#5) | 4 | 72 (#414) | Charley Hennigan | 132 (#8) | 3 | - |
+| Raymond Berry | 134 (#7) | 3 | - | Del Shofner | 107 (#67) | 0 | - |
+| Steve Largent | 109 (#59) | 3 | 106 (#10) | James Lofton | 111 (#48) | 2 | 104 (#14) |
+| Calvin Johnson | 121 (#17) | 3 | 106 (#12) | Andre Johnson | 110 (#55) | 2 | 102 (#19) |
+| Antonio Brown | 128 (#12) | 3 | 108 (#8) | Julio Jones | 121 (#20) | 1 | 111 (#4) |
+| Don Hutson | 235 (#1) | 11 | - | Jim Benton | 153 (#2) | 2 | - |
 
 ## Number one, season by season
 

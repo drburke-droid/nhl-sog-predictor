@@ -59,9 +59,11 @@ KEEP_TOP = 100                # ratings_<pos>.csv keeps this many a season
 SKIP_TOP = 2                  # the benchmark leaves out the top this-many (the outliers)
 
 # all time (the scoreboard's top ten at the end of each film): the race rates a player against
-# his own day; across the eras a season's margin over 100 counts in proportion to the number of
+# his own day; the top ten counts only the seasons from ALL_TIME_SINCE on (the 1970 merger: one
+# league of 26 to 32 teams), a season's margin over 100 counting in proportion to the number of
 # major pro teams that year (out of FULL_LEAGUE), and his all-time number is the average of his
 # best ALL_TIME_BEST seasons, a missing one counting ROOKIE_PRIOR
+ALL_TIME_SINCE = 1970         # None: every season since 1932
 ALL_TIME_BEST = 8
 FULL_LEAGUE = 32
 NFL_TEAMS = [(1932, 8), (1933, 10), (1934, 11), (1935, 9), (1937, 10), (1943, 8), (1944, 10), (1950, 13),
@@ -180,11 +182,17 @@ def pro_teams(season: int) -> int:
     return nfl + AAFC_TEAMS.get(season, 0) + AFL_TEAMS.get(season, 0)
 
 
-def all_time(s: pd.DataFrame) -> pd.DataFrame:
-    """The all-time list from season scores (season_scores(), or ratings()): each season's margin
-    over 100 times the share of a full league that pro football had that year, then the average of
-    his best ALL_TIME_BEST seasons (a missing season counts ROOKIE_PRIOR).  One row a player, best
-    first: all_time (x100), seasons, first, last, and his best season's adjusted score."""
+def all_time(s: pd.DataFrame, since="default", until=None) -> pd.DataFrame:
+    """The all-time list from season scores (season_scores(), or ratings()): the seasons from
+    since (ALL_TIME_SINCE by default; None for all) to until, each season's margin over 100 times
+    the share of a full league that pro football had that year, then the average of his best
+    ALL_TIME_BEST seasons (a missing season counts ROOKIE_PRIOR).  One row a player, best first:
+    all_time (x100), seasons, first, last, and his best season's adjusted score."""
+    since = ALL_TIME_SINCE if since == "default" else since
+    if since is not None:
+        s = s[s.season >= since]
+    if until is not None:
+        s = s[s.season <= until]
     share = s.season.map(lambda y: min(1.0, pro_teams(int(y)) / FULL_LEAGUE))
     s = s.assign(adj=1 + (s.score - 1) * share, league_share=share)
     n = ALL_TIME_BEST
@@ -214,26 +222,39 @@ def sniff_report(r: pd.DataFrame, key: str, info=None) -> str:
     at_place = {pid: i + 1 for i, pid in enumerate(at.index)}
     at_by_name = at.reset_index().drop_duplicates("name").set_index("name")
 
+    since = f"the seasons since {ALL_TIME_SINCE}, " if ALL_TIME_SINCE else ""
     lines += ["## All time", "",
-              f"The scoreboard's top ten at the end: the average of his best {ALL_TIME_BEST} seasons, each "
+              f"The scoreboard's top ten at the end: {since}the average of his best {ALL_TIME_BEST} seasons, each "
               f"season's margin over 100 counted in proportion to the major pro teams that year (out of "
-              f"{FULL_LEAGUE}); a missing season counts {ROOKIE_PRIOR * 100:.0f}. Peak is his best 4-season "
-              "rating in the race, against his own day.", "",
+              f"{FULL_LEAGUE}); a missing season counts {ROOKIE_PRIOR * 100:.0f}. Span is his whole career; "
+              "peak is his best 4-season rating in the race, against his own day.", "",
               "| # | Player | All time | Seasons | Span | Peak | Seasons at #1 |", "|---|---|---|---|---|---|---|"]
     peak_id = r.groupby("player_id").rating.max()
     ones_id = r[r["rank"] == 1].groupby("player_id").size()
-    for i, (pid, x) in enumerate(at.head(25).iterrows()):
-        lines.append(f"| {i + 1} | {x['name']} | {x['all_time']:.0f} | {x['seasons']} | {x['first']}-{x['last']} | "
-                     f"{peak_id[pid]:.0f} | {ones_id.get(pid, 0)} |")
+    span = r.groupby("player_id").season.agg(["size", "min", "max"])
+
+    def at_rows(a, k):
+        for i, (pid, x) in enumerate(a.head(k).iterrows()):
+            lines.append(f"| {i + 1} | {x['name']} | {x['all_time']:.0f} | {span.loc[pid, 'size']} | "
+                         f"{span.loc[pid, 'min']}-{span.loc[pid, 'max']} | {peak_id[pid]:.0f} | {ones_id.get(pid, 0)} |")
+    at_rows(at, 25)
+    if ALL_TIME_SINCE:
+        lines += ["", f"Before {ALL_TIME_SINCE}, counted the same way (not on the scoreboard; the scoreboard "
+                  "names the first of these):", "",
+                  "| # | Player | All time | Seasons | Span | Peak | Seasons at #1 |", "|---|---|---|---|---|---|---|"]
+        at_rows(all_time(r, since=None, until=ALL_TIME_SINCE - 1), 10)
 
     lines += ["", "## Head to head", "",
-              "Peak rating (rank among all peaks), seasons at No. 1, and all time (rank).", "",
+              "Peak rating (rank among all peaks), seasons at No. 1, and all time (rank; - for a career that "
+              "ended before the top ten's first season).", "",
               "| Player | Peak | Seasons at #1 | All time | Contemporary | Peak | Seasons at #1 | All time |",
               "|---|---|---|---|---|---|---|---|"]
     for a, b in CHECKS[key]:
         def cell(n):
             if n not in peaks:
                 return f"{n} | - | 0 | -"
+            if n not in at_by_name.index:
+                return f"{n} | {peaks[n]:.0f} (#{place[n]}) | {ones['count'].get(n, 0)} | -"
             pid = at_by_name.loc[n, "player_id"]
             return (f"{n} | {peaks[n]:.0f} (#{place[n]}) | {ones['count'].get(n, 0)} | "
                     f"{at_by_name.loc[n, 'all_time']:.0f} (#{at_place[pid]})")

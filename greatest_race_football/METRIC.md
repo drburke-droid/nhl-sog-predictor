@@ -97,14 +97,14 @@ No. 1 in 1990-92. That fails the sniff test, and the reasons were in the formula
 1991 is a dead heat (both 149); Thomas was that season's MVP. Payton's peak is lower than his fame
 because his greatness was thirteen seasons long: the rating rewards dominance, not longevity, and he
 still holds No. 1 for three seasons. Against his own day, Jim Brown (210) is the most dominant back,
-then Steve Van Buren (178), the dominant back of the late 1940s. All time (below), Payton is fifth,
-and Brown and Sanders are first and second.
+then Steve Van Buren (178), the dominant back of the late 1940s. In the top ten since the merger
+(below), Sanders is first and Payton fourth; Brown, before it, would top that list too.
 
 **Receivers.** Don Hutson (235 in 1942) is the most dominant player in either film, and Jerry Rice
 is No. 1 for eleven straight seasons (1986-96), as Hutson was (1935-45). Then Benton, Hirsch,
 Berry, Alworth, Largent, Harrison, Calvin Johnson and Antonio Brown in their eras. Randy Moss (115)
 tops only 2000: his windows always carry a down year (2001, 2004-06) next to the great ones. All
-time (below), Rice is first, Hutson second and Moss third.
+time since the merger (below), Rice is first and Moss second; Hutson, before it, would be second.
 
 The succession of No. 1s, running backs: Battles → Feathers → Dutch Clark → … → **Van Buren** →
 Price → Towler → Perry → Casares → **Jim Brown** → Taylor → Brown → Sayers → Nance → Kelly → Larry
@@ -123,7 +123,7 @@ Julio Jones → Michael Thomas → Adams → Hill → **Chase** → Nacua → **
 Full tables, including more head-to-head checks, are in `out/sniff_test_rb.md` and
 `out/sniff_test_wr.md`.
 
-## All time: the eras side by side
+## All time: the top ten since the merger
 
 The race rates each man against his own day, which is the right question for a race. It is the
 wrong one for an all-time list. The first version of the top ten at the end of each film simply
@@ -141,38 +141,63 @@ the backs, and Rice fourth. Two things were wrong.
 
 So the top ten has a number of its own:
 
-1. **Each season counts by the size of pro football that year.** His season score (the race's
-   number for that one season) keeps its margin over 100 in proportion to the major pro teams that
-   season, out of 32. Those are the NFL's, plus the AAFC's in 1946-49 and the AFL's in 1960-69,
-   because those leagues drew on the same players. Ten teams count a third, the 22 of 1962 about
-   two thirds, the 28 of 1976-94 seven eighths, and the 32 of 2002 on in full. A 1942 score of 294
-   becomes 161; a 1995 score of 150 becomes 147.
-2. **His best eight seasons, averaged.** If he played fewer than eight, each missing season counts 70
+1. **Only the seasons since the 1970 merger.** From 1970 there is one league of 26 to 32 teams, so
+   the seasons being compared are alike. Counting every season since 1932, even with step 2, still
+   filled the list with names a fan of today has to look up (Van Buren, Jim Taylor, Alworth,
+   Maynard), and an NFL fan who saw that version named the men it left out: Tomlinson, Faulk,
+   Largent, Antonio Brown. All four are in now. The best before the merger is still named on the
+   scoreboard, on the page before the list.
+2. **Each season counts by the size of the league that year.** His season score (the race's number
+   for that one season) keeps its margin over 100 in proportion to the teams that season, out of
+   32: the 26 of 1970-75 count 81%, the 28 of 1976-94 seven eighths, the 32 of 2002 on in full. A
+   1975 score of 150 becomes 141; a 2005 score of 150 stays 150.
+3. **His best eight seasons, averaged.** If he played fewer than eight, each missing season counts 70
    (the race's rookie prior), so a short, brilliant career still places but cannot top a long one.
 
 | | Running backs | All time | Peak | | Receivers | All time | Peak |
 |---|---|---|---|---|---|---|---|
-| 1 | Jim Brown | 153 | 210 | 1 | Jerry Rice | 131 | 137 |
-| 2 | Barry Sanders | 148 | 166 | 2 | Don Hutson | 128 | 235 |
-| 3 | Emmitt Smith | 137 | 168 | 3 | Randy Moss | 115 | 115 |
-| 4 | Derrick Henry | 129 | 145 | 4 | Marvin Harrison | 113 | 122 |
-| 5 | Walter Payton | 128 | 144 | 5 | Julio Jones | 111 | 121 |
-| 6 | Adrian Peterson | 126 | 136 | 6 | Lance Alworth | 111 | 137 |
-| 7 | Eric Dickerson | 125 | 143 | 7 | Tyreek Hill | 110 | 123 |
-| 8 | O.J. Simpson | 121 | 168 | 8 | Terrell Owens | 110 | 114 |
-| 9 | Steve Van Buren | 119 | 178 | 9 | Don Maynard | 110 | 118 |
-| 10 | Jim Taylor | 118 | 164 | 10 | Michael Irvin | 109 | 121 |
+| 1 | Barry Sanders | 148 | 166 | 1 | Jerry Rice | 131 | 137 |
+| 2 | Emmitt Smith | 137 | 168 | 2 | Randy Moss | 115 | 115 |
+| 3 | Derrick Henry | 129 | 145 | 3 | Marvin Harrison | 113 | 122 |
+| 4 | Walter Payton | 128 | 144 | 4 | Julio Jones | 111 | 121 |
+| 5 | Adrian Peterson | 126 | 136 | 5 | Tyreek Hill | 110 | 123 |
+| 6 | Eric Dickerson | 125 | 143 | 6 | Terrell Owens | 110 | 114 |
+| 7 | O.J. Simpson | 118 | 168 | 7 | Michael Irvin | 109 | 121 |
+| 8 | Thurman Thomas | 118 | 149 | 8 | Antonio Brown | 108 | 128 |
+| 9 | Marshall Faulk | 116 | 152 | 9 | Davante Adams | 107 | 117 |
+| 10 | LaDainian Tomlinson | 116 | 137 | 10 | Steve Largent | 106 | 109 |
 
-Next come Thurman Thomas, Marshall Faulk and LaDainian Tomlinson among the backs, and Antonio Brown,
-Jim Benton, Davante Adams and Steve Largent among the receivers (the top 25 are in the sniff tests).
-Hutson is still the most dominant man in either film against his own day. Across the eras he is
-second, three points behind Rice, whose best seasons came against 28 to 30 teams' worth of
-receivers.
-Jim Brown stays first among the backs, his margins counted at 12 to 22 teams' worth, with Sanders
-close behind.
+Simpson's 1969 is left out; his best years were after it. Before the merger, counted the same way,
+Jim Brown leads the backs at 153 (Van Buren 119, Jim Taylor 118) and Don Hutson the receivers at
+128 (Alworth and Maynard 110). Brown's 153 would top the list since the merger too; Hutson's would
+be second to Rice.
+
+**Just outside**, and why:
+
+- **Calvin Johnson** is 12th at 106, a third of a point behind Largent, with Torry Holt between
+  them. His three great seasons (2011-13) came in the deepest era of receivers on record, so his
+  margins over the next best were smaller than Rice's or Moss's; his 1,964-yard 2012 had five
+  touchdowns. He retired after nine seasons, so his best eight include 2008-10 and 2014-15.
+- **Larry Fitzgerald** is 15th at 104. He was very good for seventeen seasons and is second only
+  to Rice in career yards, but his season score passed 110 only once (2008). The list measures how
+  far a man stood above his day, not how long he stayed near the top.
+- **Earl Campbell** is 18th at 103. His first three seasons (1978-80) were among the best of any
+  back's since the merger, then he faded fast. He played eight seasons, so all eight count,
+  including 1984-85, when he ran for 468 and 643 yards.
+- Also close: Tony Dorsett and Christian McCaffrey (109), Terrell Davis (107); Cliff Branch (106),
+  James Lofton (104).
+
+Other ways to count were tried on the seasons since 1970. The best five seasons puts Calvin
+Johnson in (10th), but drops Largent, Owens and Adams for Ja'Marr Chase (six seasons) and Cliff
+Branch. A career total (each season's margin over 70, summed) puts Fitzgerald 10th, but drops
+Antonio Brown and Irvin, and Calvin Johnson falls to 17th. Campbell is 13th to 19th in every
+version, and every version puts Sanders and Rice first.
 
 What was tried and dropped:
 
+- **Counting every season since 1932** (the previous version of this list, with the league's size
+  doing all the work). It put Jim Brown first and Hutson second, then Van Buren, Jim Taylor,
+  Alworth and Maynard in the top ten; see above.
 - **Counting the league's size in the race itself.** It flattens the early race (the 1930s pack
   within 15 points, the leader barely over 100) and hands 1991 to Thomas. The race stays a race
   against each man's own day.
@@ -203,7 +228,7 @@ Smith-Njigba leads the receivers at 120, ahead of Puka Nacua (115) and Ja'Marr C
 `POSITIONS` (per film: how much the other kind of yards count, the yards-per-carry exponent and
 its shrinkage, the receivers' added yards), `WEIGHTS` (the 4-season window), `ROOKIE_PRIOR`,
 `TD_YARDS`, `PLAYOFF_WEIGHT`, `AVAIL_EXP`, `SKIP_TOP`, `bench_k()`. For the all-time list,
-`ALL_TIME_BEST` (how many seasons), `FULL_LEAGUE`, and the team counts `NFL_TEAMS`, `AAFC_TEAMS`
-and `AFL_TEAMS`. After changing any of them, run
+`ALL_TIME_SINCE` (the first season it counts; `None` for all), `ALL_TIME_BEST` (how many seasons),
+`FULL_LEAGUE`, and the team counts `NFL_TEAMS`, `AAFC_TEAMS` and `AFL_TEAMS`. After changing any of them, run
 `metric.py`, read `out/sniff_test_rb.md` and `out/sniff_test_wr.md`, and rerun the rest of the
 pipeline (`run_all.sh`).

@@ -46,9 +46,9 @@ race works, the yards and the score, then the No. 1 of one season as a worked
 example (EXPLAIN): a close shot on him with the ball, his season against the next
 best and the average player at his position, and his last four seasons making
 his rating.  Then back down to the race.  At the end the camera comes down on the
-last No. 1, then rises to the scoreboard: a page on how the eras are put side by
-side, then the all-time top ten (metric.all_time: each man's best eight seasons,
-each counted by the size of pro football that year).
+last No. 1, then rises to the scoreboard: a page on which seasons the list counts,
+then the top ten since the 1970 merger (metric.all_time: each man's best
+eight seasons, each counted by the size of the league that year).
 """
 import argparse
 import json
@@ -316,18 +316,27 @@ def explainer_pages(position: str, season: int, pid: str, rating: float, first: 
     }
 
 
-def all_time_page(position: str) -> dict:
-    """The scoreboard's page before the all-time top ten: how the eras are put side by side
-    (metric.all_time)."""
+def all_time_page(before: str | None) -> dict:
+    """The scoreboard's page before the all-time top ten: which seasons it counts and how
+    (metric.all_time), and the best before them (before: his name, or None when it counts all)."""
     import metric
     W, A = "white", "amber"
-    rows = [[("THE RACE RATES HIM AGAINST HIS DAY.", W)],
-            [(f"ALL TIME, IT IS HIS BEST {metric.ALL_TIME_BEST} SEASONS,", W)],
-            [("AND HIS MARGIN OVER 100 COUNTS BY", W)],
-            [("THE NUMBER OF PRO TEAMS THAT YEAR:", W)],
-            [(f"10 TEAMS COUNT A THIRD, {metric.FULL_LEAGUE} IN FULL.", A)]]
+    if metric.ALL_TIME_SINCE:
+        rows = [[("THE TOP TEN COUNTS ONLY THE SEASONS", W)],
+                [(f"SINCE THE {metric.ALL_TIME_SINCE} MERGER: HIS BEST {metric.ALL_TIME_BEST},", W)],
+                [("EACH MARGIN OVER 100 COUNTED BY THE", W)],
+                [(f"SIZE OF THE LEAGUE, 26 TEAMS TO {metric.FULL_LEAGUE}.", W)],
+                [(f"BEFORE IT, THE BEST WAS {before}.", A)]]
+        title = "SINCE THE MERGER"
+    else:
+        rows = [[("THE RACE RATES HIM AGAINST HIS DAY.", W)],
+                [(f"ALL TIME, IT IS HIS BEST {metric.ALL_TIME_BEST} SEASONS,", W)],
+                [("AND HIS MARGIN OVER 100 COUNTS BY", W)],
+                [("THE NUMBER OF PRO TEAMS THAT YEAR:", W)],
+                [(f"10 TEAMS COUNT A THIRD, {metric.FULL_LEAGUE} IN FULL.", A)]]
+        title = "ACROSS THE ERAS"
     w = max(sum(len(t) for t, _ in r) for r in rows)
-    return {"title": "ACROSS THE ERAS", "lines": [
+    return {"title": title, "lines": [
         {"segs": [list(sg) for sg in r] + [[" " * (w - sum(len(t) for t, _ in r)), W]], "center": True} for r in rows]}
 
 
@@ -1150,10 +1159,15 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         events.append({"frame": int(settle[-1] - move[-1] // 2), "season": labels[-1], "text": status,
                        "player": None, "frames": int(F - settle[-1] + move[-1] // 2)})
 
-    # the scoreboard at the end: the all-time top ten (metric.all_time: his best seasons, each
-    # counted by the size of pro football that year), with the number he wore, his name and his
-    # all-time number; the team and season are those of his peak in the race
+    # the scoreboard at the end: the all-time top ten (metric.all_time: his best seasons since the
+    # merger, each counted by the size of the league that year), with the number he wore, his name
+    # and his all-time number; the team and season are those of his peak in the race
+    import metric
     at = pd.read_csv(OUT / f"alltime_{position}.csv").head(10)
+    before = None
+    if metric.ALL_TIME_SINCE:
+        b0 = metric.all_time(r, since=None, until=metric.ALL_TIME_SINCE - 1).iloc[0]
+        before = plain(" ".join(split_name(bios.get(b0.name, {}).get("name") or b0["name"])))
     peak_rows = r.loc[r.groupby("player_id").rating.idxmax()].set_index("player_id")
     ten = []
     for row in at.itertuples():
@@ -1169,7 +1183,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     outro = {"down": int(o_down), "low": int(o_down + round(OUTRO["down"] * fps)), "rise": int(o_rise),
              "board": int(o_board), "page": int(o_page), "ten": int(o_ten), "rows": [int(v) for v in o_rows],
              "blink": int(o_blink),
-             "stop": [int(stop_a), int(stop_a + stop_n)], "title": "ALL-TIME TOP 10", "top_ten": ten}
+             "stop": [int(stop_a), int(stop_a + stop_n)], "title": "TOP 10 SINCE THE MERGER" if metric.ALL_TIME_SINCE else "ALL-TIME TOP 10", "top_ten": ten}
 
     # the scoreboard: a tile (a whole face of bulbs) for each page and season the explainer
     # shows, and one for the top ten at the end; which tile is up, and how much of it is lit
@@ -1200,7 +1214,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
             else:
                 reveal += [[off, 1.0], [off + 1, 0.0]]
         spans.insert(0, [ex["up"][0], ex["down"][1] + 1])
-    page = all_time_page(position)
+    page = all_time_page(before)
     tile_keys.append([o_down, tile(page)])
     lines = 1 + sum(1 for ln in page["lines"] if any(t.strip() for t, _ in ln["segs"]))
     reveal += [[o_page, 0.0], [o_page + round(EXPLAIN["wipe"] * lines * fps), 1.0],

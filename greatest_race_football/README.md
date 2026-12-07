@@ -5,17 +5,18 @@ pro football's most dominant **running back**, and one of its most dominant **re
 season from 1932 to today (2026, games through Dec. 6). Each is staged as a vintage vibrating
 electric-football game in Blender and finished as an old, faded film print. As in the hockey film
 (v6), a stadium scoreboard explains the rating in the early years while the race goes on below it,
-and lights up the all-time top ten at the end.
+and lights up the top ten since the 1970 merger at the end.
 
 The rating is the hockey race's, built on yards and touchdowns: each season against the elite at
 his own position that year, smoothed over four seasons. The running backs' version scales rushing
 yards by yards per carry, so Barry Sanders (peak 166, No. 1 in four seasons) rates well above
-Thurman Thomas (149). The race rates each man against his own day. The all-time top ten at the
-end puts the eras side by side: each player's best eight seasons, each season's margin over 100
-counted by the size of pro football that year (10 teams count a third, 32 in full). That puts
-Jerry Rice first among receivers, ahead of Don Hutson, and Barry Sanders second among backs, behind
-Jim Brown. The method and the sniff test are in **[METRIC.md](METRIC.md)**. The full results are in
-`out/sniff_test_rb.md` and `out/sniff_test_wr.md`.
+Thurman Thomas (149). The race rates each man against his own day, from 1932 on. The top ten at
+the end counts only the seasons since the 1970 merger, one league of 26 to 32 teams: each player's
+best eight, each season's margin over 100 counted by the size of the league that year. That puts
+Barry Sanders first among backs and Jerry Rice first among receivers. The board names the best
+before the merger, Jim Brown and Don Hutson, on the page before the list. The method and the
+sniff test are in **[METRIC.md](METRIC.md)**. The full results are in `out/sniff_test_rb.md` and
+`out/sniff_test_wr.md`.
 
 ## The board (both films)
 
@@ -90,17 +91,17 @@ grandstand (`scoreboard.py` draws its faces). It is out of sight in the race vie
   pages have time, and the race below keeps going at its early pace.
 - **The end.** When the last season settles, the camera holds on the standings, comes down on the
   last No. 1 (Gibbs, Smith-Njigba), then pulls back and pans up to the board as the field slows to a
-  stop. One page, ACROSS THE ERAS, says how the eras are put side by side: the race rates a man
-  against his own day; all time, it is his best eight seasons, and each season's margin over 100
-  counts by the number of pro teams that year (10 teams count a third, 32 in full). Then, under
-  "ALL-TIME TOP 10", the list lights up line by line in two columns of five: the jersey number in
+  stop. One page, SINCE THE MERGER, says what the list counts: only the seasons since the 1970
+  merger, his best eight, each margin over 100 counted by the size of the league (26 teams to 32).
+  Its last line, in amber, names the best before it: Jim Brown, Don Hutson. Then, under "TOP 10
+  SINCE THE MERGER", the list lights up line by line in two columns of five: the jersey number in
   red, the name in white, the all-time number in amber. Then the No. 1's line blinks, and the film
   fades out.
-  - Running backs: Jim Brown 153, Barry Sanders 148, Emmitt Smith 137, Derrick Henry 129, Walter
-    Payton 128, Adrian Peterson 126, Eric Dickerson 125, O.J. Simpson 121, Steve Van Buren 119,
-    Jim Taylor 118.
-  - Receivers: Jerry Rice 131, Don Hutson 128, Randy Moss 115, Marvin Harrison 113, Julio Jones 111,
-    Lance Alworth 111, Tyreek Hill 110, Terrell Owens 110, Don Maynard 110, Michael Irvin 109.
+  - Running backs: Barry Sanders 148, Emmitt Smith 137, Derrick Henry 129, Walter Payton 128,
+    Adrian Peterson 126, Eric Dickerson 125, O.J. Simpson 118, Thurman Thomas 118, Marshall
+    Faulk 116, LaDainian Tomlinson 116.
+  - Receivers: Jerry Rice 131, Randy Moss 115, Marvin Harrison 113, Julio Jones 111, Tyreek Hill 110,
+    Terrell Owens 110, Michael Irvin 109, Antonio Brown 108, Davante Adams 107, Steve Largent 106.
 
 **The look** (`filmlook.py`, applied by `encode.sh`) is an old 16 mm print of a toy on a table:
 
@@ -147,12 +148,12 @@ scoreboard works through his 1942 rating.
 | | |
 |---|---|
 | `previews/animatic_rb.mp4`, `animatic_wr.mp4` | each film as a flat top-down animatic: every base, heading, name tag and ball, with the camera's frame drawn on, and the scoreboard's bulbs whenever the camera is up on it |
-| `previews/stills_rb/`, `stills_wr/` | 1080p Blender frames, graded, named by season (listed under "Some frames worth looking at" below): the scoreboard's pages, the worked examples close up, the great No. 1s, and the all-time top ten |
+| `previews/stills_rb/`, `stills_wr/` | 1080p Blender frames, graded, named by season (listed under "Some frames worth looking at" below): the scoreboard's pages, the worked examples close up, the great No. 1s, and the top ten since the merger |
 | `previews/clip_rb_1990_sanders_takes_the_ball.mp4` | 1989-91 in Blender, small, low-sample and graded: Sanders takes the ball from Dickerson |
 | `previews/clip_wr_1986_rice_catches_the_spiral.mp4` | 1985-87: Rice catches the spiral as he overtakes Largent, and Largent's ball goes loose |
 | `out/ratings_rb.csv`, `ratings_wr.csv` | every rated season at the position since 1932, with score and rating |
-| `out/alltime_rb.csv`, `alltime_wr.csv` | the all-time list behind the top ten at the end: each player's best eight seasons, counted by the size of pro football |
-| `out/sniff_test_rb.md`, `sniff_test_wr.md` | the all-time top 25, head-to-head checks, No. 1 by season, seasons at No. 1, highest peaks, best single seasons |
+| `out/alltime_rb.csv`, `alltime_wr.csv` | the list behind the top ten at the end: each player's best eight seasons since the 1970 merger, counted by the size of the league |
+| `out/sniff_test_rb.md`, `sniff_test_wr.md` | the top 25 since the merger and the top ten before it, head-to-head checks, No. 1 by season, seasons at No. 1, highest peaks, best single seasons |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
 
 The previews are rendered on a CPU-only cloud machine, so they are small and noisy. The finals are
@@ -169,14 +170,14 @@ fetch_nflverse.py -> data/nfl_history/nflverse_*.csv.gz  1999 to today from nflv
 aggregate.py      -> out/seasons.csv                     one row per player-season; joins the two halves
                      out/players.json                    (by name and birth year), number, birth date, build
 metric.py         -> out/ratings_<pos>.csv               the dominance rating per position, out/alltime_<pos>.csv
-                                                         (the all-time list), out/sniff_test_<pos>.md,
+                                                         (the top ten's list), out/sniff_test_<pos>.md,
                                                          out/season_info.json
 race.py           -> out/race_<pos>.json                 the choreography: every figure's x, y, heading, spins and
                                                          tag rating per frame; the pushed ball and its handovers
                                                          (rb), or every thrown, caught and loose ball (wr); the
                                                          field's scroll, the camera's framing, focus and close
                                                          shots, the "NEW NO. 1" ticker; the scoreboard's pages and
-                                                         timing, the ending (its timing and the all-time top ten)
+                                                         timing, the ending (its timing and the top ten)
 scoreboard.py     -> out/assets_<pos>/scoreboard_*.png   the stadium scoreboard's bulb-matrix faces (the explainer's
                                                          pages and the top ten): unlit, lit, and when each bulb lights
 figures.py        -> out/assets_<pos>/fig_*.png          the plastic men's paint (front and back) per player and look,
@@ -267,8 +268,8 @@ Some frames worth looking at, running backs:
 | 5063 | 1996: Sanders takes it back from Emmitt Smith |
 | 6492 | 2020: close on Derrick Henry |
 | 6873 | the last shot: close on Gibbs |
-| 7275 | the end: ACROSS THE ERAS, how the all-time list is made |
-| 7600 | the end: the all-time top ten on the scoreboard, Jim Brown first |
+| 7275 | the end: SINCE THE MERGER, what the list counts, and Jim Brown the best before it |
+| 7600 | the end: the top ten since the merger on the scoreboard, Barry Sanders first |
 
 Receivers:
 
@@ -282,8 +283,8 @@ Receivers:
 | 4474 | 1986: close on Jerry Rice as the spiral reaches his hands |
 | 5310 | 2000: Moss with the ball, loose balls about the pack |
 | 6215 | 2015: close on Antonio Brown |
-| 7315 | the end: ACROSS THE ERAS |
-| 7640 | the end: the all-time top ten, Jerry Rice first |
+| 7315 | the end: SINCE THE MERGER, and Don Hutson the best before it |
+| 7640 | the end: the top ten since the merger, Jerry Rice first |
 
 ## Knobs
 
@@ -350,10 +351,11 @@ Receivers:
 - **The scoreboard** (`race.py`, `scoreboard.py`, `blender/build_scene.py`):
   - its words: `explainer_pages()` in `race.py` (a set per film) and the top ten at the end;
   - the timing: `EXPLAIN` (how long each page holds, the rise, the close shot on the worked
-    example) and `OUTRO` (the hold, the drop to the last No. 1, the rise, the ACROSS THE ERAS page, the
-    rows, the blink);
-  - the all-time list: `ALL_TIME_BEST`, `FULL_LEAGUE` and the team counts in `metric.py`, and the
-    words of its page, `all_time_page()` in `race.py`;
+    example) and `OUTRO` (the hold, the drop to the last No. 1, the rise, the SINCE THE MERGER
+    page, the rows, the blink);
+  - the top ten's list: `ALL_TIME_SINCE` (1970; `None` counts every season since 1932, and the
+    page becomes ACROSS THE ERAS), `ALL_TIME_BEST`, `FULL_LEAGUE` and the team counts in
+    `metric.py`, and the words of its page, `all_time_page()` in `race.py`;
   - the worked example: `EXPLAIN_SEASON`, the season whose No. 1 the pages work through;
   - `--no-explainer` leaves the explaining out, and the film is shorter by about 53 s;
   - the bulbs: `FONT`, `COLS` and the colours in `scoreboard.py`;
