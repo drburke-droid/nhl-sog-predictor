@@ -16,3 +16,4 @@ out/backs_match_*.jpg
 out/overlay_*
 out/ink_test/
 out/audit/
+out/audit_*/
