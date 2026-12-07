@@ -58,6 +58,19 @@ ROOKIE_PRIOR = 0.70           # fills the window's slots before a player's debut
 KEEP_TOP = 100                # ratings_<pos>.csv keeps this many a season
 SKIP_TOP = 2                  # the benchmark leaves out the top this-many (the outliers)
 
+# all time (the scoreboard's top ten at the end of each film): the race rates a player against
+# his own day; across the eras a season's margin over 100 counts in proportion to the number of
+# major pro teams that year (out of FULL_LEAGUE), and his all-time number is the average of his
+# best ALL_TIME_BEST seasons, a missing one counting ROOKIE_PRIOR
+ALL_TIME_BEST = 8
+FULL_LEAGUE = 32
+NFL_TEAMS = [(1932, 8), (1933, 10), (1934, 11), (1935, 9), (1937, 10), (1943, 8), (1944, 10), (1950, 13),
+             (1951, 12), (1960, 13), (1961, 14), (1966, 15), (1967, 16), (1970, 26), (1976, 28), (1995, 30),
+             (1999, 31), (2002, 32)]                         # (from that season, teams)
+AAFC_TEAMS = {1946: 8, 1947: 8, 1948: 8, 1949: 7}           # not in the data, but it drew on the same players
+AFL_TEAMS = {**{y: 8 for y in range(1960, 1966)}, 1966: 9, 1967: 9, 1968: 10, 1969: 10}
+KEEP_ALL_TIME = 100           # alltime_<pos>.csv keeps this many
+
 # one film per position
 POSITIONS = {
     "rb": dict(pos="RB", title="running backs",
@@ -161,6 +174,29 @@ def ratings(df: pd.DataFrame, partial=None) -> pd.DataFrame:
     return df
 
 
+def pro_teams(season: int) -> int:
+    """Major pro football's teams that season: the NFL, the AAFC (1946-49) and the AFL (1960-69)."""
+    nfl = [t for s, t in NFL_TEAMS if s <= season][-1]
+    return nfl + AAFC_TEAMS.get(season, 0) + AFL_TEAMS.get(season, 0)
+
+
+def all_time(s: pd.DataFrame) -> pd.DataFrame:
+    """The all-time list from season scores (season_scores(), or ratings()): each season's margin
+    over 100 times the share of a full league that pro football had that year, then the average of
+    his best ALL_TIME_BEST seasons (a missing season counts ROOKIE_PRIOR).  One row a player, best
+    first: all_time (x100), seasons, first, last, and his best season's adjusted score."""
+    share = s.season.map(lambda y: min(1.0, pro_teams(int(y)) / FULL_LEAGUE))
+    s = s.assign(adj=1 + (s.score - 1) * share, league_share=share)
+    n = ALL_TIME_BEST
+
+    def best(x):
+        return np.sort(np.r_[x.to_numpy(), [ROOKIE_PRIOR] * n])[::-1][:n].mean()
+    g = s.groupby("player_id")
+    out = pd.DataFrame({"name": g.name.first(), "all_time": g.adj.apply(best) * 100, "seasons": g.size(),
+                        "first": g.season.min(), "last": g.season.max(), "best_season": g.adj.max() * 100})
+    return out.sort_values(["all_time", "name"], ascending=[False, True])
+
+
 def sniff_report(r: pd.DataFrame, key: str, info=None) -> str:
     cfg = POSITIONS[key]
     lines = [f"# Sniff test: {cfg['title']}", "",
@@ -174,12 +210,33 @@ def sniff_report(r: pd.DataFrame, key: str, info=None) -> str:
     peaks = r.groupby("name").rating.max().sort_values(ascending=False)
     place = {n: i + 1 for i, n in enumerate(peaks.index)}
     ones = r[r["rank"] == 1].groupby("name").season.agg(["count", "min", "max"]).sort_values("count", ascending=False)
+    at = all_time(r)
+    at_place = {pid: i + 1 for i, pid in enumerate(at.index)}
+    at_by_name = at.reset_index().drop_duplicates("name").set_index("name")
 
-    lines += ["## Head to head", "", "Peak rating (rank among all peaks) and seasons at No. 1.", "",
-              "| Player | Peak | Seasons at #1 | Contemporary | Peak | Seasons at #1 |", "|---|---|---|---|---|---|"]
+    lines += ["## All time", "",
+              f"The scoreboard's top ten at the end: the average of his best {ALL_TIME_BEST} seasons, each "
+              f"season's margin over 100 counted in proportion to the major pro teams that year (out of "
+              f"{FULL_LEAGUE}); a missing season counts {ROOKIE_PRIOR * 100:.0f}. Peak is his best 4-season "
+              "rating in the race, against his own day.", "",
+              "| # | Player | All time | Seasons | Span | Peak | Seasons at #1 |", "|---|---|---|---|---|---|---|"]
+    peak_id = r.groupby("player_id").rating.max()
+    ones_id = r[r["rank"] == 1].groupby("player_id").size()
+    for i, (pid, x) in enumerate(at.head(25).iterrows()):
+        lines.append(f"| {i + 1} | {x['name']} | {x['all_time']:.0f} | {x['seasons']} | {x['first']}-{x['last']} | "
+                     f"{peak_id[pid]:.0f} | {ones_id.get(pid, 0)} |")
+
+    lines += ["", "## Head to head", "",
+              "Peak rating (rank among all peaks), seasons at No. 1, and all time (rank).", "",
+              "| Player | Peak | Seasons at #1 | All time | Contemporary | Peak | Seasons at #1 | All time |",
+              "|---|---|---|---|---|---|---|---|"]
     for a, b in CHECKS[key]:
-        cell = lambda n: (f"{n} | {peaks[n]:.0f} (#{place[n]}) | {ones['count'].get(n, 0)}" if n in peaks
-                          else f"{n} | - | 0")
+        def cell(n):
+            if n not in peaks:
+                return f"{n} | - | 0 | -"
+            pid = at_by_name.loc[n, "player_id"]
+            return (f"{n} | {peaks[n]:.0f} (#{place[n]}) | {ones['count'].get(n, 0)} | "
+                    f"{at_by_name.loc[n, 'all_time']:.0f} (#{at_place[pid]})")
         lines.append(f"| {cell(a)} | {cell(b)} |")
 
     lines += ["", "## Number one, season by season", "", "| Season | #1 | Rating | #2 | #3 |", "|---|---|---|---|---|"]
@@ -238,8 +295,11 @@ def main():
         out[ints] = out[ints].round().astype(int)
         out["score"], out["rating"] = out.score.round(4), out.rating.round(3)
         out.to_csv(OUT / f"ratings_{key}.csv", index=False)
+        at = all_time(r).head(KEEP_ALL_TIME).round({"all_time": 2, "best_season": 1})
+        at.to_csv(OUT / f"alltime_{key}.csv", index_label="player_id")
         (OUT / f"sniff_test_{key}.md").write_text(sniff_report(r, key, info))
-        print(f"wrote {OUT / f'ratings_{key}.csv'} and {OUT / f'sniff_test_{key}.md'}")
+        print(f"wrote {OUT / f'ratings_{key}.csv'}, alltime_{key}.csv and sniff_test_{key}.md;",
+              "all time:", ", ".join(f"{x['name']} {x['all_time']:.0f}" for _, x in at.head(10).iterrows()))
 
 
 if __name__ == "__main__":

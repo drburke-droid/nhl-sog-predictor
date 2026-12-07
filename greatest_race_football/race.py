@@ -46,7 +46,9 @@ race works, the yards and the score, then the No. 1 of one season as a worked
 example (EXPLAIN): a close shot on him with the ball, his season against the next
 best and the average player at his position, and his last four seasons making
 his rating.  Then back down to the race.  At the end the camera comes down on the
-last No. 1, then rises to the scoreboard for the all-time top ten.
+last No. 1, then rises to the scoreboard: a page on how the eras are put side by
+side, then the all-time top ten (metric.all_time: each man's best eight seasons,
+each counted by the size of pro football that year).
 """
 import argparse
 import json
@@ -54,6 +56,7 @@ import math
 import re
 import unicodedata
 import warnings
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -120,8 +123,15 @@ EXPLAIN = {"up": 2.8, "down": 2.8, "first": 1.4, "lead_at": 1.0, "lead": 3.0,
            "before": (("rules", 9.0), ("yards", 9.0), ("score", 8.5)), "after": (("stats", 9.5), ("era", 10.0))}
 EXPLAIN_SEASON = {"rb": 1947, "wr": 1942}     # the worked example: Van Buren, Hutson
 OUTRO = {"hold": 2.0, "down": 2.5, "linger": 1.0, "rise": 4.5,   # seconds: the final standings, down onto
-         "first_row": 0.5, "row": 0.42, "blink": 1.0}            # the No. 1, then up to the scoreboard
+         "page": 8.0,                                            # the No. 1, up to the scoreboard; its
+         "first_row": 0.5, "row": 0.42, "blink": 1.0}            # all-time page, then the top ten
 RNG = np.random.default_rng(1932)
+
+
+def hum(key: str, channel: int, sd: float, n: int) -> np.ndarray:
+    """n frames of the board's hum for one piece: a stream of its own, so its first frames are the
+    same however long the film is, and drawing it leaves RNG where it was."""
+    return np.random.default_rng([1932, zlib.crc32(key.encode()), channel]).normal(0, sd, n)
 
 # receivers: the ball in his hands, the throws, and the loose balls
 HAND = ((BALL_AT[0] - PIVOT_X) / PX_PER_M, (TAB_BOT + LIFT * PX_PER_M - BALL_AT[1]) / PX_PER_M)  # plate x, z
@@ -304,6 +314,21 @@ def explainer_pages(position: str, season: int, pid: str, rating: float, first: 
             [(f"{'WEIGHT':<8}" + "".join(f"{f'{w}%':>6}" for w in wt), W)]]) + [
             line(("RATING ", W), (f"{round(rating)}", A), (": THE BEST OF HIS DAY", W))]},
     }
+
+
+def all_time_page(position: str) -> dict:
+    """The scoreboard's page before the all-time top ten: how the eras are put side by side
+    (metric.all_time)."""
+    import metric
+    W, A = "white", "amber"
+    rows = [[("THE RACE RATES HIM AGAINST HIS DAY.", W)],
+            [(f"ALL TIME, IT IS HIS BEST {metric.ALL_TIME_BEST} SEASONS,", W)],
+            [("AND HIS MARGIN OVER 100 COUNTS BY", W)],
+            [("THE NUMBER OF PRO TEAMS THAT YEAR:", W)],
+            [(f"10 TEAMS COUNT A THIRD, {metric.FULL_LEAGUE} IN FULL.", A)]]
+    w = max(sum(len(t) for t, _ in r) for r in rows)
+    return {"title": "ACROSS THE ERAS", "lines": [
+        {"segs": [list(sg) for sg in r] + [[" " * (w - sum(len(t) for t, _ in r)), W]], "center": True} for r in rows]}
 
 
 # ------------------------------------------------------------------ receivers' balls
@@ -583,7 +608,9 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     o_down = settle[-1] + round(OUTRO["hold"] * fps)
     o_rise = o_down + round((OUTRO["down"] + OUTRO["linger"]) * fps)
     o_board = o_rise + round(OUTRO["rise"] * fps)
-    o_rows = [o_board - round(0.6 * fps) + round((OUTRO["first_row"] + i * OUTRO["row"]) * fps) for i in range(11)]
+    o_page = o_board - round(0.6 * fps) + round(OUTRO["first_row"] * fps)    # the all-time page lights
+    o_ten = o_page + round(OUTRO["page"] * fps)                               # then the top ten
+    o_rows = [o_ten + round((OUTRO["first_row"] + i * OUTRO["row"]) * fps) for i in range(11)]
     o_blink = o_rows[-1] + round(0.5 * fps)
     assert o_blink + 2 * fps < F, f"--outro is too short for the ending: {(o_blink + 2 * fps - settle[-1]) / fps:.1f} s"
     stop_a, stop_n = min(F - 2, o_rise - round(0.3 * fps)), round(2.5 * fps)
@@ -1030,10 +1057,10 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         R[p][f0:] += sgn * 2 * np.pi * turns * ease_io(u / L)
         n_spins += 1
     BX, BY, BR = {}, {}, {}
-    for p in shown:                        # the hum: a jiggle every frame
-        BX[p] = RNG.normal(0, BUZZ[0], F)
-        BY[p] = RNG.normal(0, BUZZ[0], F)
-        BR[p] = RNG.normal(0, BUZZ[1], F)
+    for p in shown:                        # the hum: a jiggle every frame (its own streams, so that
+        BX[p] = hum(p, 0, BUZZ[0], F)      # the film's length never reshuffles the rest of the race)
+        BY[p] = hum(p, 1, BUZZ[0], F)
+        BR[p] = hum(p, 2, BUZZ[1], F)
 
     balls = []
     if not rb:      # the receivers' balls, and the No. 1's for the camera
@@ -1046,7 +1073,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     ball_z = np.full(F, ball_r)
     first_seen = int(np.flatnonzero(~np.isnan(X[leader[0]]))[0])
     ball_z[:first_seen] = SINK
-    ball_buzz = RNG.normal(0, BUZZ[0] * 0.6, (F, 2))
+    ball_buzz = np.stack([hum("ball", 0, BUZZ[0] * 0.6, F), hum("ball", 1, BUZZ[0] * 0.6, F)], axis=1)
 
     # ---- camera: the framing above, focus on the ball, and push-ins on the great ones
     sig_f = 0.25 * fps
@@ -1123,22 +1150,25 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         events.append({"frame": int(settle[-1] - move[-1] // 2), "season": labels[-1], "text": status,
                        "player": None, "frames": int(F - settle[-1] + move[-1] // 2)})
 
-    # the scoreboard at the end: the all-time top ten, by each player's highest rating,
-    # with the number he wore, his name and the rating
-    peaks = r.loc[r.groupby("player_id").rating.idxmax()].sort_values(["rating", "player_id"],
-                                                                      ascending=[False, True]).head(10)
+    # the scoreboard at the end: the all-time top ten (metric.all_time: his best seasons, each
+    # counted by the size of pro football that year), with the number he wore, his name and his
+    # all-time number; the team and season are those of his peak in the race
+    at = pd.read_csv(OUT / f"alltime_{position}.csv").head(10)
+    peak_rows = r.loc[r.groupby("player_id").rating.idxmax()].set_index("player_id")
     ten = []
-    for row in peaks.itertuples():
+    for row in at.itertuples():
         b = bios.get(row.player_id, {})
+        pk = peak_rows.loc[row.player_id]
         first_name, last_name = split_name(b.get("name") or row.name)
         num = re.sub(r"\D", "", str(b.get("number"))) if b.get("number") not in (None, "nan") else ""
-        ten.append({"player": row.player_id, "number": int(num) if num else None, "team": row.team,
-                    "season": season_label(int(row.season)), "first": plain(first_name), "last": plain(last_name),
-                    "rating": int(round(row.rating))})
+        ten.append({"player": row.player_id, "number": int(num) if num else None, "team": pk.team,
+                    "season": season_label(int(pk.season)), "first": plain(first_name), "last": plain(last_name),
+                    "rating": int(round(row.all_time))})
     for e in ten:
         e["name"] = e["last"] if sum(o["last"] == e["last"] for o in ten) == 1 else f"{e['first'][0]}.{e['last']}"
     outro = {"down": int(o_down), "low": int(o_down + round(OUTRO["down"] * fps)), "rise": int(o_rise),
-             "board": int(o_board), "rows": [int(v) for v in o_rows], "blink": int(o_blink),
+             "board": int(o_board), "page": int(o_page), "ten": int(o_ten), "rows": [int(v) for v in o_rows],
+             "blink": int(o_blink),
              "stop": [int(stop_a), int(stop_a + stop_n)], "title": "ALL-TIME TOP 10", "top_ten": ten}
 
     # the scoreboard: a tile (a whole face of bulbs) for each page and season the explainer
@@ -1170,7 +1200,12 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
             else:
                 reveal += [[off, 1.0], [off + 1, 0.0]]
         spans.insert(0, [ex["up"][0], ex["down"][1] + 1])
-    tile_keys.append([o_down, tile({"title": outro["title"], "top_ten": ten})])
+    page = all_time_page(position)
+    tile_keys.append([o_down, tile(page)])
+    lines = 1 + sum(1 for ln in page["lines"] if any(t.strip() for t, _ in ln["segs"]))
+    reveal += [[o_page, 0.0], [o_page + round(EXPLAIN["wipe"] * lines * fps), 1.0],
+               [o_ten - round(EXPLAIN["clear"] * fps), 1.0], [o_ten, 0.0]]
+    tile_keys.append([o_ten, tile({"title": outro["title"], "top_ten": ten})])
     step = (o_rows[-1] - o_rows[0]) / (len(o_rows) - 1)
     reveal += [[o_rows[0], 0.0], [round(o_rows[0] + step * len(o_rows)), 1.0]]
     rv = {}
@@ -1261,7 +1296,7 @@ def main():
     ap.add_argument("--seconds-per-season", type=float, default=2.0)
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--move", type=float, default=0.8, help="share of each season spent moving")
-    ap.add_argument("--outro", type=float, default=17.0, help="seconds after the last season (OUTRO)")
+    ap.add_argument("--outro", type=float, default=27.0, help="seconds after the last season (OUTRO)")
     ap.add_argument("--first", type=int, default=1932)
     ap.add_argument("--last", type=int, default=2026)
     ap.add_argument("--skate-speed", type=float, default=SKATE_SPEED, help="m/s the field scrolls")

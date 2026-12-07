@@ -96,13 +96,15 @@ No. 1 in 1990-92. That fails the sniff test, and the reasons were in the formula
 
 1991 is a dead heat (both 149); Thomas was that season's MVP. Payton's peak is lower than his fame
 because his greatness was thirteen seasons long: the rating rewards dominance, not longevity, and he
-still holds No. 1 for three seasons. Jim Brown is the clear No. 1 of all time, and Steve Van Buren
-(178), the dominant back of the late 1940s, is second.
+still holds No. 1 for three seasons. Against his own day, Jim Brown (210) is the most dominant back,
+then Steve Van Buren (178), the dominant back of the late 1940s. All time (below), Payton is fifth,
+and Brown and Sanders are first and second.
 
 **Receivers.** Don Hutson (235 in 1942) is the most dominant player in either film, and Jerry Rice
 is No. 1 for eleven straight seasons (1986-96), as Hutson was (1935-45). Then Benton, Hirsch,
 Berry, Alworth, Largent, Harrison, Calvin Johnson and Antonio Brown in their eras. Randy Moss (115)
-tops only 2000: his windows always carry a down year (2001, 2004-06) next to the great ones.
+tops only 2000: his windows always carry a down year (2001, 2004-06) next to the great ones. All
+time (below), Rice is first, Hutson second and Moss third.
 
 The succession of No. 1s, running backs: Battles → Feathers → Dutch Clark → … → **Van Buren** →
 Price → Towler → Perry → Casares → **Jim Brown** → Taylor → Brown → Sayers → Nance → Kelly → Larry
@@ -120,6 +122,62 @@ Julio Jones → Michael Thomas → Adams → Hill → **Chase** → Nacua → **
 
 Full tables, including more head-to-head checks, are in `out/sniff_test_rb.md` and
 `out/sniff_test_wr.md`.
+
+## All time: the eras side by side
+
+The race rates each man against his own day, which is the right question for a race. It is the
+wrong one for an all-time list. The first version of the top ten at the end of each film simply
+took the highest four-season peaks, and it failed the sniff test: Hutson 235, Jim Benton 153,
+Harlon Hill, Charley Hennigan, Bill Groman and Wes Chandler among the receivers, Abner Haynes among
+the backs, and Rice fourth. Two things were wrong.
+
+- **A small league is easier to stand out in.** The NFL of the 1930s and 40s had 8 to 11 teams,
+  only a few of which threw. It had no Black players from 1934 to 1945, many part-timers, and then
+  the war. In those seasons the best receiver's score ran 30 to 42% above the second best's; since
+  the 1950s the gap has been 6 to 15%. The first AFL seasons (8 teams) and the strike year of 1982
+  did the same for a few men. Beating the stars of a ten-team league is not beating the stars of 32.
+- **A four-season peak rewards a spike**, not a career. Jerry Rice's eleven years at No. 1 counted
+  no more than any one four-year window of them.
+
+So the top ten has a number of its own:
+
+1. **Each season counts by the size of pro football that year.** His season score (the race's
+   number for that one season) keeps its margin over 100 in proportion to the major pro teams that
+   season, out of 32. Those are the NFL's, plus the AAFC's in 1946-49 and the AFL's in 1960-69,
+   because those leagues drew on the same players. Ten teams count a third, the 22 of 1962 about
+   two thirds, the 28 of 1976-94 seven eighths, and the 32 of 2002 on in full. A 1942 score of 294
+   becomes 161; a 1995 score of 150 becomes 147.
+2. **His best eight seasons, averaged.** If he played fewer than eight, each missing season counts 70
+   (the race's rookie prior), so a short, brilliant career still places but cannot top a long one.
+
+| | Running backs | All time | Peak | | Receivers | All time | Peak |
+|---|---|---|---|---|---|---|---|
+| 1 | Jim Brown | 153 | 210 | 1 | Jerry Rice | 131 | 137 |
+| 2 | Barry Sanders | 148 | 166 | 2 | Don Hutson | 128 | 235 |
+| 3 | Emmitt Smith | 137 | 168 | 3 | Randy Moss | 115 | 115 |
+| 4 | Derrick Henry | 129 | 145 | 4 | Marvin Harrison | 113 | 122 |
+| 5 | Walter Payton | 128 | 144 | 5 | Julio Jones | 111 | 121 |
+| 6 | Adrian Peterson | 126 | 136 | 6 | Lance Alworth | 111 | 137 |
+| 7 | Eric Dickerson | 125 | 143 | 7 | Tyreek Hill | 110 | 123 |
+| 8 | O.J. Simpson | 121 | 168 | 8 | Terrell Owens | 110 | 114 |
+| 9 | Steve Van Buren | 119 | 178 | 9 | Don Maynard | 110 | 118 |
+| 10 | Jim Taylor | 118 | 164 | 10 | Michael Irvin | 109 | 121 |
+
+Next come Thurman Thomas, Marshall Faulk and LaDainian Tomlinson among the backs, and Antonio Brown,
+Jim Benton, Davante Adams and Steve Largent among the receivers (the top 25 are in the sniff tests).
+Hutson is still the most dominant man in either film against his own day. Across the eras he is
+second, three points behind Rice, whose best seasons came against 28 to 30 teams' worth of
+receivers.
+Jim Brown stays first among the backs, his margins counted at 12 to 22 teams' worth, with Sanders
+close behind.
+
+What was tried and dropped:
+
+- **Counting the league's size in the race itself.** It flattens the early race (the 1930s pack
+  within 15 points, the leader barely over 100) and hands 1991 to Thomas. The race stays a race
+  against each man's own day.
+- **A spread adjustment**, as for baseball's .400 hitters: each era's margins scaled by how spread
+  out its stars were. It shrank Hutson's peak only from 235 to 188, and it raised the early backs.
 
 ## The season in progress
 
@@ -144,6 +202,8 @@ Smith-Njigba leads the receivers at 120, ahead of Puka Nacua (115) and Ja'Marr C
 
 `POSITIONS` (per film: how much the other kind of yards count, the yards-per-carry exponent and
 its shrinkage, the receivers' added yards), `WEIGHTS` (the 4-season window), `ROOKIE_PRIOR`,
-`TD_YARDS`, `PLAYOFF_WEIGHT`, `AVAIL_EXP`, `SKIP_TOP`, `bench_k()`. After changing any of them, run
+`TD_YARDS`, `PLAYOFF_WEIGHT`, `AVAIL_EXP`, `SKIP_TOP`, `bench_k()`. For the all-time list,
+`ALL_TIME_BEST` (how many seasons), `FULL_LEAGUE`, and the team counts `NFL_TEAMS`, `AAFC_TEAMS`
+and `AFL_TEAMS`. After changing any of them, run
 `metric.py`, read `out/sniff_test_rb.md` and `out/sniff_test_wr.md`, and rerun the rest of the
 pipeline (`run_all.sh`).

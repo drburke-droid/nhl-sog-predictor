@@ -10,8 +10,12 @@ and lights up the all-time top ten at the end.
 The rating is the hockey race's, built on yards and touchdowns: each season against the elite at
 his own position that year, smoothed over four seasons. The running backs' version scales rushing
 yards by yards per carry, so Barry Sanders (peak 166, No. 1 in four seasons) rates well above
-Thurman Thomas (149). The method and the sniff test are in **[METRIC.md](METRIC.md)**. The full
-results are in `out/sniff_test_rb.md` and `out/sniff_test_wr.md`.
+Thurman Thomas (149). The race rates each man against his own day. The all-time top ten at the
+end puts the eras side by side: each player's best eight seasons, each season's margin over 100
+counted by the size of pro football that year (10 teams count a third, 32 in full). That puts
+Jerry Rice first among receivers, ahead of Don Hutson, and Barry Sanders second among backs, behind
+Jim Brown. The method and the sniff test are in **[METRIC.md](METRIC.md)**. The full results are in
+`out/sniff_test_rb.md` and `out/sniff_test_wr.md`.
 
 ## The board (both films)
 
@@ -52,8 +56,8 @@ A traded figure (or one whose team changes its colours) spins and comes round in
 
 **Every season** the figures run to their new rating. A newcomer runs up from behind the frame, and
 one who drops out falls back off the end of the pack. The seasons before 1946 go by in 0.9 s,
-easing to 2 s by 1950. With the scoreboard's explainer and ending, the running backs' film is 4:05
-and the receivers' 4:07. The camera comes in close and low on the great No. 1s the first time they
+easing to 2 s by 1950. With the scoreboard's explainer and ending, the running backs' film is 4:15
+and the receivers' 4:17. The camera comes in close and low on the great No. 1s the first time they
 take over, on other new No. 1s, and now and then during a long reign.
 
 **The scoreboard.** A red tin scoreboard with a 1980s bulb matrix stands on two posts behind the
@@ -86,13 +90,17 @@ grandstand (`scoreboard.py` draws its faces). It is out of sight in the race vie
   pages have time, and the race below keeps going at its early pace.
 - **The end.** When the last season settles, the camera holds on the standings, comes down on the
   last No. 1 (Gibbs, Smith-Njigba), then pulls back and pans up to the board as the field slows to a
-  stop. Under "ALL-TIME TOP 10", the ten highest peaks light up line by line in two columns of five:
-  the jersey number in red, the name in white, the rating in amber. Then the No. 1's line blinks,
-  and the film fades out.
-  - Running backs: Jim Brown 210, Van Buren 178, Emmitt Smith 168, Simpson 168, Sanders 166,
-    Jim Taylor 164, Terrell Davis 164, Kelly 156, Haynes 154, Faulk 152.
-  - Receivers: Hutson 235, Benton 153, Hirsch 138, Rice 137, Alworth 137, Harlon Hill 135,
-    Berry 134, Hennigan 132, Groman 132, Chandler 131.
+  stop. One page, ACROSS THE ERAS, says how the eras are put side by side: the race rates a man
+  against his own day; all time, it is his best eight seasons, and each season's margin over 100
+  counts by the number of pro teams that year (10 teams count a third, 32 in full). Then, under
+  "ALL-TIME TOP 10", the list lights up line by line in two columns of five: the jersey number in
+  red, the name in white, the all-time number in amber. Then the No. 1's line blinks, and the film
+  fades out.
+  - Running backs: Jim Brown 153, Barry Sanders 148, Emmitt Smith 137, Derrick Henry 129, Walter
+    Payton 128, Adrian Peterson 126, Eric Dickerson 125, O.J. Simpson 121, Steve Van Buren 119,
+    Jim Taylor 118.
+  - Receivers: Jerry Rice 131, Don Hutson 128, Randy Moss 115, Marvin Harrison 113, Julio Jones 111,
+    Lance Alworth 111, Tyreek Hill 110, Terrell Owens 110, Don Maynard 110, Michael Irvin 109.
 
 **The look** (`filmlook.py`, applied by `encode.sh`) is an old 16 mm print of a toy on a table:
 
@@ -143,7 +151,8 @@ scoreboard works through his 1942 rating.
 | `previews/clip_rb_1990_sanders_takes_the_ball.mp4` | 1989-91 in Blender, small, low-sample and graded: Sanders takes the ball from Dickerson |
 | `previews/clip_wr_1986_rice_catches_the_spiral.mp4` | 1985-87: Rice catches the spiral as he overtakes Largent, and Largent's ball goes loose |
 | `out/ratings_rb.csv`, `ratings_wr.csv` | every rated season at the position since 1932, with score and rating |
-| `out/sniff_test_rb.md`, `sniff_test_wr.md` | head-to-head checks, No. 1 by season, seasons at No. 1, highest peaks, best single seasons |
+| `out/alltime_rb.csv`, `alltime_wr.csv` | the all-time list behind the top ten at the end: each player's best eight seasons, counted by the size of pro football |
+| `out/sniff_test_rb.md`, `sniff_test_wr.md` | the all-time top 25, head-to-head checks, No. 1 by season, seasons at No. 1, highest peaks, best single seasons |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
 
 The previews are rendered on a CPU-only cloud machine, so they are small and noisy. The finals are
@@ -159,7 +168,8 @@ fetch_nflverse.py -> data/nfl_history/nflverse_*.csv.gz  1999 to today from nflv
                                                          schedules, birth dates, the number each wore
 aggregate.py      -> out/seasons.csv                     one row per player-season; joins the two halves
                      out/players.json                    (by name and birth year), number, birth date, build
-metric.py         -> out/ratings_<pos>.csv               the dominance rating per position, out/sniff_test_<pos>.md,
+metric.py         -> out/ratings_<pos>.csv               the dominance rating per position, out/alltime_<pos>.csv
+                                                         (the all-time list), out/sniff_test_<pos>.md,
                                                          out/season_info.json
 race.py           -> out/race_<pos>.json                 the choreography: every figure's x, y, heading, spins and
                                                          tag rating per frame; the pushed ball and its handovers
@@ -257,7 +267,8 @@ Some frames worth looking at, running backs:
 | 5063 | 1996: Sanders takes it back from Emmitt Smith |
 | 6492 | 2020: close on Derrick Henry |
 | 6873 | the last shot: close on Gibbs |
-| 7340 | the end: the all-time top ten on the scoreboard, Jim Brown's line blinking |
+| 7275 | the end: ACROSS THE ERAS, how the all-time list is made |
+| 7600 | the end: the all-time top ten on the scoreboard, Jim Brown first |
 
 Receivers:
 
@@ -271,12 +282,13 @@ Receivers:
 | 4474 | 1986: Jerry Rice catches the spiral, Largent's ball loose behind him |
 | 5310 | 2000: Moss with the ball, loose balls about the pack |
 | 6215 | 2015: close on Antonio Brown |
-| 7380 | the end: the all-time top ten, Hutson's line blinking |
+| 7315 | the end: ACROSS THE ERAS |
+| 7640 | the end: the all-time top ten, Jerry Rice first |
 
 ## Knobs
 
 - **Pacing** (`race.py`): `--seconds-per-season 2.0`, `--move 0.8` (the share of each season spent
-  moving), `--outro 17`, `--first 1950` to start later, `--no-fast-start` to give the seasons before
+  moving), `--outro 27`, `--first 1950` to start later, `--no-fast-start` to give the seasons before
   1950 full time too (`FAST` sets how fast they go).
 - **The jumble** (`race.py`):
   - `FIELD_Y`: where they roam across the field;
@@ -338,7 +350,10 @@ Receivers:
 - **The scoreboard** (`race.py`, `scoreboard.py`, `blender/build_scene.py`):
   - its words: `explainer_pages()` in `race.py` (a set per film) and the top ten at the end;
   - the timing: `EXPLAIN` (how long each page holds, the rise, the close shot on the worked
-    example) and `OUTRO` (the hold, the drop to the last No. 1, the rise, the rows, the blink);
+    example) and `OUTRO` (the hold, the drop to the last No. 1, the rise, the ACROSS THE ERAS page, the
+    rows, the blink);
+  - the all-time list: `ALL_TIME_BEST`, `FULL_LEAGUE` and the team counts in `metric.py`, and the
+    words of its page, `all_time_page()` in `race.py`;
   - the worked example: `EXPLAIN_SEASON`, the season whose No. 1 the pages work through;
   - `--no-explainer` leaves the explaining out, and the film is shorter by about 53 s;
   - the bulbs: `FONT`, `COLS` and the colours in `scoreboard.py`;

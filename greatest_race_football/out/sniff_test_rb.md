@@ -4,21 +4,53 @@ Parameters: {'pos': 'RB', 'title': 'running backs', 'other': 0.4, 'eff': 1.0, 'c
 
 2026 is in progress (games through 2026-12-06): 70% of its schedule played, and it counts that much.
 
+## All time
+
+The scoreboard's top ten at the end: the average of his best 8 seasons, each season's margin over 100 counted in proportion to the major pro teams that year (out of 32); a missing season counts 70. Peak is his best 4-season rating in the race, against his own day.
+
+| # | Player | All time | Seasons | Span | Peak | Seasons at #1 |
+|---|---|---|---|---|---|---|
+| 1 | Jim Brown | 153 | 9 | 1957-1965 | 210 | 7 |
+| 2 | Barry Sanders | 148 | 10 | 1989-1998 | 166 | 4 |
+| 3 | Emmitt Smith | 137 | 15 | 1990-2004 | 168 | 3 |
+| 4 | Derrick Henry | 129 | 11 | 2016-2026 | 145 | 5 |
+| 5 | Walter Payton | 128 | 13 | 1975-1987 | 144 | 3 |
+| 6 | Adrian Peterson | 126 | 15 | 2007-2021 | 136 | 4 |
+| 7 | Eric Dickerson | 125 | 11 | 1983-1993 | 143 | 6 |
+| 8 | O.J. Simpson | 121 | 11 | 1969-1979 | 168 | 4 |
+| 9 | Steve Van Buren | 119 | 8 | 1944-1951 | 178 | 6 |
+| 10 | Jim Taylor | 118 | 10 | 1958-1967 | 164 | 1 |
+| 11 | Thurman Thomas | 118 | 13 | 1988-2000 | 149 | 1 |
+| 12 | Marshall Faulk | 116 | 12 | 1994-2005 | 152 | 4 |
+| 13 | LaDainian Tomlinson | 116 | 11 | 2001-2011 | 137 | 2 |
+| 14 | Leroy Kelly | 110 | 10 | 1964-1973 | 156 | 2 |
+| 15 | Tony Dorsett | 109 | 12 | 1977-1988 | 115 | 1 |
+| 16 | Christian McCaffrey | 109 | 10 | 2017-2026 | 128 | 1 |
+| 17 | Terrell Davis | 107 | 7 | 1995-2001 | 164 | 1 |
+| 18 | Jonathan Taylor | 106 | 7 | 2020-2026 | 133 | 0 |
+| 19 | Franco Harris | 105 | 13 | 1972-1984 | 115 | 0 |
+| 20 | LeSean McCoy | 105 | 12 | 2009-2020 | 115 | 0 |
+| 21 | Curtis Martin | 105 | 11 | 1995-2005 | 103 | 0 |
+| 22 | Joe Perry | 104 | 14 | 1950-1963 | 145 | 2 |
+| 23 | Earl Campbell | 103 | 8 | 1978-1985 | 148 | 2 |
+| 24 | Gale Sayers | 102 | 7 | 1965-1971 | 131 | 1 |
+| 25 | Marcus Allen | 102 | 16 | 1982-1997 | 124 | 0 |
+
 ## Head to head
 
-Peak rating (rank among all peaks) and seasons at No. 1.
+Peak rating (rank among all peaks), seasons at No. 1, and all time (rank).
 
-| Player | Peak | Seasons at #1 | Contemporary | Peak | Seasons at #1 |
-|---|---|---|---|---|---|
-| Barry Sanders | 166 (#5) | 4 | Thurman Thomas | 149 (#11) | 1 |
-| Barry Sanders | 166 (#5) | 4 | Emmitt Smith | 168 (#3) | 3 |
-| Jim Brown | 210 (#1) | 7 | Jim Taylor | 164 (#6) | 1 |
-| Walter Payton | 144 (#16) | 3 | Tony Dorsett | 115 (#59) | 1 |
-| Eric Dickerson | 143 (#17) | 6 | Marcus Allen | 124 (#35) | 0 |
-| O.J. Simpson | 168 (#4) | 4 | Larry Csonka | 110 (#74) | 0 |
-| LaDainian Tomlinson | 137 (#19) | 2 | Shaun Alexander | 132 (#23) | 1 |
-| Adrian Peterson | 136 (#20) | 4 | Chris Johnson | 127 (#29) | 2 |
-| Derrick Henry | 145 (#15) | 5 | Ezekiel Elliott | 119 (#43) | 1 |
+| Player | Peak | Seasons at #1 | All time | Contemporary | Peak | Seasons at #1 | All time |
+|---|---|---|---|---|---|---|---|
+| Barry Sanders | 166 (#5) | 4 | 148 (#2) | Thurman Thomas | 149 (#11) | 1 | 118 (#11) |
+| Barry Sanders | 166 (#5) | 4 | 148 (#2) | Emmitt Smith | 168 (#3) | 3 | 137 (#3) |
+| Jim Brown | 210 (#1) | 7 | 153 (#1) | Jim Taylor | 164 (#6) | 1 | 118 (#10) |
+| Walter Payton | 144 (#16) | 3 | 128 (#5) | Tony Dorsett | 115 (#59) | 1 | 109 (#15) |
+| Eric Dickerson | 143 (#17) | 6 | 125 (#7) | Marcus Allen | 124 (#35) | 0 | 102 (#25) |
+| O.J. Simpson | 168 (#4) | 4 | 121 (#8) | Larry Csonka | 110 (#74) | 0 | 93 (#60) |
+| LaDainian Tomlinson | 137 (#19) | 2 | 116 (#13) | Shaun Alexander | 132 (#23) | 1 | 98 (#36) |
+| Adrian Peterson | 136 (#20) | 4 | 126 (#6) | Chris Johnson | 127 (#29) | 2 | 96 (#43) |
+| Derrick Henry | 145 (#15) | 5 | 129 (#4) | Ezekiel Elliott | 119 (#43) | 1 | 100 (#29) |
 
 ## Number one, season by season
 
