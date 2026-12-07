@@ -256,7 +256,8 @@ def main():
                      "headshot": None if pd.isna(row.headshot) else row.headshot}
     # the number he wore in his best season (his most famous one, near enough)
     best = out.assign(prod=out.rush_yds + out.rec_yds + 20 * (out.rush_td + out.rec_td))
-    best = best.sort_values("prod").groupby("player_id").tail(1)[["player_id", "season"]]
+    # (a tie goes to the later season, the same on every machine: Amp Lee's 1995 and 1997 both make 989)
+    best = best.sort_values(["prod", "season"], kind="stable").groupby("player_id").tail(1)[["player_id", "season"]]
     worn = season_numbers(p_reg, seam)
     pick = best.merge(worn, on=["player_id", "season"], how="left")
     usual = worn.groupby("player_id").number.agg(lambda v: v.mode().iloc[0])

@@ -5,7 +5,8 @@ pro football's most dominant **running back**, and one of its most dominant **re
 season from the 1970 merger to today (2026, games through Dec. 6). Each is staged as a vintage vibrating
 electric-football game in Blender and finished as an old, faded film print. As in the hockey film
 (v6), a stadium scoreboard explains the rating in the early years while the race goes on below it,
-and lights up the top ten since the 1970 merger at the end.
+and lights up the top ten since the 1970 merger at the end. They are sisters of the hockey film:
+5:03 each, under its title, with a sound track of the board and the stadium.
 
 The rating is the hockey race's, built on yards and touchdowns: each season against the elite at
 his own position that year, smoothed over four seasons. The running backs' version scales rushing
@@ -56,10 +57,16 @@ close, the whole man leaning into his run.
 
 A traded figure (or one whose team changes its colours) spins and comes round in his new uniform.
 
+**The opening.** The board starts switched off, with the first eight standing still in their
+places under the title. At 3.5 s a switch clicks and the board starts to hum: the figures begin to
+jiggle and wander, and the field starts to scroll. The camera stays low on them for 3 s, then
+cranes up.
+
 **Every season** the figures run to their new rating. A newcomer runs up from behind the frame, and
-one who drops out falls back off the end of the pack. Each season takes 2 s. With the
-scoreboard's explainer and ending, each film is 3:13. The camera comes in close and low on the great No. 1s the first time they
-take over, on other new No. 1s, and now and then during a long reign.
+one who drops out falls back off the end of the pack. Each season takes 4 s, 70% of it moving.
+With the title, the scoreboard's explainer and the ending, each film is 5:03, the hockey film's
+length. The camera comes in close and low on the great No. 1s the first time they take over, on
+other new No. 1s, and now and then during a long reign.
 
 **The scoreboard.** A red tin scoreboard with a 1980s bulb matrix stands on two posts behind the
 grandstand (`scoreboard.py` draws its faces). It is out of sight in the race view.
@@ -91,9 +98,10 @@ grandstand (`scoreboard.py` draws its faces). It is out of sight in the race vie
   timing, `EXPLAIN_SEASON` the example). The seasons around the example's are lengthened so the
   pages have time, and the race below keeps going at its early pace.
 - **The end.** When the last season settles, the camera holds on the standings, comes down on the
-  last No. 1 (Gibbs, Smith-Njigba), then pulls back and pans up to the board as the field slows to a
-  stop. One page, SINCE THE MERGER, says what the list counts: only the seasons since the 1970
-  merger, his best five, each margin over 100 counted by the size of the league (26 teams to 32).
+  last No. 1 (Gibbs, Smith-Njigba), then pulls back and pans up to the board as the switch clicks
+  off and the field slows to a stop. One page, SINCE THE MERGER, says what the list counts: only
+  the seasons since the 1970 merger, his best five, each margin over 100 counted by the size of
+  the league (26 teams to 32).
   Its last line, in amber, names the best before it: Jim Brown, Don Hutson. Then, under "TOP 10
   SINCE THE MERGER", the list lights up line by line in two columns of five: the jersey number in
   red, the name in white, the all-time number in amber. Then the No. 1's line blinks, and the film
@@ -115,6 +123,25 @@ grandstand (`scoreboard.py` draws its faces). It is out of sight in the race vie
 
 The same graph grades the preview stills.
 
+**The title** (`intro.py`, laid on by `encode.sh`) is the hockey film's. Racing stripes sweep in,
+THE GREATEST drops in, OF THEIR DAY slides in on a plate under it, then the years line (NFL RUNNING
+BACKS · 1970 TO TODAY, or NFL RECEIVERS), and the channel's logo (`brand/logo.png`) centred under it
+all. It sits over the switched-off board and the switch's click, and is gone by 6.7 s, before the
+camera cranes up. It goes on after the vignette and before the grain, so it is part of the print.
+
+**The sound** (`sound.py`, `audio/soundtrack_<pos>.mp3`) is timed to the race file:
+
+- near silence while the figures stand;
+- the switch's click, then the electric-football buzz, which drops to a hum as the stadium crowd
+  comes up, and the kick-off whistle;
+- a murmur while the camera is up on the scoreboard;
+- a cheer on every lead change, and an air horn for the great ones' close shots;
+- a drumline in the stands now and then;
+- the final whistle, the board switched off, and an ovation as the top ten light up.
+
+The effects are made by ElevenLabs (text to sound effects) and kept in `audio/sfx/`, named by a hash
+of their prompt and settings, so each is made once. The mix is normalised to -16 LUFS.
+
 ### Running backs: the No. 1 pushes the ball
 
 The No. 1 pushes a felt football up the field with the nose of his base. When someone comes up to
@@ -125,7 +152,7 @@ out of its way.
 
 The No. 1 changes 28 times: Larry Brown, Simpson, Payton, Campbell, Dorsett, Dickerson, Sanders,
 Thomas, Emmitt Smith, Davis, Faulk, Tomlinson, Peterson, Lynch, Henry, McCaffrey and Gibbs among
-them. There are 20 close shots, and one more on Simpson while the scoreboard works through his 1973
+them. There are 31 close shots, and one more on Simpson while the scoreboard works through his 1973
 rating.
 
 ### Receivers: the spiral
@@ -138,11 +165,11 @@ back until they slip off the end of the board.
 
 - **Throws.** There are 33 throws, every one caught.
 - **Drops.** A dropped ball bounces about four times and stays in play about 7 s.
-- **Loose balls.** Up to five are on the field at once.
+- **Loose balls.** Up to three are loose on the field at once.
 
 The No. 1 changes 32 times: Warfield, Branch, Swann, Largent, Lofton, Rice for eleven seasons,
 Moss, Harrison, Fitzgerald, Calvin Johnson, Antonio Brown, Adams, Hill, Chase, Nacua and
-Smith-Njigba among them. There are 21 close shots, and one more on Branch while the scoreboard
+Smith-Njigba among them. There are 38 close shots, and one more on Branch while the scoreboard
 works through his 1976 rating.
 
 ## Files
@@ -150,16 +177,19 @@ works through his 1976 rating.
 | | |
 |---|---|
 | `previews/animatic_rb.mp4`, `animatic_wr.mp4` | each film as a flat top-down animatic: every base, heading, name tag and ball, with the camera's frame drawn on, and the scoreboard's bulbs whenever the camera is up on it |
-| `previews/stills_rb/`, `stills_wr/` | 1080p Blender frames, graded, named by season (listed under "Some frames worth looking at" below): the scoreboard's pages, the worked examples close up, the great No. 1s, and the top ten since the merger |
-| `previews/clip_rb_1990_sanders_takes_the_ball.mp4` | 1989-91 in Blender, small, low-sample and graded: Sanders takes the ball from Dickerson |
-| `previews/clip_wr_1986_rice_catches_the_spiral.mp4` | 1985-87: Rice catches the spiral as he overtakes Largent, and Largent's ball goes loose |
+| `previews/stills_rb/`, `stills_wr/` | 1080p Blender frames, graded, named by season: the scoreboard's pages, the worked examples close up, the great No. 1s, and the top ten since the merger. They were rendered from the 3:13 cut (2 s a season); the same moments are at the frames listed under "Some frames worth looking at" below |
+| `previews/clip_rb_1990_sanders_takes_the_ball.mp4` | 1989-91 in Blender, small, low-sample and graded, from the 3:13 cut: Sanders takes the ball from Dickerson |
+| `previews/clip_wr_1986_rice_catches_the_spiral.mp4` | 1985-87, from the 3:13 cut: Rice catches the spiral as he overtakes Largent, and Largent's ball goes loose |
+| `audio/soundtrack_rb.mp3`, `soundtrack_wr.mp3` | each film's sound track, 5:03, timed to its race |
+| `audio/sfx/` | the sound effects, made once by ElevenLabs |
+| `brand/logo.png` | the channel's logo, under the title |
 | `out/ratings_rb.csv`, `ratings_wr.csv` | every rated season at the position since 1932, with score and rating |
 | `out/alltime_rb.csv`, `alltime_wr.csv` | the list behind the top ten at the end: each player's best five seasons since the 1970 merger, counted by the size of the league |
 | `out/sniff_test_rb.md`, `sniff_test_wr.md` | the top 25 since the merger and the top ten before it, head-to-head checks, No. 1 by season, seasons at No. 1, highest peaks, best single seasons |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
 
 The previews are rendered on a CPU-only cloud machine, so they are small and noisy. The finals are
-yours to render on a GPU (below).
+rendered on a GPU (below), and are too big for the repository.
 
 ## Pipeline
 
@@ -194,15 +224,19 @@ field.py          -> out/assets/field_tile.png           one repeat of the print
                      out/assets/fascia_<pos>.png         the panels below it, per film
                      out/assets/ball_skin.png            the ball's cover
 animatic.py       -> previews/animatic_<pos>.mp4
+sound.py          -> audio/soundtrack_<pos>.mp3          the sound track, timed to race_<pos>.json; its effects are
+                     audio/sfx/*.mp3                     made once by ElevenLabs (ELEVENLABS_API_KEY) and cached
+intro.py          -> out/intro_<pos>_<WxH>_<fps>.mov     the title, with alpha (encode.sh makes it if it is missing)
 blender/build_scene.py                                   builds a film's scene from race_<pos>.json and renders it
 filmlook.py                                              the film grade: one ffmpeg filter graph
-encode.sh                                                frames + the film look + a fade out -> the film
+encode.sh                                                frames + the film look + the title + the sound + a fade
+                                                         out -> the film
 ```
 
 `<pos>` is `rb` or `wr`. `./run_all.sh` runs it all but the Blender render, for both films: it
-re-pulls the season in progress from nflverse, then rebuilds the ratings, the races, the prints and
-the animatics. The 1932-1998 rows are in the repository; `fetch_pfa.py` only needs running again
-to re-scrape them.
+re-pulls the season in progress from nflverse, then rebuilds the ratings, the races, the prints, the
+animatics and the sound tracks. The 1932-1998 rows are in the repository; `fetch_pfa.py` only needs
+running again to re-scrape them.
 
 ## Bringing it up to date
 
@@ -227,25 +261,39 @@ cd greatest_race_football
 python aggregate.py && python metric.py && python field.py
 for pos in rb wr; do
     python race.py --position $pos && python scoreboard.py --position $pos && python figures.py --position $pos
+    python sound.py --position $pos     # the effects are in audio/sfx/, so no key is needed
 done
 cd ..
 ```
 
-`race.py` should report 5794 frames (3.22 min) for each film. Then, for each film (`rb`, then
+`race.py` should report 9073 frames (5.04 min) for each film. Then, for each film (`rb`, then
 `wr`):
 
 ```bash
-# 1080p, GPU (OptiX/CUDA/HIP/Metal, whichever you have), 5,794 frames
+# 1080p, GPU (OptiX/CUDA/HIP/Metal, whichever you have), 9,073 frames
 blender -b -P greatest_race_football/blender/build_scene.py -- --position rb \
-    --render greatest_race_football/out/frames_rb --device gpu --res 1920x1080 --samples 64
+    --render greatest_race_football/out/frames_rb --device gpu --res 1920x1080 --samples 32 \
+    --quality preview --motion-blur
 
-# encode: the film look over everything, and a fade to black on the last second
-greatest_race_football/encode.sh rb greatest_race_football/out/frames_rb 30 greatest_of_their_day_rb_1080p.mp4
+# encode: the film look, the title, the sound track, and a fade to black on the last second
+CRF=25 greatest_race_football/encode.sh rb greatest_race_football/out/frames_rb 30 greatest_of_their_day_rb_1080p.mp4
 ```
 
-`FILM_LOOK=0.5 encode.sh ...` halves the grade (`0` leaves it out). `CRF=16` makes a bigger,
-cleaner master: the grain is costly to encode, so the default is CRF 20 with x264's grain tuning.
-To grade a single frame: `python greatest_race_football/filmlook.py still.png graded.jpg`.
+Those are the settings the finals were made with: about 3 s a frame on the PC's GPU, so about
+7.5 hours a film, and at CRF 25 about 19 Mbit/s, roughly 700 MB a film.
+
+- **Grade:** `FILM_LOOK=0.5 encode.sh ...` halves the grade (`0` leaves it out).
+- **Size:** `CRF=16` makes a bigger, cleaner master. The grain is costly to encode, so the default
+  is CRF 20 with x264's grain tuning.
+- **Title and sound:** `INTRO=none` leaves the title out, and `CHANNEL="..."` puts a name under the
+  logo. `MUSIC=none` leaves the sound out, and `MUSIC=other.mp3` uses another track.
+- **Windows:** on an ffmpeg without glob input or ffprobe, name the frames `00000.png`,
+  `00001.png` ... and give `RES=1920x1080`. `PYTHON=` and `FFMPEG=` point at the programs.
+- **One frame:** to grade a single frame, `python greatest_race_football/filmlook.py still.png graded.jpg`.
+
+The title and the sound are timed in seconds from the film's start (the sound to the race's 30 fps
+clock), so a `--frame-step 2` preview encoded at 15 fps keeps them in step. After changing the race,
+rerun `sound.py` for that film.
 
 Useful options for `build_scene.py`:
 
@@ -275,40 +323,47 @@ Some frames worth looking at, running backs:
 
 | frame | |
 |---|---|
-| 90 | the opening: 1970, seen low as the first eight run in, before the camera cranes up |
-| 400 | 1971: the scoreboard's first page, how the race works, the race running below |
-| 1180 | 1973: close on O.J. Simpson with the ball, the worked example |
-| 1750 | 1973: the scoreboard's last page, his four seasons and the rating they make |
-| 2065 | 1977: close on Walter Payton |
-| 2466 | 1984: close on Eric Dickerson |
-| 2835 | 1990: close on Barry Sanders with the ball he has just taken from Dickerson |
-| 3195 | 1996: Sanders takes it back from Emmitt Smith |
-| 4644 | 2020: close on Derrick Henry |
-| 4995 | the last shot: close on Gibbs |
-| 5406 | the end: SINCE THE MERGER, what the list counts, and Jim Brown the best before it |
-| 5731 | the end: the top ten since the merger on the scoreboard, Barry Sanders first |
+| 60 | the opening: the board switched off, the first eight standing still (the title goes over it at the encode) |
+| 160 | 1970: the board on, low on the first eight as the hum comes up, before the camera cranes up |
+| 559 | 1971: the scoreboard's first page, how the race works, the race running below |
+| 1339 | 1973: close on O.J. Simpson with the ball, the worked example |
+| 1909 | 1973: the scoreboard's last page, his four seasons and the rating they make |
+| 2395 | 1977: close on Walter Payton |
+| 3196 | 1984: close on Eric Dickerson |
+| 3959 | 1990: close on Barry Sanders with the ball he has just taken from Dickerson |
+| 4660 | 1996: Sanders takes it back from Emmitt Smith |
+| 7551 | 2020: close on Derrick Henry |
+| 8241 | the last shot: close on Gibbs |
+| 8685 | the end: SINCE THE MERGER, what the list counts, and Jim Brown the best before it |
+| 9010 | the end: the top ten since the merger on the scoreboard, Barry Sanders first |
 
 Receivers:
 
 | frame | |
 |---|---|
-| 560 | 1974: the scoreboard's first page, the race running below |
-| 1353 | 1976: close on Cliff Branch with the ball, the worked example |
-| 1930 | 1976: the scoreboard's last page, his four seasons and the rating they make |
-| 2146 | 1979: close on Steve Largent |
-| 2562 | 1986: close on Jerry Rice as the spiral reaches his hands |
-| 3400 | 2000: Moss with the ball, loose balls about the pack |
-| 3466 | 2001: close on Marvin Harrison |
-| 4088 | 2011: close on Calvin Johnson |
-| 4306 | 2015: close on Antonio Brown |
-| 5406 | the end: SINCE THE MERGER, and Don Hutson the best before it |
-| 5731 | the end: the top ten since the merger, Jerry Rice first |
+| 899 | 1974: the scoreboard's first page, the race running below |
+| 1692 | 1976: close on Cliff Branch with the ball, the worked example |
+| 2269 | 1976: the scoreboard's last page, his four seasons and the rating they make |
+| 2569 | 1979: close on Steve Largent |
+| 3427 | 1986: close on Jerry Rice as the spiral reaches his hands |
+| 5130 | 2000: Moss with the ball, two loose balls in the pack |
+| 5209 | 2001: close on Marvin Harrison |
+| 6447 | 2011: close on Calvin Johnson |
+| 6889 | 2015: close on Antonio Brown |
+| 8685 | the end: SINCE THE MERGER, and Don Hutson the best before it |
+| 9010 | the end: the top ten since the merger, Jerry Rice first |
 
 ## Knobs
 
-- **Pacing** (`race.py`): `--seconds-per-season 2.0`, `--move 0.8` (the share of each season spent
-  moving), `--outro 27`, `--first 1970` (the merger; an earlier season starts the race there, and
-  then the seasons before 1950 go by faster: `FAST`, or `--no-fast-start` for full time).
+- **Pacing** (`race.py`): `--seconds-per-season 4.0` (2.0 makes a 3:18 cut), `--move 0.7` (the
+  share of each season spent moving), `--outro 27`, `--first 1970` (the merger; an earlier season
+  starts the race there, and then the seasons before 1950 go by faster: `FAST`, or
+  `--no-fast-start` for full time).
+- **The opening** (`race.py`): `STILL` (how long the board is off), `HUM_ON` (how fast the hum comes
+  up after the click), `INTRO_MOVE` and `INTRO_HOLD` (low on the first eight, then the crane). The
+  title's timing is `T` in `intro.py`.
+- **The sound** (`sound.py`): `EFFECTS` (each effect's prompt, length and variants) and `build()`
+  (the mix: where each goes and how loud).
 - **The jumble** (`race.py`):
   - `FIELD_Y`: where they roam across the field;
   - `WANDER`: how far and how fast they drift;
@@ -383,6 +438,7 @@ Receivers:
 ## Credits
 
 Data: Pro Football Archives (profootballarchives.com) for 1932-1998, nflverse
-(github.com/nflverse) for 1999 on. Fonts: Anton, Graduate, Alfa Slab One and Inter, SIL Open Font
-License (`fonts/OFL-*.txt`). The scripts draw the figures, the field and the graphics. No logos
-or trademarks are used; the game is a generic vibrating-football board, not any maker's.
+(github.com/nflverse) for 1999 on. Fonts: Anton, Graduate, Alfa Slab One, Inter and Shrikhand (the
+title), SIL Open Font License (`fonts/OFL-*.txt`). Sound effects: ElevenLabs. The scripts draw the
+figures, the field and the graphics. No logos or trademarks are used; the game is a generic
+vibrating-football board, not any maker's.

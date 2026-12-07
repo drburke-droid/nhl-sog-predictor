@@ -13,7 +13,8 @@ for pos in rb wr; do
     python3 scoreboard.py --position "$pos"
     python3 figures.py --position "$pos"
     python3 animatic.py --position "$pos"
+    python3 sound.py --position "$pos"      # the sound track (its effects are cached in audio/sfx/)
 done
 echo "next, for each film (rb, then wr):"
 echo "  blender -b -P greatest_race_football/blender/build_scene.py -- --position rb --render greatest_race_football/out/frames_rb --device gpu"
-echo "  greatest_race_football/encode.sh rb greatest_race_football/out/frames_rb"
+echo "  greatest_race_football/encode.sh rb greatest_race_football/out/frames_rb    (adds the title and the sound)"
