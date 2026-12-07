@@ -44,27 +44,27 @@ Pull the branch again first. Needs Blender 4.5 LTS or newer, Python 3.10+ with
    `figures.py` takes the longest (10 to 30 minutes). It paints on every CPU thread at once, and
    each worker holds a few full-size prints, so where memory is short (or other jobs are running)
    limit it: `FIG_WORKERS=4 python figures.py`. `race.py` should report
-   `9058 frames (5.03 min), 180 figures`. If it reports something else, stop and tell the person.
+   `9091 frames (5.05 min), 180 figures`. If it reports something else, stop and tell the person.
    Do not run `run_all.sh` and do not commit anything these write.
 
 2. **Time one frame** (a busy one: the close shot on Gretzky as he takes No. 1 in 1980-81):
 
    ```bash
-   blender -b -P greatest_race/blender/build_scene.py -- --still 4830 --out greatest_race/out/gpu_test.png --device gpu --res 1280x720 --samples 32
+   blender -b -P greatest_race/blender/build_scene.py -- --still 4863 --out greatest_race/out/gpu_test.png --device gpu --res 1280x720 --samples 32
    ```
 
    Note the seconds per frame Blender reports after the scene is built. Check the log says it found
    the GPU (OptiX or CUDA); if it fell back to the CPU, stop and tell the person.
 
-3. **Render the preview**: 720p, 15 fps (every other frame), 32 samples, 4,529 frames.
-   Multiply the test frame's time by 4,529 and tell the person the estimate before starting.
+3. **Render the preview**: 720p, 15 fps (every other frame), 32 samples, 4,546 frames.
+   Multiply the test frame's time by 4,546 and tell the person the estimate before starting.
 
    ```bash
    blender -b -P greatest_race/blender/build_scene.py -- --render greatest_race/out/frames_gpu720 --device gpu --res 1280x720 --samples 32 --frame-step 2
    ```
 
    If it stops partway, restart from the last frame written (frames are named by the race's frame
-   number), e.g. `--frames 6120:9058` with the same other options.
+   number), e.g. `--frames 6120:9091` with the same other options.
 
 4. **Encode** (adds the vignette, the title with the logo, grain and the organ music):
 
