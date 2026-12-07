@@ -745,7 +745,7 @@ def match_backs():
         dr = ImageDraw.Draw(sheet)
         for i, (pid, m) in enumerate(page):
             x, y = (i % per_row) * 2 * cell, (i // per_row) * (cell + 26)
-            back = compose_back(m["variant"], fronts.get(pid), m["hair"], m["skin"])[:, ::-1]
+            back = compose_back(m["variant"], fronts.get(pid), m["hair"], m["skin"])[:, ::-1, :4]
             for j, im in enumerate((fronts.get(pid), back)):
                 if im is None:
                     continue

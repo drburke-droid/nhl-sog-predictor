@@ -27,9 +27,9 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
   writes: the headshots aligned so the eyes sit at fixed points, a player list with notes, and the
   rules for framing and style. The finished heads are kept in `painted_faces/`. The black-and-white
   photos of the early players come out hand-tinted. The figures are bareheaded now, helmet era or
-  not, so the faces show. 167 of the 199 players are painted so far; the rest keep the generic
-  painted face until theirs arrive (`likeness.py brief --missing` packages them,
-  `likeness.py import` takes the results).
+  not, so the faces show. 197 of the 199 players are painted. Odie Cleghorn and Jimmy Herberts
+  (1920s) have no league photo, so they keep the generic face until a period photo turns up
+  (`likeness.py brief --missing` packages the unpainted, `likeness.py import` takes the results).
 - **Painted bodies.** The body is painted by hand too, front and back, by the image model that
   painted the heads. It works from a brief written by `body_brief.py`: the figure's pose as a
   template to paint over, in a plain off-white kit. The two paintings are the light and shade of
