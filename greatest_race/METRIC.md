@@ -1,6 +1,7 @@
 # The Dominance Rating
 
-What the race measures: **how far a skater stood above the league's other stars over his last 82 games.**
+What the race measures: **how far a skater stood above the league's other stars over his recent
+games: his last 82 most, the 82 before those less, and so on back over four blocks of 82.**
 100 means "as productive as the league's next tier of stars"; 150 means half again as productive.
 
 ## Why this and not something else
@@ -31,53 +32,56 @@ bookkeeping and league size, all at once.
    Makar are not judged purely as forwards. (A 50/50 split put Orr above Gretzky and early-era
    defencemen at the top of the 1920s. ¼ keeps Orr at a clear second-highest peak.)
 
-## The rating: his last 82 games
+## The rating: four blocks of 82 games
 
-At the end of every season he played, the rating is **the average of his last 82 games played, ×
-100**, however many seasons back they go: half of last season and all of this one, or, in the
-1920s, three or four 24-game seasons.
+At the end of every season he played, his games played so far are taken in **blocks of 82, newest
+first**, however many seasons each block spans: half of last season and all of this one, or, in the
+1920s, three or four 24-game seasons. The rating is **40% the average of his last 82 games, 30% the
+82 before those, 20% the next 82 and 10% the 82 before that, × 100**. A great stretch lifts him at
+once and fades over the next three or four seasons; one off year does not sink a great career.
 
-- **Missed games cost nothing, up to a point.** The 82 games are his last 82 *played*, so a player
-  who misses 20 games to injury is rated on the 82 he did play. But if those 82 games stretch over
+- **Missed games cost nothing, up to a point.** The blocks are his games *played*, so a player who
+  misses 20 games to injury is rated on the games he did play. But if his last 82 games stretch over
   more than 82 plus half a season of his teams' games, the time missed beyond that half season cuts
-  the rating: × (82 ÷ (82 + missed beyond the half season))^0.5. A whole season lost (82 missed, 41
-  beyond the free half) costs 18%. Lemieux's 1994-95 sabbatical costs him 22% in 1995-96, and
-  his comeback in 2000-01 after three seasons out about half. A lockout season is no one's absence
-  and costs nothing.
-- **Rookies.** A player with fewer than 82 games fills the rest with a 0.70 "rookie prior", so a
-  phenom rises fast (Gretzky is 3rd in his first NHL season, 1st in his second) but twenty hot games
-  cannot top the board.
-- **Regular season only.** Playoff games are not in the window.
+  the whole rating: × (82 ÷ (82 + missed beyond the half season))^0.5. A whole season lost (82
+  missed, 41 beyond the free half) costs 18%. Lemieux's 1994-95 sabbatical costs him 22% in 1995-96,
+  and his comeback in 2000-01 after three seasons out about half. A lockout season is no one's
+  absence and costs nothing.
+- **Rookies.** Games before his debut count as a 0.70 "rookie prior", so a phenom climbs over two or
+  three seasons (Gretzky is 7th in his first NHL season, 3rd in his second, 1st in his third) and
+  twenty hot games cannot top the board.
+- **Regular season only.** Playoff games are not in the blocks.
 - A player appears only in seasons he played. When he retires or drops out of the top eight he
   falls back off the end of the pack.
 
-Against the old four-season average (40 / 30 / 20 / 10), this treats a short career at its peak
-fairly, and it forgets faster: the No. 1 changes 64 times in 110 seasons, where it changed 48 times.
+Against a plain average of his last 82 games, the blocks remember a career: the No. 1 changes 36
+times in 110 seasons, not 64, and 181 players reach the top eight, not 265. Against weighting his
+last four *seasons* 40 / 30 / 20 / 10, blocks of games treat a short 1920s season and an
+injury-shortened one the same as any other 82 games.
 
 ## The season in progress
 
 2026-27 has nothing special about it: its games so far (teams have played about 30 of 84) are the
-newest in each player's window, and the rest of the window is last season. McDavid's 31 games this
-season and his last 51 of 2025-26 make his 139, ahead of Kucherov (123) and Draisaitl (121). To
-bring it up to date, rerun `refresh_season.py` (see README.md).
+newest in each player's last 82, and the rest of that block is last season. McDavid's 128 (his
+highest yet) leads Kucherov (118), MacKinnon (116) and Draisaitl (114). To bring it up to date,
+rerun `refresh_season.py` (see README.md).
 
 ## Sniff test (full table in `out/sniff_test.md`)
 
 | Highest peaks | | Most seasons at No. 1 | |
 |---|---|---|---|
-| Wayne Gretzky | **180** (1983-84) | Wayne Gretzky | 9 |
-| Bobby Orr (D) | 171 (1970-71) | Mario Lemieux | 7 |
-| Mario Lemieux | 164 (1988-89) | Connor McDavid | 6 (2017-2027, running) |
-| Gordie Howe | 163 (1952-53) | Jaromír Jágr | 6 |
-| Phil Esposito | 162 (1973-74) | Bobby Orr | 6 |
-| Connor McDavid | 139 (2022-23) | Morenz, Howe, Béliveau, Lafleur | 4 each |
-| Guy Lafleur | 137 (1976-77) | Cowley, Mikita, Crosby, Lalonde | 4 each |
+| Wayne Gretzky | **170** (1984-85) | Wayne Gretzky | 10 |
+| Bobby Orr (D) | 157 (1973-74) | Gordie Howe | 9 |
+| Mario Lemieux | 149 (1992-93) | Connor McDavid | 9 (2018-2027, running) |
+| Phil Esposito | 144 (1973-74) | Bobby Orr | 7 |
+| Gordie Howe | 141 (1953-54) | Mario Lemieux | 7 |
+| Connor McDavid | 128 (2026-27) | Morenz, Jágr | 6 each |
+| Guy Lafleur | 127 (1977-78) | Hull, Lafleur, Crosby | 5 each |
 
-The succession of No. 1s: Malone → Lalonde → Denneny / Dye → **Morenz** → Conacher → Apps / Cowley
-→ Richard / Bentley → **Howe** → Geoffrion / Béliveau → Hull / Mikita → Esposito → **Orr** → Lafleur
-→ **Gretzky** / **Lemieux** → **Jágr** → Forsberg → **Crosby** / Ovechkin / Malkin → **McDavid** /
-Kucherov. Kucherov finished 2025-26 ahead (127 to McDavid's 125); McDavid's start to 2026-27 has
-put him back in front.
+The succession of No. 1s: Malone → Lalonde → Denneny / Dye → **Morenz** → Conacher → Schriner →
+Apps / Cowley → Richard / Bentley → **Howe** → Béliveau → Hull / Mikita → **Orr** → Lafleur →
+**Gretzky** / **Lemieux** → **Jágr** → Forsberg → Thornton → Ovechkin → **Crosby** / Malkin →
+**McDavid**, No. 1 every season since 2018-19.
 
 ## What it does not see
 
@@ -91,6 +95,6 @@ put him back in front.
 
 ## Knobs (top of `metric.py`)
 
-`WINDOW` (82 games), `FREE_MISS` (the half season missed for free), `MISS_EXP`, `ROOKIE_PRIOR`,
+`WINDOW` (82 games in a block), `BLOCKS` (their weights), `FREE_MISS` (the half season missed for free), `MISS_EXP`, `ROOKIE_PRIOR`,
 `D_BLEND`, `SKIP_TOP`, `bench_k()`. After changing any of them, run `metric.py`, read
 `out/sniff_test.md`, and rerun the rest of the pipeline (`run_all.sh`).

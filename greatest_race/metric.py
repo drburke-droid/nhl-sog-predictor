@@ -1,5 +1,6 @@
 """
-The Dominance Rating: how far a skater stood above the league's elite over his last 82 games.
+The Dominance Rating: how far a skater stood above the league's elite over his last 82 games,
+and less so over the 82 before those, and so on back.
 
     python greatest_race/metric.py            ->  out/ratings.csv, out/sniff_test.md
 
@@ -17,12 +18,13 @@ The Dominance Rating: how far a skater stood above the league's elite over his l
      benchmark: 1.00 is a game as good as the stars' average game that season.
      Defencemen are measured 3/4 against all skaters and 1/4 against
      defencemen only, so an Orr or a Makar is not judged purely as a forward.
-  4. The rating at the end of a season is the average of his last 82 games
-     played, times 100, however many seasons back they go.  A player with
-     fewer than 82 games fills the rest with ROOKIE_PRIOR, so a phenom rises
-     fast but twenty games cannot top the board.
-  5. Missed time.  Games missed here and there cost nothing.  But if those 82
-     games stretch over more than 82 + half a season of his teams' games (a
+  4. The rating at the end of a season weighs his games played in blocks of
+     82, newest first: the average of his last 82 games counts 40%, the 82
+     before those 30%, then 20% and 10% (BLOCKS), times 100, however many
+     seasons back they go.  Games before his debut count as ROOKIE_PRIOR, so a
+     phenom rises fast but twenty games cannot top the board.
+  5. Missed time.  Games missed here and there cost nothing.  But if his last
+     82 games stretch over more than 82 + half a season of his teams' games (a
      season lost to injury, war or a sabbatical), the rating is cut by
      (played / (played + missed beyond the half season)) ** MISS_EXP.
 
@@ -44,7 +46,8 @@ LAST_SEASON = 2026            # 2026-27: the season in progress
 IN_PROGRESS = {2026: 84}      # season in progress: games per team on its schedule
 QUALIFY = 0.5                 # share of team games to count in the benchmark
 D_BLEND = 0.25                # defencemen: weight on the defence-only benchmark
-WINDOW = 82                   # the rating: his last this-many games played
+WINDOW = 82                   # games in a block
+BLOCKS = [0.40, 0.30, 0.20, 0.10]   # the weights of his last 82 games played, the 82 before, ...
 FREE_MISS = 0.5               # seasons' worth of his teams' games he can miss in the window for free
 MISS_EXP = 0.5                # how hard missed time beyond that cuts
 ROOKIE_PRIOR = 0.70           # fills the window's games before a player's debut
@@ -103,8 +106,9 @@ def game_values(sc: pd.DataFrame) -> pd.DataFrame:
 
 
 def window(v, s, end, team_games, seasons):
-    """His last WINDOW games up to index end (exclusive): (games by season, pace by season, missed
-    team games beyond the free allowance, the cut, the rating as a share)."""
+    """His games up to index end (exclusive), in blocks of WINDOW, newest first: (the blocks, each
+    {seasons, games, prior, pace}; the missed team games beyond the free allowance; the cut; the
+    rating as a share).  The cut looks at the newest block only."""
     start = max(0, end - WINDOW)
     played = end - start
     s0 = s[start]
@@ -112,9 +116,14 @@ def window(v, s, end, team_games, seasons):
     span = in0 / int((s == s0).sum()) * team_games[s0] + sum(team_games[x] for x in seasons if s0 < x <= s[end - 1])
     over = max(0.0, span - played - FREE_MISS * team_games[s[end - 1]])
     cut = (played / (played + over)) ** MISS_EXP
-    rating = (v[start:end].sum() + (WINDOW - played) * ROOKIE_PRIOR) / WINDOW * cut
-    by = pd.Series(v[start:end]).groupby(s[start:end])
-    return by.size(), by.mean(), over, cut, rating
+    blocks = []
+    for k in range(len(BLOCKS)):
+        a, b = max(0, end - WINDOW * (k + 1)), max(0, end - WINDOW * k)
+        n = b - a
+        blocks.append({"seasons": (int(s[a]), int(s[b - 1])) if n else None, "games": n, "prior": WINDOW - n,
+                       "pace": (v[a:b].sum() + (WINDOW - n) * ROOKIE_PRIOR) / WINDOW})
+    rating = sum(w * bl["pace"] for w, bl in zip(BLOCKS, blocks)) * cut
+    return blocks, over, cut, rating
 
 
 def ratings(sc: pd.DataFrame) -> pd.DataFrame:
@@ -127,7 +136,7 @@ def ratings(sc: pd.DataFrame) -> pd.DataFrame:
         v, s = d.v.to_numpy(), d.season.to_numpy()
         for season in np.unique(s):
             end = int(np.searchsorted(s, season, side="right"))
-            *_, over, cut, r = window(v, s, end, team_games, seasons)
+            _, over, cut, r = window(v, s, end, team_games, seasons)
             out[(pid, season)] = (r * 100, cut)
     sc = sc.copy()
     key = list(zip(sc.player_id, sc.season))
@@ -137,20 +146,19 @@ def ratings(sc: pd.DataFrame) -> pd.DataFrame:
 
 
 def explain(sc: pd.DataFrame, pid: int, season: int) -> dict:
-    """The working behind one rating, for the scoreboard explainer: his games and pace by season
-    over the window, the cut for missed time and the rating."""
+    """The working behind one rating, for the scoreboard explainer: his blocks of 82 games (the
+    seasons each spans and its pace), the cut for missed time and the rating."""
     games = game_values(sc)
     d = games[games.player_id == pid]
     v, s = d.v.to_numpy(), d.season.to_numpy()
     team_games = sc.groupby("season").team_games.median().to_dict()
-    n, pace, over, cut, r = window(v, s, int(np.searchsorted(s, season, side="right")), team_games, sorted(team_games))
-    return {"games": n.to_dict(), "pace": pace.to_dict(), "prior_games": WINDOW - int(n.sum()),
-            "missed_over": over, "cut": cut, "rating": r * 100}
+    blocks, over, cut, r = window(v, s, int(np.searchsorted(s, season, side="right")), team_games, sorted(team_games))
+    return {"blocks": blocks, "weights": BLOCKS, "missed_over": over, "cut": cut, "rating": r * 100}
 
 
 def sniff_report(r: pd.DataFrame, info=None) -> str:
     lines = ["# Sniff test", "",
-             f"Parameters: the last {WINDOW} games, {FREE_MISS} of a season missed for free, "
+             f"Parameters: blocks of {WINDOW} games weighted {BLOCKS}, {FREE_MISS} of a season missed for free, "
              f"missed-time exponent {MISS_EXP}, rookie prior {ROOKIE_PRIOR}, defence blend {D_BLEND}", ""]
     if info:
         lines += [f"{info['label']} is in progress (games through {info['through']}): "

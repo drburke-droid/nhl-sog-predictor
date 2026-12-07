@@ -232,7 +232,7 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
     """The arena scoreboard's pages for the explainer (scoreboard.py lights them): how the race
     works and how it is scored, then the season's No. 1 as the worked example: his goals and
     assists per game against the league's next best stars (the benchmark: metric.py) and its
-    average skater, then his last 82 games, season by season, making his rating."""
+    average skater, then his blocks of 82 games, newest first, weighted into his rating."""
     import metric
     sc = metric.season_scores(pd.read_csv(OUT / "seasons.csv"))
     yr = sc[sc.season == season]
@@ -255,12 +255,12 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
 
     def row(name, vals, c=A):
         return [(f"{name:<16}", W), ("".join(f"{v:>{w}.2f}" for v, w in zip(vals, (7, 10))), c)]
-    short = [f"{v % 100:02d}-{(v + 1) % 100:02d}" for v in work["games"]]
-    if work["prior_games"]:                     # a rookie: the window's games before his debut
-        short = ["ROOKIE"] + short
-    n_games = ([work["prior_games"]] if work["prior_games"] else []) + list(work["games"].values())
-    paces = ([metric.ROOKIE_PRIOR] if work["prior_games"] else []) + list(work["pace"].values())
-    col, lab = 6, (8 if len(short) <= 4 else 7)     # the board is 37 bulbs wide: five seasons fit
+    blocks = work["blocks"]                     # newest first; before his debut, the rookie prior
+    spans = [f"{b['seasons'][0] % 100:02d}-{(b['seasons'][1] + 1) % 100:02d}" if b["seasons"] else "-"
+             for b in blocks]
+    col, lab = 6, 8                             # the board is 37 bulbs wide
+    pct = [f"{round(w * 100)}%" for w in metric.BLOCKS]
+    paces = [f"{round(b['pace'] * 100)}%" for b in blocks]
     name = f"{first} {last}".upper()
     return {
         "rules": {"title": "HOW THE RACE WORKS", "lines": block([
@@ -272,9 +272,9 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
         "score": {"title": "THE SCORE", "lines": block([
             [("100 MEANS AS MANY POINTS PER GAME", W)],
             [("AS THE NEXT BEST STARS THAT SEASON.", W)],
-            [(f"THE RATING: HIS LAST {metric.WINDOW} GAMES.", A)],
-            [("A FEW MISSED GAMES COST NOTHING,", W)],
-            [("MORE THAN HALF A SEASON DOES.", W)]])},
+            [(f"RATING: HIS LAST {metric.WINDOW} GAMES AT {pct[0]},", A)],
+            [(f"THE {metric.WINDOW} BEFORE {pct[1]}, THEN {', '.join(pct[2:])}.", A)],
+            [("ONLY A LONG ABSENCE COSTS HIM.", W)]])},
         "lead": {"title": "IN THE LEAD WITH THE PUCK", "lines": [
             line(), line(*([(f"{number}  ", R)] if number is not None else []), (name, W)),
             line((TEAM_NAMES.get(team) or look(team, season)["city"], A)), line(),
@@ -286,10 +286,10 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
                 row("NEXT BEST STARS", per_game(stars)),
                 row("AVERAGE SKATER", per_game(q))])},
         "era": {"title": "ERA ADJUSTED", "lines": [
-            line((f"HIS LAST {metric.WINDOW} GAMES, BY SEASON", W))] + block([
-                [(f"{'SEASON':<{lab}}" + "".join(f"{v:>{col}}" for v in short), R)],
-                [(f"{'GAMES':<{lab}}" + "".join(f"{v:>{col}}" for v in n_games), W)],
-                [(f"{'PACE':<{lab}}", W), ("".join(f"{f'{round(v * 100)}%':>{col}}" for v in paces), A)]]) + [
+            line((f"{metric.WINDOW} GAMES AT A TIME, NEWEST FIRST", W))] + block([
+                [(f"{'SEASONS':<{lab}}" + "".join(f"{v:>{col}}" for v in spans), R)],
+                [(f"{'PACE':<{lab}}", W), ("".join(f"{v:>{col}}" for v in paces), A)],
+                [(f"{'WEIGHT':<{lab}}" + "".join(f"{v:>{col}}" for v in pct), W)]]) + [
             line(("RATING ", W), (f"{round(rating)}", A), (": THE BEST OF HIS DAY", W))]},
     }
 
