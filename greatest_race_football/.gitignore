@@ -6,7 +6,9 @@ out/stills_*/
 out/race.json
 out/seasons.csv
 out/*.log
-previews/
+previews/frames_*/
+previews/*.log
+out/overlay_*
 *.blend
 *.blend1
 __pycache__/

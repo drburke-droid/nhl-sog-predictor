@@ -51,7 +51,7 @@ ON_BOARD = 8             # players in the race at a time
 SCALE = 0.006            # metres per rating point
 FIELD_Y = (-0.20, 0.34)  # where the figures roam across the field (the scale strip and scoreboard are nearer)
 SEP = 0.05               # how far apart across the field two figures keep when their name tags overlap
-FOOT = (-0.20, -0.07)    # his name tag, on its post above the heads, along x from his base
+FOOT = (-0.20, -0.07)    # his name tag, towed along behind his base: along x from its centre
 LOOK = 0.05              # and they start making room this far before the footprints touch
 BASE = (0.08, 0.046)     # but bases themselves (with the ball's room) never touch: within this along, this across
 CHASE_LEAD = 1.2         # seconds before the lead changes that the new No. 1 starts working over to the ball
@@ -84,7 +84,7 @@ SKATE_SPEED = 0.18       # m/s the field scrolls under the figures
 SKATE_RAMP = 1.5         # seconds to get up to speed
 OFF = 0.16               # figures enter and leave this far behind the frame's left edge
 CARD_BACK = 0.225        # room left of the last figure for his name tag
-VIEW_W = 1.05            # visible board width at the camera's baseline distance
+VIEW_W = 0.95            # visible board width at the camera's baseline distance
 MARQUEE = 3              # push in on a new No. 1 the first time, if he is No. 1 this many seasons
 REIGN = 3                # and come in on a No. 1 during a reign this long, every other season
 SHOT_W = {"star": 0.24, "change": 0.34, "carry": 0.28}          # board width in view, close in
@@ -223,7 +223,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         hi = pd.Series(np.nanmax(XF, axis=0)).bfill().ffill().to_numpy()
     left, right = lo - CARD_BACK, hi + 0.13        # room for the name tags, and the ball ahead of the leader
     zoom = np.maximum(1.0, (right - left) / VIEW_W)
-    cx = np.maximum(right - VIEW_W * zoom / 2, left + VIEW_W * zoom / 2)
+    cx = (left + right) / 2                          # the pack in the middle of the frame
     sigma = 0.9 * fps
     ker = np.exp(-0.5 * (np.arange(-3 * sigma, 3 * sigma + 1) / sigma) ** 2)
     ker /= ker.sum()

@@ -1,0 +1,321 @@
+"""
+Paint the board: an endless football field, the scale laid along its near
+edge, the grandstand along the far side and the ball's felt.
+
+    python greatest_race_football/field.py   ->  out/assets/field_tile.png, field_wear.png,
+                                                   ruler.png, stands.png, fascia.png, ball_skin.png
+
+The figures run on a field with no ends: one seamless tile of a hundred yards
+(yard lines every five, numbers every ten, hash marks every yard, but no end
+zones and no goal posts) that repeats up the field and scrolls under them
+(blender/build_scene.py).  Because the field moves, the rating scale is not
+printed on it: it is a separate enamelled strip lying along the near apron,
+ticked in rating points, that stays put while the field slides under it.  The
+grandstand along the far side (a printed crowd above a band of panels that
+carry the title and the legend) scrolls with the field.
+"""
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = Path(__file__).resolve().parent
+ASSETS = ROOT / "out" / "assets"
+FONTS = ROOT / "fonts"
+
+SCALE = 0.006                         # metres per rating point (race.py)
+TILE = 200 * SCALE                    # one repeat of the field: a hundred yards, metres along x
+YARD = TILE / 100
+Y0, Y1 = -0.30, 0.43                  # the printed sheet across (build_scene.py: same)
+SIDE = (-0.235, 0.405)                # the sidelines (race.py FIELD_Y keeps the bases inside them)
+PX = 4000                             # pixels per metre
+RED, INK = (190, 36, 40), (40, 36, 34)
+CHALK = (238, 236, 226)
+RULER = (-10, 250)                    # rating range the scale strip covers (build_scene.py: same)
+RULER_Y0, RULER_W = -0.291, 0.042     # where it lies across, its width (build_scene.py: same)
+STANDS_REPEAT = 0.6                   # one repeat of the printed crowd along x (build_scene.py: same)
+STANDS_H = 0.11                       # the crowd panel, up its slope
+FASCIA_H = 0.02                       # the band of panels below it
+
+
+def wrap_noise(rng, w, h, cell):
+    """Smooth noise in 0..1 that tiles along x."""
+    gw, gh = max(2, w // cell), h // cell + 2
+    lo = rng.normal(0, 1, (gh, gw))
+    lo = np.concatenate([lo, lo[:, :2]], axis=1)
+    lo = (lo - lo.min()) / np.ptp(lo)
+    big = np.asarray(Image.fromarray((lo * 255).astype(np.uint8)).resize((w + 2 * w // gw, h), Image.BICUBIC))
+    return big[:, :w].astype(np.float32) / 255
+
+
+def field_tile():
+    w, h = int(round(TILE * PX)), int(round((Y1 - Y0) * PX))
+    rng = np.random.default_rng(5)
+    X = lambda yd: yd * YARD * PX                     # yards up the tile -> pixel column
+    Y = lambda y: (Y1 - y) * PX                       # metres across -> pixel row (row 0 = far side)
+    ys = Y1 - (np.arange(h) + 0.5) / PX
+    xs = (np.arange(w) + 0.5) / PX / YARD             # yards
+    # the green: printed in two greens, mown in five-yard bands, mottled; darker outside the sidelines
+    g1, g2 = np.array([64, 106, 56], np.float32), np.array([72, 116, 62], np.float32)
+    band = ((xs // 5) % 2).astype(np.float32)[None, :, None]
+    img = g1 * (1 - band) + g2 * band
+    img = np.broadcast_to(img, (h, w, 3)).copy()
+    mott = wrap_noise(rng, w, h, 48)[..., None]
+    img *= 0.93 + 0.12 * mott
+    fine = wrap_noise(rng, w, h, 6)[..., None]
+    img *= 0.97 + 0.05 * fine
+    out = ((ys < SIDE[0]) | (ys > SIDE[1]))[:, None, None]
+    img = np.where(out, img * np.array([0.78, 0.80, 0.78], np.float32), img)
+    img += rng.normal(0, 1.5, img.shape)
+    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+
+    def hline(y, wd):
+        d.rectangle([0, Y(y) - wd * PX / 2, w, Y(y) + wd * PX / 2], fill=CHALK)
+
+    def vline(yd, ya, yb, wd):
+        for dx in (0, -w, w):
+            x = X(yd) + dx
+            d.rectangle([x - wd * PX / 2, Y(yb), x + wd * PX / 2, Y(ya)], fill=CHALK)
+
+    hline(SIDE[0], 0.004)
+    hline(SIDE[1], 0.004)
+    width = SIDE[1] - SIDE[0]
+    for yd in range(0, 100, 5):
+        vline(yd, SIDE[0], SIDE[1], 0.0018)
+    for yd in range(100):
+        if yd % 5:
+            for ya in (SIDE[0], SIDE[1] - 0.008):                  # at the sidelines
+                vline(yd, ya, ya + 0.008, 0.0012)
+            for fr in (0.405, 0.595):                              # and the hash marks
+                c = SIDE[0] + fr * width
+                vline(yd, c - 0.004, c + 0.004, 0.0012)
+    # the numbers, straddling each ten-yard line, read from their own sideline, with arrows to the nearer goal
+    num_h = 2 * YARD
+    font = ImageFont.truetype(str(FONTS / "AlfaSlabOne-Regular.ttf"), 100)
+    bb = font.getbbox("0")
+    font = ImageFont.truetype(str(FONTS / "AlfaSlabOne-Regular.ttf"), int(100 * num_h * PX / (bb[3] - bb[1])))
+    for yd in range(10, 100, 10):
+        label = str(min(yd, 100 - yd))
+        for far in (False, True):
+            cy = (SIDE[1] - 10 * YARD) if far else (SIDE[0] + 10 * YARD)
+            layer = Image.new("L", (int(10 * YARD * PX), int(num_h * PX * 1.6)), 0)
+            ld = ImageDraw.Draw(layer)
+            lw, lh = layer.size
+            gap = 0.5 * YARD * PX
+            ld.text((lw / 2 - gap, lh / 2), label[0], font=font, fill=255, anchor="rm")
+            ld.text((lw / 2 + gap, lh / 2), label[1], font=font, fill=255, anchor="lm")
+            if yd != 50:                                           # the arrow points to the nearer goal
+                toward = (-1 if yd < 50 else 1) * (-1 if far else 1)      # (the far ones are turned round)
+                dw = ld.textlength(label[0], font=font)
+                ax = lw / 2 + toward * (gap + dw + 0.35 * YARD * PX)
+                s = 0.42 * YARD * PX
+                ay = lh / 2 - 0.25 * num_h * PX
+                ld.polygon([(ax + toward * s * 1.3, ay), (ax, ay - s * 0.75), (ax, ay + s * 0.75)], fill=255)
+            if far:
+                layer = layer.rotate(180)
+            for dx in (0, -w, w):
+                x0 = int(X(yd) - lw / 2) + dx
+                im.paste(Image.new("RGB", layer.size, CHALK), (x0, int(Y(cy) - lh / 2)), layer)
+
+    a = np.asarray(im).astype(np.float32)
+    base = np.asarray(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))).astype(np.float32)
+    # the white is printed a little thin in places
+    chalk = (a.mean(axis=2) > 170)[..., None]
+    patchy = wrap_noise(rng, w, h, 20)[..., None]
+    a = np.where(chalk, a + (base - a) * (0.04 + 0.30 * patchy ** 3), a)
+    # grime along the edges of the sheet, where hands and dust collect
+    yy = np.minimum(np.arange(h), np.arange(h)[::-1])[:, None] / PX
+    grime = np.clip(1 - yy / 0.03, 0, 1) ** 2 * 0.16
+    a *= (1 - grime[..., None])
+    # the bases' scuffs: short dull strokes every which way, thickest where the pack runs
+    marks = Image.new("L", (w, h), 0)
+    md = ImageDraw.Draw(marks)
+    for _ in range(900):
+        x0 = rng.uniform(0, w)
+        y0 = Y(rng.uniform(SIDE[0] + 0.03, SIDE[1] - 0.05))
+        ang = rng.normal(0, 0.35) if rng.random() < 0.7 else rng.uniform(0, np.pi)
+        ln = rng.uniform(0.006, 0.05) * PX
+        for dx in (0, -w, w):
+            md.line([(x0 + dx, y0), (x0 + dx + ln * np.cos(ang), y0 + ln * np.sin(ang))],
+                    fill=int(rng.uniform(25, 90)), width=int(rng.uniform(0.0006, 0.002) * PX))
+    m = np.asarray(marks.filter(ImageFilter.GaussianBlur(3))).astype(np.float32)[..., None] / 255
+    a = a * (1 - 0.25 * m) + np.array([60, 58, 46], np.float32) * 0.25 * m
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))
+    im.save(ASSETS / "field_tile.png")
+    return w, h
+
+
+def field_wear():
+    """Gloss and bump for the tin: fine scratches, mostly up and down the field where the
+    bases buzz, and a few dents; red = scratches, green = dents (one tile, seamless)."""
+    w, h = int(round(TILE * 1200)), int((Y1 - Y0) * 1200)
+    rng = np.random.default_rng(13)
+    sc = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(sc)
+    for _ in range(3000):
+        x0, y0 = rng.uniform(0, w), rng.uniform(0, h)
+        ang = rng.normal(0, 0.3) if rng.random() < 0.6 else rng.uniform(0, np.pi)
+        ln = rng.uniform(4, 50)
+        for dx in (0, -w, w):
+            d.line([(x0 + dx, y0), (x0 + dx + ln * np.cos(ang), y0 + ln * np.sin(ang))],
+                   fill=int(rng.uniform(60, 255)), width=1)
+    dents = np.zeros((h, w), np.float32)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    for _ in range(40):
+        cx, cy, r = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(6, 30)
+        for dx in (0, -w, w):
+            dents -= np.exp(-((xx - cx - dx) ** 2 + (yy - cy) ** 2) / (2 * r * r))
+    dents = (dents - dents.min()) / (np.ptp(dents) + 1e-6)
+    rgb = np.dstack([np.asarray(sc), (dents * 255).astype(np.uint8), np.zeros((h, w), np.uint8)])
+    Image.fromarray(rgb).save(ASSETS / "field_wear.png")
+
+
+def ruler():
+    """The scale: an enamelled strip, ticked every 5 rating points, numbered every 20."""
+    w, h = int((RULER[1] - RULER[0]) * SCALE * PX), int(RULER_W * PX)
+    im = Image.new("RGB", (w, h), (241, 234, 214))
+    d = ImageDraw.Draw(im)
+    f = ImageFont.truetype(str(FONTS / "Anton-Regular.ttf"), int(0.015 * PX))
+    fs = ImageFont.truetype(str(FONTS / "Anton-Regular.ttf"), int(0.0075 * PX))
+    X = lambda v: (v - RULER[0]) * SCALE * PX
+    edge = 0.0016 * PX
+    d.rectangle([0, 0, w, edge], fill=RED)
+    d.rectangle([0, h - edge, w, h], fill=RED)
+    for v in range(0, RULER[1] + 1, 5):
+        x = X(v)
+        long = v % 10 == 0
+        col = RED if v == 100 else INK
+        half = (0.0009 if v == 100 else 0.0006) * PX
+        d.rectangle([x - half, h - edge - (0.017 if long else 0.010) * PX, x + half, h - edge], fill=col)
+        if v % 20 == 0:
+            d.text((x, h - edge - 0.019 * PX), str(v), font=f, fill=col, anchor="mb")
+    d.text((X(100) + 0.004 * PX, h - edge - 0.0035 * PX), "LEAGUE ELITE", font=fs, fill=RED, anchor="lb")
+    d.text((X(0) - 0.004 * PX, h - edge - 0.0035 * PX), "DOMINANCE RATING", font=fs, fill=INK, anchor="rb")
+    im.save(ASSETS / "ruler.png")
+    return w, h
+
+
+def stands():
+    """The crowd: rows of tiny printed fans up a raked stand, aisles now and then, the
+    upper rows in the shade of the roof; seamless along x."""
+    ppm = 4000
+    w, h = int(STANDS_REPEAT * ppm), int(STANDS_H * ppm)
+    rng = np.random.default_rng(21)
+    im = Image.new("RGB", (w, h), (92, 88, 84))
+    d = ImageDraw.Draw(im)
+    row_h = 0.0105 * ppm
+    seat_w = 0.0068 * ppm
+    coats = [(150, 36, 40), (40, 60, 120), (226, 222, 210), (96, 70, 50), (210, 120, 40), (60, 90, 60),
+             (30, 30, 34), (180, 160, 120), (120, 30, 60), (200, 180, 60), (70, 110, 160)]
+    skins = [(236, 200, 170), (214, 170, 132), (176, 126, 90), (120, 82, 56), (90, 60, 42)]
+    hats = [(40, 36, 34), (150, 36, 40), (226, 222, 210), (40, 60, 120), (110, 84, 60)]
+    aisles = np.arange(0.07, STANDS_REPEAT, 0.15) * ppm
+    n_rows = int(h // row_h) + 1
+    for r in range(n_rows):
+        yb = h - r * row_h                                   # the row's seat line (row 0 at the bottom)
+        d.rectangle([0, yb - 0.0022 * ppm, w, yb], fill=(70, 66, 62))          # the bench
+        d.rectangle([0, yb - 0.0024 * ppm, w, yb - 0.0019 * ppm], fill=(120, 114, 106))
+        x = rng.uniform(0, seat_w) - seat_w
+        while x < w + seat_w:
+            x += seat_w * rng.uniform(0.86, 1.14)
+            if np.min(np.abs(((x - aisles) + w / 2) % w - w / 2)) < 0.012 * ppm or rng.random() < 0.07:
+                continue
+            cx = x + rng.normal(0, 0.6)
+            coat = coats[rng.integers(len(coats))]
+            bw, bh = seat_w * 0.42, row_h * 0.52
+            body = [cx - bw, yb - 0.0018 * ppm - bh, cx + bw, yb - 0.0018 * ppm + 2]
+            hr = seat_w * 0.22
+            hy = body[1] - hr * 0.8
+            for dx in (0, -w, w):
+                d.rounded_rectangle([body[0] + dx, body[1], body[2] + dx, body[3]], radius=int(bw * 0.6), fill=coat)
+                d.ellipse([cx - hr + dx, hy - hr, cx + hr + dx, hy + hr], fill=skins[rng.integers(len(skins))])
+                if rng.random() < 0.3:
+                    hc = hats[rng.integers(len(hats))]
+                    d.chord([cx - hr * 1.15 + dx, hy - hr * 1.2, cx + hr * 1.15 + dx, hy + hr * 0.5], 180, 360, fill=hc)
+                if rng.random() < 0.08:                      # a pennant
+                    pc = coats[rng.integers(len(coats))]
+                    d.polygon([(cx + bw + dx, hy - hr), (cx + bw + dx + seat_w * 0.9, hy - hr * 0.2),
+                               (cx + bw + dx, hy + hr * 0.6)], fill=pc)
+    for ax in aisles:                                        # the aisles: grey steps
+        for dx in (0, -w, w):
+            d.rectangle([ax - 0.009 * ppm + dx, 0, ax + 0.009 * ppm + dx, h], fill=(150, 146, 138))
+        for r in range(n_rows * 2):
+            yb = h - r * row_h / 2
+            d.line([(ax - 0.009 * ppm, yb), (ax + 0.009 * ppm, yb)], fill=(104, 100, 94), width=3)
+    a = np.asarray(im.filter(ImageFilter.GaussianBlur(1.4))).astype(np.float32)
+    # the upper rows in the shade of the roof
+    shade = np.clip((np.arange(h)[::-1] / h - 0.45) / 0.55, 0, 1) ** 1.5
+    a *= (1 - 0.55 * shade)[:, None, None]
+    a += rng.normal(0, 3, a.shape)
+    # the litho: a faint halftone screen
+    yy, xx = np.mgrid[0:h, 0:w]
+    screen = 0.5 + 0.5 * np.cos(2 * np.pi * xx / 9) * np.cos(2 * np.pi * yy / 9)
+    a *= (0.95 + 0.08 * screen)[..., None]
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(ASSETS / "stands.png")
+    return STANDS_REPEAT
+
+
+PANELS = [  # (text, background, ink): the band below the crowd, carrying the title and the legend
+    ("THE GREATEST OF THEIR DAY", (190, 36, 40), (246, 238, 220)),
+    ("RUNNERS & RECEIVERS · 1932 TO TODAY", (246, 238, 220), (24, 44, 110)),
+    ("DOMINANCE RATING · 4-SEASON AVERAGE", (24, 44, 110), (246, 238, 220)),
+    ("100 = THE LEAGUE'S ELITE", (246, 238, 220), (190, 36, 40)),
+    ("YARDS + TDS VS. THE NEXT BEST, ERA BY ERA", (232, 186, 40), (28, 24, 22)),
+]
+PANEL_W = 0.17                         # one panel, metres along x
+PANEL_PPM = 6000
+
+
+def fascia():
+    """One repeat of the panels: each once."""
+    n = len(PANELS)
+    w, h = int(n * PANEL_W * PANEL_PPM), int(FASCIA_H * PANEL_PPM)
+    im = Image.new("RGB", (w, h), (246, 238, 220))
+    d = ImageDraw.Draw(im)
+    pw = w // n
+    for i, (text, bg, ink) in enumerate(PANELS):
+        x0 = i * pw
+        d.rectangle([x0, 0, x0 + pw, h], fill=bg)
+        size = int(h * 0.62)
+        while size > 10:
+            f = ImageFont.truetype(str(FONTS / "Anton-Regular.ttf"), size)
+            if d.textlength(text, font=f) < pw * 0.9:
+                break
+            size -= 2
+        d.text((x0 + pw / 2, h / 2), text, font=f, fill=ink, anchor="mm")
+        d.rectangle([x0, 0, x0 + 3, h], fill=(40, 36, 34))
+    im.save(ASSETS / "fascia.png")
+    return n * PANEL_W
+
+
+def ball_skin():
+    """The felt football's cover, wrapped round its long axis: u round it, v from tip to tip.
+    Brown felt, a white stripe round each end, the laces along one side."""
+    w, h = 1024, 512
+    rng = np.random.default_rng(8)
+    base = np.array([120, 64, 34], np.float32)
+    felt = wrap_noise(rng, w, h, 4)[..., None]
+    a = base * (0.86 + 0.24 * felt)
+    a += rng.normal(0, 4, a.shape)
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+    for v in (0.2, 0.8):                                    # stripes round the ends (v along the length)
+        d.rectangle([0, v * h - 0.025 * h, w, v * h + 0.025 * h], fill=(236, 230, 214))
+    lu = 0.25 * w                                           # the laces, on one side
+    d.rectangle([lu - 6, 0.36 * h, lu + 6, 0.64 * h], fill=(240, 236, 224))
+    for k in range(8):
+        v = 0.38 + k * 0.034
+        d.rectangle([lu - 26, v * h - 4, lu + 26, v * h + 4], fill=(240, 236, 224))
+    im = im.filter(ImageFilter.GaussianBlur(1.2))
+    im.save(ASSETS / "ball_skin.png")
+
+
+if __name__ == "__main__":
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    print("field_tile.png %dx%d" % field_tile())
+    field_wear()
+    print("ruler.png %dx%d" % ruler())
+    print(f"stands.png: one repeat is {stands():.3f} m")
+    print(f"fascia.png: one repeat is {fascia():.3f} m")
+    ball_skin()
