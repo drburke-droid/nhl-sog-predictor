@@ -1,0 +1,3655 @@
+{
+ "8448154": {
+  "name": "Didier Pitre",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   11.4,
+   3.1,
+   4.3
+  ],
+  "skin": [
+   66.4,
+   26.6,
+   34.2
+  ],
+  "cover": 0.94,
+  "line": 0.98,
+  "long": false,
+  "curl": 5.64
+ },
+ "8445314": {
+  "name": "Harry Cameron",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   22.4,
+   5.7,
+   10.4
+  ],
+  "skin": [
+   61.5,
+   19.4,
+   28.0
+  ],
+  "cover": 0.78,
+  "line": 0.82,
+  "long": false,
+  "curl": 1.5
+ },
+ "8445844": {
+  "name": "Jack Darragh",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   21.9,
+   7.1,
+   11.6
+  ],
+  "skin": [
+   65.9,
+   18.3,
+   27.3
+  ],
+  "cover": 0.9,
+  "line": 0.69,
+  "long": false,
+  "curl": 1.61
+ },
+ "8447594": {
+  "name": "Joe Malone",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   25.7,
+   6.4,
+   10.4
+  ],
+  "skin": [
+   68.0,
+   18.8,
+   27.4
+  ],
+  "cover": 0.91,
+  "line": 0.9,
+  "long": false,
+  "curl": 1.81
+ },
+ "8444861": {
+  "name": "Jack Adams",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   40.4,
+   9.0,
+   19.4
+  ],
+  "skin": [
+   63.6,
+   20.3,
+   26.8
+  ],
+  "cover": 0.68,
+  "line": 0.67,
+  "long": false,
+  "curl": 1.32
+ },
+ "8447289": {
+  "name": "Newsy Lalonde",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   28.9,
+   6.2,
+   11.5
+  ],
+  "skin": [
+   64.1,
+   18.8,
+   26.3
+  ],
+  "cover": 0.87,
+  "line": 0.88,
+  "long": false,
+  "curl": 1.26
+ },
+ "8445873": {
+  "name": "Corb Denneny",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   27.5,
+   5.6,
+   11.4
+  ],
+  "skin": [
+   66.3,
+   20.3,
+   30.3
+  ],
+  "cover": 0.92,
+  "line": 0.82,
+  "long": false,
+  "curl": 1.69
+ },
+ "8445874": {
+  "name": "Cy Denneny",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   28.3,
+   5.5,
+   10.0
+  ],
+  "skin": [
+   61.5,
+   20.5,
+   27.6
+  ],
+  "cover": 0.94,
+  "line": 0.84,
+  "long": false,
+  "curl": 1.33
+ },
+ "8448011": {
+  "name": "Frank Nighbor",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   34.0,
+   7.8,
+   15.4
+  ],
+  "skin": [
+   65.7,
+   19.3,
+   26.3
+  ],
+  "cover": 0.85,
+  "line": 0.74,
+  "long": false,
+  "curl": 1.41
+ },
+ "8445135": {
+  "name": "George Boucher",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   27.0,
+   5.0,
+   9.8
+  ],
+  "skin": [
+   50.4,
+   21.7,
+   27.1
+  ],
+  "cover": 0.94,
+  "line": 1.0,
+  "long": false,
+  "curl": 1.16
+ },
+ "8448013": {
+  "name": "Reg Noble",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   19.0,
+   4.9,
+   8.6
+  ],
+  "skin": [
+   65.6,
+   20.7,
+   27.3
+  ],
+  "cover": 0.89,
+  "line": 0.83,
+  "long": true,
+  "curl": 2.08
+ },
+ "8445496": {
+  "name": "Odie Cleghorn",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   22.5,
+   9.7,
+   15.0
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8445497": {
+  "name": "Sprague Cleghorn",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   29.8,
+   5.7,
+   11.5
+  ],
+  "skin": [
+   66.3,
+   19.3,
+   27.1
+  ],
+  "cover": 0.92,
+  "line": 0.77,
+  "long": false,
+  "curl": 1.56
+ },
+ "8445168": {
+  "name": "Punch Broadbent",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   32.7,
+   8.6,
+   17.4
+  ],
+  "skin": [
+   60.3,
+   21.8,
+   28.3
+  ],
+  "cover": 0.83,
+  "line": 0.83,
+  "long": false,
+  "curl": 1.72
+ },
+ "8445972": {
+  "name": "Babe Dye",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   17.8,
+   4.2,
+   7.2
+  ],
+  "skin": [
+   65.5,
+   20.6,
+   26.7
+  ],
+  "cover": 0.97,
+  "line": 0.97,
+  "long": false,
+  "curl": 2.69
+ },
+ "8445133": {
+  "name": "Billy Boucher",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   18.0,
+   3.9,
+   7.1
+  ],
+  "skin": [
+   61.5,
+   21.3,
+   27.5
+  ],
+  "cover": 0.81,
+  "line": 0.52,
+  "long": false,
+  "curl": 2.21
+ },
+ "8445471": {
+  "name": "King Clancy",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   19.5,
+   4.7,
+   8.2
+  ],
+  "skin": [
+   65.6,
+   20.8,
+   30.0
+  ],
+  "cover": 0.94,
+  "line": 1.0,
+  "long": false,
+  "curl": 2.59
+ },
+ "8445134": {
+  "name": "Frank Boucher",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   31.1,
+   8.7,
+   15.7
+  ],
+  "skin": [
+   62.9,
+   21.0,
+   29.4
+  ],
+  "cover": 0.88,
+  "line": 0.85,
+  "long": false,
+  "curl": 1.65
+ },
+ "8447110": {
+  "name": "Aurel Joliat",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   24.4,
+   6.1,
+   11.0
+  ],
+  "skin": [
+   65.7,
+   20.6,
+   29.5
+  ],
+  "cover": 0.9,
+  "line": 0.9,
+  "long": false,
+  "curl": 2.02
+ },
+ "8447888": {
+  "name": "Howie Morenz",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   32.0,
+   7.4,
+   13.0
+  ],
+  "skin": [
+   61.8,
+   21.8,
+   28.8
+  ],
+  "cover": 0.83,
+  "line": 0.75,
+  "long": false,
+  "curl": 1.31
+ },
+ "8446785": {
+  "name": "Jimmy Herberts",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   9.4,
+   0.8,
+   1.1
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8445854": {
+  "name": "Hap Day",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   28.3,
+   5.0,
+   10.0
+  ],
+  "skin": [
+   64.0,
+   20.4,
+   27.7
+  ],
+  "cover": 0.79,
+  "line": 0.41,
+  "long": false,
+  "curl": 1.76
+ },
+ "8449077": {
+  "name": "Hooley Smith",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   19.5,
+   4.7,
+   7.2
+  ],
+  "skin": [
+   66.7,
+   19.0,
+   26.0
+  ],
+  "cover": 0.89,
+  "line": 0.91,
+  "long": false,
+  "curl": 2.7
+ },
+ "8449189": {
+  "name": "Nels Stewart",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   22.2,
+   5.6,
+   8.7
+  ],
+  "skin": [
+   69.9,
+   16.7,
+   24.7
+  ],
+  "cover": 0.87,
+  "line": 0.73,
+  "long": false,
+  "curl": 2.67
+ },
+ "8447020": {
+  "name": "Dick Irvin",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   32.2,
+   9.2,
+   17.3
+  ],
+  "skin": [
+   66.6,
+   20.6,
+   26.4
+  ],
+  "cover": 0.76,
+  "line": 0.6,
+  "long": false,
+  "curl": 1.68
+ },
+ "8445345": {
+  "name": "Bill Carson",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   22.2,
+   4.7,
+   8.2
+  ],
+  "skin": [
+   67.0,
+   18.9,
+   25.6
+  ],
+  "cover": 0.93,
+  "line": 0.95,
+  "long": false,
+  "curl": 2.46
+ },
+ "8446493": {
+  "name": "Frank Fredrickson",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   33.8,
+   8.6,
+   17.8
+  ],
+  "skin": [
+   65.4,
+   18.6,
+   25.7
+  ],
+  "cover": 0.7,
+  "line": 0.39,
+  "long": false,
+  "curl": 1.59
+ },
+ "8446750": {
+  "name": "George Hay",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   26.8,
+   5.6,
+   10.4
+  ],
+  "skin": [
+   67.4,
+   18.6,
+   25.7
+  ],
+  "cover": 0.81,
+  "line": 0.56,
+  "long": false,
+  "curl": 2.03
+ },
+ "8444998": {
+  "name": "Ace Bailey",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   22.6,
+   5.1,
+   8.5
+  ],
+  "skin": [
+   67.0,
+   17.8,
+   25.7
+  ],
+  "cover": 0.85,
+  "line": 0.74,
+  "long": false,
+  "curl": 2.53
+ },
+ "8445529": {
+  "name": "Bill Cook",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   29.5,
+   7.5,
+   14.2
+  ],
+  "skin": [
+   65.7,
+   19.1,
+   25.3
+  ],
+  "cover": 0.76,
+  "line": 0.61,
+  "long": false,
+  "curl": 1.97
+ },
+ "8445535": {
+  "name": "Fred Cook",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   25.2,
+   5.5,
+   9.1
+  ],
+  "skin": [
+   66.0,
+   20.3,
+   27.3
+  ],
+  "cover": 0.86,
+  "line": 0.72,
+  "long": false,
+  "curl": 1.76
+ },
+ "8449232": {
+  "name": "Paul Thompson",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   26.8,
+   5.9,
+   10.4
+  ],
+  "skin": [
+   61.3,
+   20.3,
+   25.8
+  ],
+  "cover": 0.93,
+  "line": 0.85,
+  "long": false,
+  "curl": 1.9
+ },
+ "8449024": {
+  "name": "Eddie Shore",
+  "variant": "bald_head_vintage_sports_card",
+  "why": "by eye",
+  "hair": [
+   39.2,
+   8.4,
+   16.2
+  ],
+  "skin": [
+   64.4,
+   18.3,
+   24.8
+  ],
+  "cover": 0.34,
+  "line": 0.38,
+  "long": false,
+  "curl": 0.9
+ },
+ "8448197": {
+  "name": "Joe Primeau",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   21.1,
+   4.4,
+   7.7
+  ],
+  "skin": [
+   64.8,
+   18.0,
+   25.3
+  ],
+  "cover": 0.9,
+  "line": 0.63,
+  "long": false,
+  "curl": 2.15
+ },
+ "8444987": {
+  "name": "Larry Aurie",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   21.5,
+   4.8,
+   8.9
+  ],
+  "skin": [
+   64.8,
+   18.5,
+   24.2
+  ],
+  "cover": 0.88,
+  "line": 0.84,
+  "long": false,
+  "curl": 1.91
+ },
+ "8445026": {
+  "name": "Marty Barry",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   22.7,
+   4.8,
+   8.7
+  ],
+  "skin": [
+   65.8,
+   17.3,
+   23.8
+  ],
+  "cover": 0.83,
+  "line": 0.56,
+  "long": false,
+  "curl": 1.73
+ },
+ "8445093": {
+  "name": "Andy Blair",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   19.7,
+   4.4,
+   7.5
+  ],
+  "skin": [
+   67.3,
+   17.7,
+   23.4
+  ],
+  "cover": 0.91,
+  "line": 0.9,
+  "long": false,
+  "curl": 2.0
+ },
+ "8448034": {
+  "name": "Baldy Northcott",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   28.9,
+   5.4,
+   10.0
+  ],
+  "skin": [
+   65.0,
+   17.6,
+   25.4
+  ],
+  "cover": 0.89,
+  "line": 0.74,
+  "long": false,
+  "curl": 1.8
+ },
+ "8449381": {
+  "name": "Cooney Weiland",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   25.3,
+   5.6,
+   9.8
+  ],
+  "skin": [
+   65.3,
+   17.5,
+   25.1
+  ],
+  "cover": 0.93,
+  "line": 0.86,
+  "long": false,
+  "curl": 1.93
+ },
+ "8447484": {
+  "name": "Herbie Lewis",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   22.2,
+   4.8,
+   8.7
+  ],
+  "skin": [
+   67.4,
+   17.6,
+   23.4
+  ],
+  "cover": 0.73,
+  "line": 0.39,
+  "long": false,
+  "curl": 1.93
+ },
+ "8447604": {
+  "name": "Georges Mantha",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   29.8,
+   6.2,
+   11.1
+  ],
+  "skin": [
+   67.4,
+   17.3,
+   24.0
+  ],
+  "cover": 0.82,
+  "line": 0.66,
+  "long": false,
+  "curl": 1.54
+ },
+ "8446617": {
+  "name": "Johnny Gottselig",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   34.8,
+   8.5,
+   16.7
+  ],
+  "skin": [
+   65.6,
+   17.3,
+   22.9
+  ],
+  "cover": 0.71,
+  "line": 0.62,
+  "long": false,
+  "curl": 1.51
+ },
+ "8445512": {
+  "name": "Charlie Conacher",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   23.2,
+   5.3,
+   8.7
+  ],
+  "skin": [
+   65.0,
+   18.6,
+   26.3
+  ],
+  "cover": 0.93,
+  "line": 1.0,
+  "long": false,
+  "curl": 2.38
+ },
+ "8446612": {
+  "name": "Ebbie Goodfellow",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   32.1,
+   9.4,
+   16.5
+  ],
+  "skin": [
+   57.3,
+   19.6,
+   25.3
+  ],
+  "cover": 0.69,
+  "line": 0.71,
+  "long": false,
+  "curl": 1.27
+ },
+ "8447025": {
+  "name": "Busher Jackson",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   19.7,
+   4.3,
+   7.6
+  ],
+  "skin": [
+   63.9,
+   18.9,
+   25.8
+  ],
+  "cover": 0.98,
+  "line": 1.0,
+  "long": false,
+  "curl": 2.8
+ },
+ "8446924": {
+  "name": "Syd Howe",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   23.5,
+   4.8,
+   8.5
+  ],
+  "skin": [
+   64.5,
+   19.3,
+   25.5
+  ],
+  "cover": 0.88,
+  "line": 0.73,
+  "long": false,
+  "curl": 2.59
+ },
+ "8446895": {
+  "name": "Flash Hollett",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   19.5,
+   4.7,
+   7.7
+  ],
+  "skin": [
+   66.5,
+   18.2,
+   25.1
+  ],
+  "cover": 0.82,
+  "line": 0.56,
+  "long": false,
+  "curl": 2.3
+ },
+ "8445333": {
+  "name": "Lorne Carr",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   20.8,
+   5.3,
+   8.3
+  ],
+  "skin": [
+   62.4,
+   19.1,
+   27.1
+  ],
+  "cover": 0.9,
+  "line": 0.94,
+  "long": false,
+  "curl": 2.99
+ },
+ "8448096": {
+  "name": "Lynn Patrick",
+  "variant": "vintage_portrait_of_dense_curly_hair",
+  "why": "by eye",
+  "hair": [
+   26.7,
+   5.9,
+   9.9
+  ],
+  "skin": [
+   64.1,
+   19.6,
+   27.1
+  ],
+  "cover": 0.96,
+  "line": 0.99,
+  "long": false,
+  "curl": 2.34
+ },
+ "8448946": {
+  "name": "Sweeney Schriner",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   31.9,
+   8.4,
+   14.1
+  ],
+  "skin": [
+   66.8,
+   17.6,
+   24.3
+  ],
+  "cover": 0.41,
+  "line": 0.01,
+  "long": false,
+  "curl": 1.68
+ },
+ "8445754": {
+  "name": "Bill Cowley",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   23.0,
+   4.8,
+   8.0
+  ],
+  "skin": [
+   62.7,
+   19.4,
+   26.2
+  ],
+  "cover": 0.75,
+  "line": 0.67,
+  "long": false,
+  "curl": 1.97
+ },
+ "8445098": {
+  "name": "Toe Blake",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   30.9,
+   9.7,
+   14.9
+  ],
+  "skin": [
+   66.5,
+   19.7,
+   24.8
+  ],
+  "cover": 0.61,
+  "line": 0.13,
+  "long": false,
+  "curl": 1.44
+ },
+ "8448187": {
+  "name": "Babe Pratt",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   18.5,
+   4.1,
+   7.1
+  ],
+  "skin": [
+   55.6,
+   19.7,
+   24.6
+  ],
+  "cover": 0.95,
+  "line": 0.87,
+  "long": false,
+  "curl": 2.1
+ },
+ "8449372": {
+  "name": "Phil Watson",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   25.8,
+   5.3,
+   9.5
+  ],
+  "skin": [
+   66.9,
+   18.5,
+   25.6
+  ],
+  "cover": 0.9,
+  "line": 0.69,
+  "long": false,
+  "curl": 1.76
+ },
+ "8445509": {
+  "name": "Neil Colville",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   34.0,
+   9.9,
+   19.3
+  ],
+  "skin": [
+   62.3,
+   19.9,
+   25.9
+  ],
+  "cover": 0.8,
+  "line": 0.78,
+  "long": false,
+  "curl": 1.26
+ },
+ "8445950": {
+  "name": "Gordie Drillon",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   18.9,
+   4.6,
+   7.6
+  ],
+  "skin": [
+   53.4,
+   20.5,
+   24.5
+  ],
+  "cover": 0.91,
+  "line": 0.94,
+  "long": false,
+  "curl": 1.74
+ },
+ "8449068": {
+  "name": "Clint Smith",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   24.3,
+   5.4,
+   9.3
+  ],
+  "skin": [
+   68.3,
+   18.7,
+   24.0
+  ],
+  "cover": 0.81,
+  "line": 0.52,
+  "long": false,
+  "curl": 1.57
+ },
+ "8446850": {
+  "name": "Bryan Hextall",
+  "variant": "vintage_portrait_of_dense_curly_hair",
+  "why": "by eye",
+  "hair": [
+   25.5,
+   5.8,
+   10.3
+  ],
+  "skin": [
+   64.9,
+   19.4,
+   25.5
+  ],
+  "cover": 0.87,
+  "line": 0.66,
+  "long": false,
+  "curl": 1.71
+ },
+ "8444954": {
+  "name": "Syl Apps",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   21.9,
+   4.3,
+   7.9
+  ],
+  "skin": [
+   57.1,
+   20.0,
+   24.5
+  ],
+  "cover": 0.93,
+  "line": 0.85,
+  "long": false,
+  "curl": 2.12
+ },
+ "8448931": {
+  "name": "Milt Schmidt",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   24.2,
+   4.4,
+   7.0
+  ],
+  "skin": [
+   66.1,
+   19.3,
+   25.3
+  ],
+  "cover": 0.84,
+  "line": 0.68,
+  "long": false,
+  "curl": 1.77
+ },
+ "8445517": {
+  "name": "Roy Conacher",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   30.9,
+   8.8,
+   15.4
+  ],
+  "skin": [
+   60.9,
+   19.8,
+   24.9
+  ],
+  "cover": 0.87,
+  "line": 0.81,
+  "long": false,
+  "curl": 1.15
+ },
+ "8444857": {
+  "name": "Sid Abel",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   30.0,
+   6.5,
+   11.8
+  ],
+  "skin": [
+   61.3,
+   19.2,
+   24.2
+  ],
+  "cover": 0.82,
+  "line": 0.76,
+  "long": false,
+  "curl": 1.24
+ },
+ "8449216": {
+  "name": "Billy Taylor",
+  "variant": "vintage_portrait_of_dense_curly_hair",
+  "why": "by eye",
+  "hair": [
+   27.6,
+   8.5,
+   15.0
+  ],
+  "skin": [
+   71.7,
+   17.7,
+   26.4
+  ],
+  "cover": 0.9,
+  "line": 0.82,
+  "long": false,
+  "curl": 3.07
+ },
+ "8445062": {
+  "name": "Doug Bentley",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   18.5,
+   5.5,
+   8.6
+  ],
+  "skin": [
+   67.9,
+   18.7,
+   25.2
+  ],
+  "cover": 0.89,
+  "line": 0.77,
+  "long": false,
+  "curl": 3.91
+ },
+ "8447271": {
+  "name": "Elmer Lach",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   15.7,
+   4.5,
+   7.0
+  ],
+  "skin": [
+   70.9,
+   18.7,
+   25.5
+  ],
+  "cover": 0.89,
+  "line": 0.81,
+  "long": false,
+  "curl": 4.32
+ },
+ "8445063": {
+  "name": "Max Bentley",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   11.8,
+   4.9,
+   6.5
+  ],
+  "skin": [
+   68.3,
+   18.0,
+   24.3
+  ],
+  "cover": 0.9,
+  "line": 0.84,
+  "long": false,
+  "curl": 6.13
+ },
+ "8447902": {
+  "name": "Bill Mosienko",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   18.9,
+   5.8,
+   9.9
+  ],
+  "skin": [
+   62.8,
+   19.6,
+   24.2
+  ],
+  "cover": 0.94,
+  "line": 0.91,
+  "long": false,
+  "curl": 4.4
+ },
+ "8449183": {
+  "name": "Gaye Stewart",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   13.7,
+   4.6,
+   6.2
+  ],
+  "skin": [
+   62.9,
+   19.0,
+   25.0
+  ],
+  "cover": 0.91,
+  "line": 0.85,
+  "long": false,
+  "curl": 5.59
+ },
+ "8447166": {
+  "name": "Ted Kennedy",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   22.8,
+   5.8,
+   10.3
+  ],
+  "skin": [
+   63.4,
+   18.5,
+   23.9
+  ],
+  "cover": 0.83,
+  "line": 0.75,
+  "long": false,
+  "curl": 3.31
+ },
+ "8448321": {
+  "name": "Maurice Richard",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   13.0,
+   2.9,
+   4.0
+  ],
+  "skin": [
+   69.3,
+   18.8,
+   25.4
+  ],
+  "cover": 0.83,
+  "line": 0.71,
+  "long": false,
+  "curl": 6.27
+ },
+ "8447500": {
+  "name": "Ted Lindsay",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   20.7,
+   7.0,
+   11.5
+  ],
+  "skin": [
+   68.9,
+   18.4,
+   23.9
+  ],
+  "cover": 0.84,
+  "line": 0.76,
+  "long": false,
+  "curl": 3.61
+ },
+ "8449084": {
+  "name": "Sid Smith",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   8.6,
+   2.9,
+   4.1
+  ],
+  "skin": [
+   62.8,
+   19.0,
+   24.5
+  ],
+  "cover": 0.85,
+  "line": 0.83,
+  "long": false,
+  "curl": 6.61
+ },
+ "8446513": {
+  "name": "Bill Gadsby",
+  "variant": "vintage_portrait_of_dense_curly_hair",
+  "why": "by eye",
+  "hair": [
+   15.0,
+   5.3,
+   7.9
+  ],
+  "skin": [
+   58.6,
+   20.8,
+   24.3
+  ],
+  "cover": 0.92,
+  "line": 0.89,
+  "long": false,
+  "curl": 4.14
+ },
+ "8448000": {
+  "name": "Gordie Howe",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   16.3,
+   6.1,
+   8.6
+  ],
+  "skin": [
+   60.4,
+   21.1,
+   26.0
+  ],
+  "cover": 0.75,
+  "line": 0.56,
+  "long": false,
+  "curl": 3.25
+ },
+ "8447149": {
+  "name": "Red Kelly",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   30.8,
+   14.5,
+   22.9
+  ],
+  "skin": [
+   63.9,
+   20.3,
+   24.9
+  ],
+  "cover": 0.58,
+  "line": 0.22,
+  "long": true,
+  "curl": 1.72
+ },
+ "8446728": {
+  "name": "Doug Harvey",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   14.1,
+   5.3,
+   7.5
+  ],
+  "skin": [
+   66.2,
+   19.8,
+   24.2
+  ],
+  "cover": 0.81,
+  "line": 0.58,
+  "long": true,
+  "curl": 4.51
+ },
+ "8448057": {
+  "name": "Bert Olmstead",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   15.1,
+   5.2,
+   7.1
+  ],
+  "skin": [
+   63.0,
+   19.9,
+   25.0
+  ],
+  "cover": 0.84,
+  "line": 0.7,
+  "long": false,
+  "curl": 3.86
+ },
+ "8446579": {
+  "name": "Bernie Geoffrion",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   22.7,
+   5.9,
+   8.3
+  ],
+  "skin": [
+   69.5,
+   18.0,
+   23.0
+  ],
+  "cover": 0.83,
+  "line": 0.87,
+  "long": true,
+  "curl": 2.56
+ },
+ "8445408": {
+  "name": "Jean Beliveau",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   16.8,
+   5.3,
+   7.2
+  ],
+  "skin": [
+   65.6,
+   20.2,
+   23.6
+  ],
+  "cover": 0.76,
+  "line": 0.31,
+  "long": false,
+  "curl": 3.8
+ },
+ "8445865": {
+  "name": "Alex Delvecchio",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   28.6,
+   9.1,
+   13.2
+  ],
+  "skin": [
+   56.7,
+   21.7,
+   24.5
+  ],
+  "cover": 0.85,
+  "line": 0.81,
+  "long": false,
+  "curl": 2.42
+ },
+ "8446840": {
+  "name": "Wally Hergesheimer",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   17.4,
+   7.1,
+   8.6
+  ],
+  "skin": [
+   61.0,
+   22.1,
+   23.8
+  ],
+  "cover": 0.75,
+  "line": 0.51,
+  "long": false,
+  "curl": 3.25
+ },
+ "8447886": {
+  "name": "Dickie Moore",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   17.2,
+   5.3,
+   7.3
+  ],
+  "skin": [
+   66.6,
+   19.6,
+   23.6
+  ],
+  "cover": 0.83,
+  "line": 0.71,
+  "long": true,
+  "curl": 3.8
+ },
+ "8447502": {
+  "name": "Ed Litzenberger",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   25.9,
+   8.3,
+   12.2
+  ],
+  "skin": [
+   69.2,
+   18.9,
+   23.9
+  ],
+  "cover": 0.88,
+  "line": 0.77,
+  "long": true,
+  "curl": 2.23
+ },
+ "8445032": {
+  "name": "Andy Bathgate",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   22.8,
+   6.9,
+   9.6
+  ],
+  "skin": [
+   67.1,
+   19.1,
+   25.3
+  ],
+  "cover": 0.9,
+  "line": 0.73,
+  "long": false,
+  "curl": 2.48
+ },
+ "8448305": {
+  "name": "Dutch Reibel",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   38.7,
+   14.2,
+   24.9
+  ],
+  "skin": [
+   65.1,
+   19.7,
+   25.6
+  ],
+  "cover": 0.53,
+  "line": 0.14,
+  "long": false,
+  "curl": 1.3
+ },
+ "8447792": {
+  "name": "Don McKenney",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   27.4,
+   8.3,
+   13.4
+  ],
+  "skin": [
+   59.2,
+   21.7,
+   24.9
+  ],
+  "cover": 0.81,
+  "line": 0.72,
+  "long": false,
+  "curl": 2.13
+ },
+ "8446918": {
+  "name": "Bronco Horvath",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   24.6,
+   8.1,
+   11.5
+  ],
+  "skin": [
+   63.8,
+   20.8,
+   24.8
+  ],
+  "cover": 0.84,
+  "line": 0.68,
+  "long": false,
+  "curl": 2.15
+ },
+ "8448152": {
+  "name": "Pierre Pilote",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   24.1,
+   6.5,
+   9.4
+  ],
+  "skin": [
+   66.0,
+   20.2,
+   26.3
+  ],
+  "cover": 0.71,
+  "line": 0.12,
+  "long": true,
+  "curl": 2.36
+ },
+ "8448320": {
+  "name": "Henri Richard",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   21.3,
+   6.3,
+   9.3
+  ],
+  "skin": [
+   62.7,
+   20.7,
+   25.5
+  ],
+  "cover": 0.78,
+  "line": 0.45,
+  "long": false,
+  "curl": 2.55
+ },
+ "8449274": {
+  "name": "Norm Ullman",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   31.0,
+   10.9,
+   17.0
+  ],
+  "skin": [
+   59.5,
+   21.1,
+   25.7
+  ],
+  "cover": 0.76,
+  "line": 0.59,
+  "long": false,
+  "curl": 1.64
+ },
+ "8445240": {
+  "name": "Johnny Bucyk",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   19.7,
+   5.9,
+   8.5
+  ],
+  "skin": [
+   56.1,
+   22.3,
+   26.7
+  ],
+  "cover": 0.81,
+  "line": 0.64,
+  "long": false,
+  "curl": 2.57
+ },
+ "8449044": {
+  "name": "Frank Mahovlich",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   24.6,
+   6.0,
+   8.8
+  ],
+  "skin": [
+   62.4,
+   20.7,
+   26.8
+  ],
+  "cover": 0.69,
+  "line": 0.29,
+  "long": false,
+  "curl": 2.3
+ },
+ "8448108": {
+  "name": "Bobby Hull",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   67.6,
+   6.2,
+   40.2
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8449494": {
+  "name": "John McKenzie",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   46.9,
+   7.0,
+   31.5
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8449602": {
+  "name": "Stan Mikita",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8448464": {
+  "name": "Bobby Rousseau",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   34.3,
+   10.2,
+   23.8
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8447172": {
+  "name": "Rod Gilbert",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   34.3,
+   10.2,
+   23.8
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8450646": {
+  "name": "Jean Ratelle",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8446200": {
+  "name": "Yvan Cournoyer",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   12.2,
+   5.4,
+   8.7
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8446722": {
+  "name": "Phil Esposito",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8447892": {
+  "name": "Ken Hodge",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   46.9,
+   7.0,
+   31.5
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8449062": {
+  "name": "Peter Mahovlich",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   12.2,
+   5.4,
+   8.7
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8450070": {
+  "name": "Bobby Orr",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   22.4,
+   8.5,
+   13.5
+  ],
+  "skin": [
+   61.5,
+   23.2,
+   29.5
+  ],
+  "cover": 0.84,
+  "line": 0.69,
+  "long": false,
+  "curl": 1.95
+ },
+ "8448756": {
+  "name": "Jacques Lemaire",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   33.8,
+   10.3,
+   20.8
+  ],
+  "skin": [
+   64.7,
+   21.8,
+   28.1
+  ],
+  "cover": 0.86,
+  "line": 0.85,
+  "long": false,
+  "curl": 1.44
+ },
+ "8450206": {
+  "name": "Brad Park",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   19.0,
+   4.6,
+   8.3
+  ],
+  "skin": [
+   62.8,
+   22.6,
+   28.6
+  ],
+  "cover": 0.87,
+  "line": 0.75,
+  "long": true,
+  "curl": 2.29
+ },
+ "8446098": {
+  "name": "Bobby Clarke",
+  "variant": "vintage_feathered_blond_hockey_hair",
+  "why": "by eye",
+  "hair": [
+   39.0,
+   10.6,
+   20.4
+  ],
+  "skin": [
+   61.7,
+   23.2,
+   28.9
+  ],
+  "cover": 0.83,
+  "line": 0.9,
+  "long": true,
+  "curl": 1.48
+ },
+ "8451386": {
+  "name": "Darryl Sittler",
+  "variant": "vintage_portrait_of_dense_curly_hair",
+  "why": "by eye",
+  "hair": [
+   34.7,
+   10.0,
+   18.6
+  ],
+  "skin": [
+   67.6,
+   21.4,
+   27.2
+  ],
+  "cover": 0.97,
+  "line": 0.98,
+  "long": true,
+  "curl": 1.45
+ },
+ "8450308": {
+  "name": "Gilbert Perreault",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   34.7,
+   10.2,
+   18.1
+  ],
+  "skin": [
+   67.1,
+   21.2,
+   28.6
+  ],
+  "cover": 0.99,
+  "line": 1.0,
+  "long": true,
+  "curl": 1.39
+ },
+ "8449275": {
+  "name": "Rick Martin",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   26.6,
+   7.3,
+   12.3
+  ],
+  "skin": [
+   68.7,
+   20.4,
+   26.2
+  ],
+  "cover": 0.96,
+  "line": 1.0,
+  "long": true,
+  "curl": 1.63
+ },
+ "8446430": {
+  "name": "Marcel Dionne",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   28.5,
+   6.4,
+   11.5
+  ],
+  "skin": [
+   63.3,
+   21.9,
+   29.0
+  ],
+  "cover": 0.92,
+  "line": 0.93,
+  "long": true,
+  "curl": 1.57
+ },
+ "8448624": {
+  "name": "Guy Lafleur",
+  "variant": "vintage_feathered_blond_hockey_hair",
+  "why": "by eye",
+  "hair": [
+   42.5,
+   11.0,
+   22.3
+  ],
+  "skin": [
+   63.5,
+   22.5,
+   28.8
+  ],
+  "cover": 0.49,
+  "line": 0.25,
+  "long": true,
+  "curl": 1.21
+ },
+ "8451354": {
+  "name": "Steve Shutt",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   24.4,
+   7.0,
+   11.2
+  ],
+  "skin": [
+   68.1,
+   21.4,
+   27.9
+  ],
+  "cover": 0.9,
+  "line": 0.88,
+  "long": true,
+  "curl": 1.85
+ },
+ "8450505": {
+  "name": "Denis Potvin",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   36.9,
+   12.2,
+   20.8
+  ],
+  "skin": [
+   62.9,
+   23.6,
+   31.0
+  ],
+  "cover": 0.96,
+  "line": 0.9,
+  "long": true,
+  "curl": 1.02
+ },
+ "8449423": {
+  "name": "Lanny McDonald",
+  "variant": "vintage_portrait_of_dense_curly_hair",
+  "why": "by eye",
+  "hair": [
+   42.7,
+   14.5,
+   27.7
+  ],
+  "skin": [
+   67.9,
+   22.2,
+   29.6
+  ],
+  "cover": 0.83,
+  "line": 0.74,
+  "long": true,
+  "curl": 1.11
+ },
+ "8449587": {
+  "name": "Rick Middleton",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   39.4,
+   13.8,
+   29.4
+  ],
+  "skin": [
+   63.3,
+   23.9,
+   30.3
+  ],
+  "cover": 0.4,
+  "line": 0.06,
+  "long": true,
+  "curl": 1.23
+ },
+ "8451965": {
+  "name": "Bryan Trottier",
+  "variant": "vintage_portrait_of_dense_curly_hair",
+  "why": "by eye",
+  "hair": [
+   24.0,
+   8.0,
+   13.2
+  ],
+  "skin": [
+   63.0,
+   23.4,
+   31.2
+  ],
+  "cover": 0.91,
+  "line": 0.72,
+  "long": true,
+  "curl": 1.77
+ },
+ "8445611": {
+  "name": "Mike Bossy",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   30.0,
+   9.7,
+   15.7
+  ],
+  "skin": [
+   65.9,
+   22.9,
+   31.6
+  ],
+  "cover": 0.98,
+  "line": 1.0,
+  "long": true,
+  "curl": 1.26
+ },
+ "8451866": {
+  "name": "Dave Taylor",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   33.9,
+   11.2,
+   19.2
+  ],
+  "skin": [
+   69.1,
+   22.3,
+   29.3
+  ],
+  "cover": 0.95,
+  "line": 0.96,
+  "long": true,
+  "curl": 1.23
+ },
+ "8451476": {
+  "name": "Bobby Smith",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   29.2,
+   10.3,
+   17.2
+  ],
+  "skin": [
+   66.0,
+   23.4,
+   30.3
+  ],
+  "cover": 0.9,
+  "line": 0.89,
+  "long": true,
+  "curl": 1.46
+ },
+ "8447310": {
+  "name": "Michel Goulet",
+  "variant": "vintage_portrait_of_dense_curly_hair",
+  "why": "by eye",
+  "hair": [
+   31.1,
+   9.2,
+   15.3
+  ],
+  "skin": [
+   70.0,
+   21.5,
+   30.2
+  ],
+  "cover": 0.99,
+  "line": 0.99,
+  "long": true,
+  "curl": 1.53
+ },
+ "8449887": {
+  "name": "Kent Nilsson",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   42.3,
+   14.0,
+   24.9
+  ],
+  "skin": [
+   69.3,
+   22.0,
+   30.6
+  ],
+  "cover": 0.94,
+  "line": 0.89,
+  "long": true,
+  "curl": 1.0
+ },
+ "8447400": {
+  "name": "Wayne Gretzky",
+  "variant": "vintage_feathered_blond_hockey_hair",
+  "why": "by eye",
+  "hair": [
+   47.0,
+   12.4,
+   26.3
+  ],
+  "skin": [
+   69.5,
+   22.3,
+   28.1
+  ],
+  "cover": 0.71,
+  "line": 0.77,
+  "long": true,
+  "curl": 1.04
+ },
+ "8449573": {
+  "name": "Mark Messier",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   26.4,
+   8.6,
+   14.2
+  ],
+  "skin": [
+   67.1,
+   22.8,
+   29.9
+  ],
+  "cover": 0.88,
+  "line": 0.77,
+  "long": false,
+  "curl": 1.74
+ },
+ "8451689": {
+  "name": "Peter Stastny",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   32.8,
+   12.2,
+   20.3
+  ],
+  "skin": [
+   61.2,
+   24.3,
+   29.3
+  ],
+  "cover": 0.96,
+  "line": 0.99,
+  "long": true,
+  "curl": 1.42
+ },
+ "8451146": {
+  "name": "Denis Savard",
+  "variant": "vintage_portrait_of_dense_curly_hair",
+  "why": "by eye",
+  "hair": [
+   30.7,
+   8.0,
+   13.0
+  ],
+  "skin": [
+   68.8,
+   24.4,
+   29.6
+  ],
+  "cover": 0.99,
+  "line": 0.99,
+  "long": true,
+  "curl": 1.47
+ },
+ "8448569": {
+  "name": "Jari Kurri",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   42.9,
+   12.9,
+   26.4
+  ],
+  "skin": [
+   64.6,
+   24.9,
+   30.2
+  ],
+  "cover": 0.63,
+  "line": 0.8,
+  "long": false,
+  "curl": 1.16
+ },
+ "8446117": {
+  "name": "Paul Coffey",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   33.0,
+   8.4,
+   13.8
+  ],
+  "skin": [
+   67.7,
+   23.4,
+   30.6
+  ],
+  "cover": 0.97,
+  "line": 0.93,
+  "long": true,
+  "curl": 1.39
+ },
+ "8447685": {
+  "name": "Dale Hawerchuk",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   36.5,
+   10.9,
+   20.1
+  ],
+  "skin": [
+   65.6,
+   24.5,
+   29.8
+  ],
+  "cover": 0.95,
+  "line": 0.86,
+  "long": true,
+  "curl": 1.29
+ },
+ "8449881": {
+  "name": "Bernie Nicholls",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   37.5,
+   11.2,
+   21.0
+  ],
+  "skin": [
+   60.5,
+   23.7,
+   29.6
+  ],
+  "cover": 0.78,
+  "line": 0.97,
+  "long": true,
+  "curl": 1.33
+ },
+ "8448960": {
+  "name": "Al MacInnis",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   39.4,
+   12.4,
+   22.6
+  ],
+  "skin": [
+   63.4,
+   24.3,
+   30.4
+  ],
+  "cover": 0.88,
+  "line": 0.99,
+  "long": false,
+  "curl": 1.28
+ },
+ "8446951": {
+  "name": "Ron Francis",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   31.2,
+   6.5,
+   11.0
+  ],
+  "skin": [
+   66.2,
+   23.0,
+   29.5
+  ],
+  "cover": 0.94,
+  "line": 0.84,
+  "long": false,
+  "curl": 1.67
+ },
+ "8448626": {
+  "name": "Pat LaFontaine",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   32.3,
+   7.5,
+   13.0
+  ],
+  "skin": [
+   72.5,
+   20.5,
+   27.4
+  ],
+  "cover": 0.99,
+  "line": 1.0,
+  "long": true,
+  "curl": 1.56
+ },
+ "8447206": {
+  "name": "Doug Gilmour",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8452578": {
+  "name": "Steve Yzerman",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   34.3,
+   10.2,
+   23.8
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8448782": {
+  "name": "Mario Lemieux",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   34.3,
+   10.2,
+   23.8
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8449951": {
+  "name": "Adam Oates",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8448091": {
+  "name": "Brett Hull",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   62.3,
+   8.1,
+   35.5
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8450941": {
+  "name": "Luc Robitaille",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8451711": {
+  "name": "Kevin Stevens",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   22.5,
+   9.7,
+   15.0
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8446847": {
+  "name": "Theo Fleury",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   9.4,
+   0.8,
+   1.1
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8451101": {
+  "name": "Joe Sakic",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   12.2,
+   5.4,
+   8.7
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8450725": {
+  "name": "Mark Recchi",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8449654": {
+  "name": "Alexander Mogilny",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   24.8,
+   5.7,
+   11.4
+  ],
+  "skin": [
+   68.4,
+   23.9,
+   28.5
+  ],
+  "cover": 0.92,
+  "line": 0.93,
+  "long": false,
+  "curl": 2.36
+ },
+ "8449645": {
+  "name": "Mike Modano",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   32.4,
+   11.3,
+   20.9
+  ],
+  "skin": [
+   61.7,
+   25.9,
+   31.9
+  ],
+  "cover": 0.89,
+  "line": 0.71,
+  "long": true,
+  "curl": 1.68
+ },
+ "8448622": {
+  "name": "John LeClair",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   21.7,
+   4.5,
+   8.7
+  ],
+  "skin": [
+   62.0,
+   25.7,
+   29.0
+  ],
+  "cover": 0.94,
+  "line": 0.88,
+  "long": false,
+  "curl": 2.44
+ },
+ "8446788": {
+  "name": "Sergei Fedorov",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   30.1,
+   10.0,
+   19.4
+  ],
+  "skin": [
+   66.8,
+   22.6,
+   29.8
+  ],
+  "cover": 0.77,
+  "line": 0.56,
+  "long": false,
+  "curl": 1.99
+ },
+ "8448208": {
+  "name": "Jaromir Jagr",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   24.0,
+   5.9,
+   11.7
+  ],
+  "skin": [
+   63.2,
+   23.1,
+   29.9
+  ],
+  "cover": 0.99,
+  "line": 1.0,
+  "long": true,
+  "curl": 2.24
+ },
+ "8455738": {
+  "name": "Pavel Bure",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   26.4,
+   7.6,
+   13.9
+  ],
+  "skin": [
+   67.8,
+   22.7,
+   29.5
+  ],
+  "cover": 0.86,
+  "line": 0.55,
+  "long": false,
+  "curl": 2.6
+ },
+ "8458515": {
+  "name": "Eric Lindros",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   21.9,
+   5.1,
+   9.6
+  ],
+  "skin": [
+   67.5,
+   23.0,
+   28.8
+  ],
+  "cover": 0.94,
+  "line": 1.0,
+  "long": false,
+  "curl": 2.73
+ },
+ "8458529": {
+  "name": "Alex Kovalev",
+  "variant": "vintage_feathered_blond_hockey_hair",
+  "why": "by eye",
+  "hair": [
+   47.3,
+   13.3,
+   28.0
+  ],
+  "skin": [
+   65.4,
+   24.4,
+   30.6
+  ],
+  "cover": 0.63,
+  "line": 0.37,
+  "long": false,
+  "curl": 1.36
+ },
+ "8457981": {
+  "name": "Teemu Selanne",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   27.9,
+   9.1,
+   15.2
+  ],
+  "skin": [
+   65.9,
+   22.1,
+   30.9
+  ],
+  "cover": 0.97,
+  "line": 0.99,
+  "long": true,
+  "curl": 1.91
+ },
+ "8458939": {
+  "name": "Alexei Yashin",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   30.0,
+   8.6,
+   14.4
+  ],
+  "skin": [
+   67.5,
+   23.3,
+   28.3
+  ],
+  "cover": 0.97,
+  "line": 0.99,
+  "long": false,
+  "curl": 2.04
+ },
+ "8458530": {
+  "name": "Markus Naslund",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   9.4,
+   0.8,
+   1.1
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8459426": {
+  "name": "Paul Kariya",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   22.5,
+   9.7,
+   15.0
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8458520": {
+  "name": "Peter Forsberg",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   12.2,
+   5.4,
+   8.7
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8460621": {
+  "name": "Daniel Alfredsson",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8459444": {
+  "name": "Todd Bertuzzi",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   22.5,
+   9.7,
+   15.0
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8462042": {
+  "name": "Jarome Iginla",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8466148": {
+  "name": "Marian Hossa",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8466138": {
+  "name": "Joe Thornton",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8466378": {
+  "name": "Martin St. Louis",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "not painted: short",
+  "hair": [
+   18.7,
+   6.0,
+   10.9
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8467329": {
+  "name": "Vincent Lecavalier",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "not painted: short",
+  "hair": [
+   46.9,
+   7.0,
+   31.5
+  ],
+  "skin": [
+   66.0,
+   18.0,
+   24.0
+  ]
+ },
+ "8467875": {
+  "name": "Daniel Sedin",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   22.8,
+   10.4,
+   18.5
+  ],
+  "skin": [
+   68.4,
+   24.2,
+   30.1
+  ],
+  "cover": 0.71,
+  "line": 0.27,
+  "long": false,
+  "curl": 2.52
+ },
+ "8467876": {
+  "name": "Henrik Sedin",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   25.0,
+   10.6,
+   19.6
+  ],
+  "skin": [
+   65.0,
+   24.3,
+   29.9
+  ],
+  "cover": 0.67,
+  "line": 0.27,
+  "long": false,
+  "curl": 2.34
+ },
+ "8468482": {
+  "name": "Dany Heatley",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   23.9,
+   7.2,
+   15.0
+  ],
+  "skin": [
+   65.5,
+   25.1,
+   30.8
+  ],
+  "cover": 0.74,
+  "line": 0.23,
+  "long": false,
+  "curl": 2.45
+ },
+ "8467514": {
+  "name": "Pavel Datsyuk",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   17.4,
+   4.1,
+   8.6
+  ],
+  "skin": [
+   68.9,
+   22.3,
+   30.3
+  ],
+  "cover": 0.97,
+  "line": 1.0,
+  "long": false,
+  "curl": 3.21
+ },
+ "8469454": {
+  "name": "Ilya Kovalchuk",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   25.9,
+   6.0,
+   12.7
+  ],
+  "skin": [
+   68.1,
+   23.9,
+   29.9
+  ],
+  "cover": 0.86,
+  "line": 0.3,
+  "long": true,
+  "curl": 2.03
+ },
+ "8468083": {
+  "name": "Henrik Zetterberg",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   28.7,
+   9.4,
+   20.1
+  ],
+  "skin": [
+   68.4,
+   24.1,
+   32.6
+  ],
+  "cover": 0.78,
+  "line": 0.52,
+  "long": true,
+  "curl": 2.32
+ },
+ "8469455": {
+  "name": "Jason Spezza",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   26.5,
+   8.0,
+   15.7
+  ],
+  "skin": [
+   68.4,
+   24.1,
+   30.8
+  ],
+  "cover": 0.76,
+  "line": 0.46,
+  "long": false,
+  "curl": 2.17
+ },
+ "8470613": {
+  "name": "Brent Burns",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   23.9,
+   6.2,
+   12.8
+  ],
+  "skin": [
+   64.4,
+   24.5,
+   29.5
+  ],
+  "cover": 0.83,
+  "line": 0.8,
+  "long": true,
+  "curl": 2.97
+ },
+ "8470612": {
+  "name": "Ryan Getzlaf",
+  "variant": "bald_head_vintage_sports_card",
+  "why": "by eye",
+  "hair": [
+   44.7,
+   12.7,
+   22.8
+  ],
+  "skin": [
+   67.8,
+   23.7,
+   30.9
+  ],
+  "cover": 0.14,
+  "line": 0.0,
+  "long": true,
+  "curl": 0.77
+ },
+ "8471214": {
+  "name": "Alex Ovechkin",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   19.2,
+   4.7,
+   9.9
+  ],
+  "skin": [
+   65.7,
+   24.1,
+   28.8
+  ],
+  "cover": 0.97,
+  "line": 0.95,
+  "long": true,
+  "curl": 3.43
+ },
+ "8470621": {
+  "name": "Corey Perry",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   33.9,
+   12.6,
+   24.7
+  ],
+  "skin": [
+   67.3,
+   23.8,
+   28.2
+  ],
+  "cover": 0.63,
+  "line": 0.02,
+  "long": false,
+  "curl": 1.98
+ },
+ "8471675": {
+  "name": "Sidney Crosby",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   21.3,
+   4.3,
+   8.7
+  ],
+  "skin": [
+   64.2,
+   24.0,
+   29.6
+  ],
+  "cover": 0.94,
+  "line": 0.82,
+  "long": false,
+  "curl": 2.53
+ },
+ "8473548": {
+  "name": "Phil Kessel",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   27.2,
+   8.4,
+   15.6
+  ],
+  "skin": [
+   63.2,
+   24.7,
+   27.8
+  ],
+  "cover": 0.53,
+  "line": 0.08,
+  "long": false,
+  "curl": 2.15
+ },
+ "8470794": {
+  "name": "Joe Pavelski",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   29.1,
+   8.7,
+   16.8
+  ],
+  "skin": [
+   67.5,
+   23.1,
+   28.5
+  ],
+  "cover": 0.86,
+  "line": 0.54,
+  "long": false,
+  "curl": 2.09
+ },
+ "8471215": {
+  "name": "Evgeni Malkin",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   22.4,
+   5.5,
+   10.5
+  ],
+  "skin": [
+   67.7,
+   23.7,
+   28.3
+  ],
+  "cover": 0.86,
+  "line": 0.61,
+  "long": false,
+  "curl": 2.11
+ },
+ "8473563": {
+  "name": "Nicklas Backstrom",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   37.6,
+   11.4,
+   22.1
+  ],
+  "skin": [
+   68.1,
+   23.8,
+   28.0
+  ],
+  "cover": 0.86,
+  "line": 0.49,
+  "long": true,
+  "curl": 1.76
+ },
+ "8473512": {
+  "name": "Claude Giroux",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   30.2,
+   9.0,
+   16.9
+  ],
+  "skin": [
+   63.9,
+   24.0,
+   28.8
+  ],
+  "cover": 0.77,
+  "line": 0.47,
+  "long": true,
+  "curl": 2.15
+ },
+ "8474141": {
+  "name": "Patrick Kane",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   37.9,
+   10.7,
+   20.9
+  ],
+  "skin": [
+   67.0,
+   24.0,
+   29.2
+  ],
+  "cover": 0.63,
+  "line": 0.07,
+  "long": false,
+  "curl": 1.75
+ },
+ "8474564": {
+  "name": "Steven Stamkos",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   35.4,
+   11.1,
+   22.2
+  ],
+  "skin": [
+   68.1,
+   23.4,
+   30.1
+  ],
+  "cover": 0.53,
+  "line": 0.0,
+  "long": false,
+  "curl": 1.98
+ },
+ "8473419": {
+  "name": "Brad Marchand",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   20.3,
+   6.4,
+   10.8
+  ],
+  "skin": [
+   67.5,
+   23.6,
+   28.2
+  ],
+  "cover": 0.58,
+  "line": 0.01,
+  "long": false,
+  "curl": 2.53
+ },
+ "8474578": {
+  "name": "Erik Karlsson",
+  "variant": "vintage_wavy_brown_mullet_portrait",
+  "why": "by eye",
+  "hair": [
+   21.8,
+   6.9,
+   13.2
+  ],
+  "skin": [
+   67.4,
+   25.0,
+   31.5
+  ],
+  "cover": 0.75,
+  "line": 0.09,
+  "long": true,
+  "curl": 3.14
+ },
+ "8473994": {
+  "name": "Jamie Benn",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   16.9,
+   3.8,
+   8.3
+  ],
+  "skin": [
+   65.8,
+   25.2,
+   32.8
+  ],
+  "cover": 0.91,
+  "line": 0.81,
+  "long": false,
+  "curl": 3.67
+ },
+ "8475166": {
+  "name": "John Tavares",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   30.2,
+   9.9,
+   19.6
+  ],
+  "skin": [
+   66.3,
+   25.8,
+   31.7
+  ],
+  "cover": 0.92,
+  "line": 0.82,
+  "long": false,
+  "curl": 2.15
+ },
+ "8475794": {
+  "name": "Tyler Seguin",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   21.9,
+   6.5,
+   12.5
+  ],
+  "skin": [
+   65.3,
+   25.2,
+   32.9
+  ],
+  "cover": 0.87,
+  "line": 0.58,
+  "long": true,
+  "curl": 2.58
+ },
+ "8476456": {
+  "name": "Jonathan Huberdeau",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   21.7,
+   6.2,
+   11.6
+  ],
+  "skin": [
+   61.7,
+   25.5,
+   29.6
+  ],
+  "cover": 0.74,
+  "line": 0.22,
+  "long": false,
+  "curl": 2.8
+ },
+ "8477492": {
+  "name": "Nathan MacKinnon",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   36.8,
+   11.6,
+   24.8
+  ],
+  "skin": [
+   63.9,
+   24.9,
+   30.6
+  ],
+  "cover": 0.77,
+  "line": 0.62,
+  "long": false,
+  "curl": 1.95
+ },
+ "8476453": {
+  "name": "Nikita Kucherov",
+  "variant": "vintage_portrait_of_a_receding_crown",
+  "why": "by eye",
+  "hair": [
+   28.7,
+   9.5,
+   18.1
+  ],
+  "skin": [
+   67.4,
+   25.0,
+   29.9
+  ],
+  "cover": 0.64,
+  "line": 0.44,
+  "long": true,
+  "curl": 2.19
+ },
+ "8477956": {
+  "name": "David Pastrnak",
+  "variant": "vintage_feathered_blond_hockey_hair",
+  "why": "by eye",
+  "hair": [
+   37.1,
+   12.2,
+   24.1
+  ],
+  "skin": [
+   63.3,
+   26.1,
+   31.2
+  ],
+  "cover": 0.76,
+  "line": 0.31,
+  "long": true,
+  "curl": 1.74
+ },
+ "8477934": {
+  "name": "Leon Draisaitl",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   31.1,
+   8.9,
+   17.3
+  ],
+  "skin": [
+   69.5,
+   23.3,
+   31.9
+  ],
+  "cover": 0.96,
+  "line": 0.94,
+  "long": true,
+  "curl": 2.3
+ },
+ "8478550": {
+  "name": "Artemi Panarin",
+  "variant": "bald_head_vintage_sports_card",
+  "why": "by eye",
+  "hair": [
+   51.2,
+   15.2,
+   26.2
+  ],
+  "skin": [
+   69.7,
+   23.5,
+   30.0
+  ],
+  "cover": 0.09,
+  "line": 0.0,
+  "long": false,
+  "curl": 0.89
+ },
+ "8478402": {
+  "name": "Connor McDavid",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   38.7,
+   13.0,
+   27.4
+  ],
+  "skin": [
+   68.6,
+   24.2,
+   31.6
+  ],
+  "cover": 0.76,
+  "line": 0.43,
+  "long": false,
+  "curl": 1.99
+ },
+ "8478420": {
+  "name": "Mikko Rantanen",
+  "variant": "vintage_blond_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   42.9,
+   12.0,
+   26.0
+  ],
+  "skin": [
+   69.7,
+   23.5,
+   31.3
+  ],
+  "cover": 0.63,
+  "line": 0.18,
+  "long": false,
+  "curl": 1.82
+ },
+ "8479318": {
+  "name": "Auston Matthews",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   22.3,
+   5.2,
+   11.4
+  ],
+  "skin": [
+   68.2,
+   23.7,
+   32.3
+  ],
+  "cover": 0.69,
+  "line": 0.0,
+  "long": false,
+  "curl": 2.93
+ },
+ "8478483": {
+  "name": "Mitch Marner",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   22.8,
+   6.7,
+   14.2
+  ],
+  "skin": [
+   64.8,
+   25.6,
+   32.3
+  ],
+  "cover": 0.98,
+  "line": 0.98,
+  "long": false,
+  "curl": 2.99
+ },
+ "8480803": {
+  "name": "Evan Bouchard",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   31.7,
+   10.0,
+   20.6
+  ],
+  "skin": [
+   70.3,
+   22.6,
+   31.2
+  ],
+  "cover": 0.74,
+  "line": 0.03,
+  "long": false,
+  "curl": 2.33
+ },
+ "8480069": {
+  "name": "Cale Makar",
+  "variant": "vintage_hockey_card_hair_portrait",
+  "why": "by eye",
+  "hair": [
+   33.5,
+   11.9,
+   24.3
+  ],
+  "skin": [
+   68.2,
+   23.6,
+   33.0
+  ],
+  "cover": 0.82,
+  "line": 0.59,
+  "long": false,
+  "curl": 2.29
+ },
+ "8478864": {
+  "name": "Kirill Kaprizov",
+  "variant": "vintage_wavy_haired_sports_portrait",
+  "why": "by eye",
+  "hair": [
+   30.7,
+   10.2,
+   21.2
+  ],
+  "skin": [
+   64.8,
+   25.0,
+   32.6
+  ],
+  "cover": 0.89,
+  "line": 0.73,
+  "long": false,
+  "curl": 2.4
+ }
+}

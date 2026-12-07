@@ -22,7 +22,8 @@ What happens between two seasons (the "move" part of each season's slot):
     overtakes another spins once;
   * one dropping out of the race falls back off the end of the pack and out
     of the frame; a newcomer skates up from behind to his place;
-  * a traded figure spins and changes sweater while edge-on;
+  * a traded figure spins and changes sweater while edge-on (so does one whose team
+    changes its colours);
   * the leader carries the puck, stickhandling.  When the lead changes he
     flicks it to the new leader as he is overtaken: it slows as it goes, hops
     over the grooves it crosses, wobbles and spins, bounces off the receiver's
@@ -325,7 +326,8 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                 xs = xa + (x_off[fr] - xa) * u ** 2.2
                 xs[u >= 1] = np.nan
                 X[p][fr], RAT[p][fr], Y[p][fr] = xs, rating[(p, k - 1)], lane_y(ln)
-            traded = was and now and team.get((p, k - 1)) != team.get((p, k))
+            traded = was and now and (team.get((p, k - 1)) != team.get((p, k)) or   # or his team's new sweater
+                                      look_id(team[(p, k - 1)], seasons[k - 1]) != look_id(team[(p, k)], seasons[k]))
             if traded:
                 spins = 1
             n_spins += spins

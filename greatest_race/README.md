@@ -30,15 +30,33 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
   not, so the faces show. 167 of the 199 players are painted so far; the rest keep the generic
   painted face until theirs arrive (`likeness.py brief --missing` packages them,
   `likeness.py import` takes the results).
-- **Bodies to go with the faces.** The rest of the figure is painted to the same standard as the
-  heads, lit from the same side. The sweater is knit, with ribbing you can see and folds at the
-  elbows, waist and cuffs. The pants are satin with a sheen, and the numbers are sewn-on twill with
-  a stitched edge. The gloves are stitched leather. Every part casts a soft shadow on what is
-  behind it. The skates are leather boots with crossed laces, eyelets and a shine on the toe cap,
-  on a steel blade: steel holders before 1965, white plastic after, a tendon guard from 1985. The
-  back of the plate shows the back of his own head, his hair continued from the painting.
+- **Painted bodies.** The body is painted by hand too, front and back, by the image model that
+  painted the heads. It works from a brief written by `body_brief.py`: the figure's pose as a
+  template to paint over, in a plain off-white kit. The two paintings are the light and shade of
+  every figure: the knit of the sweater and its folds, the pads under it, the satin pants, the
+  stitched leather gloves, the socks over the shin pads, the skates as painted. Each figure is
+  drawn flat in his team's colours, with stripes, sewn-on numbers and name, then multiplied by the
+  painting, so the folds run across the numbers. For each player the painting is stretched to his
+  build. `body_brief.py import` cuts the paintings out of their green, fits them to the template
+  (99% overlap) and keeps them in `painted_body/`.
+- **The backs of their heads.** Eight painted backs of heads (bald, thinning, short and fair,
+  feathered, curly, mullet, short straight, short wavy) are each matched by eye to a player's
+  painted hair (`painted_backs/by_eye.json`). Each back is fitted to the width and height of his
+  head and tinted to his hair and skin colour. His neck goes down under his sweater's collar, and
+  long hair falls over it. The players not painted yet get the back nearest their generic hair.
 - **Their builds.** A figure is widened or narrowed by the player's height and weight: shoulders,
   arms, legs, sweater and pants.
+- **Era colours.** The sweaters follow each team's eras more closely:
+  - the Oilers in royal blue and orange through the Gretzky years, navy and copper from 1996,
+    royal again from 2011, orange at home from 2017 and royal from 2022;
+  - the Penguins' Vegas gold from 2002 to 2016;
+  - the Capitals' bronze from 1995;
+  - the first Jets' royal blue.
+
+  When a player's team changes its colours while he is on the board, he spins and changes his
+  sweater, as he does when traded (Crosby and Malkin in 2016, McDavid in 2022). The lacquer's sheen
+  and the render's view transform had washed the inks out (royal blue read as light blue, orange
+  as yellow), so the renderer raises the figures' ink saturation to compensate (`INK_SAT`).
 - **Their sticks.** Wood until 1992-93, an aluminium shaft with a wooden blade from 1993-94, and a
   black composite from 2003-04, going by the seasons of each look. Gretzky has his sweater tucked
   in on his stick side.
@@ -147,6 +165,9 @@ data/nhl_history/skater_games.csv.gz        every skater-game since 1917 (in the
                   -> faces.json               align: where his eyes are in it (a few set by hand)
                   -> out/faces_brief.zip      brief: the package an image model paints the heads from
                   -> painted_faces/<id>.webp  import: the painted heads it returns
+                  -> painted_backs/           backs, match: the painted backs of heads, and whose is whose
+  body_brief.py   -> out/body_brief.zip       the brief an image model paints the body from
+                  -> painted_body/            import: the painted body, front and back, fitted to the figure
   figures.py      -> out/assets/fig_*.png     the tin plate's print (front and back) per player and team look,
                      out/assets/card_*.png    the name cards, the cut-out silhouette, and the die's
                      out/assets/fig_relief.png  relief and the paint wear shared by every figure
@@ -246,6 +267,7 @@ Some frames worth looking at:
   slots' width and the puck's size are `SLOT_W`, `PUCK_R` and `PUCK_T` in `blender/build_scene.py`.
 - **The rating** (`metric.py`): see METRIC.md. Rerun `run_all.sh` afterwards.
 - **Team colours** (`team_colors.py`): every franchise and its era looks (jersey, stripe, trim, pants).
+  `INK_SAT` in `blender/build_scene.py` (or `--ink`) sets how much the render raises their saturation.
 - **Figures** (`figures.py`): the pose and the plate are laid out at the top (reference pixels); the
   painting is `paint_side()`, the wear `wear_masks()`. `python figures.py --sample` makes a contact sheet.
   `FIG_EYES` places the painted heads (move the two points apart for bigger heads), `HELMETS` puts
@@ -253,7 +275,12 @@ Some frames worth looking at:
   `COMPOSITE_FROM` date the sticks, and `kit_for()` sets how much a player's build widens his figure.
 - **The faces** (`likeness.py`, `faces_brief.md`): the brief the image model works from. A new
   player in the race needs `likeness.py fetch`, `align` (check his eyes with `sheet`), `brief --missing`,
-  then `import` of what comes back.
+  then `import` of what comes back, and a line in `painted_backs/by_eye.json` for the back of his
+  head (then `likeness.py match`). `NAPE_END` and `HAIR_END` set how far his neck and long hair go
+  down the back.
+- **The body** (`body_brief.py`, `body_brief.md`): the brief for the painted body; `import` takes
+  the paintings back. `BODY_GROUPS` in `figures.py` says which of the painting's parts lights which
+  of the figure's.
 - **The scoring cards** (`overlay.py`): their words are `CARDS`; they run from just after the opening
   crane to just before the first close shot (`timeline()`); `CARD_W` and the margins size them.
 - **The board, the lights, the camera** (`blender/build_scene.py`): constants at the top (`SWAY_AZ`,

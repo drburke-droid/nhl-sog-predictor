@@ -103,6 +103,8 @@ def args():
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--device", choices=["cpu", "gpu"], default="cpu",
                     help="gpu: the best of OptiX, CUDA, HIP, oneAPI, Metal that this machine has")
+    ap.add_argument("--ink", type=float, default=INK_SAT,
+                    help="the figures' inks' saturation, against the light and the view's washing them out")
     ap.add_argument("--quality", choices=["preview", "final"], default="final",
                     help="preview drops the slow procedural textures and extra bounces")
     return ap.parse_args(argv)
@@ -922,7 +924,10 @@ def figure_material(key):
     paint = nt.nodes["Principled BSDF"]
     node_input(paint, ["Specular IOR Level", "Specular"], 0.3)
     t = tex(nt, bpy.data.images.load(os.path.join(ASSETS, f"fig_{key}.png"), check_existing=True), "EXTEND")
-    nt.links.new(t.outputs["Color"], paint.inputs["Base Color"])
+    ink = nt.nodes.new("ShaderNodeHueSaturation")        # the inks as printed, under the lacquer's sheen
+    ink.inputs["Saturation"].default_value = INK_SAT
+    nt.links.new(t.outputs["Color"], ink.inputs["Color"])
+    nt.links.new(ink.outputs["Color"], paint.inputs["Base Color"])
     rel = tex(nt, data_image("fig_relief.png"), "EXTEND")
     n = bump(nt, rel.outputs["Color"], 0.45 if QUALITY == "final" else 0.35, 0.0009)
     nt.links.new(n, paint.inputs["Normal"])
@@ -1212,10 +1217,12 @@ def install_handler(race, carriers):
 # --------------------------------------------------------------------- main
 
 QUALITY = "final"
+INK_SAT = 1.3          # the lacquer's sheen and the view transform wash the inks out: royal blue reads as light blue
 
 if __name__ == "__main__":
     a = args()
     QUALITY = a.quality
+    INK_SAT = a.ink
     race = json.load(open(a.race))
     sc = reset(race, a)
     fonts = {

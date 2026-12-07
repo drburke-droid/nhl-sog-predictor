@@ -5,15 +5,21 @@ off-white kit with the head left blank, with registration marks; the figure as i
 now in the same frame, the parts labelled, painted faces for the standard, and the
 instructions (body_brief.md).
 
-    python greatest_race/body_brief.py      ->  out/body_brief.zip
+    python greatest_race/body_brief.py                       ->  out/body_brief.zip
+    python greatest_race/body_brief.py import <zip or folder>  ->  painted_body/front.webp, back.webp
 
-The paintings that come back are meant as a light-and-shade layer: tinted per team
-under our own stripes and numbers, the head laid on as before.  TEMPLATE fixes the
-frame: reference pixels X0..X1, Y0..Y1 of the drawing, at S template pixels each.
+The paintings that come back (body_front.png, body_back.png) are the light and shade of
+every figure: figures.py tints them per team under our own stripes and numbers, and
+lays the head on as before.  import cuts each out of its green, registers it to the
+template (an affine fit of the outlines) and keeps it in the template's frame.
+TEMPLATE (figures.BODY_FRAME) fixes the frame: reference pixels X0..X1, Y0..Y1 of the
+drawing, at S template pixels each.
 """
 import io
 import json
+import sys
 import zipfile
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -21,7 +27,7 @@ from PIL import Image, ImageDraw
 
 import figures as F
 
-TEMPLATE = {"size": (1024, 1536), "ref_box": (100, 30, 760, 990), "scale": 1.5, "offset": (17, 48)}
+TEMPLATE = F.BODY_FRAME
 GREEN = (0, 255, 0)
 NEUTRAL = {"jersey": "#ebe8e1", "stripe": "#ebe8e1", "trim": "#ebe8e1", "pants": "#d2cfc8"}
 HEAD_GREY = (0.56, 0.56, 0.56)
@@ -113,5 +119,72 @@ def main():
     print(f"{out}: {len(files)} files, {out.stat().st_size // 1024} KB")
 
 
+def cut_out(rgb: np.ndarray) -> np.ndarray:
+    """The painting off its green: alpha from how green each pixel is, the green taken
+    out of the edges, the registration crosses and any specks dropped.  RGBA floats."""
+    rgb = rgb.astype(np.float32)
+    green = rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])
+    alpha = np.clip((215 - green) / 175, 0, 1)
+    for x, y in MARKS:
+        alpha[max(0, y - 40):y + 40, max(0, x - 40):x + 40] = 0
+    n, lab, st, _ = cv2.connectedComponentsWithStats((alpha > 0.5).astype(np.uint8))
+    big = np.zeros(n, bool)
+    big[1:] = st[1:, cv2.CC_STAT_AREA] > 3000
+    alpha *= cv2.dilate(big[lab].astype(np.uint8), np.ones((5, 5), np.uint8))
+    a = np.maximum(alpha, 1e-3)[..., None]
+    fg = (rgb - (1 - a) * np.array(GREEN, np.float32)) / a              # un-mixed from the green at the edges
+    fg = np.where(alpha[..., None] > 0.15, fg, rgb)
+    fg[..., 1] = np.minimum(fg[..., 1], np.maximum(fg[..., 0], fg[..., 2]) + 6)   # and no green left in it
+    return np.dstack([np.clip(fg / 255, 0, 1), alpha])
+
+
+def import_bodies(paths):
+    """body_front.png and body_back.png, from zips or folders, registered and saved."""
+    found = {}
+    for p in map(Path, paths):
+        if p.suffix.lower() == ".zip":
+            with zipfile.ZipFile(p) as z:
+                for n in z.namelist():
+                    stem = Path(n).stem.lower()
+                    if stem in ("body_front", "body_back") and n.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+                        found[stem] = Image.open(io.BytesIO(z.read(n))).convert("RGB")
+        elif p.is_dir():
+            for q in p.iterdir():
+                if q.stem.lower() in ("body_front", "body_back"):
+                    found[q.stem.lower()] = Image.open(q).convert("RGB")
+        elif p.stem.lower() in ("body_front", "body_back"):
+            found[p.stem.lower()] = Image.open(p).convert("RGB")
+    F.BODY.mkdir(exist_ok=True)
+    for stem, im in sorted(found.items()):
+        back = stem.endswith("back")
+        if im.size != tuple(TEMPLATE["size"]):
+            im = im.resize(TEMPLATE["size"], Image.LANCZOS)
+        rgba = cut_out(np.asarray(im))
+        ref = np.asarray(template(back).convert("RGB")).astype(np.float32)
+        tmask = (ref[..., 1] - np.maximum(ref[..., 0], ref[..., 2]) < 120).astype(np.float32)
+        for x, y in MARKS:
+            tmask[max(0, y - 40):y + 40, max(0, x - 40):x + 40] = 0
+        warp = np.eye(2, 3, dtype=np.float32)            # the painting's pixel for each of the template's
+        _, warp = cv2.findTransformECC(cv2.GaussianBlur(tmask, (0, 0), 3),
+                                       cv2.GaussianBlur((rgba[..., 3] > 0.5).astype(np.float32), (0, 0), 3), warp,
+                                       cv2.MOTION_AFFINE, (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 300, 1e-7),
+                                       None, 5)
+        w, h = TEMPLATE["size"]
+        prem = np.dstack([rgba[..., :3] * rgba[..., 3:], rgba[..., 3]])
+        reg = cv2.warpAffine(prem, warp, (w, h), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP,
+                             borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+        a = np.clip(reg[..., 3], 0, 1)
+        col = np.clip(reg[..., :3] / np.maximum(a, 1e-3)[..., None], 0, 1)
+        iou = ((a > 0.5) & (tmask > 0.5)).sum() / ((a > 0.5) | (tmask > 0.5)).sum()
+        out = F.BODY / ("back.webp" if back else "front.webp")
+        Image.fromarray((np.dstack([col, a]) * 255 + 0.5).astype(np.uint8), "RGBA").save(
+            out, "WEBP", lossless=True, method=6)                           # the knit is in the fine detail
+        print(f"{out.name}: shifted ({warp[0, 2]:+.1f}, {warp[1, 2]:+.1f}) px, scaled {warp[0, 0]:.4f} x "
+              f"{warp[1, 1]:.4f}; outline overlap with the template {iou:.3f}")
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["import"]:
+        import_bodies(sys.argv[2:])
+    else:
+        main()

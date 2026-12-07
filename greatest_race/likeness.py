@@ -19,6 +19,18 @@ and white photo cannot show it) and the paintings, painted_faces/<id>.webp.
                                                     players not painted yet)
     python greatest_race/likeness.py import <zip or folder>...
                                                 ->  painted_faces/<id>.webp, from the model's <id>.png
+    python greatest_race/likeness.py backs <zip or folder>...
+                                                ->  painted_backs/<style>.webp and variants.json: painted
+                                                    backs of heads (on a plain ground, cut out here)
+    python greatest_race/likeness.py match      ->  painted_backs/match.json: the back of head most like
+                                                    each player's own hair, and out/backs_match_<n>.jpg to check it
+
+The figure's back shows the back of his head: the painted back whose style is most
+like his hair from the front (bald, thinning, long, curly, short and fair, mid or dark),
+fitted to his head's width and height and tinted to his own hair and skin
+(compose_back, used by figures.py).  Which back each painted player gets was picked by
+eye from his painting (painted_backs/by_eye.json); a player not in it gets the nearest by
+the rules in choose_back.
 """
 import json
 import sys
@@ -34,6 +46,7 @@ OUT = ROOT / "out"
 PHOTOS = OUT / "photos"
 FACES = ROOT / "faces.json"
 PAINTED = ROOT / "painted_faces"
+BACKS = ROOT / "painted_backs"
 BRIEF = ROOT / "faces_brief.md"
 P_SIZE, P_EYE_L, P_EYE_R = 512, (216.0, 230.0), (296.0, 230.0)     # the paintings' frame (figures.PAINT_EYES)
 NO_PHOTO = {"8445496", "8446785"}           # the league has only its blank silhouette for these
@@ -473,11 +486,289 @@ def import_(paths):
         print(f"  not painted yet ({len(missing)}): " + ", ".join(missing))
 
 
+# ------------------------------------------------------------- the backs of their heads
+
+# style tags from the words in a painted back's file name
+BACK_WORDS = {"bald": "bald", "receding": "thinning", "thinning": "thinning", "curly": "curly",
+              "feathered": "long", "mullet": "long", "long": "long", "wavy": "wavy"}
+TEMPLATE_EAR_W = 674.0         # the backs are painted on one head: its width across the ears (px)
+TEMPLATE_EARS = (570.0, 790.0)  # and the ears' top and bottom (rows; the bald head's crown is at 145)
+FRONT_EAR_W = 231.0            # a painted front's width at his eyes' height (median), in its 512 frame
+FRONT_TOP = 72.0               # and the top of his head (median row)
+SKIN_LAB = (66.0, 18.0, 24.0)  # figures.SKIN, for a player not painted yet
+
+
+def _lab(rgb: np.ndarray) -> np.ndarray:
+    """RGB floats 0..1 -> CIE Lab (L 0..100)."""
+    return cv2.cvtColor(np.clip(rgb, 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+
+
+def _rgb(lab: np.ndarray) -> np.ndarray:
+    return np.clip(cv2.cvtColor(lab.astype(np.float32), cv2.COLOR_LAB2RGB), 0, 1)
+
+
+def cut_back(rgb: np.ndarray) -> tuple:
+    """A painted back of a head on a plain ground -> (RGBA uint8, its measurements)."""
+    lab = _lab(rgb.astype(np.float32) / 255)
+    h, w = lab.shape[:2]
+    edge = np.concatenate([lab[:20].reshape(-1, 3), lab[-20:].reshape(-1, 3),
+                           lab[:, :20].reshape(-1, 3), lab[:, -20:].reshape(-1, 3)])
+    ground = np.median(edge, axis=0)
+    m = (np.linalg.norm((lab - ground) * [0.5, 1, 1], axis=2) > 4).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    _, lbl, st, _ = cv2.connectedComponentsWithStats(m)
+    m = (lbl == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
+    ff = m.copy()
+    cv2.floodFill(ff, np.zeros((h + 2, w + 2), np.uint8), (0, 0), 2)
+    m = (ff != 2).astype(np.uint8)                                         # holes filled
+    m = cv2.erode(m, np.ones((3, 3), np.uint8), iterations=2)              # no fringe of the ground
+    alpha = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.0)
+    ys, xs = np.where(m)
+    top, bot = int(ys.min()), int(ys.max())
+    neck = np.where(m[bot - 40])[0]
+    cx = float(neck.min() + neck.max()) / 2                                # the neck is centred
+    hgt = bot - top
+    skin = np.median(lab[bot - 90:bot - 30, int(cx) - 60:int(cx) + 60].reshape(-1, 3), axis=0)
+    yy, xx = np.mgrid[:h, :w]
+    sides = (m > 0) & (yy > top + 0.25 * hgt) & (yy < top + 0.42 * hgt) & (np.abs(xx - cx) > 0.32 * TEMPLATE_EAR_W)
+    crown = (m > 0) & (yy < top + 0.2 * hgt) & (np.abs(xx - cx) < 0.25 * TEMPLATE_EAR_W)
+    r2 = lambda v: [round(float(x), 2) for x in v]                        # noqa: E731
+    meta = {"top": top, "bottom": bot, "cx": round(cx, 1), "skin": r2(skin),
+            "hair": r2(np.median(lab[sides], axis=0)) if sides.sum() > 100 else None,
+            "crown": r2(np.median(lab[crown], axis=0))}
+    return np.dstack([rgb, (alpha * 255).astype(np.uint8)]), meta
+
+
+def import_backs(paths):
+    """Painted backs of heads (PNG or JPEG, one head each on a plain ground) from zips or
+    folders -> painted_backs/<name>.webp and painted_backs/variants.json (their measurements
+    and the style their file name gives them)."""
+    import io
+    import re
+    import zipfile
+    BACKS.mkdir(exist_ok=True)
+    meta_p = BACKS / "variants.json"
+    variants = json.loads(meta_p.read_text()) if meta_p.exists() else {}
+
+    def take(name, data):
+        stem, ext = Path(name).stem, Path(name).suffix.lower()
+        if ext not in (".png", ".jpg", ".jpeg", ".webp") or stem.startswith("."):
+            return
+        key = re.sub(r"[^a-z0-9]+", "_", stem.lower()).strip("_")[:60]
+        rgb = np.asarray(Image.open(io.BytesIO(data)).convert("RGB"))
+        rgba, meta = cut_back(rgb)
+        tags = sorted({t for w, t in BACK_WORDS.items() if w in key})
+        if "bald" in tags:
+            meta["hair"] = None
+        meta["tags"] = tags
+        Image.fromarray(rgba).save(BACKS / f"{key}.webp", quality=92, method=6, exact=True)
+        variants[key] = meta
+        print(f"  {key}: {', '.join(tags) or 'short'}; hair Lab {meta['hair']}")
+
+    for p in map(Path, paths):
+        if p.is_dir():
+            for f in sorted(p.iterdir()):
+                take(f.name, f.read_bytes())
+        else:
+            with zipfile.ZipFile(p) as z:
+                for zi in z.infolist():
+                    if not zi.is_dir():
+                        take(Path(zi.filename).name, z.read(zi))
+    meta_p.write_text(json.dumps(variants, indent=1))
+    print(f"{len(variants)} backs of heads in {BACKS}")
+
+
+_variants = {}
+
+
+def variants() -> dict:
+    """The painted backs: name -> measurements, tags and the image (RGBA floats)."""
+    if not _variants and (BACKS / "variants.json").exists():
+        for k, m in json.loads((BACKS / "variants.json").read_text()).items():
+            if (BACKS / f"{k}.webp").exists():
+                _variants[k] = dict(m, img=np.asarray(Image.open(BACKS / f"{k}.webp").convert("RGBA"), np.float32) / 255)
+    return _variants
+
+
+def hair_features(img: np.ndarray) -> dict:
+    """What can be told of his hair from his painted front (RGBA floats, the 512 frame):
+    its colour (Lab), how much of the top of his head it covers, how far back his hairline
+    is, whether it hangs below his ears, how curly it is; his skin; his head's size."""
+    a = img[..., 3] > 0.5
+    (lx, ly), (rx, _) = P_EYE_L, P_EYE_R
+    d, cx = rx - lx, (lx + rx) / 2
+    yy, xx = np.mgrid[:img.shape[0], :img.shape[1]]
+    lab = _lab(img[..., :3])
+    cheeks = a & (np.abs(yy - (ly + 0.55 * d)) < 0.15 * d) & (np.abs(np.abs(xx - cx) - 0.42 * d) < 0.15 * d)
+    skin = np.median(lab[cheeks], axis=0) if cheeks.sum() > 20 else np.array(SKIN_LAB)
+    skinlike = np.linalg.norm((lab - skin) * [1.5, 1, 1], axis=2) < 20
+    core = (((xx - cx) / (0.95 * d)) ** 2 + ((yy - (ly + 0.35 * d)) / (1.3 * d)) ** 2) < 1
+    hairm = a & ~skinlike & ~core
+    rows = np.where(a.any(axis=1))[0]
+    top = int(rows[0])
+    top_reg = a & (yy < ly - 0.9 * d)
+    line = a & (yy > ly - 1.3 * d) & (yy < ly - 0.95 * d) & (np.abs(xx - cx) < 0.4 * d)
+    sides = a & (np.abs(xx - cx) > 0.95 * d) & (yy > ly + 0.3 * d) & (yy < ly + 1.5 * d)
+    upper = hairm & (yy < ly - 0.3 * d)
+    crown = a & (yy < top + 0.35 * d) & (np.abs(xx - cx) < 0.6 * d)        # the top of his head: his hair's colour
+    pick = crown & ~skinlike if (crown & ~skinlike).sum() > 0.3 * crown.sum() else upper if upper.sum() > 150 else hairm
+    hair = np.percentile(lab[pick], 40, axis=0) if pick.sum() > 40 else skin    # under the shine on it
+    hp = lab[..., 0] - cv2.GaussianBlur(lab[..., 0], (0, 0), 2.5)          # fine detail in it: curls
+    curl = float(np.abs(hp[upper]).mean() / max(8.0, hair[0]) * 10) if upper.sum() > 150 else 0.0
+    width = max((np.ptp(np.where(a[y])[0]) if a[y].any() else 0) for y in range(int(ly) - 10, int(ly) + 40))
+    return {"hair": [round(float(v), 1) for v in hair], "skin": [round(float(v), 1) for v in skin],
+            "cover": round(float(hairm[top_reg].mean()) if top_reg.sum() else 0.0, 2),
+            "line": round(float(hairm[line].mean()) if line.sum() else 0.0, 2),
+            "long": bool(sides.sum() and hairm[sides].mean() > 0.5), "curl": round(curl, 2),
+            "top": top, "width": int(width)}
+
+
+def choose_back(f: dict, painted=True) -> tuple:
+    """(variant, why): the painted back most like his hair -- bald, thinning, long,
+    curly, else short -- and of those the nearest in colour."""
+    vs = variants()
+    tagged = lambda t: [k for k, v in vs.items() if t in v["tags"]]          # noqa: E731
+    plain = [k for k, v in vs.items() if not set(v["tags"]) & {"bald", "thinning", "long", "curly"}]
+    if painted and f["cover"] < 0.3 and tagged("bald"):
+        pool, why = tagged("bald"), "bald"
+    elif painted and (f["cover"] < 0.6 or f["line"] < 0.25) and tagged("thinning"):
+        pool, why = tagged("thinning"), "thinning"
+    elif painted and f["long"] and tagged("long"):
+        pool, why = tagged("long"), "long"
+    elif painted and f["curl"] > CURL and tagged("curly"):
+        pool, why = tagged("curly"), "curly"
+    else:
+        pool, why = plain, "short"
+    h = np.array(f["hair"])
+    best = min(pool, key=lambda k: np.linalg.norm((np.array(vs[k]["hair"] or vs[k]["skin"]) - h) * [1.0, 0.7, 0.7]))
+    return best, why
+
+
+CURL = 1.6
+NAPE_END, HAIR_END = 470.0, 420.0   # rows of the 512 frame: his neck, under the collar; how far long hair falls over it                       # hair_features' curl past which he gets the curly back
+
+
+def compose_back(key: str, front=None, hair=None, skin=None) -> np.ndarray:
+    """The back of his head in the paintings' 512 frame (RGBA floats and how surely each
+    pixel is hair, not mirrored): the painted back `key`, as wide across the ears as his
+    front (front: his painting) and as tall, tinted to his hair and skin (Lab), and
+    ending at his ears but for his neck (the sweater's collar covers it: figures.py)
+    and any hair that hangs lower."""
+    v = variants()[key]
+    (lx, ly), (rx, _) = P_EYE_L, P_EYE_R
+    d, cx = rx - lx, (lx + rx) / 2
+    top, width = FRONT_TOP, FRONT_EAR_W
+    if front is not None:
+        a = front[..., 3] > 0.5
+        top = float(np.where(a.any(axis=1))[0][0])
+        width = max((np.ptp(np.where(a[y])[0]) if a[y].any() else 0) for y in range(int(ly) - 10, int(ly) + 40))
+        width = float(np.clip(width, 0.92 * FRONT_EAR_W, 1.1 * FRONT_EAR_W))
+    k = width / TEMPLATE_EAR_W
+    M = np.array([[k, 0, cx - k * v["cx"]], [0, k, top - k * v["top"]]], np.float32)
+    img = cv2.warpAffine(v["img"], M, (P_SIZE, P_SIZE), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_CONSTANT,
+                         borderValue=(0, 0, 0, 0))
+    rgb, alpha = img[..., :3], img[..., 3]
+    lab = _lab(rgb)
+    yy, xx = np.mgrid[:P_SIZE, :P_SIZE]
+    ears = top + k * (np.array(TEMPLATE_EARS) - v["top"])
+    vs_, vh = np.array(v["skin"]), v["hair"]
+    if vh is None:
+        p = np.zeros(alpha.shape, np.float32)
+    else:
+        vh = np.array(vh)
+        ds = np.linalg.norm((lab - vs_) * [1, 1.4, 1.4], axis=2)
+        dh = np.linalg.norm((lab - vh) * [1, 1.4, 1.4], axis=2)
+        p = 1 / (1 + np.exp(-(ds - dh) / 5))
+        if "thinning" not in v["tags"]:                                       # above his ears it is all hair
+            p = np.maximum(p, np.clip((ears[0] - yy) / (0.3 * d), 0, 1))
+        p = cv2.GaussianBlur(p.astype(np.float32), (0, 0), 1.2)
+        sure = (p > 0.7) & (alpha > 0.5)
+        if sure.sum() > 200:
+            vh = np.percentile(lab[sure], 40, axis=0)             # the back's own hair, all of it, as his is measured
+    out = lab.copy()
+    if skin is not None:
+        out = out + (np.array(skin) - vs_) * [0.85, 1, 1]
+    if hair is not None and vh is not None:
+        hl = lab.copy()
+        g = float(np.clip(hair[0] / max(vh[0], 5), 0.55, 1.4))               # darker hair: less contrast in it
+        hl[..., 0] = hair[0] + (lab[..., 0] - vh[0]) * g
+        hl[..., 1:] = lab[..., 1:] + (np.array(hair[1:]) - vh[1:])
+        out = out * (1 - p[..., None]) + hl * p[..., None]
+    neck = (np.abs(xx - cx) < 0.55 * d) & (yy < NAPE_END)                    # no jaw from behind; his neck goes on
+    keep = (yy < ears[1]) | ((p > 0.5) & (yy < HAIR_END)) | neck               # down to his sweater's collar
+    alpha = alpha * cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 3)
+    hairy = np.clip((p - 0.3) / 0.4, 0, 1) * (yy < HAIR_END)
+    return np.dstack([_rgb(out), alpha, cv2.GaussianBlur(hairy.astype(np.float32), (0, 0), 1.5)])
+
+
+def match_backs():
+    """Every race player's back of head -> painted_backs/match.json, and a sheet to check
+    them by: out/backs_match_<n>.jpg, his front beside the back he gets, grouped by back."""
+    import hashlib
+    if not variants():
+        sys.exit("no painted backs yet: likeness.py backs <zip>")
+    hair_hex = ["#2b1d14", "#4a3020", "#6b4a2b", "#1c1a19", "#8a6a3a", "#3b2a1e"]   # figures.HAIR
+    faces_ = json.loads(FACES.read_text()) if FACES.exists() else {}
+    by_eye = json.loads((BACKS / "by_eye.json").read_text()) if (BACKS / "by_eye.json").exists() else {}
+    match = {}
+    fronts = {}
+    for n, pid, name, _, _ in roster():
+        p = PAINTED / f"{pid}.webp"
+        if p.exists():
+            img = np.asarray(Image.open(p).convert("RGBA"), np.float32) / 255
+            fronts[pid] = img
+            f = hair_features(img)
+            key, why = choose_back(f)
+        else:
+            hx = faces_.get(pid, {}).get("hair") or hair_hex[int(hashlib.md5(pid.encode()).hexdigest(), 16) % 6]
+            rgb = np.array([int(hx[i:i + 2], 16) for i in (1, 3, 5)], np.float32)[None, None] / 255
+            f = {"hair": [round(float(v), 1) for v in _lab(rgb)[0, 0]], "skin": list(SKIN_LAB)}
+            key, why = choose_back(f, painted=False)
+            why = "not painted: " + why
+        if by_eye.get(pid, {}).get("back") in variants():
+            key, why = by_eye[pid]["back"], "by eye"
+        match[pid] = {"name": name, "variant": key, "why": why, "hair": f["hair"], "skin": f["skin"]} | \
+            ({k: f[k] for k in ("cover", "line", "long", "curl")} if "cover" in f else {})
+    (BACKS / "match.json").write_text(json.dumps(match, indent=1))
+    counts = {}
+    for m in match.values():
+        counts[m["variant"]] = counts.get(m["variant"], 0) + 1
+    print("backs of heads:", ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda x: -x[1])))
+    # the sheet: by back, each player's front and his back, small
+    from PIL import ImageDraw
+    cell, per_row = 112, 8
+    items = sorted(match.items(), key=lambda kv: (kv[1]["variant"], kv[1]["name"]))
+    pages = [items[i:i + 104] for i in range(0, len(items), 104)]
+    for pi, page in enumerate(pages, 1):
+        rows = -(-len(page) // per_row)
+        sheet = Image.new("RGB", (per_row * 2 * cell, rows * (cell + 26)), (70, 90, 80))
+        dr = ImageDraw.Draw(sheet)
+        for i, (pid, m) in enumerate(page):
+            x, y = (i % per_row) * 2 * cell, (i // per_row) * (cell + 26)
+            back = compose_back(m["variant"], fronts.get(pid), m["hair"], m["skin"])[:, ::-1]
+            for j, im in enumerate((fronts.get(pid), back)):
+                if im is None:
+                    continue
+                t = Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8)).resize((cell, cell), Image.LANCZOS)
+                bg = Image.new("RGBA", t.size, (70, 90, 80, 255))
+                bg.alpha_composite(t)
+                sheet.paste(bg.convert("RGB"), (x + j * cell, y))
+            dr.text((x + 3, y + cell + 2), f"{m['name'][:22]}", fill=(255, 255, 255))
+            dr.text((x + 3, y + cell + 13), f"{m['variant'].replace('vintage_', '')[:20]} ({m['why'][:12]})",
+                    fill=(200, 220, 200))
+        sheet.save(OUT / f"backs_match_{pi}.jpg", quality=88)
+    print(f"sheets: out/backs_match_1..{len(pages)}.jpg")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "fetch"
     if cmd == "brief":
         brief("--missing" in sys.argv[2:])
     elif cmd == "import":
         import_(sys.argv[2:])
+    elif cmd == "backs":
+        import_backs(sys.argv[2:])
+    elif cmd == "match":
+        match_backs()
     else:
         {"fetch": fetch, "align": align, "sheet": sheet}[cmd]()
