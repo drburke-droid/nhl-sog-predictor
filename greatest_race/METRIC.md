@@ -38,7 +38,10 @@ At the end of every season he played, his games played so far are taken in **blo
 first**, however many seasons each block spans: half of last season and all of this one, or, in the
 1920s, three or four 24-game seasons. The rating is **40% the average of his last 82 games, 30% the
 82 before those, 20% the next 82 and 10% the 82 before that, × 100**. A great stretch lifts him at
-once and fades over the next three or four seasons; one off year does not sink a great career.
+once and fades over the next three or four seasons; one off year does not sink a great career. It is
+an average over the games he has actually played, each at its block's weight: a young player is
+rated on the games he has, not on blocks he has not played yet, and a career's oldest block, played
+only in part, counts for the games in it.
 
 - **Missed games cost nothing, up to a point.** The blocks are his games *played*, so a player who
   misses 20 games to injury is rated on the games he did play. But if his last 82 games stretch over
@@ -47,15 +50,16 @@ once and fades over the next three or four seasons; one off year does not sink a
   missed, 41 beyond the free half) costs 18%. Lemieux's 1994-95 sabbatical costs him 22% in 1995-96,
   and his comeback in 2000-01 after three seasons out about half. A lockout season is no one's
   absence and costs nothing.
-- **Rookies.** Games before his debut count as a 0.70 "rookie prior", so a phenom climbs over two or
-  three seasons (Gretzky is 7th in his first NHL season, 3rd in his second, 1st in his third) and
-  twenty hot games cannot top the board.
+- **Rookies.** Until he has played 82 games, the rest of his first 82 are filled with a 0.70 "rookie
+  prior", so twenty hot games cannot top the board, but a phenom is up with the best at once:
+  Gretzky is 2nd in his first NHL season and 1st in his second, Ovechkin 1st as a rookie, Crosby 1st
+  in his second season, McDavid 2nd in his second.
 - **Regular season only.** Playoff games are not in the blocks.
 - A player appears only in seasons he played. When he retires or drops out of the top eight he
   falls back off the end of the pack.
 
-Against a plain average of his last 82 games, the blocks remember a career: the No. 1 changes 36
-times in 110 seasons, not 64, and 181 players reach the top eight, not 265. Against weighting his
+Against a plain average of his last 82 games, the blocks remember a career: the No. 1 changes 38
+times in 110 seasons, not 64, and 180 players reach the top eight, not 265. Against weighting his
 last four *seasons* 40 / 30 / 20 / 10, blocks of games treat a short 1920s season and an
 injury-shortened one the same as any other 82 games.
 
@@ -71,17 +75,17 @@ rerun `refresh_season.py` (see README.md).
 | Highest peaks | | Most seasons at No. 1 | |
 |---|---|---|---|
 | Wayne Gretzky | **170** (1984-85) | Wayne Gretzky | 10 |
-| Bobby Orr (D) | 157 (1973-74) | Gordie Howe | 9 |
-| Mario Lemieux | 149 (1992-93) | Connor McDavid | 9 (2018-2027, running) |
-| Phil Esposito | 144 (1973-74) | Bobby Orr | 7 |
-| Gordie Howe | 141 (1953-54) | Mario Lemieux | 7 |
-| Connor McDavid | 128 (2026-27) | Morenz, Jágr | 6 each |
-| Guy Lafleur | 127 (1977-78) | Hull, Lafleur, Crosby | 5 each |
+| Bobby Orr (D) | 157 (1973-74) | Connor McDavid | 10 (2017-2027, running) |
+| Mario Lemieux | 149 (1992-93) | Gordie Howe | 9 |
+| Phil Esposito | 144 (1973-74) | Orr, Lemieux, Crosby | 7 each |
+| Gordie Howe | 141 (1953-54) | Howie Morenz | 6 |
+| Connor McDavid | 128 (2026-27) | Apps, Hull, Jágr | 5 each |
+| Guy Lafleur | 127 (1977-78) | | |
 
-The succession of No. 1s: Malone → Lalonde → Denneny / Dye → **Morenz** → Conacher → Schriner →
-Apps / Cowley → Richard / Bentley → **Howe** → Béliveau → Hull / Mikita → **Orr** → Lafleur →
-**Gretzky** / **Lemieux** → **Jágr** → Forsberg → Thornton → Ovechkin → **Crosby** / Malkin →
-**McDavid**, No. 1 every season since 2018-19.
+The succession of No. 1s: Malone / Lalonde → Denneny / Dye → **Morenz** → Conacher → Schriner →
+Apps → Cowley → the Bentleys / Richard → **Howe** → Béliveau → Hull / Mikita → **Orr** → Lafleur →
+**Gretzky** / **Lemieux** / Lindros → **Jágr** → Forsberg → **Ovechkin** / **Crosby** / Malkin →
+**McDavid**, No. 1 every season since 2017-18.
 
 ## What it does not see
 

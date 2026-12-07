@@ -60,6 +60,7 @@ NOTES = {
     "8445689": "Photo is an action shot in a helmet: paint him bareheaded, facing straight ahead; hair as it shows under the helmet. The visor too goes.",
     "8446057": "Photo is an action shot in a helmet: paint him bareheaded, facing straight ahead; hair as it shows under the helmet.",
     "8449284": "Photo is an action shot in a helmet: paint him bareheaded, facing straight ahead; hair as it shows under the helmet. Moustache.",
+    "8450981": "Photo is an action shot in a helmet, black and white: paint him bareheaded, facing straight ahead; dark brown hair, full beard and moustache.",
     "8445496": "NO PHOTO EXISTS (the file is the NHL's blank silhouette). Skip unless the person asks for a stand-in face.",
     "8446785": "NO PHOTO EXISTS (the file is the NHL's blank silhouette). Skip unless the person asks for a stand-in face.",
     "8449494": "Photo is a side profile, looking right: turn him to face straight ahead.",

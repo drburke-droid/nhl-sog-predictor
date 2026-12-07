@@ -255,12 +255,14 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
 
     def row(name, vals, c=A):
         return [(f"{name:<16}", W), ("".join(f"{v:>{w}.2f}" for v, w in zip(vals, (7, 10))), c)]
-    blocks = work["blocks"]                     # newest first; before his debut, the rookie prior
+    blocks = work["blocks"]                     # newest first; a block not played yet has no say
     spans = [f"{b['seasons'][0] % 100:02d}-{(b['seasons'][1] + 1) % 100:02d}" if b["seasons"] else "-"
              for b in blocks]
     col, lab = 6, 8                             # the board is 37 bulbs wide
     pct = [f"{round(w * 100)}%" for w in metric.BLOCKS]
-    paces = [f"{round(b['pace'] * 100)}%" for b in blocks]
+    n_games = [b["games"] or "-" for b in blocks]
+    paces = [f"{round(b['pace'] * 100)}%" if b["games"] else "-" for b in blocks]
+    weights = [p if b["games"] else "-" for p, b in zip(pct, blocks)]
     name = f"{first} {last}".upper()
     return {
         "rules": {"title": "HOW THE RACE WORKS", "lines": block([
@@ -285,11 +287,11 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
                 row(last.upper(), (me.g / me.gp, me.a / me.gp)),
                 row("NEXT BEST STARS", per_game(stars)),
                 row("AVERAGE SKATER", per_game(q))])},
-        "era": {"title": "ERA ADJUSTED", "lines": [
-            line((f"{metric.WINDOW} GAMES AT A TIME, NEWEST FIRST", W))] + block([
+        "era": {"title": "ERA ADJUSTED", "lines": block([
                 [(f"{'SEASONS':<{lab}}" + "".join(f"{v:>{col}}" for v in spans), R)],
+                [(f"{'GAMES':<{lab}}" + "".join(f"{v:>{col}}" for v in n_games), W)],
                 [(f"{'PACE':<{lab}}", W), ("".join(f"{v:>{col}}" for v in paces), A)],
-                [(f"{'WEIGHT':<{lab}}" + "".join(f"{v:>{col}}" for v in pct), W)]]) + [
+                [(f"{'WEIGHT':<{lab}}" + "".join(f"{v:>{col}}" for v in weights), W)]]) + [
             line(("RATING ", W), (f"{round(rating)}", A), (": THE BEST OF HIS DAY", W))]},
     }
 

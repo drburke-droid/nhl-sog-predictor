@@ -21,8 +21,11 @@ and less so over the 82 before those, and so on back.
   4. The rating at the end of a season weighs his games played in blocks of
      82, newest first: the average of his last 82 games counts 40%, the 82
      before those 30%, then 20% and 10% (BLOCKS), times 100, however many
-     seasons back they go.  Games before his debut count as ROOKIE_PRIOR, so a
-     phenom rises fast but twenty games cannot top the board.
+     seasons back they go.  It is an average of the games he has played, each
+     at its block's weight, so a career's oldest block, played only in part,
+     counts for the games in it, and a young player is rated on what he has
+     done, not on blocks he has not played yet.  Only his first 82 are filled
+     out with ROOKIE_PRIOR, so twenty hot games cannot top the board.
   5. Missed time.  Games missed here and there cost nothing.  But if his last
      82 games stretch over more than 82 + half a season of his teams' games (a
      season lost to injury, war or a sabbatical), the rating is cut by
@@ -116,14 +119,17 @@ def window(v, s, end, team_games, seasons):
     span = in0 / int((s == s0).sum()) * team_games[s0] + sum(team_games[x] for x in seasons if s0 < x <= s[end - 1])
     over = max(0.0, span - played - FREE_MISS * team_games[s[end - 1]])
     cut = (played / (played + over)) ** MISS_EXP
-    blocks = []
-    for k in range(len(BLOCKS)):
+    blocks, num, den = [], 0.0, 0.0
+    for k, w in enumerate(BLOCKS):
         a, b = max(0, end - WINDOW * (k + 1)), max(0, end - WINDOW * k)
         n = b - a
-        blocks.append({"seasons": (int(s[a]), int(s[b - 1])) if n else None, "games": n, "prior": WINDOW - n,
-                       "pace": (v[a:b].sum() + (WINDOW - n) * ROOKIE_PRIOR) / WINDOW})
-    rating = sum(w * bl["pace"] for w, bl in zip(BLOCKS, blocks)) * cut
-    return blocks, over, cut, rating
+        prior = WINDOW - n if k == 0 else 0     # the rookie prior fills out his first 82 games only
+        total = v[a:b].sum() + prior * ROOKIE_PRIOR
+        num += w * total
+        den += w * (n + prior)
+        blocks.append({"seasons": (int(s[a]), int(s[b - 1])) if n else None, "games": n, "prior": prior,
+                       "pace": total / (n + prior) if n + prior else None})
+    return blocks, over, cut, num / den * cut
 
 
 def ratings(sc: pd.DataFrame) -> pd.DataFrame:

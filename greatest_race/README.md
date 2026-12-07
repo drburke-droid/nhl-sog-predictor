@@ -22,8 +22,8 @@ all-time top ten. The music throughout is an arena organist's medley of public-d
 The rating (points per game against the stars of his day: his last 82 games count 40%, the 82
 before those 30%, then 20% and 10%) is explained in **[METRIC.md](METRIC.md)**. Its sniff test is in
 `out/sniff_test.md`. Gretzky peaks at 170 and is No. 1 for ten seasons, Orr is the one defenceman who
-breaks through (157), Lemieux is third (149), and McDavid, No. 1 for the last nine seasons, is at his
-highest yet (128, sixth all-time).
+breaks through (157), Lemieux is third (149), and McDavid, No. 1 for the last ten seasons (level with
+Gretzky's ten), is at his highest yet (128, sixth all-time).
 
 ## New in v7
 
@@ -31,10 +31,11 @@ highest yet (128, sixth all-time).
   next best stars of each game's season, his last 82 games played counting 40%, the 82 before those
   30%, then 20% and 10% (`metric.py`, METRIC.md). It replaces the four-season 40-30-20-10 average:
   a 24-game 1920s season or an injury-shortened one now weighs no more than any other 82 games.
-  Games missed here and there cost nothing; but when his last 82 games stretch over more than half
+  It averages only the games he has played, so a phenom is up with the best at once (Gretzky is
+  No. 1 in his second season, Ovechkin as a rookie). Games missed here and there cost nothing; but when his last 82 games stretch over more than half
   a season beyond 82 of his teams' games, the time missed beyond that cuts the rating. Lemieux's
   peak (1992-93) rises from 145 to 149, third behind Gretzky (170) and Orr (157), ahead of Esposito
-  (144) and Howe (141). McDavid is sixth (128, this season) and No. 1 for the ninth season running.
+  (144) and Howe (141). McDavid is sixth (128, this season) and No. 1 for the tenth season running, level with Gretzky.
   1922-23's No. 1 is now Cy Denneny, so the scoreboard explainer works through his rating: his
   blocks of 82 games, their pace against the stars and their weights. The all-time top ten on the
   scoreboard at the end follows the new peaks.
@@ -266,7 +267,7 @@ highest yet (128, sixth all-time).
 | `previews/animatic_full_race.mp4` | the whole race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
 | `previews/full_race_preview_360p15.mp4` | the whole film in Blender at 360p and 15 fps, low samples, with the organ medley: the real look, the scrolling ice, every pass, close shot and camera move, the scoreboard explainer and the scoreboard at the end |
 | `audio/organ_medley.mp3` | the organ medley, 5:02 (`organ.py`), and `organ_medley_cues.json`, where each tune falls |
-| `previews/stills/` | 1080p frames from Blender: the opening; the scoreboard explainer's pages (how the race works, the score, Cy Denneny per game, era adjusted: his blocks of 82 games) and the close shot on Denneny with the puck; Howe with the puck in 1953-54; Lafleur's lead pass to Gretzky in 1981-82 and the close shot after it; Gretzky's 170 in 1984-85; Lemieux at 149 in 1992-93; Lemieux passing to Gretzky in 1994-95; close on Crosby as he takes No. 1 back from Malkin and on McDavid with the puck; today's standings; the camera down on McDavid; and the hanging scoreboard with the all-time top ten |
+| `previews/stills/` | 1080p frames from Blender: the opening; the scoreboard explainer's pages (how the race works, the score, Cy Denneny per game, era adjusted: his blocks of 82 games) and the close shot on Denneny with the puck; Howe with the puck in 1953-54; Lafleur's lead pass to Gretzky in 1980-81 and the close shot after it; close on Gretzky at 170 in 1984-85; Lemieux at 149 in 1992-93; Lemieux passing to Lindros in 1994-95; close on Crosby as he takes No. 1 back from Malkin and on McDavid with the puck; today's standings; the camera down on McDavid; and the hanging scoreboard with the all-time top ten |
 | `out/ratings.csv` | every skater-season since 1917 with its score and rating |
 | `out/sniff_test.md` | No. 1 by season, seasons at No. 1, highest peaks, era leaders |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
@@ -373,14 +374,14 @@ Some frames worth looking at:
 | 700 | THE SCORE |
 | 1020 | close on Cy Denneny, 1922-23's No. 1, pushing the puck ahead on his forehand |
 | 1240 | Denneny's season against the next best stars and the average skater |
-| 1500 | ERA ADJUSTED: his blocks of 82 games, their pace and their weights, make his 87 |
+| 1500 | ERA ADJUSTED: his blocks of 82 games, their games, pace and weights, make his 98 |
 | 2925 | 1953-54: Howe at the head of the pack with the puck, at his peak of 141 |
-| 4853 | 1981-82: Lafleur's lead pass to Gretzky as Gretzky takes No. 1, and the close shot after it (4900) |
-| 5136 | 1984-85: Gretzky at 170, the highest rating in the race |
+| 4779 | 1980-81: Lafleur's lead pass to Gretzky as Gretzky takes No. 1, and the close shot after it (4830) |
+| 5125 | 1984-85: close on Gretzky at 170, the highest rating in the race |
 | 5784 | 1992-93: Lemieux at 149, the third-highest |
-| 5942 | 1994-95: Lemieux, sitting the season out, passes to Gretzky and falls back out of the race |
-| 7410 | 2013-14: close on Crosby as he takes No. 1 back from Malkin |
-| 8120 | 2022-23: close on McDavid carrying the puck |
+| 5936 | 1994-95: Lemieux, sitting the season out, passes to Lindros and falls back out of the race |
+| 7420 | 2013-14: close on Crosby as he takes No. 1 back from Malkin |
+| 8040 | 2021-22: close on McDavid carrying the puck |
 | 8480 | the standings today |
 | 8600 | the camera down on McDavid, before it rises |
 | 9057 | the last frame: the scoreboard with the all-time top ten |
