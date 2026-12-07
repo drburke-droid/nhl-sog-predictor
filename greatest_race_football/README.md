@@ -58,7 +58,7 @@ by `encode.sh`).
 | | |
 |---|---|
 | `previews/animatic_full_race.mp4` | the whole race as a flat top-down animatic: every base, heading, name tag and the ball, with the camera's frame drawn on |
-| `previews/stills/` | Blender frames: the 1950s with Jim Brown taking the ball, the 1980s pack, close shots, and Gibbs today |
+| `previews/stills/` | 1080p Blender frames, named by season (the ones listed under "Some frames worth looking at" below): the opening, Van Buren in 1948, the ball going to Jim Brown, close on Simpson, the 1988 pack, close on Emmitt Smith and Henry, and the last shot on Gibbs |
 | `previews/preview_1986-1993.mp4` | 1986 to 1993 in Blender, small and low-sample: Dickerson, Rice, Thurman Thomas and Emmitt Smith taking the ball |
 | `out/ratings.csv` | the top 100 runner and receiver seasons each year since 1932, with score and rating |
 | `out/sniff_test.md` | No. 1 by season, seasons at No. 1, highest peaks, best single seasons |
@@ -152,12 +152,12 @@ Some frames worth looking at:
 | frame | |
 |---|---|
 | 90 | the opening: 1932, seen low as the first eight run in, before the camera cranes up |
-| 600 | 1948: Van Buren with the ball, the pack jostling |
+| 600 | 1948: Van Buren with the ball, well clear of the pack |
 | 1200 | 1958: Gifford leaves the ball and it squirts out to Jim Brown as he takes No. 1, the camera coming in |
 | 2180 | 1974-75: close on O.J. Simpson with the ball |
 | 3000 | 1988: Dickerson at 125, Craig, Walker and Rice in the pack |
 | 3330 | 1993-94: close on Emmitt Smith |
-| 4950 | 2021: Henry with the ball, Kelce on his heels |
+| 4950 | 2020-21: close on Derrick Henry with the ball, Kamara and Cook at his back |
 | 5500 | the last shot: close on Gibbs |
 
 ## Knobs
