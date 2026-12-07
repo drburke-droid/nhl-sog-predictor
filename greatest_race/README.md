@@ -269,7 +269,7 @@ Gretzky's ten), is at his highest yet (128, sixth all-time).
 |---|---|
 | `previews/animatic_full_race.mp4` | the whole race as a flat 2D animatic (names, teams, ratings readable) for checking the story and the pacing |
 | `previews/full_race_preview_360p15.mp4` | the whole film in Blender at 360p and 15 fps, low samples, with the organ medley: the real look, the scrolling ice, every pass, close shot and camera move, the scoreboard explainer and the scoreboard at the end |
-| `audio/organ_medley.mp3` | the organ medley, 5:02 (`organ.py`), and `organ_medley_cues.json`, where each tune falls |
+| `audio/organ_medley.mp3` | the organ medley, 5:03 (`organ.py`), and `organ_medley_cues.json`, where each tune falls |
 | `previews/stills/` | 1080p frames from Blender: the opening; the scoreboard explainer's pages (how the race works, the score, Howie Morenz per game, era adjusted: his last 82 games, the 82 before those and so on) and the close shot on Morenz with the puck; Howe with the puck in 1953-54; Lafleur's lead pass to Gretzky in 1980-81 and the close shot after it; close on Gretzky at 170 in 1984-85; Lemieux at 149 in 1992-93; Lemieux passing to Lindros in 1994-95; close on Crosby as he takes No. 1 back from Malkin and on McDavid with the puck; today's standings; the camera down on McDavid; and the hanging scoreboard with the all-time top ten |
 | `out/ratings.csv` | every skater-season since 1917 with its score and rating |
 | `out/sniff_test.md` | No. 1 by season, seasons at No. 1, highest peaks, era leaders |
@@ -391,7 +391,7 @@ Some frames worth looking at:
 
 ## Knobs
 
-- **Pacing** (`race.py`): `PACE`, seconds a season by season (5:02 in total), and `--pace 0.8` to
+- **Pacing** (`race.py`): `PACE`, seconds a season by season (5:03 in total), and `--pace 0.8` to
   scale it all; `MOVE_MAX` and `--move 0.8` (the share of each season spent moving), `QUICK` and
   `QUICK_MOVE` for the brisk early seasons, `--outro 20` (the ending; `OUTRO` times its parts),
   `--first 1967` to start at expansion. `organ.py` refits the music to whatever length comes out.
