@@ -33,7 +33,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import likeness
-from team_colors import hex_rgb
+from team_colors import hex_rgb, sweater
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
@@ -1266,7 +1266,7 @@ def main(only=None):
             team, y0 = lid.split("_")[0], int(lid.split("_")[1])
             used = sorted(race["seasons"][int(i)] for i, sv in p["seasons"].items()
                           if sv["team"] == team and race["seasons"][int(i)] >= y0) or [y0]
-            jobs.append((pid, lid, lk, number, p["last"], p.get("card") or p["last"], helmet, hair, int(pid) % 1000,
+            jobs.append((pid, lid, lk, str(sweater(pid, team, number)), p["last"], p.get("card") or p["last"], helmet, hair, int(pid) % 1000,
                          debut < TAN_GLOVES_BEFORE, debut, used[len(used) // 2]))
     with Pool() as pool:
         for i, _ in enumerate(pool.imap_unordered(paint_look, jobs), 1):

@@ -104,6 +104,16 @@ TEAMS = {
 }
 
 
+# the number a player wore for a team, where it is not the one the NHL gives him (his last):
+# Esposito wore 7 in Boston and Coffey 7 in Edmonton before both took 77
+SWEATER = {(8446722, "BOS"): 7, (8446117, "EDM"): 7}
+
+
+def sweater(pid, team: str, number):
+    """His number in this team's sweater."""
+    return SWEATER.get((int(pid), team), number)
+
+
 def look(team: str, season: int) -> dict:
     eras = TEAMS[team]
     chosen = eras[0][1]

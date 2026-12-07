@@ -42,7 +42,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from team_colors import look, look_id
+from team_colors import look, look_id, sweater
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
@@ -912,21 +912,24 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         events.append({"frame": int(settle[-1] - move[-1] // 2), "season": labels[-1], "text": status,
                        "player": None, "frames": int(F - settle[-1] + move[-1] // 2)})
 
-    # the arena scoreboard at the end: the top ten of the last season, number, name and rating
+    # the arena scoreboard at the end: the all-time top ten, by each player's highest rating,
+    # with the number he wore that season, his name and the rating
     def plain(v):
         return unicodedata.normalize("NFKD", v).encode("ascii", "ignore").decode().upper()
-    final = r[r.season == seasons[-1]].sort_values(["rating", "player_id"], ascending=[False, True]).head(10)
+    peaks = r.loc[r.groupby("player_id").rating.idxmax()].sort_values(["rating", "player_id"],
+                                                                      ascending=[False, True]).head(10)
     ten = []
-    for row in final.itertuples():
+    for row in peaks.itertuples():
         b = bios.get(str(row.player_id), {})
         first_name = b.get("first") or row.name.split()[0]
         last_name = b.get("last") or row.name.split()[-1]
-        ten.append({"player": int(row.player_id), "number": b.get("number"), "team": row.team,
+        ten.append({"player": int(row.player_id), "number": sweater(row.player_id, row.team, b.get("number")),
+                    "team": row.team, "season": season_label(int(row.season)),
                     "first": plain(first_name), "last": plain(last_name), "rating": int(round(row.rating))})
     for e in ten:
         e["name"] = e["last"] if sum(o["last"] == e["last"] for o in ten) == 1 else f"{e['first'][0]}.{e['last']}"
     outro = {"down": int(o_down), "low": int(o_down + round(OUTRO["down"] * fps)), "rise": int(o_rise), "board": int(o_board), "rows": [int(v) for v in o_rows],
-             "blink": int(o_blink), "stop": [int(stop_a), int(stop_a + stop_n)], "season": season_label(seasons[-1]),
+             "blink": int(o_blink), "stop": [int(stop_a), int(stop_a + stop_n)], "title": "ALL-TIME TOP 10",
              "top_ten": ten}
 
     players = {}
@@ -953,6 +956,8 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
             "card": big_name[p],
             "last": last_name.upper(),
             "number": b.get("number"),
+            "numbers": {tm: sweater(p, tm, b.get("number")) for tm in sorted({team[(p, k)] for k in range(n)
+                                                                            if (p, k) in team})},
             "birth": b.get("birth"),
             "pos": row["pos"],
             "shoots": b.get("shoots") or "L",

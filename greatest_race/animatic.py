@@ -89,7 +89,7 @@ def main():
             lk = next((v for lid, v in p["looks"].items() if lid.startswith(team + "_")), next(iter(p["looks"].values())))
             r = 13 * s
             d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=lk["jersey"], outline=lk["stripe"], width=max(1, int(2 * s)))
-            d.text((cx, cy + 1), str(p["number"] or ""), font=f_num, fill=lk["stripe"], anchor="mm")
+            d.text((cx, cy + 1), str(p.get("numbers", {}).get(team, p["number"]) or ""), font=f_num, fill=lk["stripe"], anchor="mm")
             d.text((cx - r - 6 * s, cy - 2 * s), p["card"], font=f_name, fill=(30, 28, 26), anchor="rb")
             d.text((cx - r - 6 * s, cy + 1 * s), f"{team}  {rs[i]:.0f}", font=f_small, fill=(90, 84, 78), anchor="rt")
         if pk[2] > -0.01:

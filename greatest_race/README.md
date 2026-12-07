@@ -15,7 +15,7 @@ Every season the figures skate to their new rating. A figure spins when he passe
 figure spins and comes round in his new sweater. A newcomer skates up from behind the pack, and a
 player who drops out eases off, turns for the bench and glides back off the end of it. The No. 1
 carries the puck and passes it to the man who overtakes him, who takes it round in a spin-o-rama.
-When the race is over, the camera rises to an arena scoreboard with the season's top ten, all to an
+When the race is over, the camera rises to an arena scoreboard with the all-time top ten, all to an
 organ score.
 
 The rating (a four-season, era-adjusted dominance score) is explained in **[METRIC.md](METRIC.md)**.
@@ -27,9 +27,14 @@ Lemieux and McDavid own their eras, and Orr is the one defenceman who breaks thr
 - **The scoreboard at the end.** When the last season settles, the camera holds on the standings,
   comes down on the No. 1, then pulls back over the board and pans up to a scoreboard standing
   behind the far boards. It is a red tin case with a 1980s bulb matrix (`scoreboard.py`). Under
-  "2026-27 LEADERS", the top ten light up line by line in two columns of five: number in red, name in
-  white, rating in amber. Then the No. 1's line blinks. The ice slows to a stop as the camera rises.
-  The ending is now 20 s, and the film is 3:28.
+  "ALL-TIME TOP 10", the ten highest peaks in the race light up line by line in two columns of five:
+  the number he wore that season in red, the name in white, the rating in amber (Gretzky 185, Orr
+  169, Howe 155, Esposito 152, Lemieux 145, Lafleur 140, McDavid 139, Bobby Hull 132, Coffey 132,
+  Jagr 131). Then Gretzky's line blinks. The ice slows to a stop as the camera rises. The ending
+  is now 20 s, and the film is 3:28.
+- **Sweater numbers by team.** The NHL gives a player one number, his last, so Esposito and Coffey
+  wore 77 in Boston and Edmonton. They wear 7 there now (`SWEATER` in `team_colors.py`), on the
+  figures, the name cards and the scoreboard.
 - **Organ music.** An original arena-organ score (`audio/organ_score.mp3`), generated with the
   ElevenLabs music model from a plan timed to the film (`audio/organ_score_plan.json`): a fanfare as
   the first eight skate in, a lighter old-time feel through the early years, the main theme from
@@ -286,7 +291,7 @@ Some frames worth looking at:
 | 5660 | the standings today, McDavid with the puck on his backhand |
 | 5763 | the camera down on McDavid, before it rises |
 | 5860 | on its way up to the scoreboard |
-| 6228 | the last frame: the scoreboard with today's top ten |
+| 6228 | the last frame: the scoreboard with the all-time top ten |
 
 ## Knobs
 

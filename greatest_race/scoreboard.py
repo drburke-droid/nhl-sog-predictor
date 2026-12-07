@@ -1,7 +1,7 @@
 """
 The arena scoreboard the camera rises to at the end: a 1980s bulb-matrix board
-with the last season's top ten in two columns of five, jersey number, name and
-rating, under a header with the season.  Drawn here as three textures for
+with the all-time top ten (each player's highest rating) in two columns of five,
+sweater number, name and rating, under a header (race.py: outro).  Drawn here as three textures for
 blender/build_scene.py (build_outro_board), from race.json's "outro":
 
     python greatest_race/scoreboard.py
@@ -63,8 +63,7 @@ PITCH = 0.004                # metres between bulbs (build_scene.py: the face's 
 def layout(outro):
     """[(column, row, text, colour, order 0..1 at its left end, order span, blinks)] in characters
     and bulb rows: the header, then the top ten, 1-5 down the left and 6-10 down the right."""
-    season = outro["season"].replace("–", "-")
-    head = f"{season} LEADERS"
+    head = outro["title"].replace("–", "-")
     items = [((COLS - len(head)) // 2, MARGIN, head, AMBER, 0.0, False)]
     n = len(outro["top_ten"])
     for i, e in enumerate(outro["top_ten"]):
