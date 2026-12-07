@@ -2788,5 +2788,965 @@
   "position": "D",
   "height": 74,
   "weight": 196
+ },
+ "8445022": {
+  "first": "Syl",
+  "last": "Apps",
+  "number": 6,
+  "birth": "1947-08-01",
+  "shoots": "R",
+  "position": "C",
+  "height": 72,
+  "weight": 185
+ },
+ "8445105": {
+  "first": "Gus",
+  "last": "Bodnar",
+  "number": 12,
+  "birth": "1923-04-24",
+  "shoots": "R",
+  "position": "C",
+  "height": 71,
+  "weight": 160
+ },
+ "8445113": {
+  "first": "Buzz",
+  "last": "Boll",
+  "number": 8,
+  "birth": "1911-03-06",
+  "shoots": "L",
+  "position": "L",
+  "height": 70,
+  "weight": 166
+ },
+ "8445116": {
+  "first": "Marcel",
+  "last": "Bonin",
+  "number": 18,
+  "birth": "1931-09-08",
+  "shoots": "L",
+  "position": "L",
+  "height": 70,
+  "weight": 170
+ },
+ "8445319": {
+  "first": "Earl",
+  "last": "Campbell",
+  "number": 12,
+  "birth": "1900-07-23",
+  "shoots": "L",
+  "position": "D",
+  "height": 71,
+  "weight": 166
+ },
+ "8445349": {
+  "first": "Joe",
+  "last": "Carveth",
+  "number": 12,
+  "birth": "1918-03-21",
+  "shoots": "R",
+  "position": "R",
+  "height": 70,
+  "weight": 180
+ },
+ "8445689": {
+  "first": "Rob",
+  "last": "Brown",
+  "number": 44,
+  "birth": "1968-04-10",
+  "shoots": "L",
+  "position": "R",
+  "height": 71,
+  "weight": 185
+ },
+ "8445866": {
+  "first": "Ab",
+  "last": "DeMarco",
+  "number": 16,
+  "birth": "1916-05-10",
+  "shoots": "R",
+  "position": "C",
+  "height": 72,
+  "weight": 168
+ },
+ "8445979": {
+  "first": "Jimmy",
+  "last": "Carson",
+  "number": 12,
+  "birth": "1968-07-20",
+  "shoots": "R",
+  "position": "C",
+  "height": 73,
+  "weight": 200
+ },
+ "8446002": {
+  "first": "Wayne",
+  "last": "Cashman",
+  "number": 12,
+  "birth": "1945-06-24",
+  "shoots": "R",
+  "position": "L",
+  "height": 73,
+  "weight": 208
+ },
+ "8446057": {
+  "first": "Guy",
+  "last": "Chouinard",
+  "number": 16,
+  "birth": "1956-10-20",
+  "shoots": "R",
+  "position": "C",
+  "height": 71,
+  "weight": 182
+ },
+ "8446063": {
+  "first": "Dino",
+  "last": "Ciccarelli",
+  "number": 22,
+  "birth": "1960-02-08",
+  "shoots": "R",
+  "position": "R",
+  "height": 70,
+  "weight": 185
+ },
+ "8446101": {
+  "first": "Real",
+  "last": "Cloutier",
+  "number": 9,
+  "birth": "1956-07-30",
+  "shoots": "L",
+  "position": "R",
+  "height": 70,
+  "weight": 185
+ },
+ "8446251": {
+  "first": "John",
+  "last": "Cullen",
+  "number": 11,
+  "birth": "1964-08-02",
+  "shoots": "R",
+  "position": "C",
+  "height": 70,
+  "weight": 180
+ },
+ "8446298": {
+  "first": "Frank",
+  "last": "Finnigan",
+  "number": 8,
+  "birth": "1903-07-09",
+  "shoots": "R",
+  "position": "R",
+  "height": 69,
+  "weight": 165
+ },
+ "8446553": {
+  "first": "Johnny",
+  "last": "Gagnon",
+  "number": 14,
+  "birth": "1905-06-08",
+  "shoots": "R",
+  "position": "R",
+  "height": 65,
+  "weight": 140
+ },
+ "8446557": {
+  "first": "Dutch",
+  "last": "Gainor",
+  "number": 8,
+  "birth": "1904-04-10",
+  "shoots": "L",
+  "position": "C",
+  "height": 73,
+  "weight": 170
+ },
+ "8446623": {
+  "first": "Phil",
+  "last": "Goyette",
+  "number": 20,
+  "birth": "1933-10-31",
+  "shoots": "L",
+  "position": "C",
+  "height": 71,
+  "weight": 170
+ },
+ "8446760": {
+  "first": "Andy",
+  "last": "Hebenton",
+  "number": 12,
+  "birth": "1929-10-03",
+  "shoots": "L",
+  "position": "R",
+  "height": 69,
+  "weight": 180
+ },
+ "8446784": {
+  "first": "Camille",
+  "last": "Henry",
+  "number": 20,
+  "birth": "1933-01-31",
+  "shoots": "L",
+  "position": "C",
+  "height": 69,
+  "weight": 152
+ },
+ "8447131": {
+  "first": "Alex",
+  "last": "Kaleta",
+  "number": 17,
+  "birth": "1919-11-29",
+  "shoots": "L",
+  "position": "L",
+  "height": 72,
+  "weight": 175
+ },
+ "8447193": {
+  "first": "Clark",
+  "last": "Gillies",
+  "number": 9,
+  "birth": "1954-04-07",
+  "shoots": "L",
+  "position": "L",
+  "height": 75,
+  "weight": 215
+ },
+ "8447545": {
+  "first": "Mickey",
+  "last": "MacKay",
+  "number": 6,
+  "birth": "1894-05-25",
+  "shoots": "L",
+  "position": "C",
+  "height": 69,
+  "weight": 162
+ },
+ "8447547": {
+  "first": "Fleming",
+  "last": "MacKell",
+  "number": 8,
+  "birth": "1929-04-30",
+  "shoots": "L",
+  "position": "C",
+  "height": 67,
+  "weight": 156
+ },
+ "8447627": {
+  "first": "Pit",
+  "last": "Martin",
+  "number": 7,
+  "birth": "1943-12-09",
+  "shoots": "R",
+  "position": "C",
+  "height": 69,
+  "weight": 170
+ },
+ "8447674": {
+  "first": "Thomas",
+  "last": "McCarthy",
+  "number": 4,
+  "birth": "1893-04-12",
+  "shoots": "R",
+  "position": "R",
+  "height": 71,
+  "weight": 165
+ },
+ "8447730": {
+  "first": "Paul",
+  "last": "Henderson",
+  "number": 19,
+  "birth": "1943-01-28",
+  "shoots": "R",
+  "position": "L",
+  "height": 71,
+  "weight": 180
+ },
+ "8447761": {
+  "first": "Jack",
+  "last": "McDonald",
+  "number": 6,
+  "birth": "1887-02-28",
+  "shoots": "R",
+  "position": "L",
+  "height": 70,
+  "weight": 154
+ },
+ "8447901": {
+  "first": "Ken",
+  "last": "Mosdell",
+  "number": 18,
+  "birth": "1922-07-13",
+  "shoots": "L",
+  "position": "C",
+  "height": 73,
+  "weight": 170
+ },
+ "8448085": {
+  "first": "Jim",
+  "last": "Pappin",
+  "number": 8,
+  "birth": "1939-09-10",
+  "shoots": "R",
+  "position": "R",
+  "height": 72,
+  "weight": 190
+ },
+ "8448191": {
+  "first": "Dean",
+  "last": "Prentice",
+  "number": 17,
+  "birth": "1932-10-05",
+  "shoots": "L",
+  "position": "L",
+  "height": 71,
+  "weight": 180
+ },
+ "8448212": {
+  "first": "Goldie",
+  "last": "Prodgers",
+  "number": 5,
+  "birth": "1891-10-18",
+  "shoots": "R",
+  "position": "C",
+  "height": 70,
+  "weight": 180
+ },
+ "8448215": {
+  "first": "Claude",
+  "last": "Provost",
+  "number": 14,
+  "birth": "1933-09-17",
+  "shoots": "R",
+  "position": "R",
+  "height": 69,
+  "weight": 168
+ },
+ "8448336": {
+  "first": "Dave",
+  "last": "Ritchie",
+  "number": 8,
+  "birth": "1892-01-12",
+  "shoots": "R",
+  "position": "D",
+  "height": 67,
+  "weight": 180
+ },
+ "8448440": {
+  "first": "Doc",
+  "last": "Romnes",
+  "number": 12,
+  "birth": "1909-01-01",
+  "shoots": "L",
+  "position": "L",
+  "height": 71,
+  "weight": 156
+ },
+ "8448707": {
+  "first": "Pierre",
+  "last": "Larouche",
+  "number": 10,
+  "birth": "1955-11-16",
+  "shoots": "R",
+  "position": "C",
+  "height": 71,
+  "weight": 175
+ },
+ "8448729": {
+  "first": "Reggie",
+  "last": "Leach",
+  "number": 27,
+  "birth": "1950-04-23",
+  "shoots": "R",
+  "position": "R",
+  "height": 72,
+  "weight": 180
+ },
+ "8448769": {
+  "first": "Brian",
+  "last": "Leetch",
+  "number": 2,
+  "birth": "1968-03-03",
+  "shoots": "L",
+  "position": "D",
+  "height": 72,
+  "weight": 190
+ },
+ "8448783": {
+  "first": "Ed",
+  "last": "Sandford",
+  "number": 7,
+  "birth": "1928-08-20",
+  "shoots": "R",
+  "position": "L",
+  "height": 73,
+  "weight": 180
+ },
+ "8448982": {
+  "first": "Rick",
+  "last": "MacLeish",
+  "number": 19,
+  "birth": "1950-01-03",
+  "shoots": "L",
+  "position": "C",
+  "height": 71,
+  "weight": 185
+ },
+ "8448991": {
+  "first": "Bob",
+  "last": "MacMillan",
+  "number": 12,
+  "birth": "1952-12-03",
+  "shoots": "L",
+  "position": "R",
+  "height": 71,
+  "weight": 185
+ },
+ "8449159": {
+  "first": "Pat",
+  "last": "Stapleton",
+  "number": 12,
+  "birth": "1940-07-04",
+  "shoots": "L",
+  "position": "D",
+  "height": 68,
+  "weight": 180
+ },
+ "8449363": {
+  "first": "Grant",
+  "last": "Warwick",
+  "number": 8,
+  "birth": "1921-10-11",
+  "shoots": "R",
+  "position": "R",
+  "height": 66,
+  "weight": 155
+ },
+ "8449796": {
+  "first": "Mats",
+  "last": "Naslund",
+  "number": 26,
+  "birth": "1959-10-31",
+  "shoots": "L",
+  "position": "L",
+  "height": 66,
+  "weight": 160
+ },
+ "8449895": {
+  "first": "Owen",
+  "last": "Nolan",
+  "number": 11,
+  "birth": "1972-02-12",
+  "shoots": "R",
+  "position": "R",
+  "height": 73,
+  "weight": 214
+ },
+ "8449972": {
+  "first": "John",
+  "last": "Ogrodnick",
+  "number": 25,
+  "birth": "1959-06-20",
+  "shoots": "L",
+  "position": "L",
+  "height": 72,
+  "weight": 204
+ },
+ "8450075": {
+  "first": "Terry",
+  "last": "O'Reilly",
+  "number": 24,
+  "birth": "1951-06-07",
+  "shoots": "R",
+  "position": "R",
+  "height": 73,
+  "weight": 200
+ },
+ "8450271": {
+  "first": "Barry",
+  "last": "Pederson",
+  "number": 10,
+  "birth": "1961-03-13",
+  "shoots": "R",
+  "position": "C",
+  "height": 71,
+  "weight": 185
+ },
+ "8450566": {
+  "first": "Jean",
+  "last": "Pronovost",
+  "number": 19,
+  "birth": "1945-12-18",
+  "shoots": "R",
+  "position": "R",
+  "height": 70,
+  "weight": 165
+ },
+ "8450595": {
+  "first": "Brian",
+  "last": "Propp",
+  "number": 26,
+  "birth": "1959-02-15",
+  "shoots": "L",
+  "position": "L",
+  "height": 70,
+  "weight": 195
+ },
+ "8450736": {
+  "first": "Mickey",
+  "last": "Redmond",
+  "number": 20,
+  "birth": "1947-12-27",
+  "shoots": "R",
+  "position": "R",
+  "height": 71,
+  "weight": 185
+ },
+ "8450815": {
+  "first": "Jacques",
+  "last": "Richard",
+  "number": 15,
+  "birth": "1952-10-07",
+  "shoots": "L",
+  "position": "L",
+  "height": 70,
+  "weight": 169
+ },
+ "8450894": {
+  "first": "Rene",
+  "last": "Robert",
+  "number": 14,
+  "birth": "1948-12-31",
+  "shoots": "R",
+  "position": "R",
+  "height": 68,
+  "weight": 165
+ },
+ "8450900": {
+  "first": "Gary",
+  "last": "Roberts",
+  "number": 10,
+  "birth": "1966-05-23",
+  "shoots": "L",
+  "position": "L",
+  "height": 74,
+  "weight": 215
+ },
+ "8451794": {
+  "first": "Brent",
+  "last": "Sutter",
+  "number": 12,
+  "birth": "1962-06-10",
+  "shoots": "R",
+  "position": "C",
+  "height": 72,
+  "weight": 188
+ },
+ "8451916": {
+  "first": "Walt",
+  "last": "Tkaczuk",
+  "number": 18,
+  "birth": "1947-09-29",
+  "shoots": "L",
+  "position": "C",
+  "height": 72,
+  "weight": 185
+ },
+ "8451925": {
+  "first": "Rick",
+  "last": "Tocchet",
+  "number": 92,
+  "birth": "1964-04-09",
+  "shoots": "R",
+  "position": "R",
+  "height": 72,
+  "weight": 210
+ },
+ "8452574": {
+  "first": "Tim",
+  "last": "Young",
+  "number": 17,
+  "birth": "1955-02-22",
+  "shoots": "R",
+  "position": "C",
+  "height": 72,
+  "weight": 189
+ },
+ "8455429": {
+  "first": "Tony",
+  "last": "Amonte",
+  "number": 33,
+  "birth": "1970-08-02",
+  "shoots": "L",
+  "position": "R",
+  "height": 72,
+  "weight": 202
+ },
+ "8456966": {
+  "first": "Robert",
+  "last": "Lang",
+  "number": 20,
+  "birth": "1970-12-19",
+  "shoots": "R",
+  "position": "C",
+  "height": 75,
+  "weight": 217
+ },
+ "8457785": {
+  "first": "Mikael",
+  "last": "Renberg",
+  "number": 19,
+  "birth": "1972-05-05",
+  "shoots": "L",
+  "position": "R",
+  "height": 74,
+  "weight": 235
+ },
+ "8458487": {
+  "first": "Alexei",
+  "last": "Zhamnov",
+  "number": 10,
+  "birth": "1970-10-01",
+  "shoots": "L",
+  "position": "C",
+  "height": 73,
+  "weight": 204
+ },
+ "8458532": {
+  "first": "Glen",
+  "last": "Murray",
+  "number": 27,
+  "birth": "1972-11-01",
+  "shoots": "R",
+  "position": "R",
+  "height": 75,
+  "weight": 218
+ },
+ "8458955": {
+  "first": "Martin",
+  "last": "Straka",
+  "number": 82,
+  "birth": "1972-09-03",
+  "shoots": "L",
+  "position": "C",
+  "height": 69,
+  "weight": 180
+ },
+ "8459439": {
+  "first": "Jason",
+  "last": "Allison",
+  "number": 41,
+  "birth": "1975-05-29",
+  "shoots": "R",
+  "position": "C",
+  "height": 75,
+  "weight": 215
+ },
+ "8460465": {
+  "first": "Petr",
+  "last": "Sykora",
+  "number": 15,
+  "birth": "1976-11-19",
+  "shoots": "L",
+  "position": "R",
+  "height": 72,
+  "weight": 190
+ },
+ "8464975": {
+  "first": "Daniel",
+  "last": "Bri\u00e8re",
+  "number": 48,
+  "birth": "1977-10-06",
+  "shoots": "R",
+  "position": "C",
+  "height": 69,
+  "weight": 174
+ },
+ "8467338": {
+  "first": "Alex",
+  "last": "Tanguay",
+  "number": 40,
+  "birth": "1979-11-21",
+  "shoots": "L",
+  "position": "L",
+  "height": 73,
+  "weight": 194
+ },
+ "8467357": {
+  "first": "Jonathan",
+  "last": "Cheechoo",
+  "number": 18,
+  "birth": "1980-07-15",
+  "shoots": "R",
+  "position": "R",
+  "height": 73,
+  "weight": 206
+ },
+ "8468483": {
+  "first": "Marian",
+  "last": "Gaborik",
+  "number": 12,
+  "birth": "1982-02-14",
+  "shoots": "L",
+  "position": "R",
+  "height": 73,
+  "weight": 200
+ },
+ "8469544": {
+  "first": "Patrick",
+  "last": "Sharp",
+  "number": 10,
+  "birth": "1981-12-27",
+  "shoots": "R",
+  "position": "L",
+  "height": 73,
+  "weight": 200
+ },
+ "8470120": {
+  "first": "Alexander",
+  "last": "Semin",
+  "number": 13,
+  "birth": "1984-03-03",
+  "shoots": "R",
+  "position": "R",
+  "height": 74,
+  "weight": 211
+ },
+ "8470201": {
+  "first": "Jiri",
+  "last": "Hudler",
+  "number": 22,
+  "birth": "1984-01-04",
+  "shoots": "L",
+  "position": "R",
+  "height": 70,
+  "weight": 190
+ },
+ "8470604": {
+  "first": "Jeff",
+  "last": "Carter",
+  "number": 77,
+  "birth": "1985-01-01",
+  "shoots": "R",
+  "position": "C",
+  "height": 75,
+  "weight": 219
+ },
+ "8470610": {
+  "first": "Zach",
+  "last": "Parise",
+  "number": 9,
+  "birth": "1984-07-28",
+  "shoots": "L",
+  "position": "L",
+  "height": 71,
+  "weight": 195
+ },
+ "8470638": {
+  "first": "Patrice",
+  "last": "Bergeron",
+  "number": 37,
+  "birth": "1985-07-24",
+  "shoots": "R",
+  "position": "C",
+  "height": 73,
+  "weight": 196
+ },
+ "8471242": {
+  "first": "Mike",
+  "last": "Green",
+  "number": 27,
+  "birth": "1985-10-12",
+  "shoots": "R",
+  "position": "D",
+  "height": 73,
+  "weight": 210
+ },
+ "8471707": {
+  "first": "James",
+  "last": "Neal",
+  "number": 81,
+  "birth": "1987-09-03",
+  "shoots": "L",
+  "position": "L",
+  "height": 75,
+  "weight": 212
+ },
+ "8471724": {
+  "first": "Kris",
+  "last": "Letang",
+  "number": 58,
+  "birth": "1987-04-24",
+  "shoots": "R",
+  "position": "D",
+  "height": 72,
+  "weight": 199
+ },
+ "8474161": {
+  "first": "Jakub",
+  "last": "Voracek",
+  "number": null,
+  "birth": "1989-08-15",
+  "shoots": "L",
+  "position": "R",
+  "height": 74,
+  "weight": 216
+ },
+ "8474590": {
+  "first": "John",
+  "last": "Carlson",
+  "number": 74,
+  "birth": "1990-01-10",
+  "shoots": "R",
+  "position": "D",
+  "height": 75,
+  "weight": 225
+ },
+ "8474600": {
+  "first": "Roman",
+  "last": "Josi",
+  "number": 59,
+  "birth": "1990-06-01",
+  "shoots": "L",
+  "position": "D",
+  "height": 73,
+  "weight": 201
+ },
+ "8475167": {
+  "first": "Victor",
+  "last": "Hedman",
+  "number": 77,
+  "birth": "1990-12-18",
+  "shoots": "L",
+  "position": "D",
+  "height": 79,
+  "weight": 229
+ },
+ "8475791": {
+  "first": "Taylor",
+  "last": "Hall",
+  "number": 71,
+  "birth": "1991-11-14",
+  "shoots": "L",
+  "position": "L",
+  "height": 73,
+  "weight": 210
+ },
+ "8476454": {
+  "first": "Ryan",
+  "last": "Nugent-Hopkins",
+  "number": 93,
+  "birth": "1993-04-12",
+  "shoots": "L",
+  "position": "C",
+  "height": 72,
+  "weight": 190
+ },
+ "8476459": {
+  "first": "Mika",
+  "last": "Zibanejad",
+  "number": 93,
+  "birth": "1993-04-18",
+  "shoots": "R",
+  "position": "C",
+  "height": 74,
+  "weight": 207
+ },
+ "8476460": {
+  "first": "Mark",
+  "last": "Scheifele",
+  "number": 55,
+  "birth": "1993-03-15",
+  "shoots": "R",
+  "position": "C",
+  "height": 75,
+  "weight": 207
+ },
+ "8476468": {
+  "first": "J.T.",
+  "last": "Miller",
+  "number": 10,
+  "birth": "1993-03-14",
+  "shoots": "L",
+  "position": "C",
+  "height": 73,
+  "weight": 219
+ },
+ "8477933": {
+  "first": "Sam",
+  "last": "Reinhart",
+  "number": 13,
+  "birth": "1995-11-06",
+  "shoots": "R",
+  "position": "C",
+  "height": 73,
+  "weight": 196
+ },
+ "8478398": {
+  "first": "Kyle",
+  "last": "Connor",
+  "number": 81,
+  "birth": "1996-12-09",
+  "shoots": "L",
+  "position": "L",
+  "height": 73,
+  "weight": 183
+ },
+ "8480012": {
+  "first": "Elias",
+  "last": "Pettersson",
+  "number": 40,
+  "birth": "1998-11-12",
+  "shoots": "L",
+  "position": "C",
+  "height": 74,
+  "weight": 176
+ },
+ "8480018": {
+  "first": "Nick",
+  "last": "Suzuki",
+  "number": 14,
+  "birth": "1999-08-10",
+  "shoots": "R",
+  "position": "C",
+  "height": 71,
+  "weight": 207
+ },
+ "8480039": {
+  "first": "Martin",
+  "last": "Necas",
+  "number": 88,
+  "birth": "1999-01-15",
+  "shoots": "R",
+  "position": "C",
+  "height": 75,
+  "weight": 195
+ },
+ "8480800": {
+  "first": "Quinn",
+  "last": "Hughes",
+  "number": 43,
+  "birth": "1999-10-14",
+  "shoots": "L",
+  "position": "D",
+  "height": 70,
+  "weight": 180
+ },
+ "8481559": {
+  "first": "Jack",
+  "last": "Hughes",
+  "number": 86,
+  "birth": "2001-05-14",
+  "shoots": "L",
+  "position": "C",
+  "height": 71,
+  "weight": 175
+ },
+ "8484801": {
+  "first": "Macklin",
+  "last": "Celebrini",
+  "number": 71,
+  "birth": "2006-06-13",
+  "shoots": "L",
+  "position": "C",
+  "height": 72,
+  "weight": 190
  }
 }

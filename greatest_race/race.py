@@ -232,7 +232,7 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
     """The arena scoreboard's pages for the explainer (scoreboard.py lights them): how the race
     works and how it is scored, then the season's No. 1 as the worked example: his goals and
     assists per game against the league's next best stars (the benchmark: metric.py) and its
-    average skater, his pace against the stars, and his last four seasons making his rating."""
+    average skater, then his last 82 games, season by season, making his rating."""
     import metric
     sc = metric.season_scores(pd.read_csv(OUT / "seasons.csv"))
     yr = sc[sc.season == season]
@@ -240,7 +240,7 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
     q = yr[yr.qual].sort_values("pace", ascending=False)
     stars = q.iloc[metric.SKIP_TOP:metric.SKIP_TOP + int(me.k) - 1]
     W, A, R = "white", "amber", "red"
-    weights = [round(w * 100) for w in metric.WEIGHTS]
+    work = metric.explain(sc, pid, season)
 
     def line(*segs, center=True):
         return {"segs": [list(sg) for sg in segs], "center": center}
@@ -255,9 +255,12 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
 
     def row(name, vals, c=A):
         return [(f"{name:<16}", W), ("".join(f"{v:>{w}.2f}" for v, w in zip(vals, (7, 10))), c)]
-    past = sc[(sc.player_id == pid) & (sc.season <= season)].sort_values("season").tail(len(weights))
-    wt = weights[:len(past)][::-1]
-    short = [f"{v % 100:02d}-{(v + 1) % 100:02d}" for v in past.season]
+    short = [f"{v % 100:02d}-{(v + 1) % 100:02d}" for v in work["games"]]
+    if work["prior_games"]:                     # a rookie: the window's games before his debut
+        short = ["ROOKIE"] + short
+    n_games = ([work["prior_games"]] if work["prior_games"] else []) + list(work["games"].values())
+    paces = ([metric.ROOKIE_PRIOR] if work["prior_games"] else []) + list(work["pace"].values())
+    col, lab = 6, (8 if len(short) <= 4 else 7)     # the board is 37 bulbs wide: five seasons fit
     name = f"{first} {last}".upper()
     return {
         "rules": {"title": "HOW THE RACE WORKS", "lines": block([
@@ -269,9 +272,9 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
         "score": {"title": "THE SCORE", "lines": block([
             [("100 MEANS AS MANY POINTS PER GAME", W)],
             [("AS THE NEXT BEST STARS THAT SEASON.", W)],
-            [("MISSED GAMES COST HIM.", W)],
-            [(f"THE RATING: HIS LAST {len(weights)} SEASONS,", W)],
-            [("WEIGHTED " + "-".join(str(w) for w in weights) + ".", A)]])},
+            [(f"THE RATING: HIS LAST {metric.WINDOW} GAMES.", A)],
+            [("A FEW MISSED GAMES COST NOTHING,", W)],
+            [("MORE THAN HALF A SEASON DOES.", W)]])},
         "lead": {"title": "IN THE LEAD WITH THE PUCK", "lines": [
             line(), line(*([(f"{number}  ", R)] if number is not None else []), (name, W)),
             line((TEAM_NAMES.get(team) or look(team, season)["city"], A)), line(),
@@ -283,10 +286,10 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
                 row("NEXT BEST STARS", per_game(stars)),
                 row("AVERAGE SKATER", per_game(q))])},
         "era": {"title": "ERA ADJUSTED", "lines": [
-            line(("PACE: ", W), (f"{round(me.s_reg * 100)}%", A), (" OF THE NEXT BEST STARS", W))] + block([
-                [(f"{'SEASON':<8}" + "".join(f"{v:>6}" for v in short), R)],
-                [(f"{'SCORE':<8}", W), ("".join(f"{round(v * 100):>6}" for v in past.score), A)],
-                [(f"{'WEIGHT':<8}" + "".join(f"{f'{w}%':>6}" for w in wt), W)]]) + [
+            line((f"HIS LAST {metric.WINDOW} GAMES, BY SEASON", W))] + block([
+                [(f"{'SEASON':<{lab}}" + "".join(f"{v:>{col}}" for v in short), R)],
+                [(f"{'GAMES':<{lab}}" + "".join(f"{v:>{col}}" for v in n_games), W)],
+                [(f"{'PACE':<{lab}}", W), ("".join(f"{f'{round(v * 100)}%':>{col}}" for v in paces), A)]]) + [
             line(("RATING ", W), (f"{round(rating)}", A), (": THE BEST OF HIS DAY", W))]},
     }
 

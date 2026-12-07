@@ -49,8 +49,17 @@ PAINTED = ROOT / "painted_faces"
 BACKS = ROOT / "painted_backs"
 BRIEF = ROOT / "faces_brief.md"
 P_SIZE, P_EYE_L, P_EYE_R = 512, (216.0, 230.0), (296.0, 230.0)     # the paintings' frame (figures.PAINT_EYES)
-NO_PHOTO = {"8445496", "8446785"}           # the league has only its blank silhouette for these
+NO_PHOTO = {"8445496", "8446785", "8445059", "8445541"}   # the league has only its blank silhouette for these
 NOTES = {
+    "8445059": "NO PHOTO EXISTS (the file is the NHL's blank silhouette). Skip unless the person asks for a stand-in face.",
+    "8445541": "NO PHOTO EXISTS (the file is the NHL's blank silhouette). Skip unless the person asks for a stand-in face.",
+    "8446063": "Photo is a three-quarter action shot in a helmet, looking right: turn him to face straight ahead, bareheaded; dark hair.",
+    "8448991": "Photo is a three-quarter action shot, looking down and left: turn him to face straight ahead; dark curly hair, moustache.",
+    "8452574": "Photo is an action shot in a helmet: paint him bareheaded, facing straight ahead; hair as it shows under the helmet. Dark hair, moustache.",
+    "8451916": "Photo is an action shot in a helmet: paint him bareheaded, facing straight ahead; hair as it shows under the helmet. Dark hair, moustache.",
+    "8445689": "Photo is an action shot in a helmet: paint him bareheaded, facing straight ahead; hair as it shows under the helmet. The visor too goes.",
+    "8446057": "Photo is an action shot in a helmet: paint him bareheaded, facing straight ahead; hair as it shows under the helmet.",
+    "8449284": "Photo is an action shot in a helmet: paint him bareheaded, facing straight ahead; hair as it shows under the helmet. Moustache.",
     "8445496": "NO PHOTO EXISTS (the file is the NHL's blank silhouette). Skip unless the person asks for a stand-in face.",
     "8446785": "NO PHOTO EXISTS (the file is the NHL's blank silhouette). Skip unless the person asks for a stand-in face.",
     "8449494": "Photo is a side profile, looking right: turn him to face straight ahead.",
