@@ -266,8 +266,8 @@ def visibility(ob, spans, n_frames):
             frames.pop(); vals.pop()
         frames += [a, b]
         vals += [0.0, 1.0]
-    if spans and spans[0][0] == 0:
-        frames, vals = frames[1:], vals[1:]
+    # (a span from frame 0, the football film's first eight standing on the board from the start,
+    # has already replaced the hidden key at 0 with its visible one above: keep it)
     keys(ob, "hide_render", -1, frames, vals, "CONSTANT")
     keys(ob, "hide_viewport", -1, frames, vals, "CONSTANT")
 

@@ -14,3 +14,4 @@ out/scoreboard_preview_*.png
 *.blend
 *.blend1
 __pycache__/
+out/intro_*.mov

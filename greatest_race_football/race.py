@@ -3,7 +3,7 @@ Choreograph the race on a vibrating football board: turn season ratings into
 per-frame motion for every figure, the ball, the field and the camera.
 Blender only replays what this writes.
 
-    python greatest_race_football/race.py --position rb|wr [--seconds-per-season 2.0] [--fps 30]
+    python greatest_race_football/race.py --position rb|wr [--seconds-per-season 4.0] [--fps 30]
         ->  out/race_rb.json (running backs) or out/race_wr.json (receivers)
 
 Board coordinates (metres): +x up the field (a figure's place along it is his
@@ -12,7 +12,10 @@ rotation 0 faces the camera (-y) and runs toward +x; FACING turns them all a
 little toward the way they run.
 
 It plays like the old electric football games: no grooves, the figures buzz
-about on a humming tin field.  Up the field, a figure goes exactly where his
+about on a humming tin field.  It opens with the board switched off and the
+first eight standing still in their places (STILL, under the title); the switch
+clicks ("board_on" in the json, for the sound) and the hum comes up, and the
+field starts to scroll.  At the end it is switched off again ("board_off").  Up the field, a figure goes exactly where his
 rating puts him.  Across it, the pack is a jumble: each figure wanders, veers
 and jostles, turning the way he drifts, and they shove each other aside so
 that no two figures (or their name tags, which ride along behind them) sit on
@@ -98,8 +101,10 @@ PASS = (0.35, 0.30, 0.90)  # the ball squirts out to the new No. 1: this fast (m
 ENTRY_T = (0.10, 1.00)   # a newcomer runs up from behind the frame
 EXIT_T = (0.00, 0.70)    # one leaving falls back off the end of the pack
 LEADER_EXIT_T = (0.45, 1.00)    # a No. 1 on his way out stays long enough to leave the ball
-ENTRY_AT = 0.4           # seconds in: the first eight start running in
-INTRO_MOVE = 1.6         # and take this long to reach their places
+STILL = 3.5              # seconds the board is off at the start: the first eight stand still in their
+                         # places (the title comes up), then the switch clicks and the board starts to hum
+HUM_ON = 0.35            # seconds for the hum to come up to strength after the click
+INTRO_MOVE = 3.0         # seconds after the click, low on the first leaders, before the camera cranes up
 INTRO_HOLD = 2.6         # then this long for the camera to crane up
 FAST = (1950, 4, 0.9, 0.85)   # seasons before 1946 take 0.9 s (85% of it moving); normal from 1950
 SKATE_SPEED = 0.18       # m/s the field scrolls under the figures
@@ -583,7 +588,8 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                 - E["early"] + E["resume"])
         spf[kS + 1] = round(hold * fps) + round(E["after_move"] * fps)
         move[kS + 1] = round(E["after_move"] * fps)
-    settle = [round(ENTRY_AT * fps) + move[0]]
+    on_f = round(STILL * fps)             # the switch: the board comes on, the field starts to scroll
+    settle = [on_f + move[0]]
     for k in range(1, n):
         settle.append(settle[-1] + spf[k] + (round(INTRO_HOLD * fps) if k == 1 else 0))
     mstart = [settle[k] - move[k] for k in range(n)]
@@ -697,6 +703,8 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                 xa, xb = x_of(p, k - 1), x_of(p, k)
                 X[p][fr] = xa + (xb - xa) * ease_io(t)
                 RAT[p][fr] = rating[(p, k - 1)] + (rating[(p, k)] - rating[(p, k - 1)]) * ease_io(t)
+            elif now and k == 0:               # the first eight: on the board from the start, in their places
+                X[p][:a1], RAT[p][:a1] = x_of(p, 0), rating[(p, 0)]
             elif now:                          # running up from behind the frame
                 xb = x_of(p, k)
                 w = (0.0, 1.0) if k == 0 else ENTRY_T
@@ -718,13 +726,13 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                 spin_list.append((p, f0, 1, "trade"))
                 edge = f0 + round(SPIN_S * fps * 0.25)      # the first time he is edge-on
                 swaps[p].append((int(edge), team[(p, k)], int(seasons[k]), look_id(team[(p, k)], seasons[k])))
-            elif now and (not swaps[p] or not was):
-                swaps[p].append((int(a0), team[(p, k)], int(seasons[k]), look_id(team[(p, k)], seasons[k])))
+            elif now and (not swaps[p] or not was):        # (the first eight wear theirs from frame 0)
+                swaps[p].append((0 if k == 0 else int(a0), team[(p, k)], int(seasons[k]), look_id(team[(p, k)], seasons[k])))
             if now:
                 X[p][a1:hold_end(k)] = x_of(p, k)
                 RAT[p][a1:hold_end(k)] = rating[(p, k)]
 
-    # ---- the field: scrolls under everyone from the moment they run in
+    # ---- the field: scrolls under everyone from the moment the board is switched on
     frames_all = np.arange(F)
     go = mstart[0]
     ramp = SKATE_RAMP * fps
@@ -751,6 +759,9 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         c0 = min(a, max(mstart[k - 1] + move[k - 1] // 2, a0 - int(2.5 * fps)))
         plans.append((c0, max(c0, a - int(CHASE_LEAD * fps)), a, d, O, N))
     pi = 0                               # the next lead change still to happen on the field
+
+    # the board's power: off until the switch, then the hum comes up (the jiggle, the wander, the wobble)
+    power = ease_io((frames_all - on_f) / max(1.0, HUM_ON * fps))
 
     # ---- across the field: a little simulation of the jumble
     Y = {p: np.full(F, np.nan) for p in shown}
@@ -819,7 +830,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
             if not brisk[k_at[f]] and RNG.random() < SPIN_OUT:
                 spin_list.append((G, f + 2, 1, "out"))
 
-    # receivers: who catches when (the first No. 1 once he has run in, then each new one as
+    # receivers: who catches when (the first No. 1 once the board is on, then each new one as
     # he draws level), and when the old No. 1 drops his
     catches, drop_at = [], {}
     if not rb:
@@ -835,6 +846,8 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
             drop_at[min(fc + DROP_LAG, F - 1)] = (catches[-2][1], N)
 
     for f in range(F):
+        if f == 0:                           # (the first eight take their places from frame 1: see below)
+            continue
         active = [p for p in shown if not np.isnan(X[p][f])]
         for p in active:
             if f == 0 or np.isnan(Y[p][f - 1]):
@@ -893,7 +906,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         for p in active:
             y = Y[p][f - 1]
             if p == h:
-                lane = np.clip(home[p] + 0.3 * wander[p][f], FIELD_Y[0] + BAND, FIELD_Y[1] - BAND)
+                lane = np.clip(home[p] + 0.3 * wander[p][f] * power[f], FIELD_Y[0] + BAND, FIELD_Y[1] - BAND)
                 tgt, vm, ms = y + 0.05 * (lane - y), V_PACK * 0.4, 0.15
             elif p == picker:
                 tgt, vm, ms = ball[f - 1][1], V_CHASE * 0.6, 0.12      # going to meet it
@@ -902,7 +915,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
             elif p in veer and f < veer[p][1]:
                 tgt, vm, ms = veer[p][0], V_CHASE * 0.8, 0.6
             else:
-                tgt, vm, ms = home[p] + wander[p][f], V_PACK, 0.5
+                tgt, vm, ms = home[p] + wander[p][f] * power[f], V_PACK, 0.5
                 if X[p][f] < cam_left[f] - 0.02:
                     ms = 1.0                     # off the frame's edge: everyone else has right of way
             targets[p], vmax[p], mass[p] = float(np.clip(tgt, *FIELD_Y)), vm, ms
@@ -1021,6 +1034,16 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         elif f:
             ball[f], yaw[f], roll[f] = ball[f - 1], yaw[f - 1], roll[f - 1]
 
+    # before the switch the board is off: the simulation above has been settling the first eight
+    # into their places (out of each other's way) since frame 1; show them standing still where it
+    # left them, so that the first thing that moves is the board coming on
+    if on_f > 1:
+        for p in shown:
+            if not np.isnan(Y[p][on_f - 1]):
+                Y[p][:on_f] = Y[p][on_f - 1]
+        ball[:on_f], yaw[:on_f], roll[:on_f] = ball[on_f - 1], yaw[on_f - 1], roll[on_f - 1]
+        holder[:on_f] = holder[on_f - 1]
+
     # a few spin-outs in the pack, as they do on a humming board
     for k in range(1, n):
         if brisk[k] or RNG.random() > CHAOS:
@@ -1041,7 +1064,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         st = np.clip(np.arctan2(vy, np.maximum(vx, 0.06)) * TURN, -0.55, 0.55)
         k_s = np.exp(-0.5 * (np.arange(-12, 13) / 4.0) ** 2)
         st = np.convolve(np.pad(st, 12, mode="edge"), k_s / k_s.sum(), mode="valid")
-        R[p] = FACING + st + wob
+        R[p] = FACING + st + wob * power
     # the ball he pushes sits square in front of his base, whichever way the base is turned
     held_f = [f for f in range(F) if holder[f]]
     start, n_snap = None, 0
@@ -1067,10 +1090,11 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         R[p][f0:] += sgn * 2 * np.pi * turns * ease_io(u / L)
         n_spins += 1
     BX, BY, BR = {}, {}, {}
+    on = power * running                   # the hum: from the switch at the start to the switch-off at the end
     for p in shown:                        # the hum: a jiggle every frame (its own streams, so that
-        BX[p] = hum(p, 0, BUZZ[0], F)      # the film's length never reshuffles the rest of the race)
-        BY[p] = hum(p, 1, BUZZ[0], F)
-        BR[p] = hum(p, 2, BUZZ[1], F)
+        BX[p] = hum(p, 0, BUZZ[0], F) * on      # the film's length never reshuffles the rest of the race)
+        BY[p] = hum(p, 1, BUZZ[0], F) * on
+        BR[p] = hum(p, 2, BUZZ[1], F) * on
 
     balls = []
     if not rb:      # the receivers' balls, and the No. 1's for the camera
@@ -1083,7 +1107,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     ball_z = np.full(F, ball_r)
     first_seen = int(np.flatnonzero(~np.isnan(X[leader[0]]))[0])
     ball_z[:first_seen] = SINK
-    ball_buzz = np.stack([hum("ball", 0, BUZZ[0] * 0.6, F), hum("ball", 1, BUZZ[0] * 0.6, F)], axis=1)
+    ball_buzz = np.stack([hum("ball", 0, BUZZ[0] * 0.6, F) * on, hum("ball", 1, BUZZ[0] * 0.6, F) * on], axis=1)
 
     # ---- camera: the framing above, focus on the ball, and push-ins on the great ones
     sig_f = 0.25 * fps
@@ -1292,6 +1316,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         "fps": fps, "frames": n_frames, "on_board": ON_BOARD, "scale": SCALE, "field_y": list(FIELD_Y),
         "position": position, "sink": SINK, "ball_dx": BALL_DX, "ball_r": ball_r, "ball_long": BALL_LONG,
         "facing": FACING, "seasons": [int(s) for s in seasons],
+        "board_on": int(on_f), "board_off": [int(stop_a), int(stop_a + stop_n)],   # the switch, for the sound
         "season_labels": labels, "status": status, "settle": settle, "move_start": mstart, "moves": move,
         "leaders": leader, "passes": passes, "pickups": [[int(f), p, int(k)] for f, p, k in pickups], "spins": n_spins,
         "push_ins": shots, "players": players, "events": events, "outro": outro, "board": board,
@@ -1314,9 +1339,10 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--seconds-per-season", type=float, default=2.0)
+    ap.add_argument("--seconds-per-season", type=float, default=4.0,
+                    help="4.0: 1970-2026 in 5:03, the hockey film's length (2.0 was the 3:13 cut)")
     ap.add_argument("--fps", type=int, default=30)
-    ap.add_argument("--move", type=float, default=0.8, help="share of each season spent moving")
+    ap.add_argument("--move", type=float, default=0.7, help="share of each season spent moving")
     ap.add_argument("--outro", type=float, default=27.0, help="seconds after the last season (OUTRO)")
     ap.add_argument("--first", type=int, default=1970, help="the first season (1970: the merger)")
     ap.add_argument("--last", type=int, default=2026)
