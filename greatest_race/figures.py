@@ -25,6 +25,7 @@ to bare tin) serve every figure.
 """
 import hashlib
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -1268,7 +1269,9 @@ def main(only=None):
                           if sv["team"] == team and race["seasons"][int(i)] >= y0) or [y0]
             jobs.append((pid, lid, lk, str(sweater(pid, team, number)), p["last"], p.get("card") or p["last"], helmet, hair, int(pid) % 1000,
                          debut < TAN_GLOVES_BEFORE, debut, used[len(used) // 2]))
-    with Pool() as pool:
+    # each worker holds a few full-size prints: FIG_WORKERS=4 (say) where memory is short
+    workers = int(os.environ.get("FIG_WORKERS", 0)) or None
+    with Pool(workers) as pool:
         for i, _ in enumerate(pool.imap_unordered(paint_look, jobs), 1):
             if i % 25 == 0:
                 print(f"{i}/{len(jobs)}", flush=True)

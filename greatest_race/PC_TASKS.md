@@ -41,7 +41,9 @@ Pull the branch again first. Needs Blender 4.5 LTS or newer, Python 3.10+ with
    python aggregate.py && python metric.py && python race.py && python scoreboard.py && python figures.py && python rink.py
    ```
 
-   `figures.py` takes the longest (10 to 30 minutes). `race.py` should report
+   `figures.py` takes the longest (10 to 30 minutes). It paints on every CPU thread at once, and
+   each worker holds a few full-size prints, so where memory is short (or other jobs are running)
+   limit it: `FIG_WORKERS=4 python figures.py`. `race.py` should report
    `9058 frames (5.03 min), 265 figures`. If it reports something else, stop and tell the person.
    Do not run `run_all.sh` and do not commit anything these write.
 
