@@ -267,7 +267,7 @@ Receivers:
 | 1354 | 1942: close on Hutson with the ball, the worked example |
 | 1900 | 1942: the scoreboard's last page, his four seasons and the rating they make |
 | 2371 | 1951: close on Hirsch as the spiral reaches his hands |
-| 2392 | 1951: Fears' ball loose at Hirsch's feet |
+| 2392 | 1951: Hirsch with the ball, Fears' ball loose behind him |
 | 4474 | 1986: Jerry Rice catches the spiral, Largent's ball loose behind him |
 | 5310 | 2000: Moss with the ball, loose balls about the pack |
 | 6215 | 2015: close on Antonio Brown |
