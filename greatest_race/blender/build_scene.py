@@ -75,7 +75,8 @@ OUTRO_FSTOP = 6.3             # the shot down on the last No. 1: steep, so a sta
 # how bright the bulbs burn, and the camera on it at the end (elevation, how much of the frame's
 # width the case fills, stop)
 BOARD = {"y": Y1 + 0.15, "z": 0.08, "pitch": 0.004, "border": 0.022, "band": 0.075, "depth": 0.05,
-         "glow": 6.0, "el": 4.0, "fill": 0.86, "fstop": 8.0}
+         "glow": 6.0, "el": 4.0, "fill": 0.86, "fstop": 8.0,
+         "cable": 0.0022, "drop": 3.0}   # the cables it hangs from: radius, and how far up they go (m)
 # the explainer's view: the board with the race going on below it (elevation, the share of the
 # frame's width the case fills, where its top sits in the frame (1: the top edge), the stop, how
 # far it creeps in while it holds, and how much it drifts round)
@@ -608,7 +609,7 @@ def board_frame(race):
 
 
 def build_arena_board(race, mats, fonts):
-    """A red tin scoreboard on two legs behind the far boards, its face a 1980s bulb matrix
+    """A red tin scoreboard hung from the rafters behind the far boards, its face a 1980s bulb matrix
     (scoreboard.py: a tile per face it shows, stacked in one texture): out of every shot but
     the explainer's, where its pages light line by line, and the end, where the top ten light
     up line by line, the No. 1 blinking (race.json's "board": which tile, how much is lit)."""
@@ -689,10 +690,19 @@ def build_arena_board(race, mats, fonts):
     title.location = (0, -0.0008, H_ + g + s_ + (band - g - s_) / 2)
     title.rotation_euler = (math.pi / 2, 0, 0)
     parts.append(title)
-    for side in (-1, 1):            # two legs down to the table
-        leg = link(bpy.data.objects.new(f"GR_OB_leg{side}", cylinders(f"OB_leg{side}", 0.011, [(FLOOR_Z - BOARD["z"], -bd)],
-                                                                         (side * W_ * 0.33, dep / 2), mats["rod"])), root)
-        parts.append(leg)
+    # it hangs from the rafters, as arena scoreboards do: a steel hanger bar along its top and two
+    # cables from it up out of the frame (nothing stands on the ice, which keeps moving)
+    top = H_ + band
+    parts.append(box("GR_OB_hanger", -W_ * 0.40, W_ * 0.40, dep * 0.25, dep * 0.75, top, top + 0.010,
+                     mats["rod"], bevel=0.002, parent=root))
+    for side in (-1, 1):
+        x = side * W_ * 0.33
+        eye = link(bpy.data.objects.new(f"GR_OB_eye{side}", cylinders(f"OB_eye{side}", 0.006, [(top + 0.010, top + 0.020)],
+                                                                         (x, dep / 2), mats["rod"])), root)
+        cable = link(bpy.data.objects.new(f"GR_OB_cable{side}", cylinders(f"OB_cable{side}", BOARD["cable"],
+                                                                             [(top + 0.020, top + BOARD["drop"])],
+                                                                             (x, dep / 2), mats["rod"], segments=10)), root)
+        parts += [eye, cable]
     for ob in parts:                # nowhere in the race: it comes in once the camera is up high
         visibility(ob, bd_["spans"], F)
     return root

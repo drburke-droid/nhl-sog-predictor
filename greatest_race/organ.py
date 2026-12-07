@@ -351,19 +351,19 @@ TUNES = {
              "b8 a g a | b8 a g a | b8 a g fis | e4 e8 f | g8 g a16 g f e | d4 e8 f | g8 g a16 g f e | "
              "d4 c8 d | e8 e f16 e d c | b4 c8 d | e8 e f16 e d c | a2",
         chords=["Am", "Am", "Am", "Am", "Em", "Em", "Em B7", "Em", "C", "G", "C", "G", "Am", "E", "Am", "E7"]),
-    "jinglebells": dict(
-        source="Jingle Bells, James Lord Pierpont (1857), the chorus (the film's data run to December)",
-        rel="c''", meter=4, bpm=224, pickup=0, style="march", shift=12,
-        pass_="a4 a a2 | a4 a a2 | a4 c f,4. g8 | a1 | bes4 bes bes4. bes8 | bes4 a a a8 a | a4 g g a | "
-              "g2 c2 | a4 a a2 | a4 a a2 | a4 c f,4. g8 | a1 | bes4 bes bes bes | bes4 a a a8 a | "
-              "c4 c bes g | f1",
-        chords=["F", "F", "F", "F", "Bb", "F", "G7", "C7", "F", "F", "F", "F", "Bb", "F", "C7", "F"]),
-    "odetojoy": dict(
-        source="Ode to Joy, Beethoven (1824), the theme (in place of Jingle Bells away from the holidays)",
-        rel="c''", meter=4, bpm=200, pickup=0, style="march", shift=0,
-        pass_="e4 e f g | g f e d | c c d e | e4. d8 d2 | e4 e f g | g f e d | c c d e | d4. c8 c2 | "
-              "d4 d e c | d e8 f e4 c | d e8 f e4 d | c d g,2 | e'4 e f g | g f e d | c c d e | d4. c8 c2",
-        chords=["C", "G C", "C", "G", "C", "G C", "C", "G C", "G C", "G C", "G C", "C G", "C", "G C", "C", "G C"]),
+    "mapleleaf": dict(
+        source="Maple Leaf Rag, Scott Joplin (1899), the first strain: the Mutopia Project's public-domain piano score",
+        rel="c''", meter=2, bpm=104, pickup=0, style="galop", shift=0,
+        pass_=("r8. aes16 ees'16 aes,16 c16 ees16~ | ees16 g,16 ees'16 g,16 bes16 ees8.~ | "
+              "ees8 r16 aes,16 ees'16 aes,16 c16 ees16~ | ees16 g,16 ees'16 g,16 bes16 ees8. | "
+              "r16 ees16 r16 aes,16 b16 e16 r16 ees16 | r16 ees16 r16 aes,16 b16 e16 r16 ees16 | "
+              "r8. aes,,16 b16 aes'16 aes,16 aes'16 | b16 aes'16 aes,16 aes16 b16 aes'16 aes,16 aes'16 | "
+              "b,16 aes'16 aes8 aes8 aes8 | aes16 aes8 ees16 f16 c16 ees16 f16~ | "
+              "f16 aes8 bes16 b16 aes16 bes16 c16~ | c16 aes16 c16 aes16 bes8 aes8 | r16 aes8. aes8 aes8 | "
+              "aes16 aes8 ees16 f16 c16 ees16 f16~ | f16 aes,8 bes16 b16 aes16 bes16 c16~ | "
+              "c16 aes16 c16 aes16 bes8 aes8"),
+        chords=["Ab", "Eb7", "Ab", "Eb7", "Ab", "Ab", "Ab", "Ab", "Ddim7", "Ddim7 Ab", "Ab", "Ab Eb7",
+                "Ddim7", "Ddim7 Ab", "Ab", "Ab Eb7"]),
 }
 
 
@@ -385,8 +385,8 @@ def parts(race):
     a fanfare for the cold open, two gentle ones under the explainer on the board, the Hat Dance
     when the camera comes back down to the 1920s, then one an era: the Saints from 1946, the
     Mountain King (faster and higher each time round) through the Orr years from 1966, Sousa
-    for Gretzky and Lemieux from 1979 and from 1992, Mozart from 2005, and from 2015 Jingle
-    Bells (the film's data run to December; Ode to Joy the rest of the year).  A drum-roll
+    for Gretzky and Lemieux from 1979 and from 1992, Mozart from 2005, and from 2015 Joplin's
+    Maple Leaf Rag.  A drum-roll
     trill as the camera climbs to the top-ten board, and the fanfare again as it lights up."""
     fps = race["fps"]
     S = race["seasons"]
@@ -394,8 +394,6 @@ def parts(race):
     ex, o = race["explainer"], race["outro"]
     up, down, lead = ex["up"][0] / fps, ex["down"][1] / fps, ex["shot"][1] / fps
     end = race["frames"] / fps
-    month = race.get("status", "")
-    last = "jinglebells" if ("DEC" in month or "NOV" in month) else "odetojoy"
     return [
         dict(tune="fanfare", t0=0.12, t1=up, reg="lead", big=True),
         dict(tune="cucaracha", t0=up, t1=lead, reg="soft", gain=0.8, leslie="slow", lift=0),
@@ -406,7 +404,7 @@ def parts(race):
         dict(tune="starsandstripes", t0=at(1979), t1=at(1992), gliss=True),
         dict(tune="libertybell", t0=at(1992), t1=at(2005), gliss=True),
         dict(tune="rondo", t0=at(2005), t1=at(2015), lift=0),
-        dict(tune=last, t0=at(2015), t1=o["down"] / fps, gliss=True, hold=o["low"] / fps),
+        dict(tune="mapleleaf", t0=at(2015), t1=o["down"] / fps, gliss=True, hold=o["low"] / fps),
         dict(roll=True, t0=o["low"] / fps + 0.4, t1=o["board"] / fps),
         dict(tune="fanfare", t0=o["board"] / fps, t1=o["blink"] / fps, land=True, hold=end - 1.5,
              big=True, gain=1.1),

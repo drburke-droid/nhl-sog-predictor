@@ -92,14 +92,14 @@
    "source": "Rondo alla Turca, Mozart (1783), the opening strains: the Mutopia Project's public-domain piano score"
   },
   {
-   "tune": "jinglebells",
+   "tune": "mapleleaf",
    "start": 250.2,
    "end": 283.9,
-   "bpm": 228,
+   "bpm": 114,
    "passes": 2,
    "vamp_bars": 0,
    "accel": 1.0,
-   "source": "Jingle Bells, James Lord Pierpont (1857), the chorus (the film's data run to December)"
+   "source": "Maple Leaf Rag, Scott Joplin (1899), the first strain: the Mutopia Project's public-domain piano score"
   },
   {
    "tune": "fanfare",
