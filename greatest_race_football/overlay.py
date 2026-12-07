@@ -5,10 +5,10 @@ ones.  They are drawn flat, in the scoreboard's tin and red, and laid over the
 render when the frames are encoded (encode.sh), so the depth of field never
 softens the small print.
 
-    python greatest_race_football/overlay.py --res 1920x1080 --fps 30
-        -> out/overlay_1920x1080_30.mov   (PNG frames with alpha, the cards' stretch only)
+    python greatest_race_football/overlay.py --position rb --res 1920x1080 --fps 30
+        -> out/overlay_rb_1920x1080_30.mov   (PNG frames with alpha, the cards' stretch only)
            and prints the second it starts at
-    python greatest_race_football/overlay.py --res 1920x1080 --still 600 IN.png OUT.png
+    python greatest_race_football/overlay.py --position wr --res 1920x1080 --still 600 IN.png OUT.png
         -> one rendered frame with the card it shows (frame numbers of the full race, 30 fps)
 """
 import argparse
@@ -26,20 +26,45 @@ OUT = ROOT / "out"
 FONTS = ROOT / "fonts"
 
 KICKER = "HOW THE RACE IS SCORED"
-CARDS = [
-    ("AGAINST HIS OWN ERA",
-     "Every runner and receiver is measured against his own league's stars that season, so the "
-     "run-first 1940s and today's passing game come out even."),
-    ("100 = THE NEXT TIER OF STARS",
-     "100 is as productive as that year's next tier of stars, just behind the top two. "
-     "150 is half again as productive."),
-    ("YARDS + TOUCHDOWNS, PER GAME",
-     "Rushing and receiving yards, plus 20 for each touchdown. Games missed cost him. "
-     "Quarterbacks are left out."),
-    ("FOUR SEASONS OF FORM",
-     "His last four seasons, 40-30-20-10, so one big year can't top the board. A little playoff "
-     "credit; receivers are judged partly against receivers."),
-]
+# one set of cards per film (metric.py, METRIC.md)
+CARDS_BY = {
+    "rb": [
+        ("AGAINST HIS OWN ERA",
+         "Every back is measured against the other backs of his own season, so the run-first 1940s "
+         "and today's passing game come out even."),
+        ("100 = THE NEXT TIER OF BACKS",
+         "100 is as productive as that year's next tier of backs, just behind the top two. "
+         "150 is half again as productive."),
+        ("YARDS, PER CARRY, PER GAME",
+         "Rushing yards, scaled by his yards per carry against the league's, plus 0.4 of his "
+         "receiving yards and 20 a touchdown. Games missed cost him."),
+        ("FOUR SEASONS OF FORM",
+         "His last four seasons, 45-30-17-8, so one big year can't top the board. "
+         "A little playoff credit."),
+    ],
+    "wr": [
+        ("AGAINST HIS OWN ERA",
+         "Every receiver is measured against the other receivers of his own season, so the "
+         "ground game of the 1940s and today's air show come out even."),
+        ("100 = THE NEXT TIER OF STARS",
+         "100 is as productive as that year's next tier of receivers, just behind the top two. "
+         "150 is half again as productive."),
+        ("RECEIVING YARDS + TDS",
+         "Receiving yards per game, a quarter of any rushing yards, plus 20 a touchdown. A 20-yard cushion "
+         "keeps the thin passing years of the 1930s honest."),
+        ("FOUR SEASONS OF FORM",
+         "His last four seasons, 45-30-17-8, so one big year can't top the board. "
+         "A little playoff credit; games missed cost him."),
+    ],
+}
+CARDS = CARDS_BY["rb"]          # set by position() before drawing
+
+
+def position(key: str):
+    global CARDS
+    CARDS = CARDS_BY[key]
+
+
 # colours: the scoreboard's (build_scene.py: SBCase, SBFace, Cream, Bulb)
 CASE, FACE, CREAM, BULB = (168, 40, 31), (24, 21, 19), (241, 233, 210), (255, 176, 74)
 REF_W = 1920                    # layout in 1080p pixels, scaled to the output
@@ -49,7 +74,7 @@ POP_IN, FOLD_OUT, GAP = 0.45, 0.35, 0.3     # seconds
 
 def timeline(race: dict):
     """(start, end) seconds of each card: after the opening crane, until just
-    before the first close shot (Hirsch, 1951)."""
+    before the first close shot."""
     fps = race["fps"]
     t0 = race["move_start"][1] / fps + 1.0
     t1 = min(q["frame"] for q in race["push_ins"]) / fps - 1.2
@@ -175,7 +200,8 @@ def build(res: str, fps: float, race_path: Path):
     cards = [card_image(i, scale) for i in range(len(CARDS))]
     t0, t1 = spans[0][0], spans[-1][1]
     n0, n1 = int(np.floor(t0 * fps)), int(np.ceil(t1 * fps)) + 1
-    out = OUT / f"overlay_{W}x{H}_{fps:g}.mov"
+    tag = f"overlay_{race.get('position', 'rb')}_{W}x{H}_{fps:g}"
+    out = OUT / f"{tag}.mov"
     tmp = Path(tempfile.mkdtemp(prefix="overlay_", dir=OUT))
     try:
         for n in range(n0, n1):
@@ -185,7 +211,7 @@ def build(res: str, fps: float, race_path: Path):
     finally:
         shutil.rmtree(tmp)
     start = n0 / fps
-    (OUT / f"overlay_{W}x{H}_{fps:g}.json").write_text(json.dumps({"start": start, "spans": spans}))
+    (OUT / f"{tag}.json").write_text(json.dumps({"start": start, "spans": spans}))
     print(f"{out}  starts at {start:.3f} s, {len(CARDS)} cards from {t0:.1f} s to {t1:.1f} s")
     return out, start
 
@@ -204,9 +230,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--res", default="1920x1080")
     ap.add_argument("--fps", type=float, default=30)
-    ap.add_argument("--race", default=str(OUT / "race.json"))
+    ap.add_argument("--position", choices=["rb", "wr"], default="rb", help="running backs or receivers")
+    ap.add_argument("--race", help="default out/race_<position>.json")
     ap.add_argument("--still", nargs=3, metavar=("FRAME", "IN", "OUT"))
     a = ap.parse_args()
+    position(a.position)
+    a.race = a.race or str(OUT / f"race_{a.position}.json")
     if a.still:
         still(a.res, int(a.still[0]), a.still[1], a.still[2], Path(a.race))
     else:

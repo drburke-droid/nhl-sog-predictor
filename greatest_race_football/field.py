@@ -3,7 +3,7 @@ Paint the board: an endless football field, the scale laid along its near
 edge, the grandstand along the far side and the ball's felt.
 
     python greatest_race_football/field.py   ->  out/assets/field_tile.png, field_wear.png,
-                                                   ruler.png, stands.png, fascia.png, ball_skin.png
+                                                   ruler.png, stands.png, fascia_rb.png, fascia_wr.png, ball_skin.png
 
 The figures run on a field with no ends: one seamless tile of a hundred yards
 (yard lines every five, numbers every ten, hash marks every yard, but no end
@@ -256,25 +256,26 @@ def stands():
     return STANDS_REPEAT
 
 
-PANELS = [  # (text, background, ink): the band below the crowd, carrying the title and the legend
-    ("THE GREATEST OF THEIR DAY", (190, 36, 40), (246, 238, 220)),
-    ("RUNNERS & RECEIVERS · 1932 TO TODAY", (246, 238, 220), (24, 44, 110)),
-    ("DOMINANCE RATING · 4-SEASON AVERAGE", (24, 44, 110), (246, 238, 220)),
-    ("100 = THE LEAGUE'S ELITE", (246, 238, 220), (190, 36, 40)),
-    ("YARDS + TDS VS. THE NEXT BEST, ERA BY ERA", (232, 186, 40), (28, 24, 22)),
-]
+PANELS = {  # per film, (text, background, ink): the band below the crowd, carrying the title and the legend
+    kind: [("THE GREATEST OF THEIR DAY", (190, 36, 40), (246, 238, 220)),
+           (f"{who} · 1932 TO TODAY", (246, 238, 220), (24, 44, 110)),
+           ("DOMINANCE RATING · 4-SEASON AVERAGE", (24, 44, 110), (246, 238, 220)),
+           ("100 = THE ELITE AT THE POSITION", (246, 238, 220), (190, 36, 40)),
+           (f"{what} + TDS VS. THE NEXT BEST, ERA BY ERA", (232, 186, 40), (28, 24, 22))]
+    for kind, who, what in (("rb", "RUNNING BACKS", "RUSHING YARDS"), ("wr", "RECEIVERS", "RECEIVING YARDS"))
+}
 PANEL_W = 0.17                         # one panel, metres along x
 PANEL_PPM = 6000
 
 
-def fascia():
+def fascia(kind):
     """One repeat of the panels: each once."""
-    n = len(PANELS)
+    n = len(PANELS[kind])
     w, h = int(n * PANEL_W * PANEL_PPM), int(FASCIA_H * PANEL_PPM)
     im = Image.new("RGB", (w, h), (246, 238, 220))
     d = ImageDraw.Draw(im)
     pw = w // n
-    for i, (text, bg, ink) in enumerate(PANELS):
+    for i, (text, bg, ink) in enumerate(PANELS[kind]):
         x0 = i * pw
         d.rectangle([x0, 0, x0 + pw, h], fill=bg)
         size = int(h * 0.62)
@@ -285,7 +286,7 @@ def fascia():
             size -= 2
         d.text((x0 + pw / 2, h / 2), text, font=f, fill=ink, anchor="mm")
         d.rectangle([x0, 0, x0 + 3, h], fill=(40, 36, 34))
-    im.save(ASSETS / "fascia.png")
+    im.save(ASSETS / f"fascia_{kind}.png")
     return n * PANEL_W
 
 
@@ -317,5 +318,6 @@ if __name__ == "__main__":
     field_wear()
     print("ruler.png %dx%d" % ruler())
     print(f"stands.png: one repeat is {stands():.3f} m")
-    print(f"fascia.png: one repeat is {fascia():.3f} m")
+    for kind in PANELS:
+        print(f"fascia_{kind}.png: one repeat is {fascia(kind):.3f} m")
     ball_skin()

@@ -1,9 +1,10 @@
 """
-Build the electric-football race in Blender from out/race.json, then
-optionally render it.  Everything is procedural; the only inputs are the race
-file and the prints in out/assets (figures.py, field.py).
+Build one of the electric-football races in Blender from out/race_<position>.json,
+then optionally render it.  Everything is procedural; the only inputs are the
+race file and the prints in out/assets and out/assets_<position> (figures.py,
+field.py).
 
-    blender -b -P greatest_race_football/blender/build_scene.py -- [options]
+    blender -b -P greatest_race_football/blender/build_scene.py -- --position rb|wr [options]
 
     --save FILE.blend        save the scene (open it in Blender to look around)
     --still FRAME --out PNG  render one frame
@@ -13,7 +14,7 @@ file and the prints in out/assets (figures.py, field.py).
     --frame-step 2           every other frame (a quick 15 fps preview)
     --res 1920x1080 --percent 100 --samples 64 --motion-blur
     --quality preview        skip the slow enamel textures and extra bounces
-    --race FILE              a different race.json (e.g. a short test cut)
+    --race FILE              a different race file (e.g. a short test cut)
 
 Tested with Blender 4.5 LTS, Cycles.  The name tags' live numbers, the season
 scoreboard and the "new no. 1" ticker are updated by a frame handler; it runs
@@ -22,9 +23,11 @@ Python Scripts" is allowed (it is stored in the .blend as the text block
 gr_handlers.py).
 
 The board: a printed tin field in a wooden frame, a grandstand along the far
-side, the scale strip on the near apron.  Each figure is a tin runner plate
-standing in a plastic base in his team's colour; his name tag rides above and
-behind him, towed on a wire and turned to the camera.  The No. 1 pushes a felt ball.
+side, the scale strip on the near apron.  Each figure is a flat moulded and
+painted plastic man standing in a base in his team's colour; his name tag rides
+behind him, towed on a wire and turned to the camera.  Running backs: the No. 1
+pushes a felt ball.  Receivers: the No. 1 carries one, and the dropped ones lie
+about the field.
 """
 import argparse
 import json
@@ -67,7 +70,9 @@ WIRE_R = 0.0006
 SB_AT, SB_SIZE = (-0.33, -0.36, 0.0), (0.27, 0.115)   # the scoreboard, from the view's centre (x zoom),
 SB_REF_W = 1.05                                     # laid out for a view this wide
 RATING_BOX = (0.0505, 0.0114, 0.0046)   # the tag's blank box: centre x, rating and age baselines
-FIG_T = 0.0012                # tin thickness
+FIG_T = 0.0030                # the moulded figure's thickness
+FIG_BEVEL = 0.0005            # its edges, rounded off
+EDGE_INSET = 0.0006           # its edges take the paint this far in from the outline
 CAM_ELEV = math.radians(50)
 CAM_LENS = 85.0
 TARGET_Y = 0.045              # the middle of the view across: the scale strip to the far figures
@@ -96,7 +101,8 @@ SHOTS = {
 def args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
-    ap.add_argument("--race", default=os.path.join(ROOT, "out", "race.json"))
+    ap.add_argument("--position", choices=["rb", "wr"], default="rb", help="running backs or receivers")
+    ap.add_argument("--race", help="default out/race_<position>.json")
     ap.add_argument("--save")
     ap.add_argument("--still", type=int)
     ap.add_argument("--out")
@@ -351,9 +357,10 @@ def build_board(mats):
 # ------------------------------------------------------------------ figures
 
 def figure_mesh():
-    """The tin cutout: the silhouette extruded FIG_T thick.  Material 0 is the
-    print (front on the left half of the sheet, back on the right), 1 the bare edge."""
-    sil = json.load(open(os.path.join(ASSETS, "silhouette.json")))
+    """The plastic piece: the silhouette extruded FIG_T thick, its edges bevelled.
+    The print is front on the left half of the sheet, back on the right; the sides
+    take the colour just inside the outline (EDGE_INSET), so the edge is painted too."""
+    sil = json.load(open(os.path.join(FIG_ASSETS, "silhouette.json")))
     pts = sil["points"]
     ppm, (px0, py0), (cw, ch) = sil["px_per_m"], sil["pivot_px"], sil["canvas"]
     bm = bmesh.new()
@@ -373,12 +380,19 @@ def figure_mesh():
     for i in range(n):
         j = (i + 1) % n
         try:
-            sides.append(bm.faces.new((front[i], front[j], back[j], back[i])))
+            sides.append((i, j, bm.faces.new((front[i], front[j], back[j], back[i]))))
         except ValueError:
             pass
     bm.normal_update()
-    for f in sides:
-        f.material_index = 1
+    # the edges are painted too: each takes the colour just inside the outline at that point
+    area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))
+    inset = []
+    for i in range(n):
+        (xa, za), (xb, zb) = pts[i - 1], pts[(i + 1) % n]
+        tx, tz = xb - xa, zb - za
+        L = math.hypot(tx, tz) or 1.0
+        nx, nz = (-tz / L, tx / L) if area > 0 else (tz / L, -tx / L)      # pointing inward
+        inset.append((pts[i][0] + nx * EDGE_INSET, pts[i][1] + nz * EDGE_INSET))
 
     def uv(x, z, is_back):
         u = (x * ppm + px0) / cw
@@ -387,6 +401,11 @@ def figure_mesh():
     for f, is_back in ((f_front, False), (f_back, True)):
         for loop in f.loops:
             loop[uv_layer].uv = uv(loop.vert.co.x, loop.vert.co.z, is_back)
+    index = {v: k for k, v in enumerate(front)} | {v: k for k, v in enumerate(back)}
+    for i, j, f in sides:
+        for loop in f.loops:
+            loop[uv_layer].uv = uv(*inset[index[loop.vert]], False)
+    sides = [f for _, _, f in sides]
     bmesh.ops.recalc_face_normals(bm, faces=sides)
     bmesh.ops.triangulate(bm, faces=[f_front, f_back], quad_method="BEAUTY", ngon_method="EAR_CLIP")
     me = bpy.data.meshes.new("FigureMesh")
@@ -530,6 +549,11 @@ def build_figures(race, mats, fonts):
             fig = link(bpy.data.objects.new(f"GR_{pid}_fig_{i}", fig_me), spin)
             fig.material_slots[0].link = "OBJECT"
             fig.material_slots[0].material = fm
+            fig.material_slots[1].link = "OBJECT"
+            fig.material_slots[1].material = fm
+            bev = fig.modifiers.new("round", "BEVEL")
+            bev.width, bev.segments, bev.limit_method = FIG_BEVEL, 2, "ANGLE"
+            bev.angle_limit = math.radians(50)
             base = link(bpy.data.objects.new(f"GR_{pid}_base_{i}", base_me), spin)
             base.material_slots[0].link = "OBJECT"
             base.material_slots[0].material = base_material(p["looks"][lid]["jersey"])
@@ -572,14 +596,28 @@ def ball_mesh(r):
 
 
 def build_props(race, mats, fonts):
-    # the ball: a felt football on its side, rolling about its long axis as it goes
-    ball = link(bpy.data.objects.new("GR_Ball", ball_mesh(race["ball_r"])))
-    ball.data.materials.append(mats["ball"])
-    pk, rot = race["ball"], race["ball_rot"]
-    frames = list(range(len(pk)))
-    for i in range(3):
-        keys(ball, "location", i, frames, [v[i] for v in pk])
-        keys(ball, "rotation_euler", i, frames, [v[i] for v in rot])
+    me = ball_mesh(race["ball_r"])
+    me.materials.append(mats["ball"])
+    if race.get("balls"):
+        # receivers: every ball of the film, each from the throw to the frame it has drifted away
+        F = race["frames"]
+        for i, b in enumerate(race["balls"]):
+            ob = link(bpy.data.objects.new(f"GR_Ball_{i:02d}", me))
+            ob.rotation_mode = "QUATERNION"
+            frames = list(range(b["f0"], b["f1"]))
+            for c in range(3):
+                keys(ob, "location", c, frames, [v[c] for v in b["p"]])
+            for c in range(4):
+                keys(ob, "rotation_quaternion", c, frames, [v[c] for v in b["q"]])
+            visibility(ob, [[b["f0"], b["f1"]]], F)
+    else:
+        # running backs: one felt football on its side, rolling about its long axis as it goes
+        ball = link(bpy.data.objects.new("GR_Ball", me))
+        pk, rot = race["ball"], race["ball_rot"]
+        frames = list(range(len(pk)))
+        for i in range(3):
+            keys(ball, "location", i, frames, [v[i] for v in pk])
+            keys(ball, "rotation_euler", i, frames, [v[i] for v in rot])
 
     # scoreboard: a tin tabletop scoreboard on the near apron, riding with the view
     hud = link(bpy.data.objects.new("GR_HUD", None))
@@ -616,7 +654,7 @@ def figure_boxes(x, y):
     """A figure (on his base) and his name tag as boxes (build_figures), for occlusion."""
     t = tag_tilt()
     ty, tz = TAG_H * math.cos(t), TAG_H * math.sin(t)
-    return [((x - 0.022, x + 0.032), (y - 0.004, y + 0.004), (0.0, 0.076)),
+    return [((x - 0.012, x + 0.030), (y - 0.004, y + 0.004), (0.0, 0.074)),
             ((x + TAG_AT[0] - TAG_W / 2, x + TAG_AT[0] + TAG_W / 2), (y, y + ty), (TAG_AT[2], TAG_AT[2] + tz))]
 
 
@@ -888,9 +926,9 @@ def scroll_coords(nt, scroll, scale, offset, use_z=False):
     return mp.outputs["Vector"]
 
 
-def data_image(name):
+def data_image(name, folder=None):
     """An image of numbers (relief, wear), not colours."""
-    img = bpy.data.images.load(os.path.join(ASSETS, name), check_existing=True)
+    img = bpy.data.images.load(os.path.join(folder or ASSETS, name), check_existing=True)
     img.colorspace_settings.name = "Non-Color"
     return img
 
@@ -922,35 +960,26 @@ def map_range(nt, value, a, b, c=0.0, d=1.0):
 
 
 def figure_material(key):
-    """The lithographed tin: the print under a thin lacquer, embossed by the die
-    (fig_relief.png, the same for every figure), and worn through to bare tin at
-    the edges and in a few scratches (fig_wear.png)."""
+    """The moulded man, painted: the print (figures.py, where the paint has rubbed off it shows
+    the cream plastic) in a satin enamel, its sculpted forms from the relief map
+    (fig_relief.png, the same for every figure of the film)."""
     m = bpy.data.materials.get(f"fig_{key}")
     if m is not None:
         return m
-    m = material(f"fig_{key}", rough=0.5, coat=0.1)
+    m = material(f"fig_{key}", rough=0.42, coat=0.0)
     nt = m.node_tree
     paint = nt.nodes["Principled BSDF"]
-    node_input(paint, ["Specular IOR Level", "Specular"], 0.3)
-    t = tex(nt, bpy.data.images.load(os.path.join(ASSETS, f"fig_{key}.png"), check_existing=True), "EXTEND")
+    node_input(paint, ["Specular IOR Level", "Specular"], 0.45)
+    t = tex(nt, bpy.data.images.load(os.path.join(FIG_ASSETS, f"fig_{key}.png"), check_existing=True), "EXTEND")
     ink = nt.nodes.new("ShaderNodeHueSaturation")
     ink.inputs["Saturation"].default_value = INK_SAT
     nt.links.new(t.outputs["Color"], ink.inputs["Color"])
     nt.links.new(ink.outputs["Color"], paint.inputs["Base Color"])
-    rel = tex(nt, data_image("fig_relief.png"), "EXTEND")
-    n = bump(nt, rel.outputs["Color"], 0.45 if QUALITY == "final" else 0.35, 0.0009)
+    rel = tex(nt, data_image("fig_relief.png", FIG_ASSETS), "EXTEND")
+    n = bump(nt, rel.outputs["Color"], 0.7 if QUALITY == "final" else 0.55, 0.0012)
     nt.links.new(n, paint.inputs["Normal"])
-    metal = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    node_input(metal, ["Base Color"], (0.80, 0.79, 0.76, 1))
-    node_input(metal, ["Metallic"], 1.0)
-    node_input(metal, ["Roughness"], 0.3)
-    nt.links.new(n, metal.inputs["Normal"])
-    wear = tex(nt, data_image("fig_wear.png"), "EXTEND")
-    mix = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(map_range(nt, wear.outputs["Color"], 0.18, 0.5), mix.inputs["Fac"])
-    nt.links.new(paint.outputs["BSDF"], mix.inputs[1])
-    nt.links.new(metal.outputs["BSDF"], mix.inputs[2])
-    nt.links.new(mix.outputs["Shader"], nt.nodes["Material Output"].inputs["Surface"])
+    wear = tex(nt, data_image("fig_wear.png", FIG_ASSETS), "EXTEND")
+    nt.links.new(map_range(nt, wear.outputs["Color"], 0.1, 0.6, 0.42, 0.3), paint.inputs["Roughness"])
     return m
 
 
@@ -1065,7 +1094,7 @@ def build_materials():
 
     m["fascia"] = material("Fascia", rough=0.35, coat=0.2)
     nt = m["fascia"].node_tree
-    t = image_node(m["fascia"], os.path.join(ASSETS, "fascia.png"))
+    t = image_node(m["fascia"], os.path.join(ASSETS, f"fascia_{POSITION}.png"))
     t.extension = "REPEAT"
     nt.links.new(scroll_coords(nt, scroll, (1 / FASCIA_REPEAT, 1 / FASCIA_H), (0.0, 0.0), use_z=True),
                  t.inputs["Vector"])
@@ -1206,13 +1235,17 @@ def install_handler(race, carriers):
 # --------------------------------------------------------------------- main
 
 QUALITY = "final"
+POSITION = "rb"
+FIG_ASSETS = os.path.join(ROOT, "out", "assets_rb")
 INK_SAT = 1.0          # more saturates the figures' inks against the lacquer's sheen and the view transform
 
 if __name__ == "__main__":
     a = args()
     QUALITY = a.quality
     INK_SAT = a.ink
-    race = json.load(open(a.race))
+    POSITION = a.position
+    FIG_ASSETS = os.path.join(ROOT, "out", f"assets_{POSITION}")
+    race = json.load(open(a.race or os.path.join(ROOT, "out", f"race_{POSITION}.json")))
     sc = reset(race, a)
     fonts = {
         "anton": bpy.data.fonts.load(os.path.join(FONTS, "Anton-Regular.ttf")),

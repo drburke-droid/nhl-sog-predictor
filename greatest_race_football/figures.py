@@ -1,25 +1,36 @@
 """
-Paint the tin runners and their name tags.
+Paint the plastic figures and their name tags.
 
-The figures are lithographed tin plates in the spirit of the hockey race's (one
-die, many paint jobs), drawn for a vibrating football board: a back in full
-stride, three-quarters on, leaning into it, the near leg driving off the
-ground behind him and the far knee coming through.  The plate stands in a
-plastic base (built in Blender) by a tab along its bottom edge.
+The figures are flat moulded plastic pieces, painted by hand in the spirit of the
+old vibrating-football men: one mould per film, many paint jobs.  The mould is
+plain and sturdy rather than anatomical, with sloping shoulders and arms kept
+close to the body, the whole man leaning into his run:
+
+  * rb, the running backs: a back in full stride, three-quarters on, arms pumping,
+    the near leg driving off the ground behind him and the far knee coming through;
+  * wr, the receivers: the same stride with both hands out in front of the chest,
+    where the ball is thrown to him (BALL_AT).
+
+The plate stands in a plastic base (built in Blender) by a tab along its bottom
+edge.  The paint is the toy's: flat team colours, softly shaded as if over a
+rounded moulding, the edge of the piece painted too, and worn through to the
+cream plastic on the high spots.
 
 The front is his chest side: the face in the shade of the helmet and its mask,
 the number on his chest.  The back is the mirror image of the plate, his back:
-the number (and, from 1970, or 1960 in the AFL, the name above it).  Sleeves to
-the wrist and gloves; the kit follows the era: a leather helmet and canvas
-pants before 1950, no face mask until 1955, a single bar to 1962, a cage after.
+the number (and, from 1970, or 1960 in the AFL, the name above it).  The kit
+follows the era: a leather helmet and canvas pants before 1950, no face mask
+until 1955, a single bar to 1962, a cage after; bare hands before 1975.
 
-    python greatest_race_football/figures.py      ->  out/assets/
-        silhouette.json        the plate's outline (metres, origin at the base's centre on the board)
+    python greatest_race_football/figures.py --position rb|wr  ->  out/assets_<position>/
+        silhouette.json        the plate's outline (metres, origin at the base's centre on the board),
+                               and where the ball sits in his hands
         fig_<id>_<look>.png    front | back, 2 x W x H
-        fig_relief.png         the emboss, front | back (shared)
-        fig_wear.png           where the paint is worn to bare tin, front | back (shared)
-        card_<id>_<look>.png   name tag, CARD_PX
-    python greatest_race_football/figures.py --sample   ->  out/assets/sample_figures.png
+        fig_relief.png         the moulding's relief, front | back (shared)
+        fig_wear.png           where the paint is worn to the plastic, front | back (shared)
+                           ->  out/assets/card_<id>_<look>.png   the name tags, CARD_PX
+    python greatest_race_football/figures.py --position wr --sample   ->  out/assets_wr/sample_figures.png
+    python greatest_race_football/figures.py --position rb --only <id>,<id>   just those players
 """
 import hashlib
 import json
@@ -35,7 +46,15 @@ from team_colors import hex_rgb
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
-ASSETS = OUT / "assets"
+ASSETS = OUT / "assets"           # shared: the name tags
+
+
+def assets(kind: str) -> Path:
+    """Each film's figure prints: out/assets_rb/, out/assets_wr/."""
+    d = OUT / f"assets_{kind}"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
 FONTS = ROOT / "fonts"
 
 # The drawing is laid out in print pixels (the plate as seen from the front), supersampled SS times.
@@ -49,8 +68,7 @@ BASE_H = (TAB_BOT - GROUND) / PX_PER_M     # the base's height (blender/build_sc
 LIFT = 0.0003                    # the tab clears the bottom of the slot by this much
 
 INK = (34, 26, 22)
-WHITE = (241, 238, 229)          # the plate's enamel
-RUST, TIN = (128, 74, 38), (168, 166, 158)
+PLASTIC = (226, 214, 188)        # the bare moulding, where the paint has rubbed off
 SHADE_FACE = (92, 70, 60)        # his face, in the shade of his helmet
 SHOE = (30, 28, 27)
 LIGHT = np.array([-0.42, -0.52, 0.74])
@@ -58,43 +76,6 @@ LIGHT = LIGHT / np.linalg.norm(LIGHT)
 MASK_FROM, CAGE_FROM, COLOUR_MASK_FROM = 1955, 1963, 1985
 NAMES_FROM = {"nfl": 1970, "afl": 1960}
 CARD_PX = (1040, 256)            # 0.13 x 0.032 m (build_scene: CARD_W, CARD_H)
-
-# ---------------------------------------------------------------- the pose
-# print pixels, front view: he runs to the right, his right (near) side toward you, leaning into it
-
-def lean(pts, top=180, bottom=440, by=40):
-    """Shift the upper body forward: by pixels at the shoulders, nothing at the hips."""
-    return [(x + by * float(np.clip((bottom - y) / (bottom - top), 0, 1)), y) for x, y in pts]
-
-
-HELMET = lean([(372, 118), (380, 84), (404, 62), (436, 56), (466, 64), (488, 86), (497, 116), (494, 146),
-               (482, 168), (458, 180), (430, 182), (402, 176), (384, 160)])
-FACE = lean([(452, 112), (478, 106), (494, 118), (496, 146), (486, 170), (464, 178), (448, 166), (444, 138)])
-EAR_HOLE = (*lean([(434, 134)])[0], 9)
-STRIPE = lean([(500, 92), (484, 68), (456, 57), (426, 60), (402, 72), (386, 92)])
-PADS = lean([(352, 222), (366, 198), (400, 184), (446, 184), (486, 196), (512, 218), (514, 244), (494, 258),
-             (450, 256), (396, 262), (360, 256)])
-TORSO = lean([(362, 236), (398, 224), (452, 226), (500, 238), (506, 280), (488, 340), (470, 398), (458, 438),
-              (402, 444), (366, 432), (356, 384), (352, 320), (354, 270)])
-PANTS = [(360, 420), (412, 426), (462, 424), (490, 448), (500, 486), (478, 520), (430, 528), (392, 540),
-         (352, 548), (336, 500), (346, 460)]
-BELT = [(360, 422), (462, 424), (468, 440), (356, 440)]
-# limbs: (joint, joint, radius) chains
-LEG_NEAR = [(380, 498, 42), (306, 604, 31), (222, 690, 22)]       # thigh, shin: driving off behind
-FOOT_NEAR = [(238, 674), (214, 700), (182, 730), (158, 752), (168, 763), (200, 760), (238, 726), (254, 694)]
-LEG_FAR = [(452, 484, 40), (560, 540, 31), (548, 668, 22)]         # the knee driving through
-FOOT_FAR = [(530, 660), (562, 654), (580, 676), (622, 694), (626, 714), (572, 716), (528, 698)]
-ARM_NEAR = [(494, 240, 30), (540, 322, 25), (604, 270, 21)]       # pumping forward
-FIST_NEAR = (612, 262, 23)
-ARM_FAR = [(418, 238, 27), (350, 302, 22), (330, 376, 19)]        # swung back, behind him
-FIST_FAR = (328, 390, 21)
-SLEEVE_BANDS = (0.58, 0.72)      # stripes round the near upper arm, as far along it
-CHEST_NUM = lean([(444, 320)])[0]
-BACK_NUM = lean([(442, 326)])[0]
-NAME_AT = lean([(456, 266)])[0]   # clear of the arm swung back over his shoulder
-TAB = (140, GROUND - 4, 600, TAB_BOT)       # the tab along the bottom, into the base
-FACE_AT = lean([(470, 140)])[0]
-
 
 def catmull(pts, closed=True, n=10):
     p = np.asarray(pts, float)
@@ -136,6 +117,77 @@ def rrect(x0, y0, x1, y1, r, n=8):
         for a in np.radians(np.linspace(a0, a0 + 90, n)):
             pts.append((cx + r * np.cos(a), cy + r * np.sin(a)))
     return pts
+
+
+# ---------------------------------------------------------------- the pose
+# print pixels, front view: he runs to the right, his right (near) side toward you, leaning into it.
+# Drawn like the moulded men of the old electric football games: compact, the shoulder pads
+# inside the line of the jersey, the stride short enough to stand on a base.
+
+BALL_R = {"rb": 0.0085, "wr": 0.0048}   # the ball's half-width, metres (race.py and Blender agree)
+BALL_LONG = 1.7                          # its half-length, in half-widths
+BALL_TILT = 20                           # degrees nose-up, held in his hands
+BALL_AT = (606, 262)                     # where the receiver holds it, print pixels
+
+
+def tilt(pts, by=34, top=100, bottom=470):
+    """Lean him into it: shift the upper body forward, by pixels at the head, nothing at the hips."""
+    out = []
+    for q in pts:
+        x, y = q[0], q[1]
+        out.append((x + by * float(np.clip((bottom - y) / (bottom - top), 0, 1)), y, *q[2:]))
+    return out
+
+
+def pose(kind: str = "rb") -> dict:
+    """The shapes of one pose: 'rb' pumps his arms; 'wr' holds his hands out for the ball."""
+    T = lambda pts: tilt(pts)
+    p = {
+        "HELMET": T(catmull([(430, 122), (440, 88), (466, 68), (498, 64), (526, 74), (544, 96), (550, 124),
+                             (544, 152), (526, 172), (500, 182), (470, 180), (446, 166)])),
+        "FACE": T(catmull([(512, 124), (540, 118), (552, 134), (550, 160), (538, 178), (516, 180), (504, 164),
+                           (504, 140)])),
+        "EAR_HOLE": (*T([(486, 136)])[0], 9),
+        "STRIPE": T([(547, 104), (530, 78), (500, 66), (468, 70), (444, 88), (434, 110)]),
+        "FACE_AT": T([(524, 148)])[0],
+        # the jersey over the pads: a rounded top, the chest out front, tapering to the waist
+        "TORSO": T(catmull([(426, 210), (452, 188), (492, 182), (526, 192), (548, 220), (552, 264), (536, 322),
+                            (512, 384), (494, 440), (440, 450), (392, 440), (386, 382), (394, 302), (406, 240)])),
+        "COLLAR": T(catmull([(464, 190), (492, 182), (516, 190), (494, 202)])),
+        "PANTS": catmull([(388, 428), (446, 436), (496, 434), (520, 474), (520, 510), (476, 526), (420, 534),
+                          (376, 526), (366, 474)]),
+        "BELT": [(386, 428), (496, 434), (498, 448), (384, 444)],
+        # legs: (joint, joint, radius); the near one drives off behind him, the far knee comes through
+        "LEG_NEAR": [(404, 492, 46), (340, 600, 33), (280, 692, 22)],
+        "FOOT_NEAR": catmull([(262, 690), (292, 684), (312, 712), (336, 742), (334, 760), (300, 760),
+                              (274, 730), (256, 706)]),
+        "LEG_FAR": [(472, 488, 44), (570, 532, 32), (560, 640, 21)],
+        "FOOT_FAR": catmull([(546, 634), (574, 630), (596, 650), (620, 674), (614, 688), (578, 684),
+                             (548, 658)]),
+        "CHEST_NUM": T([(446, 372)])[0],
+        "BACK_NUM": T([(484, 320)])[0],
+        "NAME_AT": T([(494, 254)])[0],
+        "SLEEVE_BANDS": (0.62, 0.78),
+    }
+    if kind == "wr":       # hands out in front of his chest, for the ball (BALL_AT is already leant)
+        bx, by = BALL_AT
+        p.update({
+            "ARM_NEAR": T([(486, 236, 33), (514, 316, 26)]) + [(bx - 28, by + 38, 21)],
+            "FIST_NEAR": (bx - 26, by + 40, 21),
+            "ARM_FAR": T([(446, 228, 29), (492, 300, 23)]) + [(bx - 34, by - 30, 19)],
+            "FIST_FAR": (bx - 32, by - 32, 20),
+        })
+    else:                  # pumping: the near arm forward, the far one back
+        p.update({
+            "ARM_NEAR": T([(486, 236, 33), (508, 324, 26), (566, 294, 21)]),
+            "FIST_NEAR": T([(574, 288, 22)])[0],
+            "ARM_FAR": T([(440, 232, 29), (396, 302, 23), (388, 368, 20)]),
+            "FIST_FAR": T([(388, 380, 20)])[0],
+        })
+    return p
+
+
+TAB = (250, GROUND - 4, 620, TAB_BOT)       # the tab along the bottom, into the base
 
 
 def mixc(a, b, t):
@@ -312,72 +364,86 @@ def kit_colours(lk: dict, year: int):
     return jersey, number, trim, pants, helmet, stripe, socks, mask
 
 
-def paint_side(lk: dict, number: str, name: str, year: int, league: str, back: bool, seed: int = 0) -> Canvas:
+def paint_side(lk: dict, number: str, name: str, year: int, league: str, back: bool, seed: int = 0,
+               kind: str = "rb") -> Canvas:
+    P = pose(kind)
     c = Canvas(mirror=back, seed=seed)
     jersey, numc, trim, pants, helmet, stripe, socks, mask = kit_colours(lk, year)
     leather = bool(lk.get("leather"))
-    glove = mixc(jersey, (20, 20, 20), 0.55) if year >= 1975 else mixc(jersey, (30, 30, 30), 0.3)
-    sleeve = mixc(jersey, (0, 0, 0), 0.12)               # the sleeve turned from the light
+    glove = mixc(jersey, (20, 20, 20), 0.55) if year >= 1975 else (150, 112, 86)   # bare hands before gloves
+    sleeve = mixc(jersey, (0, 0, 0), 0.14)               # the far sleeve, turned from the light
+    pants_far = mixc(pants, (0, 0, 0), 0.12)
+    socks_far = mixc(socks, (0, 0, 0), 0.14)
+    paint = dict(roundness=0.8, gloss=0.10, amb=0.55)    # moulded and painted: firm, not puffed up
 
-    # the far side first (behind him from the front; on the back, it is the near side, so last)
-    def far_arm():
-        segs = limb(ARM_FAR)
-        c.part(segs[:1], sleeve, texture="mesh", shadow=0.25)
-        c.part(segs[1:], sleeve, texture="mesh", shadow=0.2)
-        c.part([circle(*FIST_FAR)], glove, roundness=1.2, gloss=0.08)
-
-    def far_leg():
-        segs = limb(LEG_FAR)
-        c.part(segs[:1], pants, texture="satin", shadow=0.2)
-        c.part(segs[1:], socks, texture="mesh", shadow=0.2)
-        c.part([FOOT_FAR], SHOE, gloss=0.18, roundness=0.7)
-
-    def near_leg():
-        segs = limb(LEG_NEAR)
-        c.part(segs[:1], pants, texture="satin", shadow=0.3)
-        c.part(segs[1:], socks, texture="mesh", shadow=0.25)
-        c.part([FOOT_NEAR], SHOE, gloss=0.18, roundness=0.7, shadow=0.2)
-
-    def near_arm():
-        segs = limb(ARM_NEAR)
-        um = c.part(segs[:1], jersey, texture="mesh", shadow=0.35)
-        if trim != jersey and year >= 1940:          # stripes round the sleeve
-            (x0, y0, r0), (x1, y1, _) = ARM_NEAR[0], ARM_NEAR[1]
-            for t in SLEEVE_BANDS:
+    def arm(chain, fist, colour, near):
+        segs = limb(chain)
+        um = c.part(segs[:1], colour, texture="mesh", shadow=0.3 if near else 0.2, **paint)
+        if near and trim != jersey and year >= 1940:      # stripes round the sleeve
+            (x0, y0, _), (x1, y1, _) = chain[0], chain[1]
+            for t in P["SLEEVE_BANDS"]:
                 cx, cy = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
                 nx, ny = -(y1 - y0), (x1 - x0)
                 L = np.hypot(nx, ny)
                 nx, ny = nx / L * 40, ny / L * 40
-                c.line([(cx - nx, cy - ny), (cx + nx, cy + ny)], 9, trim, 0.95, clip=um)
-        c.part(segs[1:], jersey, texture="mesh", shadow=0.3)
-        c.part([circle(*FIST_NEAR)], glove, roundness=1.2, gloss=0.08, shadow=0.25)
+                c.line([(cx - nx, cy - ny), (cx + nx, cy + ny)], 8, trim, 0.95, clip=um)
+        c.part(segs[1:], colour, texture="mesh", shadow=0.25 if near else 0.15, **paint)
+        c.part([circle(*fist)], glove if near else mixc(glove, (0, 0, 0), 0.12), roundness=1.0, gloss=0.08,
+               amb=0.55, shadow=0.2)
 
+    def leg(chain, foot, trunks, hose, near):
+        segs = limb(chain)
+        tm = c.part(segs[:1], trunks, texture="satin", shadow=0.25 if near else 0.15, **paint)
+        hm = c.part(segs[1:], hose, texture="mesh", shadow=0.2, **paint)
+        if trim != socks and year >= 1935:                # bands round the stockings
+            (x0, y0, _), (x1, y1, _) = chain[1], chain[2]
+            for t in (0.28, 0.40):
+                cx, cy = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+                nx, ny = -(y1 - y0), (x1 - x0)
+                L = np.hypot(nx, ny)
+                nx, ny = nx / L * 34, ny / L * 34
+                c.line([(cx - nx, cy - ny), (cx + nx, cy + ny)], 7, trim if near else mixc(trim, (0, 0, 0), 0.14),
+                       0.9, clip=hm)
+        if near and stripe is not None and year >= 1950:  # the stripe down the side of the pants
+            (x0, y0, _), (x1, y1, _) = chain[0], chain[1]
+            c.line([(x0 + 6, y0 - 34), (x0 + (x1 - x0) * 0.86, y0 + (y1 - y0) * 0.86)], 7, stripe, 0.85, clip=tm)
+        c.part([foot], SHOE, gloss=0.2, roundness=0.6, amb=0.5, shadow=0.15)
+
+    near_arm = lambda: arm(P["ARM_NEAR"], P["FIST_NEAR"], jersey, True)
+    far_arm = lambda: arm(P["ARM_FAR"], P["FIST_FAR"], sleeve, False)
+    near_leg = lambda: leg(P["LEG_NEAR"], P["FOOT_NEAR"], pants, socks, True)
+    far_leg = lambda: leg(P["LEG_FAR"], P["FOOT_FAR"], pants_far, socks_far, False)
+
+    # the far side first (behind him from the front; on the back, it is the near side, so last)
     if not back:
         far_arm()
         far_leg()
     else:
         near_arm()
         near_leg()
-    # pants and the jersey with its shoulder pads
-    c.part([PANTS], pants, texture="satin", shadow=0.2)
-    c.part([BELT], mixc(pants, (20, 20, 20), 0.5), lift=0.1)
-    tm = c.part([TORSO], jersey, texture="mesh", shadow=0.3)
-    pm = c.part([PADS], jersey, texture="mesh", roundness=1.3, shadow=0.35)
-    body = tm | pm
-    # the number: on his chest from the front, on his back from behind
+    pm = c.part([P["PANTS"]], pants, texture="satin", shadow=0.2, **paint)
+    c.part([P["BELT"]], mixc(pants, (20, 20, 20), 0.5), lift=0.1, amb=0.6)
+    tm = c.part([P["TORSO"]], jersey, texture="mesh", shadow=0.3, **paint)
+    c.part([P["COLLAR"]], mixc(jersey, trim, 0.6), lift=0.05, amb=0.6)
+    # the pads under the jersey: a soft ridge over the near shoulder, not a shelf
+    sx, sy, _ = P["ARM_NEAR"][0]
+    c.line(catmull([(sx - 52, sy - 26), (sx - 20, sy - 44), (sx + 22, sy - 40), (sx + 46, sy - 16)], closed=False, n=6),
+           16, (255, 255, 255), 0.10, blur=6, clip=tm)
+    c.line(catmull([(sx - 56, sy - 10), (sx - 30, sy + 22), (sx + 4, sy + 34)], closed=False, n=6),
+           12, (0, 0, 0), 0.16, blur=6, clip=tm)
     if number:
         if not back:
-            c.text(number, FONTS / "Graduate-Regular.ttf", 92 if len(number) < 2 else 78, CHEST_NUM, numc,
-                   stroke=trim if trim != numc else None, stroke_w=2.2, clip=body, squeeze=0.82)
+            c.text(number, FONTS / "Graduate-Regular.ttf", 64 if len(number) < 2 else 54, P["CHEST_NUM"], numc,
+                   stroke=trim if trim != numc else None, stroke_w=2.2, clip=tm, squeeze=0.8)
         else:
-            c.text(number, FONTS / "Graduate-Regular.ttf", 120 if len(number) < 2 else 100, BACK_NUM, numc,
-                   stroke=trim if trim != numc else None, stroke_w=2.6, clip=body, squeeze=0.9)
+            c.text(number, FONTS / "Graduate-Regular.ttf", 96 if len(number) < 2 else 80, P["BACK_NUM"], numc,
+                   stroke=trim if trim != numc else None, stroke_w=2.6, clip=tm, squeeze=0.88)
             if year >= NAMES_FROM.get(league, 1970) and name:
-                c.text(name.upper(), FONTS / "Anton-Regular.ttf", 36, NAME_AT, numc, clip=body, max_w=100, arc=6)
+                c.text(name.upper(), FONTS / "Anton-Regular.ttf", 32, P["NAME_AT"], numc, clip=tm, max_w=74, arc=4)
     # folds: a few soft shadows in the jersey and pants
-    for pts, w, a in ((lean([(380, 300), (400, 360), (404, 420)]), 14, 0.18), (lean([(470, 300), (474, 360)]), 10, 0.14),
-                      ([(400, 470), (430, 500)], 10, 0.16)):
-        c.line(pts, w, (0, 0, 0), a, blur=5, clip=body | c.mask(PANTS))
+    for pts, w, a in (([(430, 300), (440, 360), (446, 420)], 12, 0.14), ([(506, 300), (498, 360)], 9, 0.12),
+                      ([(420, 470), (448, 500)], 9, 0.14)):
+        c.line(pts, w, (0, 0, 0), a, blur=5, clip=tm | pm)
 
     if not back:
         near_leg()
@@ -387,78 +453,71 @@ def paint_side(lk: dict, number: str, name: str, year: int, league: str, back: b
         far_arm()
 
     # the helmet: leather before 1950, a painted shell after, its stripe; the face in its shade
-    hm = c.part([HELMET], helmet, roundness=1.4, gloss=0.05 if leather else 0.22, amb=0.42,
-                texture="leather" if leather else "shell", shadow=0.35)
+    hm = c.part([P["HELMET"]], helmet, roundness=1.2, gloss=0.05 if leather else 0.22, amb=0.48,
+                texture="leather" if leather else "shell", shadow=0.3)
     if leather:                                         # the seams and the ear flap of a leather helmet
         seam = mixc(helmet, (0, 0, 0), 0.5)
-        c.line(catmull(lean([(404, 64), (440, 60), (478, 80)]), closed=False, n=6), 3, seam, 0.8, clip=hm)
-        c.line(catmull(lean([(386, 100), (420, 90), (470, 96)]), closed=False, n=6), 3, seam, 0.7, clip=hm)
-        c.line(catmull(lean([(394, 76), (392, 120), (404, 168)]), closed=False, n=6), 3, seam, 0.6, clip=hm)
-        ex, ey = lean([(432, 140)])[0]
-        c.part([circle(ex, ey, 26)], mixc(helmet, (0, 0, 0), 0.15), roundness=1.2, clip=hm, lift=0.2)
+        c.line(catmull([(470, 72), (504, 66), (540, 84)], closed=False, n=6), 3, seam, 0.8, clip=hm)
+        c.line(catmull([(448, 104), (488, 94), (536, 102)], closed=False, n=6), 3, seam, 0.7, clip=hm)
+        c.line(catmull([(458, 80), (452, 124), (464, 168)], closed=False, n=6), 3, seam, 0.6, clip=hm)
+        ex, ey, _ = P["EAR_HOLE"]
+        c.part([circle(ex, ey, 24)], mixc(helmet, (0, 0, 0), 0.15), roundness=1.0, clip=hm, lift=0.2)
     elif stripe is not None:
-        c.line(catmull(STRIPE, closed=False, n=6), 13, stripe, 0.95, blur=0.7, clip=hm)
+        c.line(catmull(P["STRIPE"], closed=False, n=6), 12, stripe, 0.95, blur=0.7, clip=hm)
+    fx, fy = P["FACE_AT"]
     if not back:
-        fm = c.part([FACE], SHADE_FACE, roundness=0.8, gloss=0.02, amb=0.55, lift=0.3)
-        # the helmet's brow throws his eyes into shadow
-        fx, fy = FACE_AT
-        c.line([(fx - 18, fy - 12), (fx + 24, fy - 16)], 10, (20, 16, 14), 0.55, blur=3, clip=fm)
+        fm = c.part([P["FACE"]], SHADE_FACE, roundness=0.8, gloss=0.02, amb=0.6, lift=0.3)
+        c.line([(fx - 16, fy - 12), (fx + 22, fy - 16)], 9, (20, 16, 14), 0.5, blur=3, clip=fm)   # the brow's shade
         if not leather:
-            ear = circle(*EAR_HOLE)
-            c.part([ear], mixc(helmet, (0, 0, 0), 0.6), lift=0.0, roundness=0.5, clip=hm)
+            c.part([circle(*P["EAR_HOLE"])], mixc(helmet, (0, 0, 0), 0.6), lift=0.0, roundness=0.5, clip=hm)
         if year >= MASK_FROM and not leather:
-            fx, fy = FACE_AT
             if year < CAGE_FROM:      # a single bar across, from the helmet's sides
-                bars = [[(fx - 22, fy + 12), (fx + 12, fy + 20), (fx + 32, fy + 16)]]
+                bars = [[(fx - 20, fy + 12), (fx + 10, fy + 20), (fx + 28, fy + 16)]]
             else:                     # a cage: two bars round the front, an upright at the front
-                bars = [[(fx - 24, fy + 2), (fx + 14, fy + 6), (fx + 34, fy + 2)],
-                        [(fx - 22, fy + 24), (fx + 12, fy + 30), (fx + 32, fy + 26)],
-                        [(fx + 34, fy - 4), (fx + 36, fy + 14), (fx + 32, fy + 30)]]
+                bars = [[(fx - 22, fy + 2), (fx + 12, fy + 6), (fx + 30, fy + 2)],
+                        [(fx - 20, fy + 22), (fx + 10, fy + 28), (fx + 28, fy + 24)],
+                        [(fx + 30, fy - 4), (fx + 32, fy + 14), (fx + 28, fy + 28)]]
             for b in bars:
                 c.line(catmull(b, closed=False, n=6), 6, mask, 1.0, blur=0.6)
-                c.line([(p[0] - 1, p[1] - 1.5) for p in catmull(b, closed=False, n=6)], 2,
+                c.line([(q[0] - 1, q[1] - 1.5) for q in catmull(b, closed=False, n=6)], 2,
                        mixc(mask, (255, 255, 255), 0.5), 0.6, blur=0.5)
-    else:
-        # behind: the back of the shell, a little of the mask's edge past his cheek
-        if year >= MASK_FROM and not leather:
-            fx, fy = FACE_AT
-            c.line([(fx + 26, fy + 6), (fx + 32, fy + 28)], 5, mask, 0.9, blur=0.6)
-    # his number on the helmet's side? (not on a tin figure: too small); a highlight on the shell
-    if not leather:
-        hl = c.mask(catmull(lean([(400, 84), (420, 70), (446, 66), (430, 78), (410, 92)]))) & hm
+    elif year >= MASK_FROM and not leather:       # behind: a little of the mask's edge past his cheek
+        c.line([(fx + 24, fy + 6), (fx + 30, fy + 26)], 5, mask, 0.9, blur=0.6)
+    if not leather:                               # a highlight on the shell
+        hl = c.mask(catmull([(466, 92), (486, 78), (512, 74), (496, 86), (476, 100)])) & hm
         c.shade(cv2.GaussianBlur(hl.astype(np.float32), (0, 0), 3 * c.k), 0.35, (255, 255, 255))
     return c
 
 
 # ------------------------------------------------------------ the plate
 
-def plate_mask(back: bool) -> np.ndarray:
-    """The die: the runner closed up and given a margin, and the tab along the bottom."""
-    lk = {"jersey": "#888888", "number": "#ffffff", "trim": "#aaaaaa", "pants": "#444444", "helmet": "#666666"}
-    a = paint_side(lk, "00", "NAME", 1990, "nfl", back=back)
+GREY = {"jersey": "#888888", "number": "#ffffff", "trim": "#aaaaaa", "pants": "#444444", "helmet": "#666666"}
+
+
+def plate_mask(back: bool, kind: str) -> np.ndarray:
+    """The moulding: the man himself (small gaps closed, a hair proud of the paint), and the
+    tab along the bottom that stands in the base."""
+    a = paint_side(GREY, "00", "NAME", 1990, "nfl", back=back, kind=kind)
     k = a.k
-    close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(60 * k) | 1,) * 2)
-    grow = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(26 * k) | 1,) * 2)
+    close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(16 * k) | 1,) * 2)
+    grow = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(5 * k) | 1,) * 2)
     p = cv2.morphologyEx(a.person.astype(np.uint8), cv2.MORPH_CLOSE, close)
     p = cv2.dilate(p, grow) > 0
-    tab = a.mask(rrect(*TAB, 6))
-    plate = p | tab
-    plate = cv2.morphologyEx(plate.astype(np.uint8), cv2.MORPH_CLOSE,
-                             cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(18 * k) | 1,) * 2)) > 0
-    plate = cv2.GaussianBlur(plate.astype(np.float32), (0, 0), 2 * k) > 0.5
+    plate = p | a.mask(rrect(*TAB, 6))
+    plate = cv2.GaussianBlur(plate.astype(np.float32), (0, 0), 1.2 * k) > 0.5
     plate[int(TAB_BOT * k):] = False
     return plate
 
 
-@lru_cache(maxsize=2)
-def plate_cached(back: bool) -> np.ndarray:
-    return plate_mask(back)
+@lru_cache(maxsize=4)
+def plate_cached(back: bool, kind: str) -> np.ndarray:
+    return plate_mask(back, kind)
 
 
-@lru_cache(maxsize=2)
-def wear_masks(back: bool):
-    """Where the enamel has chipped off the margin: (bare tin, rust), 0..1, shared."""
-    plate = plate_cached(back)
+@lru_cache(maxsize=4)
+def wear_masks(back: bool, kind: str):
+    """Where the paint has rubbed off the edges to the bare plastic, 0..1, shared."""
+    plate = plate_cached(back, kind)
     h, w = plate.shape
     rng = np.random.default_rng(11 if back else 7)
     k = SS
@@ -467,67 +526,62 @@ def wear_masks(back: bool):
     def noise(sig):
         n = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), sig * k)
         return n / (n.std() + 1e-6)
-    low = (np.arange(h, dtype=np.float32)[:, None] / k > GROUND - 30).astype(np.float32)
-    score = noise(2.0) * 0.5 + noise(7.0) * 0.8 + np.exp(-dist / 6.0) * (0.5 + 1.6 * low)
-    chips = np.clip((score - 2.5) * 2.5, 0, 1) * plate
-    rust = chips * np.clip(noise(3.0) * 0.8 + low * 0.6 - 0.2, 0, 1)
-    return np.clip(chips - rust, 0, 1), rust
+    score = noise(1.5) * 0.5 + noise(6.0) * 0.8 + np.exp(-dist / 4.0) * 1.4
+    return np.clip((score - 2.6) * 2.5, 0, 1) * plate
 
 
-def finish(c: Canvas, back: bool) -> Image.Image:
-    """The plate in white enamel round the runner, his contour, the die-cut edge, the wear,
-    the print's grain; alpha is the plate."""
-    plate = plate_cached(back)
+def finish(c: Canvas, back: bool, kind: str) -> Image.Image:
+    """The painted piece: a fine dark line where the colours meet the edge, paint rubbed to
+    the cream plastic here and there, the brush's grain; alpha is the moulding."""
+    plate = plate_cached(back, kind)
     rgb = c.rgb.copy()
-    margin = plate & ~c.person
-    rgb[margin] = np.array(WHITE, np.float32) / 255
-    near = cv2.GaussianBlur(c.person.astype(np.float32), (0, 0), 5 * c.k)
-    tint = (0.22 * near * margin)[..., None]
-    rgb = rgb * (1 - tint) + np.array((150, 160, 178), np.float32) / 255 * tint
-    ring = cv2.dilate(c.person.astype(np.uint8), np.ones((3, 3), np.uint8)) & ~c.person
-    ring = cv2.GaussianBlur(ring.astype(np.float32), (0, 0), 0.7 * c.k)[..., None]
-    rgb = rgb * (1 - 0.6 * ring) + np.array(INK, np.float32) / 255 * 0.6 * ring
+    rim = plate & ~c.person                                  # the hair of moulding round him
+    if rim.any():
+        near = cv2.dilate(c.rgb, np.ones((5, 5), np.uint8))
+        rgb[rim] = near[rim] * 0.7
+    tab = c.mask(rrect(*TAB, 6)) & ~c.person
+    rgb[tab] = np.array((52, 58, 50), np.float32) / 255     # the tab: a little painted turf
     dist = cv2.distanceTransform(plate.astype(np.uint8), cv2.DIST_L2, 5)
-    lip = (np.exp(-dist / (2.5 * c.k)) * plate)[..., None]
-    rgb = rgb * (1 - 0.35 * lip) + np.array((120, 122, 128), np.float32) / 255 * 0.35 * lip
-    tin, rust = wear_masks(back)
-    rgb = rgb * (1 - rust[..., None]) + np.array(RUST, np.float32) / 255 * rust[..., None]
-    rgb = rgb * (1 - tin[..., None]) + np.array(TIN, np.float32) / 255 * tin[..., None]
+    edge = (np.exp(-dist / (1.6 * c.k)) * plate)[..., None]
+    rgb = rgb * (1 - 0.45 * edge) + np.array(INK, np.float32) / 255 * 0.45 * edge
+    wear = wear_masks(back, kind)[..., None]
+    rgb = rgb * (1 - 0.8 * wear) + np.array(PLASTIC, np.float32) / 255 * 0.8 * wear
     g = cv2.resize(cv2.GaussianBlur(c.rng.normal(0, 1, (c.h // 8, c.w // 8)).astype(np.float32), (0, 0), 2), (c.w, c.h))
-    rgb = np.clip(rgb * (1 + 0.035 * g[..., None]) + c.rng.normal(0, 0.01, (c.h, c.w, 1)).astype(np.float32), 0, 1)
+    rgb = np.clip(rgb * (1 + 0.03 * g[..., None]) + c.rng.normal(0, 0.008, (c.h, c.w, 1)).astype(np.float32), 0, 1)
     rgba = np.dstack([rgb * plate[..., None], plate.astype(np.float32)]) * 255
     return Image.fromarray(rgba.astype(np.uint8), "RGBA").resize((W, H), Image.LANCZOS)
 
 
-def silhouette() -> dict:
-    """The plate's outline in metres: x along the base from its centre, z up from the board."""
-    a = cv2.resize(plate_cached(False).astype(np.uint8) * 255, (W, H), interpolation=cv2.INTER_AREA) > 127
+def silhouette(kind: str) -> dict:
+    """The piece's outline in metres: x along the base from its centre, z up from the board."""
+    a = cv2.resize(plate_cached(False, kind).astype(np.uint8) * 255, (W, H), interpolation=cv2.INTER_AREA) > 127
     cs, _ = cv2.findContours(a.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     c = max(cs, key=cv2.contourArea)
-    c = cv2.approxPolyDP(c, 0.8, True)[:, 0, :].astype(float)
+    c = cv2.approxPolyDP(c, 0.7, True)[:, 0, :].astype(float)
     py0 = TAB_BOT + LIFT * PX_PER_M
-    pts = [((x - PIVOT_X) / PX_PER_M, (py0 - y) / PX_PER_M) for x, y in c]
+    m = lambda x, y: [(x - PIVOT_X) / PX_PER_M, (py0 - y) / PX_PER_M]
+    pts = [tuple(m(x, y)) for x, y in c]
     xs = [p[0] for p in pts]
-    return {"points": pts, "px_per_m": PX_PER_M, "pivot_px": [PIVOT_X, py0], "canvas": [W, H],
+    P = pose(kind)
+    return {"kind": kind, "points": pts, "px_per_m": PX_PER_M, "pivot_px": [PIVOT_X, py0], "canvas": [W, H],
             "extent_x": [min(xs), max(xs)], "height": max(p[1] for p in pts), "base_h": BASE_H,
-            "face": [(FACE_AT[0] - PIVOT_X) / PX_PER_M, (py0 - FACE_AT[1]) / PX_PER_M],
-            "chest": [(CHEST_NUM[0] - PIVOT_X) / PX_PER_M, (py0 - CHEST_NUM[1]) / PX_PER_M]}
+            "face": m(*P["FACE_AT"]), "chest": m(*P["CHEST_NUM"]),
+            "ball_r": BALL_R[kind], "ball_long": BALL_LONG, "ball_at": m(*BALL_AT), "ball_tilt": BALL_TILT}
 
 
-def shared_maps():
-    lk = {"jersey": "#888888", "number": "#ffffff", "trim": "#aaaaaa", "pants": "#444444", "helmet": "#666666"}
+def shared_maps(kind: str):
     rel, wear = [], []
     for back in (False, True):
-        c = paint_side(lk, "00", "NAME", 1990, "nfl", back=back)
-        plate = plate_cached(back)
+        c = paint_side(GREY, "00", "NAME", 1990, "nfl", back=back, kind=kind)
+        plate = plate_cached(back, kind)
         r = cv2.GaussianBlur(c.relief * plate + plate * 0.12, (0, 0), 2.0 * c.k)
         rel.append(cv2.resize(r, (W, H), interpolation=cv2.INTER_AREA))
-        tin, _ = wear_masks(back)
-        wear.append(cv2.resize(tin, (W, H), interpolation=cv2.INTER_AREA))
+        wear.append(cv2.resize(wear_masks(back, kind), (W, H), interpolation=cv2.INTER_AREA))
     rel = np.hstack(rel)
     rel = (rel - rel.min()) / (np.ptp(rel) + 1e-6)
-    Image.fromarray((rel * 255).astype(np.uint8)).save(ASSETS / "fig_relief.png")
-    Image.fromarray((np.clip(np.hstack(wear), 0, 1) * 255).astype(np.uint8)).save(ASSETS / "fig_wear.png")
+    d = assets(kind)
+    Image.fromarray((rel * 255).astype(np.uint8)).save(d / "fig_relief.png")
+    Image.fromarray((np.clip(np.hstack(wear), 0, 1) * 255).astype(np.uint8)).save(d / "fig_wear.png")
 
 
 # ------------------------------------------------------------ the name tag
@@ -569,33 +623,33 @@ def card(lk: dict, name: str, number: str, abbrev: str) -> Image.Image:
 # ------------------------------------------------------------ all of them
 
 def paint_look(job):
-    pid, lid, lk, number, last, card_name, year, league = job
+    pid, lid, lk, number, last, card_name, year, league, kind = job
     seed = int(hashlib.md5(f"{pid}{lid}".encode()).hexdigest()[:6], 16)
     sheet = Image.new("RGBA", (2 * W, H))
     for i, back in enumerate((False, True)):
-        c = paint_side(lk, number, last, year, league, back=back, seed=seed + i)
-        sheet.paste(finish(c, back), (i * W, 0))
+        c = paint_side(lk, number, last, year, league, back=back, seed=seed + i, kind=kind)
+        sheet.paste(finish(c, back, kind), (i * W, 0))
     safe = pid.replace(":", "_")
-    sheet.save(ASSETS / f"fig_{safe}_{lid}.png")
+    sheet.save(assets(kind) / f"fig_{safe}_{lid}.png")
     card(lk, card_name, number, lk.get("abbr", "")).save(ASSETS / f"card_{safe}_{lid}.png")
     return pid
 
 
-def main(only=None):
+def main(kind: str, only=None):
     from multiprocessing import Pool
-    race = json.loads((OUT / "race.json").read_text())
+    race = json.loads((OUT / f"race_{kind}.json").read_text())
     ratings_league = {}
     try:
         import pandas as pd
-        r = pd.read_csv(OUT / "ratings.csv", usecols=["season", "player_id", "league"])
+        r = pd.read_csv(OUT / f"ratings_{kind}.csv", usecols=["season", "player_id", "league"])
         ratings_league = {(p, s): lg for p, s, lg in zip(r.player_id, r.season, r.league)}
     except Exception:
         pass
     ASSETS.mkdir(parents=True, exist_ok=True)
-    sil = silhouette()
-    (ASSETS / "silhouette.json").write_text(json.dumps(sil))
-    print(f"plate {sil['extent_x'][0]:.4f}..{sil['extent_x'][1]:.4f} m along x, {sil['height']:.4f} m tall")
-    shared_maps()
+    sil = silhouette(kind)
+    (assets(kind) / "silhouette.json").write_text(json.dumps(sil))
+    print(f"{kind}: piece {sil['extent_x'][0]:.4f}..{sil['extent_x'][1]:.4f} m along x, {sil['height']:.4f} m tall")
+    shared_maps(kind)
     jobs = []
     for pid, p in race["players"].items():
         if only and pid not in only:
@@ -603,36 +657,56 @@ def main(only=None):
         for _, team, season, lid in p["swaps"]:
             lk = p["looks"][lid]
             league = ratings_league.get((pid, season), "nfl")
-            jobs.append((pid, lid, lk, str(p["number"] or ""), p["last"], p.get("card") or p["last"], season, league))
+            jobs.append((pid, lid, lk, str(p["number"] or ""), p["last"], p.get("card") or p["last"], season, league,
+                         kind))
     jobs = list({(j[0], j[1]): j for j in jobs}.values())
     with Pool() as pool:
         for i, _ in enumerate(pool.imap_unordered(paint_look, jobs), 1):
             if i % 25 == 0:
                 print(f"{i}/{len(jobs)}", flush=True)
-    print(f"{len(jobs)} figure prints in {ASSETS}")
+    print(f"{len(jobs)} figure prints in {assets(kind)}")
 
 
-def sample(out=None):
+SAMPLES = {"rb": [("Green Bay Packers", 1936, "14", "HINKLE"), ("Cleveland Browns", 1963, "32", "BROWN"),
+                  ("Chicago Bears", 1977, "34", "PAYTON"), ("Detroit Lions", 1997, "20", "SANDERS"),
+                  ("Dallas Cowboys", 1995, "22", "SMITH"), ("Baltimore Ravens", 2024, "22", "HENRY")],
+           "wr": [("Green Bay Packers", 1942, "14", "HUTSON"), ("Baltimore Colts", 1959, "82", "BERRY"),
+                  ("San Diego Chargers", 1965, "19", "ALWORTH"), ("San Francisco 49ers", 1989, "80", "RICE"),
+                  ("Detroit Lions", 2012, "81", "JOHNSON"), ("Seattle Seahawks", 2026, "11", "SMITH-NJIGBA")]}
+
+
+def sample(kind: str, out=None):
+    """Six of them, front over back, on a board-green ground (and the receiver's ball pencilled in)."""
     from team_colors import look
-    ASSETS.mkdir(parents=True, exist_ok=True)
     tiles = []
-    for team, s, num, last in [("Green Bay Packers", 1942, "14", "HUTSON"), ("Cleveland Browns", 1963, "32", "BROWN"),
-                               ("Chicago Bears", 1977, "34", "PAYTON"), ("Dallas Cowboys", 1995, "22", "SMITH"),
-                               ("San Francisco 49ers", 1989, "80", "RICE"), ("Kansas City Chiefs", 2022, "87", "KELCE")]:
+    for team, s, num, last in SAMPLES[kind]:
         lk = look(team, s)
         for back in (False, True):
-            tiles.append(finish(paint_side(lk, num, last, s, "nfl", back), back))
-    sheet = Image.new("RGBA", (W * 6, H * 2), (110, 120, 110, 255))
+            tiles.append(finish(paint_side(lk, num, last, s, "nfl", back, kind=kind), back, kind))
+    sheet = Image.new("RGBA", (W * 6, H * 2), (78, 112, 70, 255))
     for i, t in enumerate(tiles):
         sheet.alpha_composite(t, ((i // 2) * W, (i % 2) * H))
-    sheet.convert("RGB").resize((W * 3, H)).save(out or ASSETS / "sample_figures.png")
+    if kind == "wr":
+        d = ImageDraw.Draw(sheet)
+        rx, ry = BALL_LONG * BALL_R[kind] * PX_PER_M, BALL_R[kind] * PX_PER_M
+        for i in range(6):
+            cx, cy = i * W + BALL_AT[0], BALL_AT[1]
+            pts = [(rx * np.cos(a), ry * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 40)]
+            t = np.radians(BALL_TILT)
+            d.polygon([(cx + x * np.cos(t) + y * np.sin(t), cy - x * np.sin(t) + y * np.cos(t)) for x, y in pts],
+                      fill=(110, 62, 34, 255))
+    sheet.convert("RGB").resize((W * 3, H)).save(out or assets(kind) / "sample_figures.png")
     print("samples written")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "--sample":
-        sample(sys.argv[2] if len(sys.argv) > 2 else None)
-    elif len(sys.argv) > 2 and sys.argv[1] == "--only":
-        main(set(sys.argv[2].split(",")))
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--position", choices=["rb", "wr"], default="rb")
+    ap.add_argument("--sample", nargs="?", const="", default=None, help="paint a sample sheet (to this path)")
+    ap.add_argument("--only", help="comma-separated player ids")
+    a = ap.parse_args()
+    if a.sample is not None:
+        sample(a.position, a.sample or None)
     else:
-        main()
+        main(a.position, set(a.only.split(",")) if a.only else None)

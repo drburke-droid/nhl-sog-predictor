@@ -1,10 +1,11 @@
 """
-A flat, top-down animatic of the football race, straight from out/race.json:
-every base, heading, name tag and the ball, with the camera's frame drawn on.
-For checking the jumble, the handovers and the pacing before Blender.
+A flat, top-down animatic of a football race, straight from out/race_<position>.json:
+every base, heading, name tag and ball (a receiver's ball in the air drawn up off
+its shadow), with the camera's frame drawn on.  For checking the jumble, the
+handovers and the pacing before Blender.
 
-    python greatest_race_football/animatic.py [--res 1280x720] [--step 1] [--frames A:B]
-        ->  previews/animatic_full_race.mp4
+    python greatest_race_football/animatic.py --position rb|wr [--res 1280x720] [--step 1] [--frames A:B]
+        ->  previews/animatic_<position>.mp4
 """
 import argparse
 import json
@@ -18,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
 FONTS = ROOT / "fonts"
-LO, HI = 30, 205                       # rating axis shown
+LO = 30                                # rating axis shown, from
 BASE = (0.05, 0.03)                    # a base, along and across (m)
 TAG = (-0.20, -0.07, 0.030)          # the name tag behind him: from, to (m along), and how deep it draws
 
@@ -28,12 +29,16 @@ def main():
     ap.add_argument("--res", default="1280x720")
     ap.add_argument("--step", type=int, default=1)
     ap.add_argument("--frames", default="", help="A:B, a stretch of the race only")
-    ap.add_argument("--race", default=str(OUT / "race.json"))
-    ap.add_argument("--out", default=str(ROOT / "previews" / "animatic_full_race.mp4"))
+    ap.add_argument("--position", choices=["rb", "wr"], default="rb")
+    ap.add_argument("--race")
+    ap.add_argument("--out")
     a = ap.parse_args()
+    a.race = a.race or str(OUT / f"race_{a.position}.json")
+    a.out = a.out or str(ROOT / "previews" / f"animatic_{a.position}.mp4")
     W, H = (int(v) for v in a.res.split("x"))
     race = json.loads(Path(a.race).read_text())
     F, fps, scale, sink = (race[k] for k in ("frames", "fps", "scale", "sink"))
+    HI = 5 * math.ceil(max(max(p["r"]) for p in race["players"].values()) / 5) + 15
     y0, y1 = race["field_y"]
     label_frames = [0] + race["move_start"][1:]
     k_of = np.searchsorted(label_frames, np.arange(F), side="right") - 1
@@ -72,7 +77,8 @@ def main():
         if r % 20 == 0:
             d0.text((px(r * scale), py(y0 - 0.03) + 6 * s), str(r), font=f_small, fill=(90, 84, 78), anchor="mt")
     d0.text((left, 14 * s), "THE GREATEST OF THEIR DAY", font=f_title, fill=(196, 32, 44))
-    d0.text((left + 300 * s, 24 * s), "NFL backs & receivers · 4-season dominance rating · 100 = the league's elite  (animatic)",
+    who = "running backs" if race.get("position", "rb") == "rb" else "receivers"
+    d0.text((left + 300 * s, 24 * s), f"NFL {who} · 4-season dominance rating · 100 = the elite at the position  (animatic)",
             font=f_small, fill=(90, 84, 78))
 
     def poly(cx, cy, ang, pts):
@@ -117,8 +123,19 @@ def main():
             d.text((cx, cy), str(p["number"] or ""), font=f_num, fill=lk["number"], anchor="mm")
             if pid == holder[f]:
                 d.ellipse([cx - r - 3 * s, cy - r - 3 * s, cx + r + 3 * s, cy + r + 3 * s], outline=(240, 200, 60), width=2)
+        for b in race.get("balls", []):
+            if not b["f0"] <= f < b["f1"]:
+                continue
+            (bx, by, bz), (w, qx, qy, qz) = b["p"][f - b["f0"]], b["q"][f - b["f0"]]
+            ax = (1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + w * qz))
+            yaw, flat = math.atan2(ax[1], ax[0]), math.hypot(*ax)
+            rl, rw = race["ball_r"] * race["ball_long"], race["ball_r"]
+            shape = [(max(rw, rl * flat) * math.cos(t), rw * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 14)]
+            d.polygon(poly(bx, by, yaw, shape), fill=(40, 70, 44))                       # its shadow
+            lift = bz * 0.8 / mpp                                                          # up off it, as seen from above
+            d.polygon([(u, v - lift) for u, v in poly(bx, by, yaw, shape)], fill=(122, 66, 36), outline=(250, 246, 236))
         bx, by, bz = ball[f]
-        if not np.isnan(bx):
+        if not race.get("balls") and not np.isnan(bx):
             d.polygon(poly(bx, by, ball_rot[f][2] - math.pi / 2, [(0.011 * math.cos(t), 0.0065 * math.sin(t))
                                                                    for t in np.linspace(0, 2 * math.pi, 14)]),
                       fill=(122, 66, 36), outline=(250, 246, 236))

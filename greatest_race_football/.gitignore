@@ -1,9 +1,11 @@
 # regenerable with run_all.sh
 out/cache/
 out/assets/
+out/assets_*/
 out/frames_*/
 out/stills_*/
 out/race.json
+out/race_*.json
 out/seasons.csv
 out/*.log
 previews/frames_*/
