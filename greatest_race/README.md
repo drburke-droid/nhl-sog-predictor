@@ -34,11 +34,17 @@ made by `shorts.py` from the same race:
   (`--first`, `--last`), so it opens as the race does, the pack skating in, with his name dropped
   over it (`intro.py`'s lettering) a season or two before he skates on. His lane is kept for him
   all race long (`--pin PLAYER:10`, the lane nearest the camera), so the rest of the pack is always on
-  the far side of him and nobody comes between him and the camera. The pace is scaled until the
-  short runs 63 s (51 s of race, 12 s of ending): the seasons before he is on the board go by
-  quickly, and so do Lemieux's retirement years (`--pace-span 1998:2002:0.4`), while his first
-  No. 1 and his comeback to it get longer. He skates on no sooner than 6.4 s in, so the opening
-  can be read: Lemieux's first season is held 0.9 s longer (`--open-hold`).
+  the far side of him and nobody comes between him and the camera. The pace of his years at the
+  top is scaled until the short runs 63 s (51 s of race, 12 s of ending); Lemieux's retirement
+  years go quickly (`--pace-span 1998:2002:0.4`), his comeback seasons slowly.
+- **A chase first.** None of them starts at No. 1. His climb has its own times, whatever the pace
+  (`race.py --slot SEASON:HOLD:MOVE`): the seasons before he is on the board go by in 1.2 s each;
+  6.8 s in he skates on from behind the pack up to his place (3.5 s); each season of his climb
+  after that takes 2.6 s; and the season he first takes No. 1 he sits behind the leader for 2 s,
+  then reels him in over 4 s. Under the season a readout counts it down in rating points
+  (30 BEHIND HULL, 21 BEHIND HULL ...), and the NO. 1 chip comes only when he has actually
+  passed the leader, not when the season starts. He is No. 1 between 13.7 s (McDavid) and
+  22.4 s (Lemieux, five seasons of climbing) in.
 - **What the race is, first.** Under his name, on a dark band, three quick lines a moment apart:
   EACH SEASON, THE TOP 8 SKATERS RACE / RATED ON POINTS PER GAME, 100 = THE NEXT BEST STARS OF THEIR
   DAY / NO. 1 CARRIES THE PUCK. A rating is about the size of a great season's points, so it says
@@ -50,6 +56,17 @@ made by `shorts.py` from the same race:
   low in the picture at a steady size, the next three rivals in view and the dark of the room up
   top, where the titles are; then it smooths the path (`frame_it`). `build_scene.py --short PLAN`
   keys it, and leaves the race's own scoreboard and the arena scoreboard out.
+- **How far ahead he is.** Once he leads, holding the same look back for 30 s would be dull, and
+  his margin over the rest is the story, so the camera cuts to a new angle as each season's move
+  starts (no shot shorter than 2.2 s), in turn: high behind the pack, looking up the board at him
+  well ahead of it (pack); low at the ice in front of him, the pack soft behind (low); high in front,
+  looking back down the board at the pack (high); a slow swing round him from behind to in front
+  (orbit); and the look back. Each has its own focus (f/2.8 low to f/7 over the pack). The
+  season he loses No. 1 in cuts back to the look back, so the man who passes him is seen coming;
+  McDavid's ends on the high shot. Every shot is from the front of the board: the figures are
+  flat tin printed on that side, and seen along the board they would be edge-on. The readout
+  under the season turns round: 51 AHEAD OF COFFEY, the gap to the next man. A cut is a jump,
+  not a blend (`build_scene.py` keys the frame before it constant and starts the motion blur on it).
 - **The end.** The pass that gives up his lead for the last time ends his story: 0.6 s later his
   figure, its stand and his name card start to fade off the board (3 s, `fade_player`), the
   picture dims, and his card comes up line by line: his all-time rank among every skater's best,
@@ -62,21 +79,24 @@ made by `shorts.py` from the same race:
   arrow bobbing under it. The last line is only in the titles, so another platform's version is a
   re-encode, not a re-render: `shorts.py encode NAME --cta "LINK IN BIO"` (no arrow) writes
   `NAME_short_link_in_bio.mp4` beside the default.
-- **The titles** (`shorts.py overlay`): up top through the race, his name and number, the season
-  and where he stands (NO. 1, 2ND ... or SAT OUT, RETIRED); NO. 1 stamped across the middle each
-  time he takes the puck. They are drawn with alpha and laid over the frames when they are encoded,
-  clear of where a phone's buttons and captions go.
-- **The music** (`organ.py --short NAME`): the fanfare under his name, then his era's tune from the
-  moment he skates on (Stars and Stripes for Gretzky, the Liberty Bell for Lemieux, the Mountain
-  King rising for Orr, the Maple Leaf Rag for McDavid), its last chord held under his card; then
-  the fanfare's last phrase, alone, under the call, held to the end.
+- **The titles** (`shorts.py overlay`): up top through the race, his name and number, the season,
+  where he stands at that moment (NO. 1, 2ND ... or SAT OUT, RETIRED; it changes as he passes a man,
+  with a pop), and the gap; NO. 1 stamped across the middle each time he takes the puck. They are
+  drawn with alpha and laid over the frames when they are encoded, clear of where a phone's buttons
+  and captions go.
+- **The music** (`organ.py --short NAME`): the fanfare under his name; under his climb a drum-like
+  roll on the organ's low notes, rising, in the key of his tune; then his era's tune from the moment
+  he takes No. 1, with a glissando into it (the Saints for Gretzky, a key higher each time round;
+  the Liberty Bell for Lemieux; the Mountain King rising for Orr; the Maple Leaf Rag for McDavid),
+  its last chord held under his card; then the fanfare's last phrase, alone, under the call, held to
+  the end. Lemieux's climb is too long for one roll (15 s): his tune starts as he skates on.
 
-| Short | Starts | On the board | No. 1 | Overtaken for the last time |
-|---|---|---|---|---|
-| Gretzky | 1978-79 | 1979-80, 2nd | 1980-81 (Lemieux 1989-90, back 1990-91) | 1991-92, by Lemieux |
-| Lemieux | 1984-85 (9th) | 1985-86, 5th | 1989-90, 1991-94, 1995-97, 2002-03 | 2003-04, by Forsberg |
-| Orr | 1966-67 (12th) | 1968-69, 7th | 1969-70 to 1975-76 | 1976-77, by Lafleur |
-| McDavid | 2015-16 (13th) | 2016-17, 2nd | 2017-18 on | still No. 1 |
+| Short | Starts | On the board | No. 1 | Overtaken for the last time | On, No. 1, end of race |
+|---|---|---|---|---|---|
+| Gretzky | 1978-79 | 1979-80, 2nd | 1980-81 (Lemieux 1989-90, back 1990-91) | 1991-92, by Lemieux | 6.8 s, 14.3 s, 51.0 s |
+| Lemieux | 1984-85 (9th) | 1985-86, 5th (then 3rd, 2nd, 2nd) | 1989-90, 1991-94, 1995-97, 2002-03 | 2003-04, by Forsberg | 6.8 s, 22.4 s, 51.0 s |
+| Orr | 1966-67 (12th) | 1968-69, 7th | 1969-70 to 1975-76 | 1976-77, by Lafleur | 6.8 s, 15.5 s, 51.1 s |
+| McDavid | 2015-16 (13th) | 2016-17, 2nd | 2017-18 on | still No. 1 | 6.8 s, 13.7 s, 51.1 s |
 
 ```bash
 python shorts.py plan                    # out/shorts/NAME/race.json and plan.json, for all four
