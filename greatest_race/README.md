@@ -52,10 +52,11 @@ Gretzky's ten), is at his highest yet (128, sixth all-time).
   `brand/logo.png` (a PNG with a transparent background); `CHANNEL="..." ./encode.sh ...` would
   put a name under it (the film goes without). With no logo the title goes without one.
   `INTRO=none` leaves the title off.
-- **McDavid keeps one sweater.** The Oilers' look changes under him (navy, orange from 2017, royal
-  blue from 2022), so he changed sweaters twice on his way to the top. He now wears the orange from
-  his first season to today, which also sets him apart from Gretzky in the same club's royal blue
-  (`KEEP_LOOK` in `team_colors.py`; his teammates still wear each season's sweater).
+- **The modern Oilers wear orange.** The Oilers' look changed under McDavid (royal blue, orange
+  from 2017, royal again from 2022), so he changed sweaters twice on his way to the top and was in
+  orange beside Draisaitl in royal blue. Now the Oilers stay in orange from 2017 on (McDavid,
+  Draisaitl, Bouchard), and McDavid wears it from his first season (`KEEP_LOOK` in `team_colors.py`),
+  which also sets him apart from Gretzky in the same club's royal blue.
 - **The scoreboard hangs from the rafters.** It no longer stands on legs behind the far boards,
   which looked wrong over a rink that scrolls. It hangs from two cables on a steel bar
   (`cable` and `drop` in `BOARD`).
@@ -180,7 +181,7 @@ Gretzky's ten), is at his highest yet (128, sixth all-time).
   arms, legs, sweater and pants.
 - **Era colours.** The sweaters follow each team's eras more closely:
   - the Oilers in royal blue and orange through the Gretzky years, navy and copper from 1996,
-    royal again from 2011, orange at home from 2017 and royal from 2022;
+    royal again from 2011 and orange from 2017 (the modern Oilers stay in orange; see v7);
   - the Penguins' Vegas gold from 2002 to 2016;
   - the Capitals' bronze from 1995;
   - the first Jets' royal blue.

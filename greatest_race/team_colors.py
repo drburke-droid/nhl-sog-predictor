@@ -70,13 +70,13 @@ TEAMS = {
             (2007, dict(jersey="#c8102e", stripe="#041e42", trim=WHITE, pants="#041e42", city="WASHINGTON"))],
     "NJD": [(1982, dict(jersey="#ce1126", stripe="#006341", trim=WHITE, pants="#006341", city="NEW JERSEY")),
             (1992, dict(jersey="#ce1126", stripe=BLACK, trim=WHITE, pants=BLACK, city="NEW JERSEY"))],
-    # royal blue and orange; the navy and copper of 1996; royal again at home from 2011,
-    # orange at home from 2017 and royal again from 2022
+    # royal blue and orange; the navy and copper of 1996; royal again at home from 2011 and
+    # orange at home from 2017.  (They went back to royal at home in 2022; the film keeps the
+    # modern Oilers, McDavid, Draisaitl and Bouchard, in the orange.)
     "EDM": [(1979, dict(jersey="#0039a6", stripe="#ea5a14", trim=WHITE, pants="#0039a6", city="EDMONTON")),
             (1996, dict(jersey="#041e42", stripe="#d9541e", trim=WHITE, pants="#041e42", city="EDMONTON")),
             (2011, dict(jersey="#0039a6", stripe="#ea5a14", trim=WHITE, pants="#0039a6", city="EDMONTON")),
-            (2017, dict(jersey="#fc4c02", stripe="#041e42", trim=WHITE, pants="#041e42", city="EDMONTON")),
-            (2022, dict(jersey="#0039a6", stripe="#fc4c02", trim=WHITE, pants="#0039a6", city="EDMONTON"))],
+            (2017, dict(jersey="#fc4c02", stripe="#041e42", trim=WHITE, pants="#041e42", city="EDMONTON"))],
     "HFD": [(1979, dict(jersey="#00843d", stripe="#00205b", trim=WHITE, pants="#00205b", city="HARTFORD"))],
     "QUE": [(1979, dict(jersey="#0055a5", stripe="#c8102e", trim=WHITE, pants="#0055a5", city="QUEBEC"))],
     "WIN": [(1979, dict(jersey="#0a4ea6", stripe="#c8102e", trim=WHITE, pants="#0a4ea6", city="WINNIPEG")),
@@ -115,8 +115,8 @@ def sweater(pid, team: str, number):
 
 
 # a player who keeps one of his team's sweaters all his years there, whatever the team wore:
-# (id, team) -> the season whose sweater he wears.  McDavid wears the Oilers' orange (2017-22)
-# throughout, which also keeps him apart from Gretzky in the same club's royal blue.
+# (id, team) -> the season whose sweater he wears.  McDavid wears the Oilers' orange (from 2017)
+# from his first season, 2015-16, which also keeps him apart from Gretzky in the same club's royal blue.
 KEEP_LOOK = {(8478402, "EDM"): 2017}
 
 
