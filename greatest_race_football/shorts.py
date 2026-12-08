@@ -54,6 +54,13 @@ END = 9.0                 # seconds after he is overtaken for the last time: he 
 FADE = (0.6, 3.6)         # his figure fades out over these seconds after he gives up the ball
 CARD_IN = (2.2, 3.4)      # the numbers fade in (and the picture dims) over these
 BLACK = 0.6               # the last seconds: down to black
+# the intro, under his name: what the race is (from EXPLAIN_T, a line every EXPLAIN_DT), then
+# the call to watch the full film (CTA_T); at the end the call again up top, over his card
+NAME_Y = 0.215            # his name's middle, up in the dark over the stands
+EXPLAIN_T, EXPLAIN_DT, EXPLAIN_Y = 1.9, 0.45, 0.335
+CTA_T = 4.6
+CTA_END_T, CTA_END_Y = 1.4, 0.075
+SAFE_W = 0.80             # widest the intro's lines go, clear of a phone's buttons down the right
 FPS = 30
 
 # the camera (as the hockey shorts'): it keeps him low in the picture with the men he is after
@@ -530,6 +537,17 @@ class Titles:
         self.cache = {}
         self.stamp = chrome("NO. 1", 230 * s, s)
         self.card = self.end_card(st)
+        self.explain = self.explainer()
+        self.cta = self.call_to_watch()
+        # the panel behind both: from just over the first line to just under the plate
+        pad = int(26 * s)
+        y0 = int(h * EXPLAIN_Y) - pad
+        y1 = (int(h * EXPLAIN_Y) + sum(l.height for l in self.explain) + int(14 * s) + self.cta_height() + pad)
+        pw, ph = int((SAFE_W + 0.05) * w), y1 - y0
+        m = Image.new("L", (pw, ph), 0)
+        ImageDraw.Draw(m).rounded_rectangle([pad // 2, pad // 2, pw - pad // 2, ph - pad // 2], radius=int(28 * s), fill=150)
+        self.panel = tinted(m.filter(ImageFilter.GaussianBlur(pad // 3)), (8, 12, 26))
+        self.panel_y = y0
 
     def roundel(self, n):
         s = self.s
@@ -576,7 +594,7 @@ class Titles:
         t_in, t_out = 0.35, max(2.5, entry - 0.4)
         if t < t_out + 0.6:
             k_out = intro.ease_out((t - t_out) / 0.6)
-            cy = int(h * 0.30)
+            cy = int(h * NAME_Y)
             if t >= t_in:
                 al = min(1.0, (t - t_in) * 3) * (1 - k_out)
                 sc = (2.0 - 1.0 * intro.ease_back((t - t_in) / 0.45)) * (1 - 0.3 * k_out)
@@ -589,6 +607,19 @@ class Titles:
                         L = with_alpha(lay, a2)
                         im.alpha_composite(L, (w // 2 - L.width // 2 + dx,
                                                int(cy + dy * self.big_name.height - L.height / 2)))
+            # under it, on a dark panel, what the race is; then the call to watch the whole film
+            pa = min(1.0, max(0.0, (t - EXPLAIN_T + 0.25) * 3)) * (1 - k_out)
+            if pa > 0:
+                im.alpha_composite(with_alpha(self.panel, pa), (w // 2 - self.panel.width // 2, self.panel_y))
+            y = int(h * EXPLAIN_Y)
+            for i, lay in enumerate(self.explain):
+                t0 = EXPLAIN_T + EXPLAIN_DT * i
+                if t >= t0:
+                    a2 = min(1.0, (t - t0) * 3) * (1 - k_out)
+                    dy = int((1 - intro.ease_out((t - t0) / 0.45)) * 24 * s)
+                    im.alpha_composite(with_alpha(lay, a2), (w // 2 - lay.width // 2, y + dy))
+                y += lay.height
+            self.draw_cta(im, t - CTA_T, (1 - k_out), y + int(14 * s))
             key.append(("title", round(t, 3)))
         # the strip: his name and number, the season, where he stands
         c0, c1 = p["card"]
@@ -643,8 +674,54 @@ class Titles:
                     al = intro.ease_out((tt - t0) / 0.45)
                     dy = int((1 - al) * 30 * s)
                     im.alpha_composite(with_alpha(lay, al), (w // 2 - lay.width // 2, y + dy))
+            self.draw_cta(im, tt - CTA_END_T, 1.0, int(h * CTA_END_Y))
             key.append(("card", round(u, 3), round(tt, 3)))
         return im, tuple(key)
+
+    def explainer(self):
+        """What the race is, in four lines under his name (the films' HOW THE RACE WORKS page)."""
+        s, w = self.s, self.w
+        rb = self.p["position"] == "rb"
+        who = "RUNNING BACK" if rb else "RECEIVER"
+        lines = [(f"EVERY SEASON, EVERY {who} IS RATED", intro.CREAM),
+                 ("ON HIS YARDS AND TOUCHDOWNS AGAINST", intro.CREAM),
+                 ("THE STARS OF HIS DAY. THE BEST 8 RACE,", intro.CREAM),
+                 ("AND THE NO. 1 " + ("PUSHES THE BALL." if rb else "CATCHES THE BALL."), (255, 196, 80))]
+        return [fit(shadowed(txt, self.anton(50), col, s, 0.03, shadow=220), SAFE_W * w) for txt, col in lines]
+
+    def call_to_watch(self):
+        """The call to watch the whole film: where the race goes through history, and every rating worked out."""
+        s, w = self.s, self.w
+        what = "RUNNING BACKS" if self.p["position"] == "rb" else "RECEIVERS"
+        top = fit(shadowed(f"THE WHOLE RACE: NFL {what}, 1970 TO TODAY,", self.grad(30), intro.CREAM, s, 0.06,
+                           shadow=230), SAFE_W * w)
+        mid = fit(shadowed("AND HOW EVERY RATING IS WORKED OUT", self.grad(30), intro.CREAM, s, 0.06, shadow=230),
+                  SAFE_W * w)
+        tap = fit(plate("WATCH THE FULL VIDEO  \u2193", self.anton(58), s, intro.GOLD, intro.RED, intro.NAVY,
+                        track=0.05), SAFE_W * w)
+        return [top, mid, tap]
+
+    def cta_height(self):
+        top, mid, tap = self.cta
+        return top.height + mid.height - int(12 * self.s) + int(10 * self.s) + tap.height
+
+    def draw_cta(self, im, u, fade, y):
+        """The call to watch, u seconds after it starts: its two lines, then the plate popping in."""
+        if u < 0 or fade <= 0.001:
+            return
+        s, w = self.s, self.w
+        top, mid, tap = self.cta
+        for k, lay in enumerate((top, mid)):
+            a = min(1.0, max(0.0, (u - 0.25 * k) * 3)) * fade
+            if a > 0:
+                im.alpha_composite(with_alpha(lay, a), (w // 2 - lay.width // 2, y))
+            y += lay.height - int(6 * s)
+        v = u - 0.6
+        if v >= 0:
+            pop = 1 + 0.3 * (1 - intro.ease_back(min(1.0, v / 0.4)))
+            nudge = int(6 * s * math.sin(max(0.0, v - 0.6) * 2 * math.pi / 1.2))   # the arrow nods at the link
+            L = with_alpha(scaled(tap, pop), min(1.0, v * 4) * fade)
+            im.alpha_composite(L, (w // 2 - L.width // 2, y + int(10 * s) + max(0, nudge)))
 
     def end_card(self, st):
         """His card: (layer, top y, seconds after the dimming starts that it comes up)."""
@@ -670,10 +747,19 @@ class Titles:
             add(shadowed(f"BEST FIVE SEASONS {st['all_time']}", self.anton(56), intro.CREAM, s, 0.04), 18)
         add(shadowed(f"PEAK RATING {st['peak']}  ·  {st['peak_season']}", self.anton(62), amber, s, 0.04), 22)
         add(shadowed(f"HOW HE GOT {st['peak']}", self.grad(38), (236, 90, 80), s, 0.14), 8)
-        f_row = self.anton(52)
-        rows_txt = [(str(b["season"]) if b["season"] else "BEFORE HIS FIRST", f"{b['score']}", f"COUNTS {b['weight']}%")
+        f_row, f_x = self.anton(52), self.anton(80)      # Anton's × is small: drawn larger, on the digits' middle
+        def inked(txt, fnt):        # the drawn glyph's box (getbbox runs past Anton's ×)
+            m = Image.new("L", (int(fnt.size * 2), int(fnt.size * 2)), 0)
+            ImageDraw.Draw(m).text((0, 0), txt, font=fnt, fill=255)
+            return m.getbbox()
+        x_dy = (sum(inked("4", f_row)[1::2]) - sum(inked("×", f_x)[1::2])) / 2
+        counts = "COUNTS "
+
+        def times_len(v):
+            return f_row.getlength(counts) + f_x.getlength("×") + 2 * s + f_row.getlength(v)
+        rows_txt = [(str(b["season"]) if b["season"] else "BEFORE HIS FIRST", f"{b['score']}", f"{b['weight'] / 10:g}")
                     for b in st["blocks"]]
-        cw = [max(f_row.getlength(r[i]) for r in rows_txt) for i in range(3)]
+        cw = [max(f_row.getlength(r[i]) for r in rows_txt) for i in range(2)] + [max(times_len(r[2]) for r in rows_txt)]
         for lab, sc_, wt in rows_txt:
             gap = int(34 * s)
             W = int(sum(cw) + 2 * gap)
@@ -681,7 +767,11 @@ class Titles:
             d = ImageDraw.Draw(m)
             d.text((0, 0), lab, font=f_row, fill=intro.CREAM)
             d.text((cw[0] + gap + cw[1] - f_row.getlength(sc_), 0), sc_, font=f_row, fill=amber)
-            d.text((cw[0] + cw[1] + 2 * gap, 0), wt, font=f_row, fill=grey)
+            x = cw[0] + cw[1] + 2 * gap
+            d.text((x, 0), counts, font=f_row, fill=grey)
+            x += f_row.getlength(counts)
+            d.text((x, x_dy), "×", font=f_x, fill=grey)
+            d.text((x + f_x.getlength("×") + 2 * s, 0), wt, font=f_row, fill=grey)
             sh = m.getchannel("A").filter(ImageFilter.GaussianBlur(max(1, int(3 * s))))
             out = Image.new("RGBA", m.size, (0, 0, 0, 0))
             out.alpha_composite(tinted(sh, (0, 0, 0), 170), (0, 0))

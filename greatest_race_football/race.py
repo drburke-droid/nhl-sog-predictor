@@ -247,6 +247,7 @@ def explainer_pages(position: str, season: int, pid: str, rating: float, first: 
     rb = position == "rb"
     who, one = ("BACKS", "BACK") if rb else ("RECEIVERS", "RECEIVER")
     weights = [round(w * 100) for w in metric.WEIGHTS]
+    times = [f"×{w * 10:g}" for w in metric.WEIGHTS]     # 45/30/17/8: ×4.5, ×3, ×1.7, ×0.8 (no percentages)
 
     def line(*segs, center=True):
         return {"segs": [list(sg) for sg in segs], "center": center}
@@ -279,11 +280,11 @@ def explainer_pages(position: str, season: int, pid: str, rating: float, first: 
                        f"{me.rec_yds:.0f} YARDS, {me.td:.0f} TD IN {me.gp:.0f} GAMES")
     mine = per_game(yr[yr.player_id == pid])
     past = sc[(sc.player_id == pid) & (sc.season <= season)].sort_values("season").tail(len(weights))
-    wt = weights[:len(past)][::-1]
+    wt = times[:len(past)][::-1]
     pace_pc, score_pc = round(me.s_reg * 100), round(me.score * 100)
-    pace_line = (line(("PACE: ", W), (f"{pace_pc}%", A), (f" OF THE NEXT BEST {who}", W))
+    pace_line = (line(("PACE ", W), (f"{pace_pc}", A), (" (THE NEXT BEST = 100)", W))
                  if score_pc == pace_pc else
-                 line(("PACE ", W), (f"{pace_pc}%", A), (f", + {score_pc - pace_pc} PLAYOFFS = ", W), (f"{score_pc}", A)))
+                 line(("PACE ", W), (f"{pace_pc}", A), (f", + {score_pc - pace_pc} PLAYOFFS = ", W), (f"{score_pc}", A)))
     name = plain(f"{first} {last}")
     yards = ([[("RUSHING YARDS, TIMES HIS YARDS", W)],
               [("PER CARRY OVER THE LEAGUE'S,", W)],
@@ -307,8 +308,8 @@ def explainer_pages(position: str, season: int, pid: str, rating: float, first: 
             [("100 MEANS AS MANY YARDS A GAME AS", W)],
             [(f"THE NEXT BEST {who} THAT SEASON.", W)],
             [("MISSED GAMES COST HIM.", W)],
-            [(f"THE RATING: HIS LAST {len(weights)} SEASONS,", W)],
-            [("WEIGHTED " + "-".join(str(w) for w in weights) + ".", A)]])},
+            [(f"RATING: THIS SEASON COUNTS {times[0]},", A)],
+            [(f"THE ONE BEFORE {times[1]}, THEN {', '.join(times[2:])}.", A)]])},
         "lead": {"title": "IN THE LEAD WITH THE BALL", "lines": [
             line(), line(*([(f"{number}  ", R)] if number else []), (name, W)),
             line((plain(team), A)), line(),
@@ -319,7 +320,7 @@ def explainer_pages(position: str, season: int, pid: str, rating: float, first: 
         "era": {"title": "ERA ADJUSTED", "lines": [pace_line] + block([
             [(f"{'SEASON':<8}" + "".join(f"{v:>6}" for v in past.season), R)],
             [(f"{'SCORE':<8}", W), ("".join(f"{round(v * 100):>6}" for v in past.score), A)],
-            [(f"{'WEIGHT':<8}" + "".join(f"{f'{w}%':>6}" for w in wt), W)]]) + [
+            [(f"{'COUNTS':<8}" + "".join(f"{w:>6}" for w in wt), W)]]) + [
             line(("RATING ", W), (f"{round(rating)}", A), (": THE BEST OF HIS DAY", W))]},
     }
 

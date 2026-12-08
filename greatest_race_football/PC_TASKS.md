@@ -15,7 +15,25 @@ git pull
 
 Rendering the two films is under "Rendering the finals on your machine" in `README.md`, and it's already under way.
 
-The shorts commit doesn't change either film's race. `race.py --position rb` and `--position wr` still report 9073 frames each, and their race files are the same byte for byte.
+The shorts commits don't change either film's race. `race.py --position rb` and `--position wr` still report 9073 frames each, and the figures' moves are the same frame for frame.
+
+**If a film was rendered before the scoreboard lost its percentages,** only two stretches of it change. The board used to say "WEIGHTED 45-30-17-8", "PACE: 219% OF THE NEXT BEST BACKS" and "WEIGHT 8% 17% 30% 45%". It now says "COUNTS ×4.5 ... ×0.8" and "PACE 219 (THE NEXT BEST = 100)".
+
+1. Pull, then rebuild the inputs in `greatest_race_football`:
+
+   ```bash
+   python race.py --position rb && python scoreboard.py --position rb
+   python race.py --position wr && python scoreboard.py --position wr
+   ```
+
+2. Render just these frames over the old ones, with the same other options as the film. `--frames` includes both ends.
+
+   | Film | THE SCORE page | ERA ADJUSTED page |
+   |---|---|---|
+   | rb | `--frames 891:1145` | `--frames 1680:2034` |
+   | wr | `--frames 1251:1505` | `--frames 2040:2394` |
+
+3. Encode the film again.
 
 ## 2. The career shorts at 1080 x 1920 (after the films, when the person says to start)
 
@@ -29,6 +47,7 @@ What happens in each:
 - The camera rides behind his shoulder as he climbs the ranks.
 - While he is No. 1, it swings round in front of him and looks back at the pack.
 - When he is overtaken for the last time, he fades off the board and his numbers come up.
+- The titles open with what the race is and a call to watch the full film ("WATCH THE FULL VIDEO ↓"). The call comes back over his card at the end. When uploading, link each short to its film as the related video.
 
 Each short is about 1,800 frames, so 7,200 frames in all, with the same work per frame as the films.
 

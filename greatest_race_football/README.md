@@ -68,7 +68,7 @@ With the title, the scoreboard's explainer and the ending, each film is 5:03, th
 length. The camera comes in close and low on the great No. 1s the first time they take over, on
 other new No. 1s, and now and then during a long reign.
 
-**The scoreboard.** A red tin scoreboard with a 1980s bulb matrix stands on two posts behind the
+**The scoreboard.** A red tin scoreboard with a 1980s bulb matrix hangs on two cables behind the
 grandstand (`scoreboard.py` draws its faces). It is out of sight in the race view.
 
 - **The explainer.** Early in each film the camera pulls back and pans up to the board, and stays
@@ -80,7 +80,8 @@ grandstand (`scoreboard.py` draws its faces). It is out of sight in the race vie
     his receiving yards and 20 a touchdown. For receivers, receiving yards, a quarter of any
     rushing yards and 20 a touchdown, with a 20-yard cushion a game for the run-first 1970s.
   - THE SCORE: 100 means as many yards a game as the next best at his position that season,
-    missed games cost him, and the rating weights his last four seasons 45-30-17-8.
+    missed games cost him, and the rating counts his last four seasons: this one ×4.5, the one
+    before ×3, then ×1.7 and ×0.8 (a weighted average; the weights add up to 10).
   - IN THE LEAD WITH THE BALL: the worked example, the No. 1 of one season. For backs it is 32
     O.J. SIMPSON, Buffalo Bills, 1973, rating 147. For receivers it is 21 CLIFF BRANCH, Oakland
     Raiders, 1976, rating 125.
@@ -90,9 +91,11 @@ grandstand (`scoreboard.py` draws its faces). It is out of sight in the race vie
     For Branch, 1,111 yards and 12 touchdowns in 14 games, against the next best and the
     average receiver.
   - ERA ADJUSTED: his pace against the next best, then his last four seasons' scores and weights
-    making the rating. Simpson's pace is 219% of the next best backs; his 1970 and 1971 (74 and
-    72) hold his rating to 147. Branch's pace is 127%, plus 6 for the 1976 playoffs, which makes
-    133.
+    making the rating. Simpson's pace is 219, where the next best backs are 100; his 1970 and
+    1971 (74 and 72) hold his rating to 147. Branch's pace is 127, plus 6 for the 1976 playoffs,
+    which makes 133.
+  - No percentages anywhere: a score is a plain number against the next best's 100, and each
+    season's weight is a multiple (×4.5 ... ×0.8), as on the hockey film's board.
 
   The pages are written from the data by `explainer_pages()` in `race.py` (`EXPLAIN` sets the
   timing, `EXPLAIN_SEASON` the example). The seasons around the example's are lengthened so the
@@ -184,6 +187,8 @@ They follow the hockey film's shorts (`greatest_race/shorts.py` on the NHL branc
 - **His years of the race, at his pace.**
   - Each short is `race.py` run over his years alone (`--first`, `--last`). The last season is two past his last No. 1, or the latest season.
   - It opens as the films do: the board is switched off, his name drops over it, the switch clicks and they go.
+  - Under his name, on a dark panel, four lines say what the race is: every season, every back (receiver) is rated on his yards and touchdowns against the stars of his day; the best 8 race, and the No. 1 pushes (catches) the ball.
+  - Then a call to watch the whole film: THE WHOLE RACE: NFL RUNNING BACKS (RECEIVERS), 1970 TO TODAY, AND HOW EVERY RATING IS WORKED OUT, over a WATCH THE FULL VIDEO ↓ plate pointing at the Shorts link to the film. It comes back up top over his card in the last seconds.
   - He is kept nearest the camera all race long (`--pin PLAYER`). His base stays on a strip of the field at the camera's side. Everyone else roams beyond it and makes way for him, so nobody comes between him and the camera.
   - The pace is scaled until the short runs 60 s. The seasons before he is on the board go by at 2.6 s each (`--pace-span`), and his own seasons share the rest.
 - **The camera on his shoulder.**
@@ -200,13 +205,14 @@ They follow the hockey film's shorts (`greatest_race/shorts.py` on the NHL branc
   - Then the picture dims and his card comes up line by line:
     - his place among the best five seasons since the 1970 merger;
     - his peak rating and its season;
-    - how he got it: the four seasons behind it, each with its score and what it counts (45, 30, 17 and 8%);
+    - how he got it: the four seasons behind it, each with its score and what it counts (×4.5, ×3, ×1.7 and ×0.8);
     - his seasons at No. 1;
     - his career: years, games, yards and touchdowns (a receiver's catches too).
   - Henry is still playing, so his career line is to date.
 - **The titles** (`shorts.py overlay`).
   - At the top through the race: his name and number, the season and where he stands (NO. 1, 2ND ... or SAT OUT, RETIRED).
   - NO. 1 is stamped across the middle each time he takes the ball.
+  - The card counts each season ×4.5, ×3, ×1.7 or ×0.8, as the films' board now does: no percentages.
   - The titles are drawn with alpha and laid over the frames at the encode, after the film look's vignette and before its grain. They stay clear of where a phone's buttons and captions go.
 - **The sound** (`sound.py --short NAME`). It is the films' sound timed to his race:
   - the room and the board's hum and switch;
@@ -225,7 +231,8 @@ They follow the hockey film's shorts (`greatest_race/shorts.py` on the NHL branc
 
 - Each short is a line of `SHORTS` at the top of `shorts.py`: the player's id, position and the season the short starts.
 - `quick` holds extra `(first, last, scale)` pace spans on top of the fit.
-- `TARGET`, `END`, `FADE` and `CARD_IN` set the timing.
+- `TARGET`, `END`, `FADE` and `CARD_IN` set the timing; `EXPLAIN_T`, `CTA_T` and `CTA_END_T` when the intro's words and the call to watch come up. The words are in `Titles.explainer` and `Titles.call_to_watch`.
+- When the films are up, link each short to its film in YouTube Studio (the short's related video), so the plate points at it.
 - The constants under them set the camera.
 
 **Rendering a short.** It follows the films' recipe. Run it once `out/` has been rebuilt as below:
@@ -257,7 +264,7 @@ To check the titles over one frame: `python greatest_race_football/shorts.py sti
 | | |
 |---|---|
 | `previews/animatic_rb.mp4`, `animatic_wr.mp4` | each film as a flat top-down animatic: every base, heading, name tag and ball, with the camera's frame drawn on, and the scoreboard's bulbs whenever the camera is up on it |
-| `previews/stills_rb/`, `stills_wr/` | 1080p Blender frames, graded, named by season: the scoreboard's pages, the worked examples close up, the great No. 1s, and the top ten since the merger. They were rendered from the 3:13 cut (2 s a season); the same moments are at the frames listed under "Some frames worth looking at" below |
+| `previews/stills_rb/`, `stills_wr/` | 1080p Blender frames, graded, named by season: the scoreboard's pages, the worked examples close up, the great No. 1s, and the top ten since the merger. They were rendered from the 3:13 cut (2 s a season), but for the two ERA ADJUSTED pages, re-rendered from the 5:03 cut at frames 1909 and 2269 once the board lost its percentages; the same moments are at the frames listed under "Some frames worth looking at" below |
 | `previews/clip_rb_1990_sanders_takes_the_ball.mp4` | 1989-91 in Blender, small, low-sample and graded, from the 3:13 cut: Sanders takes the ball from Dickerson |
 | `previews/clip_wr_1986_rice_catches_the_spiral.mp4` | 1985-87, from the 3:13 cut: Rice catches the spiral as he overtakes Largent, and Largent's ball goes loose |
 | `audio/soundtrack_rb.mp3`, `soundtrack_wr.mp3` | each film's sound track, 5:03, timed to its race |
