@@ -172,6 +172,86 @@ Moss, Harrison, Fitzgerald, Calvin Johnson, Antonio Brown, Adams, Hill, Chase, N
 Smith-Njigba among them. There are 38 close shots, and one more on Branch while the scoreboard
 works through his 1976 rating.
 
+## The career shorts
+
+There are four upright shorts, 1080 x 1920 and about a minute each, made by `shorts.py` from the same races:
+
+- **Sanders and Henry** in the backs' race.
+- **Rice and Calvin Johnson** in the receivers' race.
+
+They follow the hockey film's shorts (`greatest_race/shorts.py` on the NHL branch).
+
+- **His years of the race, at his pace.**
+  - Each short is `race.py` run over his years alone (`--first`, `--last`). The last season is two past his last No. 1, or the latest season.
+  - It opens as the films do: the board is switched off, his name drops over it, the switch clicks and they go.
+  - He is kept nearest the camera all race long (`--pin PLAYER`). His base stays on a strip of the field at the camera's side. Everyone else roams beyond it and makes way for him, so nobody comes between him and the camera.
+  - The pace is scaled until the short runs 60 s. The seasons before he is on the board go by at 2.6 s each (`--pace-span`), and his own seasons share the rest.
+- **The camera on his shoulder.**
+  - While he chases, it rides low behind his shoulder, looking past him at the men ahead.
+  - When he takes the ball as No. 1, it swings round in front of him (1.4 s) and looks back at the pack chasing him. Each time he loses the ball it swings back.
+  - Every 6 frames it tries a spread of angles and distances and takes the one that best does three things: keeps him low in the picture at a steady size, keeps the next three rivals in view, and keeps the dark above the stands at the top, where the titles go. Then it smooths the path (`frame_it`).
+  - `build_scene.py --short PLAN` keys the camera, renders the frame upright and leaves the scoreboard out.
+- **His spells with the ball.**
+  - For a back, a spell is the frames the ball is his.
+  - For a receiver, a spell runs from the catch of a spiral thrown to him until he drops it.
+- **The end.**
+  - The spell that ends his lead for the last time ends his story.
+  - 0.6 s later his figure, its base and his name card fade off the board over 3 s (`fade_player`).
+  - Then the picture dims and his card comes up line by line:
+    - his place among the best five seasons since the 1970 merger;
+    - his peak rating and its season;
+    - how he got it: the four seasons behind it, each with its score and what it counts (45, 30, 17 and 8%);
+    - his seasons at No. 1;
+    - his career: years, games, yards and touchdowns (a receiver's catches too).
+  - Henry is still playing, so his career line is to date.
+- **The titles** (`shorts.py overlay`).
+  - At the top through the race: his name and number, the season and where he stands (NO. 1, 2ND ... or SAT OUT, RETIRED).
+  - NO. 1 is stamped across the middle each time he takes the ball.
+  - The titles are drawn with alpha and laid over the frames at the encode, after the film look's vignette and before its grain. They stay clear of where a phone's buttons and captions go.
+- **The sound** (`sound.py --short NAME`). It is the films' sound timed to his race:
+  - the room and the board's hum and switch;
+  - the crowd swelling with the race;
+  - a cheer and an air horn each time he takes the ball, smaller cheers for the others;
+  - an ovation as his card comes up.
+
+| Short | Starts | No. 1 | Overtaken for the last time |
+|---|---|---|---|
+| Sanders | 1988, before his first season | 1990-91 (Thomas 1992, Smith 1993-95), 1996-97 | 1998, by Terrell Davis |
+| Henry | 2018, 16th | 2020-22 (McCaffrey 2023), 2024-25 | 2026, by Jahmyr Gibbs |
+| Rice | 1985, 22nd | 1986-96 | 1997, by Herman Moore (Rice played two games) |
+| Calvin Johnson | 2009, 15th | 2011-13 | 2014, by Demaryius Thomas |
+
+**Changing the shorts.**
+
+- Each short is a line of `SHORTS` at the top of `shorts.py`: the player's id, position and the season the short starts.
+- `quick` holds extra `(first, last, scale)` pace spans on top of the fit.
+- `TARGET`, `END`, `FADE` and `CARD_IN` set the timing.
+- The constants under them set the camera.
+
+**Rendering a short.** It follows the films' recipe. Run it once `out/` has been rebuilt as below:
+
+```bash
+cd greatest_race_football
+python shorts.py plan                 # out/shorts/NAME/race.json and plan.json, for all four
+cd ..
+# NAME is sanders, henry, rice or calvin_johnson; about 1,800 frames each
+blender -b -P greatest_race_football/blender/build_scene.py -- \
+    --short greatest_race_football/out/shorts/NAME/plan.json \
+    --render greatest_race_football/out/shorts/NAME/frames --device gpu --samples 32 \
+    --quality preview --motion-blur
+python greatest_race_football/sound.py --short NAME
+python greatest_race_football/shorts.py encode NAME      # -> out/shorts/NAME/NAME_short.mp4
+```
+
+- `shorts.py plan` should report about 1,800 frames (60 s) for each short.
+- The frame is 1080 x 1920 unless `--res` is given.
+- `encode` makes the titles (`titles_1080x1920.mov`) and the sound if they are missing. Its options:
+  - CRF 18 (`--crf`);
+  - the folder of frames and `--fps` for a `--frame-step` preview;
+  - the frames are linked as `00000.png ...` for an ffmpeg without glob input.
+
+To check the titles over one frame: `python greatest_race_football/shorts.py still NAME FRAME frame.png titled.jpg`.
+
 ## Files
 
 | | |

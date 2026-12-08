@@ -20,6 +20,10 @@ of the prompt and settings, so nothing is paid for twice; the key comes from the
 
     python greatest_race_football/sound.py --position rb      -> audio/soundtrack_rb.mp3
     python greatest_race_football/sound.py --fetch-only       (just make the effects)
+    python greatest_race_football/sound.py --short NAME       -> out/shorts/NAME/sound.mp3 (a career
+                                                                short, shorts.py: the same board and
+                                                                stadium, cheers and a horn when he
+                                                                takes the ball, an ovation for his card)
 """
 import argparse
 import hashlib
@@ -289,6 +293,73 @@ def build(race):
     return mix, info
 
 
+def build_short(race, plan):
+    """A career short's sound (shorts.py): the board and the stadium as in the films, up to the
+    moment he is overtaken for the last time; the crowd erupts when anybody takes the ball, and
+    loudest, with an air horn, when he does; it settles as he fades off the board, and rises to
+    its feet as his card comes up."""
+    fps, F = race["fps"], plan["frames"]
+    sec = lambda f: f / fps
+    n = int(F / fps * SR)
+    on = sec(race["board_on"])
+    end = sec(plan["end"])
+    c0, c1 = (sec(v) for v in plan["card"])
+    total = F / fps
+
+    sfx = Track(n)
+    rng = np.random.default_rng(1970)
+    room = rng.normal(0, 1, (int(on * SR) + SR, 2)).astype(np.float32)
+    room = np.cumsum(room, axis=0) * 0.02
+    room -= np.convolve(room[:, 0], np.ones(2400) / 2400, mode="same")[:, None]
+    sfx.add(room * db(-58 - level(room)), 0.0, 0.0, fade_in=0.5, fade_out=1.0)
+    sfx.add(clip("switch_on"), on - 0.004, 6.0)
+    board = Track(n)
+    start = clip("buzz_start")
+    board.add(start, on + 0.02, 0.0, fade_out=0.6)
+    hum_from = on + len(start) / SR - 0.6
+    board.add(looped([clip("buzz_loop")], int((total - hum_from + 3.0) * SR)), hum_from, 0.0, fade_in=0.6)
+    board.a *= envelope(n, [(0, 6), (on + 2.5, 6), (on + 5.5, -11), (c0, -11), (c1 + 1.0, -16)])[:, None]
+
+    crowd = Track(n)
+    crowd.add(looped([clip("crowd_bed", 0), clip("crowd_bed", 1)], n), 0.0)
+    crowd.a *= envelope(n, [(0, -70), (on + 0.8, -70), (on + 3.8, -1), (on + 6.5, -2), (end, -2),
+                            (end + 2.0, -9), (c0, -9), (total - plan["black"], -4), (total, -70)])[:, None]
+    sfx.add(clip("whistle"), on + 3.6, -3.0)
+    sfx.add(clip("cheer", 0), on + 4.0, 0.0, fade_in=0.4)
+
+    me, horns = plan["player"], []
+    for i, (f, p, k) in enumerate(race["pickups"]):
+        t = sec(f)
+        if k == 0 or t > end - 0.5:
+            continue
+        if p == me:
+            sfx.add(clip("cheer", 1 + i % 3), t - 0.35, 3.0, fade_in=0.3)
+            sfx.add(clip("air_horn"), t + 0.2, -4.0)
+            horns.append(round(t, 1))
+        else:
+            sfx.add(clip("cheer", 1 + i % 3), t - 0.35, -4.0, fade_in=0.3)
+
+    drums = Track(n)
+    dl = [clip("drumline", 0), clip("drumline", 1)]
+    t, blocks = on + 12.0, []
+    while t < end - 8:
+        length = min(22.0, end - 2 - t)
+        if length < 8:
+            break
+        blocks.append((t, length))
+        t += length + 16.0
+    for j, (t, length) in enumerate(blocks):
+        drums.add(dl[j % 2][: int(length * SR)], t, -8.0, fade_in=1.5, fade_out=2.5)
+
+    sfx.add(clip("ovation"), c0 - 0.6, 1.0, fade_in=1.2, fade_out=2.0)
+
+    mix = sfx.a + board.a + crowd.a + drums.a
+    k = int(plan["black"] * SR)
+    mix[-k:] *= ramp(k, 1, 0)[:, None]
+    return mix, {"board_on": on, "end": round(end, 1), "card": round(c0, 1), "horns": horns,
+                 "drum_blocks": [(round(a, 1), round(b, 1)) for a, b in blocks], "seconds": round(total, 2)}
+
+
 def write(mix, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     peak = float(np.abs(mix).max())
@@ -307,11 +378,20 @@ def main():
     ap.add_argument("--position", choices=["rb", "wr"], default="rb")
     ap.add_argument("--fetch-only", action="store_true", help="only make (or check) the effects")
     ap.add_argument("--out", help="default audio/soundtrack_<position>.mp3")
+    ap.add_argument("--short", metavar="NAME", help="a career short's sound (shorts.py plan NAME first)")
     a = ap.parse_args()
     if a.fetch_only:
         for key, (_, _, _, _, nv) in EFFECTS.items():
             for v in range(nv):
                 fetch(key, v)
+        return
+    if a.short:
+        d = OUT / "shorts" / a.short
+        plan = json.loads((d / "plan.json").read_text())
+        mix, info = build_short(json.loads(Path(plan["race"]).read_text()), plan)
+        out = Path(a.out) if a.out else d / "sound.mp3"
+        write(mix, out)
+        print(out, json.dumps(info))
         return
     race = json.loads((OUT / f"race_{a.position}.json").read_text())
     mix, info = build(race)

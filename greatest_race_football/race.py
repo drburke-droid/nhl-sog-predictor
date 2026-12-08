@@ -81,6 +81,8 @@ LOOK = 0.05              # and they start making room this far before the footpr
 BASE = (0.08, 0.046)     # but bases themselves (with the ball's room) never touch: within this along, this across
 CHASE_LEAD = 1.2         # seconds before the lead changes that the new No. 1 starts working over to the ball
 BAND = 0.07              # the ball is kept this far in from the sidelines
+PIN_BAND = (-0.185, -0.135)   # a pinned player (--pin, the career shorts) roams only here, nearest
+PIN_GAP = 0.055               # the camera, and everyone else keeps this far beyond his band
 SINK = -0.13             # where a figure off the board waits, hidden
 BALL_DX = 0.046          # the ball's centre ahead of the base's centre when he pushes it
 BALL_R = 0.0085          # the ball lies on its side: this high off the field
@@ -556,7 +558,9 @@ def receiver_balls(F, fps, shown, X, Y, R, BX, BY, BR, catches, cam_left, dscrol
 
 def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
           first: int, last: int, skate_speed: float = SKATE_SPEED, fast: bool = True, position: str = "rb",
-          explain: bool = True) -> dict:
+          explain: bool = True, pin=(), spans=()) -> dict:
+    """pin: players kept nearest the camera all race long, everyone else beyond them; spans:
+    (first, last, scale), those seasons' time scaled (both for the career shorts: shorts.py)."""
     rb = position == "rb"
     ball_r = BALL_RADII[position]
     r = pd.read_csv(OUT / f"ratings_{position}.csv")
@@ -570,6 +574,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
 
     # ---- pacing: a slot per season, its move at the end of it
     sps = [slot_seconds(s, seconds_per_season) if fast else seconds_per_season for s in seasons]
+    sps = [v * math.prod(sc for a, b, sc in spans if a <= s <= b) for v, s in zip(sps, seasons)]
     quick = [fast and s < FAST[0] - FAST[1] for s in seasons]
     spf = [round(v * fps) for v in sps]
     move = [round(INTRO_MOVE * fps)] + [round(spf[k] * (FAST[3] if quick[k] else move_frac)) for k in range(1, n)]
@@ -764,6 +769,14 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
     power = ease_io((frames_all - on_f) / max(1.0, HUM_ON * fps))
 
     # ---- across the field: a little simulation of the jumble
+    pin = set(pin)
+
+    def ylim(p):
+        """Where p may roam across the field: a pinned player in his band nearest the camera,
+        and, when somebody is pinned, everyone else beyond it."""
+        if p in pin:
+            return PIN_BAND
+        return (PIN_BAND[1] + PIN_GAP, FIELD_Y[1]) if pin else FIELD_Y
     Y = {p: np.full(F, np.nan) for p in shown}
     VY = {p: 0.0 for p in shown}
     home = {}
@@ -801,8 +814,11 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
 
     def free_y(p, f, active):
         """A place across the field for a newcomer: the most room at the x he is headed for."""
+        if p in pin:
+            return 0.5 * (PIN_BAND[0] + PIN_BAND[1])
         xp = final_x(p, f)
-        cands = np.linspace(FIELD_Y[0] + 0.02, FIELD_Y[1] - 0.02, 33)
+        lo, hi = ylim(p)
+        cands = np.linspace(lo + 0.02, hi - 0.02, 33)
         cost = np.zeros_like(cands)
         for q in active:
             if q == p or np.isnan(Y[q][f - 1] if f else np.nan):
@@ -823,9 +839,10 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
         room = lambda s: min([abs(by + s * VEER - Y[q][f - 1]) for q in nb] or [1.0])
         yn = Y[N][f - 1] if N in Y and not np.isnan(Y[N][f - 1]) else None
         away = (1.0 if by >= yn else -1.0) if yn is not None else 0.0
-        side = max((1.0, -1.0), key=lambda s: (FIELD_Y[0] < by + s * VEER < FIELD_Y[1], s == away, room(s)))
+        lo, hi = ylim(G)
+        side = max((1.0, -1.0), key=lambda s: (lo < by + s * VEER < hi, s == away, room(s)))
         if G != N and not np.isnan(X[G][f]):
-            veer[G] = (float(np.clip(by + side * VEER, *FIELD_Y)), f + int(1.6 * fps))
+            veer[G] = (float(np.clip(by + side * VEER, lo, hi)), f + int(1.6 * fps))
             home[G] = veer[G][0]          # and he stays off the line afterwards
             if not brisk[k_at[f]] and RNG.random() < SPIN_OUT:
                 spin_list.append((G, f + 2, 1, "out"))
@@ -918,7 +935,9 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                 tgt, vm, ms = home[p] + wander[p][f] * power[f], V_PACK, 0.5
                 if X[p][f] < cam_left[f] - 0.02:
                     ms = 1.0                     # off the frame's edge: everyone else has right of way
-            targets[p], vmax[p], mass[p] = float(np.clip(tgt, *FIELD_Y)), vm, ms
+            if p in pin:
+                ms = 0.02                        # everyone else makes way for him
+            targets[p], vmax[p], mass[p] = float(np.clip(tgt, *ylim(p))), vm, ms
         ynew = {}
         for p in active:
             y = Y[p][f - 1]
@@ -956,7 +975,6 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                 if (p in ghost or q in ghost) and h not in (p, q):
                     soft = hard
                 pairs.append((p, q, max(soft, hard), hard))
-        lo_y, hi_y = FIELD_Y
         for it in range(10):                 # tags where there is room; bases always, and last
             for p, q, soft, hard in pairs:
                 need = soft if it < 6 else hard
@@ -970,7 +988,7 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                 ynew[p] += mp
                 ynew[q] += mq
                 for a, b in ((p, q), (q, p)):    # one against the sideline: the other gives the lot
-                    cut = float(np.clip(ynew[a], lo_y, hi_y)) - ynew[a]
+                    cut = float(np.clip(ynew[a], *ylim(a))) - ynew[a]
                     if cut:
                         ynew[a] += cut
                         ynew[b] += cut
@@ -984,9 +1002,9 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                     if abs(dy) < BALL_ROOM[1]:
                         cap = BALL_ROOM[1] if now else 0.003
                         sgn = (1.0 if dy >= 0 else -1.0) if abs(dy) > 1e-4 else (1.0 if ynew[p] < 0.05 else -1.0)
-                        ynew[p] = float(np.clip(ynew[p] + sgn * min(BALL_ROOM[1] - abs(dy), cap), lo_y, hi_y))
+                        ynew[p] = float(np.clip(ynew[p] + sgn * min(BALL_ROOM[1] - abs(dy), cap), *ylim(p)))
         for p in active:
-            ynew[p] = float(np.clip(ynew[p], *FIELD_Y))
+            ynew[p] = float(np.clip(ynew[p], *ylim(p)))
             VY[p] = (ynew[p] - Y[p][f - 1]) * fps
             Y[p][f] = ynew[p]
             dxf = (X[p][f] - X[p][f - 1]) * fps if f and not np.isnan(X[p][f - 1]) else 0.0
@@ -1200,6 +1218,9 @@ def build(seconds_per_season: float, fps: int, move_frac: float, outro_s: float,
                              until=metric.ALL_TIME_SINCE - 1).iloc[0]
         before = plain(" ".join(split_name(bios.get(b0.name, {}).get("name") or b0["name"])))
     peak_rows = r.loc[r.groupby("player_id").rating.idxmax()].set_index("player_id")
+    full = pd.read_csv(OUT / f"ratings_{position}.csv")      # (a race over a few seasons only: shorts.py)
+    full = full.loc[full.groupby("player_id").rating.idxmax()].set_index("player_id")
+    peak_rows = pd.concat([peak_rows, full[~full.index.isin(peak_rows.index)]])
     ten = []
     for row in at.itertuples():
         b = bios.get(row.player_id, {})
@@ -1350,11 +1371,17 @@ def main():
     ap.add_argument("--no-fast-start", action="store_true", help="give the seasons before 1950 full time too")
     ap.add_argument("--position", choices=["rb", "wr"], default="rb", help="running backs or receivers")
     ap.add_argument("--no-explainer", action="store_true", help="no rise to the scoreboard in the early years")
+    ap.add_argument("--pin", action="append", default=[], metavar="PLAYER",
+                    help="keep him nearest the camera all race long, everyone else beyond him (the career shorts)")
+    ap.add_argument("--pace-span", action="append", default=[], metavar="FIRST:LAST:SCALE",
+                    help="scale those seasons' time as well (the career shorts: the years before he is on go quickly)")
     ap.add_argument("--out", help="default out/race_<position>.json")
     a = ap.parse_args()
     a.out = a.out or str(OUT / f"race_{a.position}.json")
+    spans = [(int(f), int(l), float(sc)) for f, l, sc in (v.split(":") for v in a.pace_span)]
     race = build(a.seconds_per_season, a.fps, a.move, a.outro, a.first, a.last, a.skate_speed,
-                 fast=not a.no_fast_start, position=a.position, explain=not a.no_explainer)
+                 fast=not a.no_fast_start, position=a.position, explain=not a.no_explainer,
+                 pin=a.pin, spans=spans)
     Path(a.out).write_text(json.dumps(race, separators=(",", ":")))
     lead_changes = sum(1 for i in range(1, len(race["leaders"])) if race["leaders"][i] != race["leaders"][i - 1])
     print(f"{a.out}: {race['frames']} frames ({race['frames'] / a.fps / 60:.2f} min), "

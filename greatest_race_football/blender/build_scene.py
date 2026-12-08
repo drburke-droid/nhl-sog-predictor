@@ -139,6 +139,7 @@ def args():
                     help="gpu: the best of OptiX, CUDA, HIP, oneAPI, Metal that this machine has")
     ap.add_argument("--ink", type=float, default=INK_SAT,
                     help="the figures' inks' saturation, against the light and the view's washing them out")
+    ap.add_argument("--short", help="a career short's plan (shorts.py): its own race and camera, the frame upright")
     ap.add_argument("--quality", choices=["preview", "final"], default="final",
                     help="preview drops the slow procedural textures and extra bounces")
     return ap.parse_args(argv)
@@ -1085,6 +1086,79 @@ def build_camera(race, hud):
     return cam
 
 
+def build_short_camera(race, plan):
+    """A career short's camera (shorts.py worked out its path): low behind his shoulder while
+    he chases, swinging round in front of him to look back at the pack while he leads; the
+    tin season box stays down (the short's titles go over the frames)."""
+    F, fps, c = plan["frames"], race["fps"], plan["camera"]
+    cam_data = bpy.data.cameras.new("Camera")
+    cam_data.lens, cam_data.sensor_width, cam_data.sensor_fit = c["lens"], 36, "AUTO"   # 36 mm up the frame
+    cam_data.clip_start, cam_data.clip_end = 0.005, 50
+    cam = link(bpy.data.objects.new("Camera", cam_data))
+    bpy.context.scene.camera = cam
+    focus = link(bpy.data.objects.new("GR_Focus", None))
+    cam_data.dof.use_dof = True
+    cam_data.dof.focus_object = focus
+    cam_data.dof.aperture_blades = 6
+    cam_data.dof.aperture_rotation = math.radians(15)
+    cam_data.dof.aperture_fstop = c["fstop"]
+    rots, prev = [], None
+    for f in range(F):
+        rot = look_at(Vector(c["loc"][f]), Vector(c["target"][f]))
+        if prev is not None:
+            rot.make_compatible(prev)
+        prev = rot.copy()
+        t = f / fps
+        rot.x += HANDHELD * drift(t, (0.23, 0.41, 0.67), 0.9)
+        rot.z += HANDHELD * drift(t, (0.19, 0.37, 0.71), 3.3)
+        rots.append(rot)
+    frames = list(range(F))
+    for i in range(3):
+        keys(cam, "location", i, frames, [v[i] for v in c["loc"]])
+        keys(focus, "location", i, frames, [v[i] for v in c["focus"]])
+        keys(cam, "rotation_euler", i, frames, [r[i] for r in rots])
+    board = bpy.data.objects["GR_Scoreboard"]
+    for i in range(3):
+        keys(board, "scale", i, [0], [0.001])
+    return cam
+
+
+def fade_player(pid, span):
+    """His figure, its base, his name tag, its wire and its numbers fade off the board over the
+    frames span (a career short's end, once he has been overtaken): each of his materials in a
+    copy of its own, mixed toward clear."""
+    f0, f1 = span
+    mine = lambda n: n.startswith(f"GR_{pid}_") or n in (f"GR_val_{pid}", f"GR_age_{pid}")
+    copies = {}
+    for ob in [o for o in bpy.data.objects if mine(o.name) and o.type in ("MESH", "FONT", "CURVE")]:
+        for slot in ob.material_slots:
+            m = slot.material
+            if m is None or not m.use_nodes:
+                continue
+            if m.name not in copies:
+                fm = m.copy()
+                fm.name = m.name + "_fade"
+                nt = fm.node_tree
+                out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+                if not out.inputs["Surface"].links:
+                    continue
+                src = out.inputs["Surface"].links[0].from_socket
+                clear = nt.nodes.new("ShaderNodeBsdfTransparent")
+                mix = nt.nodes.new("ShaderNodeMixShader")
+                val = nt.nodes.new("ShaderNodeValue")
+                nt.links.new(val.outputs[0], mix.inputs["Fac"])
+                nt.links.new(clear.outputs[0], mix.inputs[1])
+                nt.links.new(src, mix.inputs[2])
+                nt.links.new(mix.outputs[0], out.inputs["Surface"])
+                for f, v in ((f0, 1.0), (f1, 0.0)):
+                    val.outputs[0].default_value = v
+                    val.outputs[0].keyframe_insert("default_value", frame=f)
+                copies[m.name] = fm
+            slot.link = "OBJECT"
+            slot.material = copies[m.name]
+    print(f"fading {len(copies)} materials of {pid} over frames {f0}-{f1}")
+
+
 def build_lights():
     def area(name, loc, rot, size, size_y, energy, color):
         ld = bpy.data.lights.new(name, "AREA")
@@ -1440,10 +1514,19 @@ if __name__ == "__main__":
     a = args()
     QUALITY = a.quality
     INK_SAT = a.ink
+    plan = None
+    if a.short:
+        plan = json.load(open(a.short))
+        a.position, a.race = plan["position"], plan["race"]
+        if a.res == "1920x1080":
+            a.res = "1080x1920"
     POSITION = a.position
     FIG_ASSETS = os.path.join(ROOT, "out", f"assets_{POSITION}")
     race = json.load(open(a.race or os.path.join(ROOT, "out", f"race_{POSITION}.json")))
     sc = reset(race, a)
+    if plan:
+        sc.frame_end = plan["frames"] - 1
+        sc.cycles.transparent_max_bounces = 6       # through his fading figure and tag
     fonts = {
         "anton": bpy.data.fonts.load(os.path.join(FONTS, "Anton-Regular.ttf")),
         "graduate": bpy.data.fonts.load(os.path.join(FONTS, "Graduate-Regular.ttf")),
@@ -1452,8 +1535,13 @@ if __name__ == "__main__":
     build_board(mats)
     carriers = build_figures(race, mats, fonts)
     hud = build_props(race, mats, fonts)
-    build_arena_board(race, mats, fonts)
-    build_camera(race, hud)
+    if plan:
+        build_short_camera(race, plan)
+        if plan["fade"]:
+            fade_player(plan["player"], plan["fade"])
+    else:
+        build_arena_board(race, mats, fonts)
+        build_camera(race, hud)
     build_lights()
     install_handler(race, carriers)
     print(f"built: {len(carriers)} figures, {race['frames']} frames")
