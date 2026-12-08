@@ -303,7 +303,7 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
 
 def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
           first: int, last: int, skate_speed: float = SKATE_SPEED, explain: bool = True, pin=None,
-          spans=()) -> dict:
+          spans=(), open_hold: float = INTRO_HOLD) -> dict:
     r = pd.read_csv(OUT / "ratings.csv")
     r = r[(r.season >= first) & (r.season <= last)]
     bios = json.loads((OUT / "players.json").read_text())
@@ -337,7 +337,7 @@ def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
         move[kS + 1] = round(E["after_move"] * fps)
     settle = [round(ENTRY_AT * fps) + move[0]]
     for k in range(1, n):
-        settle.append(settle[-1] + spf[k] + (round(INTRO_HOLD * fps) if k == 1 else 0))
+        settle.append(settle[-1] + spf[k] + (round(open_hold * fps) if k == 1 else 0))
     mstart = [settle[k] - move[k] for k in range(n)]
     F = n_frames = settle[-1] + round(outro_s * fps) + 1
     brisk = [spf[k] < BRISK * fps for k in range(n)]     # too quick for flourishes
@@ -1177,12 +1177,14 @@ def main():
                     help="keep a lane for one player all race long (the career shorts)")
     ap.add_argument("--pace-span", action="append", default=[], metavar="FIRST:LAST:SCALE",
                     help="scale those seasons' time as well (the career shorts: a retirement goes by quickly)")
+    ap.add_argument("--open-hold", type=float, default=INTRO_HOLD,
+                    help="seconds the first season holds before the second's move (INTRO_HOLD)")
     ap.add_argument("--out", default=str(OUT / "race.json"))
     a = ap.parse_args()
     pin = {int(v.split(":")[0]): int(v.split(":")[1]) for v in a.pin}
     spans = [(int(f), int(l), float(sc)) for f, l, sc in (v.split(":") for v in a.pace_span)]
     race = build(a.pace, a.fps, a.move, a.outro, a.first, a.last, a.skate_speed,
-                 explain=not a.no_explainer, pin=pin, spans=spans)
+                 explain=not a.no_explainer, pin=pin, spans=spans, open_hold=a.open_hold)
     Path(a.out).write_text(json.dumps(race, separators=(",", ":")))
     print(f"{a.out}: {race['frames']} frames ({race['frames'] / a.fps / 60:.2f} min), "
           f"{len(race['players'])} figures, {len(race['passes'])} passes "

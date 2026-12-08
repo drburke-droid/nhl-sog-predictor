@@ -5,7 +5,8 @@ low behind him as he works his way up the ranks; when he takes the puck as No. 1
 round in front of him and looks back at the pack chasing him; when he is overtaken for the
 last time it lets him go, his figure fades off the board, and the numbers behind his rating
 come up with his place among the greatest of all time.  (McDavid has not been overtaken:
-his ends with him still in front.)
+his ends with him still in front.)  It opens with what the race is, in three quick lines under
+his name, and closes by sending the viewer to the full race (CTA).
 
     python greatest_race/shorts.py plan [NAME ...]     -> out/shorts/NAME/race.json, plan.json
     blender -b -P greatest_race/blender/build_scene.py -- --short out/shorts/NAME/plan.json \\
@@ -13,6 +14,7 @@ his ends with him still in front.)
     python greatest_race/shorts.py overlay NAME        -> out/shorts/NAME/overlay/  (titles, PNG with alpha)
     python greatest_race/organ.py --short NAME         -> out/shorts/NAME/music.wav
     python greatest_race/shorts.py encode NAME [FRAMES_DIR] -> out/shorts/NAME/NAME_short.mp4
+        [--cta "LINK IN BIO"]  the call's last line for another platform: the titles again, not the frames
 
 Each short's race is race.py run over his years alone, with his lane (LANE, the one nearest
 the camera) kept for him all race long, so the camera always has the whole pack on the far
@@ -53,12 +55,15 @@ SHORTS = {
     "mcdavid": dict(pid=8478402, first=2015, quick=[], tune="mapleleaf", music=dict(tail=6.0)),
 }
 LANE = 10                 # his lane: the nearest the camera (race.py lane_y)
-TARGET = 60.0             # seconds, the whole short
+TARGET = 63.0             # seconds, the whole short
 PRE_SCALE = 0.55          # the seasons before he skates on: quicker
-END = 9.0                 # seconds after he is overtaken for the last time: he fades, the numbers come up
+INTRO = 6.4               # seconds at least before he skates on: his name and what the race is
+END = 12.0                # seconds after he is overtaken for the last time: he fades, his numbers, the call
 FADE = (0.6, 3.6)         # his figure fades out over these seconds after the pass that ends his lead
 CARD_IN = (2.2, 3.4)      # the numbers fade in (and the picture dims) over these
-BLACK = 0.6               # the last seconds: down to black
+CARD_OUT = (8.6, 9.0)     # and out
+CTA = 9.0                 # then the call to the full race, over the board going dark, to the end
+CTA_TEXT = "LINK BELOW"   # the last line of it (encode --cta "LINK IN BIO" for another)
 FPS = 30
 
 # the camera: it keeps him low in the picture with the men he is after beyond him (or, in
@@ -142,7 +147,7 @@ def last_lead(race, pid):
     return out
 
 
-def build_race(name, pace, path):
+def build_race(name, pace, path, wait=0.0):
     s = SHORTS[name]
     r = ratings()
     mine = r[r.player_id == s["pid"]]
@@ -154,6 +159,9 @@ def build_race(name, pace, path):
            "--outro", str(END + 4), "--out", str(path)]
     if entry > s["first"]:
         cmd += ["--pace-span", f"{s['first']}:{entry - 1}:{PRE_SCALE / pace:.4f}"]
+    if wait:
+        import race
+        cmd += ["--open-hold", f"{race.INTRO_HOLD + wait:.3f}"]
     for a, b, sc in s["quick"]:
         cmd += ["--pace-span", f"{a}:{b}:{sc:.4f}"]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
@@ -170,22 +178,28 @@ def the_end(race, pid):
 
 
 def fit_race(name):
-    """His race, its pace scaled until the short runs TARGET seconds."""
+    """His race, its pace scaled until the short runs TARGET seconds; and if he skates on
+    sooner than INTRO seconds in, the first season held longer and the pace fitted again."""
     d = SHORTS_OUT / name
     d.mkdir(parents=True, exist_ok=True)
     path = d / "race.json"
-    pace = 1.0
-    for _ in range(4):
-        race = build_race(name, pace, path)
-        pid = SHORTS[name]["pid"]
-        end, _ = the_end(race, pid)
-        total = end / race["fps"] + END
-        k = min(int(k) for k, v in race["players"][str(pid)]["seasons"].items() if v["lane"] is not None)
-        fixed = race["move_start"][k] / race["fps"]     # up to his skating on: the same at any pace
-        if abs(total - TARGET) < 0.6:
+    pid = SHORTS[name]["pid"]
+    pace, wait = 1.0, 0.0
+    for _ in range(2):
+        for _ in range(4):
+            race = build_race(name, pace, path, wait)
+            end, _ = the_end(race, pid)
+            total = end / race["fps"] + END
+            k = min(int(k) for k, v in race["players"][str(pid)]["seasons"].items() if v["lane"] is not None)
+            fixed = race["move_start"][k] / race["fps"]     # up to his skating on: the same at any pace
+            if abs(total - TARGET) < 0.6:
+                break
+            pace *= (TARGET - END - fixed) / max(1.0, end / race["fps"] - fixed)
+        on = race["players"][str(pid)]["spans"][0][0] / race["fps"]
+        if wait or on >= INTRO - 0.15 or k == 0:
             break
-        pace *= (TARGET - END - fixed) / max(1.0, end / race["fps"] - fixed)
-    print(f"{name}: pace {pace:.3f}, {total:.1f} s")
+        wait = INTRO - on
+    print(f"{name}: pace {pace:.3f}, {total:.1f} s, on at {on:.1f} s" + (f" (first season held {wait:.1f} s more)" if wait else ""))
     return race, path
 
 
@@ -366,7 +380,8 @@ def plan(name):
         "tune": s["tune"], "music": s.get("music", {}),
         "first": p["name"], "last": p["last"], "number": p["number"],
         "end": end, "overtaken": overtaken, "fade": fade,
-        "card": [end + int(CARD_IN[0] * fps), end + int(CARD_IN[1] * fps)], "black": BLACK,
+        "card": [end + int(CARD_IN[0] * fps), end + int(CARD_IN[1] * fps)],
+        "card_out": [end + int(CARD_OUT[0] * fps), end + int(CARD_OUT[1] * fps)], "cta": end + int(CTA * fps),
         "holds": holds, "seasons": seasons, "entry": p["spans"][0][0],
         "camera": {"lens": LENS, "fstop": FSTOP,
                    "loc": np.round(loc, 5).tolist(), "target": np.round(target, 5).tolist(),
@@ -412,9 +427,10 @@ def stats(pid):
 
 # ------------------------------------------------------------------------ the titles
 # In the film's broadcast style (intro.py): his name dropped in big while the pack skates
-# out, then a strip up top with the season and where he stands; NO. 1 stamped in when he
-# takes the puck; at the end the picture dims under his card.  Everything sits in the
-# middle of an upright frame, clear of where a phone's buttons and captions go.
+# out, with what the race is in three quick lines under it; then a strip up top with the
+# season and where he stands; NO. 1 stamped in when he takes the puck; at the end the
+# picture dims under his card, then goes dark under the call to the full race.  Everything
+# sits in the middle of an upright frame, clear of where a phone's buttons and captions go.
 
 def ordinal(n):
     return f"{n}{'TH' if 10 <= n % 100 <= 20 else {1: 'ST', 2: 'ND', 3: 'RD'}.get(n % 10, 'TH')}"
@@ -491,8 +507,33 @@ def scaled(im, k):
     return im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
 
 
+def lines(texts, fnt, color, s, track=0.04, gap=0.18):
+    """Lines of flat lettering, each centred, one under the other, with their shadow."""
+    ls = [shadowed(t, fnt, color, s, track) for t in texts]
+    g = int(fnt.size * gap)
+    W, H = max(l.width for l in ls), sum(l.height for l in ls) - g * (len(ls) - 1)
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    y = 0
+    for l in ls:
+        out.alpha_composite(l, ((W - l.width) // 2, y))
+        y += l.height - g
+    return out
+
+
+def arrow(s, color=intro.GOLD, edge=intro.NAVY):
+    """A fat chevron pointing down: to the link under the short."""
+    W, H, t, e = int(84 * s), int(50 * s), int(26 * s), max(2, int(5 * s))
+    out = Image.new("RGBA", (W + 2 * e, H + 2 * e), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    pts = [(0, 0), (t, 0), (W / 2, H - t), (W - t, 0), (W, 0), (W / 2, H)]
+    d.polygon([(x + e, y + e) for x, y in pts], fill=edge)
+    k = W / 2 / (W / 2 + e)
+    d.polygon([(e + W / 2 + (x - W / 2) * k, e + y * k + e * 0.4) for x, y in pts], fill=color)
+    return out
+
+
 class Titles:
-    def __init__(self, plan, w, h):
+    def __init__(self, plan, w, h, cta=CTA_TEXT):
         self.p, self.w, self.h = plan, w, h
         s = self.s = w / 1080
         self.fps = plan["fps"]
@@ -512,6 +553,26 @@ class Titles:
         self.cache = {}
         self.stamp = chrome("NO. 1", 230 * s, s)
         self.card = self.end_card(st)
+        # what the race is, under his name, one line after another
+        from race import ON_BOARD
+        self.explain = [
+            lines([f"EACH SEASON, THE TOP {ON_BOARD} SKATERS RACE"], self.anton(60), intro.CREAM, s),
+            lines(["RATED ON POINTS A GAME", "AGAINST THE STARS OF THEIR DAY"], self.anton(60), (255, 196, 80), s),
+            plate("NO. 1 CARRIES THE PUCK", self.anton(56), s, intro.GOLD, intro.RED, intro.NAVY, track=0.06),
+        ]
+        # the call: on to the full race
+        big = chrome("THE FULL RACE", 150 * s, s)
+        if big.width > 0.92 * w:
+            big = scaled(big, 0.92 * w / big.width)
+        self.call = [
+            (shadowed("NOW WATCH", self.grad(58), intro.CREAM, s, 0.16), 0.0, 0),
+            (big, 0.15, 6),
+            (lines(["EVERY NHL SEASON", "1917 TO TODAY"], self.anton(80), (255, 196, 80), s), 0.55, 30),
+            (plate(cta, self.anton(88), s, intro.GOLD, intro.RED, intro.NAVY, track=0.06), 0.85, 40),
+        ]
+        self.arrow = arrow(s * 1.5) if "BELOW" in cta.upper() else None
+        H = sum(l.height + int(g * s) for l, _, g in self.call) + (int(26 * s) + self.arrow.height if self.arrow else 0)
+        self.call_top = int(h * 0.44 - H / 2)
 
     def roundel(self, n):
         s = self.s
@@ -554,12 +615,12 @@ class Titles:
         entry = p["entry"] / fps
         im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         key = []
-        # his name, big, while the pack skates out; it gives way to the strip as he skates on
+        # his name, big, while the pack skates out, and what the race is under it, line by
+        # line on a dark band; they give way to the strip as he skates on
         t_in, t_out = 0.35, max(2.5, entry - 0.4)
         if t < t_out + 0.6:
-            k_in = intro.ease_out((t - t_in) / 0.5)
             k_out = intro.ease_out((t - t_out) / 0.6)
-            cy = int(h * 0.30)
+            cy = int(h * 0.27)
             if t >= t_in:
                 al = min(1.0, (t - t_in) * 3) * (1 - k_out)
                 sc = (2.0 - 1.0 * intro.ease_back((t - t_in) / 0.45)) * (1 - 0.3 * k_out)
@@ -572,6 +633,8 @@ class Titles:
                         L = with_alpha(lay, a2)
                         im.alpha_composite(L, (w // 2 - L.width // 2 + dx,
                                                int(cy + dy * self.big_name.height - L.height / 2)))
+                self.explainer(im, t - (t_in + 1.25), cy + int(0.75 * self.big_name.height + self.tag.height / 2 + 34 * s),
+                               1 - k_out)
             key.append(("title", round(t, 3)))
         # the strip: his name and number, the season, where he stands
         c0, c1 = p["card"]
@@ -613,22 +676,82 @@ class Titles:
                 L = with_alpha(scaled(self.stamp, sc), al)
                 im.alpha_composite(L, (w // 2 - L.width // 2, int(h * 0.40) - L.height // 2))
                 key.append(("stamp", round(u, 3)))
-        # the end: the picture dims, his card comes up line by line
+        # the end: the picture dims, his card comes up line by line, then goes, and the
+        # picture goes dark under the call to the full race
         c0, c1 = p["card"]
+        o0, o1 = p["card_out"]
         if f >= c0:
             u = (f - c0) / max(1, c1 - c0)
-            dim = 0.74 * intro.ease_out(u)
+            gone = intro.ease_out((f - o0) / max(1, o1 - o0)) if f >= o0 else 0.0
+            dark = intro.ease_out((f - o0) / (1.2 * fps)) if f >= o0 else 0.0
+            dim = 0.74 * intro.ease_out(u) + (0.94 - 0.74) * dark
             veil = Image.new("RGBA", (w, h), (8, 10, 18, int(255 * dim)))
             veil.alpha_composite(im)
             im = veil
             tt = (f - c0) / fps
-            for lay, y, t0 in self.card:
-                if tt >= t0:
-                    al = intro.ease_out((tt - t0) / 0.45)
-                    dy = int((1 - al) * 30 * s)
-                    im.alpha_composite(with_alpha(lay, al), (w // 2 - lay.width // 2, y + dy))
-            key.append(("card", round(u, 3), round(tt, 3)))
+            if gone < 1:
+                for lay, y, t0 in self.card:
+                    if tt >= t0:
+                        al = intro.ease_out((tt - t0) / 0.45) * (1 - gone)
+                        dy = int((1 - al) * 30 * s) if not gone else -int(gone * 40 * s)
+                        im.alpha_composite(with_alpha(lay, al), (w // 2 - lay.width // 2, y + dy))
+            key.append(("card", round(u, 3), round(tt, 3), round(dark, 3)))
+        if f >= p["cta"]:
+            self.the_call(im, (f - p["cta"]) / fps)
+            key.append(("call", f))
         return im, tuple(key)
+
+    def explainer(self, im, u, top, fade):
+        """What the race is: three lines, one after another, on a dark band (u: seconds
+        since the first)."""
+        if u < 0 or fade <= 0:
+            return
+        s, w = self.s, self.w
+        gap = int(14 * s)
+        hs = [l.height for l in self.explain]
+        H = sum(hs) + gap * (len(hs) - 1) + int(44 * s)
+        band = Image.new("RGBA", (w, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(band)
+        d.rectangle([0, 0, w, H], fill=intro.NAVY + (165,))
+        e = max(2, int(3 * s))
+        d.rectangle([0, 0, w, e], fill=intro.CREAM + (200,))
+        d.rectangle([0, H - e, w, H], fill=intro.CREAM + (200,))
+        k = intro.ease_out(u / 0.35)
+        im.alpha_composite(with_alpha(band, k * fade), (0, top))
+        y = top + int(22 * s)
+        for i, (lay, h_) in enumerate(zip(self.explain, hs)):
+            t0 = i * 0.75
+            if u >= t0:
+                a = min(1.0, (u - t0) * 3.5) * fade
+                dx = int((1 - intro.ease_out((u - t0) / 0.4)) * self.w * 0.35) * (1 if i % 2 else -1)
+                pop = 1 + 0.25 * (1 - intro.ease_back((u - t0) / 0.35)) if i == len(self.explain) - 1 else 1.0
+                L = with_alpha(scaled(lay, pop), a)
+                im.alpha_composite(L, (w // 2 - L.width // 2 + (0 if pop != 1 else dx), y + h_ // 2 - L.height // 2))
+            y += h_ + gap
+
+    def the_call(self, im, u):
+        """On to the full race: NOW WATCH / THE FULL RACE / every season / the link."""
+        s, w, h = self.s, self.w, self.h
+        y = self.call_top
+        for lay, t0, gap in self.call:
+            y += int(gap * s)
+            if u >= t0:
+                v = u - t0
+                if lay is self.call[1][0]:
+                    sc = 1.7 - 0.7 * intro.ease_back(v / 0.45)
+                elif lay is self.call[3][0]:
+                    sc = 1 + 0.3 * (1 - intro.ease_back(v / 0.4))
+                else:
+                    sc = 1.0
+                L = with_alpha(scaled(lay, sc), min(1.0, v * 3.5))
+                dy = int((1 - intro.ease_out(v / 0.4)) * 24 * s) if sc == 1.0 else 0
+                im.alpha_composite(L, (w // 2 - L.width // 2, y + lay.height // 2 - L.height // 2 + dy))
+            y += lay.height
+        if self.arrow is not None and u >= 1.25:
+            v = u - 1.25
+            bob = int(abs(math.sin(math.pi * v / 0.6)) * 16 * s)
+            A = with_alpha(self.arrow, min(1.0, v * 3))
+            im.alpha_composite(A, (w // 2 - A.width // 2, y + int(26 * s) + bob))
 
     def end_card(self, st):
         """His card: (layer, top y, seconds after the dimming starts that it comes up)."""
@@ -687,11 +810,16 @@ class Titles:
         return rows
 
 
-def overlay(name, res):
+def cta_tag(cta):
+    """A file-name tag for a call other than CTA_TEXT."""
+    return "" if cta == CTA_TEXT else "_" + "".join(c if c.isalnum() else "_" for c in cta.lower()).strip("_")
+
+
+def overlay(name, res, cta=CTA_TEXT):
     """The titles over every frame of the short, as a PNG-in-MOV with alpha (out/shorts/NAME)."""
     plan = json.loads((SHORTS_OUT / name / "plan.json").read_text())
     w, h = (int(v) for v in res.split("x"))
-    T = Titles(plan, w, h)
+    T = Titles(plan, w, h, cta)
     tmp = Path(tempfile.mkdtemp(prefix=f"short_{name}_", dir=SHORTS_OUT / name))
     last_key, last_path = None, None
     for f in range(plan["frames"]):
@@ -702,7 +830,7 @@ def overlay(name, res):
         else:
             im.save(path, compress_level=1)
         last_key, last_path = key, path
-    out = SHORTS_OUT / name / f"titles_{w}x{h}.mov"
+    out = SHORTS_OUT / name / f"titles_{w}x{h}{cta_tag(cta)}.mov"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(plan["fps"]), "-i", str(tmp / "%05d.png"),
                     "-c:v", "png", "-pix_fmt", "rgba", str(out)], check=True)
     shutil.rmtree(tmp)
@@ -710,23 +838,25 @@ def overlay(name, res):
     return out
 
 
-def still(name, f, src, dst, res=None):
+def still(name, f, src, dst, res=None, cta=CTA_TEXT):
     """One rendered frame with the titles over it."""
     plan = json.loads((SHORTS_OUT / name / "plan.json").read_text())
     base = Image.open(src).convert("RGBA")
     w, h = (int(v) for v in res.split("x")) if res else base.size
     base = base.resize((w, h), Image.LANCZOS)
-    im, _ = Titles(plan, w, h).frame(f)
+    im, _ = Titles(plan, w, h, cta).frame(f)
     base.alpha_composite(im)
     base.convert("RGB").save(dst, quality=88)
 
 
 # ---------------------------------------------------------------------------- encode
 
-def encode(name, frames=None, fps=None, crf=18):
-    """The rendered frames with the film's vignette and grain, the titles over them, the
-    organ under them and a fade to black: out/shorts/NAME/NAME_short.mp4.  fps: the rate the
-    frames were rendered for (15 for a --frame-step 2 preview)."""
+def encode(name, frames=None, fps=None, crf=18, cta=CTA_TEXT):
+    """The rendered frames with the film's vignette and grain, the titles over them and the
+    organ under them: out/shorts/NAME/NAME_short.mp4 (the picture goes dark under the call at
+    the end in the titles).  fps: the rate the frames were rendered for (15 for a --frame-step
+    2 preview).  cta: the call's last line, for another platform (LINK IN BIO): the titles are
+    made again, the frames are the same."""
     d = SHORTS_OUT / name
     plan = json.loads((d / "plan.json").read_text())
     frames = Path(frames or d / "frames")
@@ -735,17 +865,15 @@ def encode(name, frames=None, fps=None, crf=18):
         raise SystemExit(f"no frames in {frames}")
     fps = fps or plan["fps"]
     w, h = Image.open(files[0]).size
-    titles = d / f"titles_{w}x{h}.mov"
+    titles = d / f"titles_{w}x{h}{cta_tag(cta)}.mov"
     if not titles.exists():
-        overlay(name, f"{w}x{h}")
+        overlay(name, f"{w}x{h}", cta)
     music = d / "music.wav"
     if not music.exists():
         subprocess.run([sys.executable, str(ROOT / "organ.py"), "--short", name], check=True)
-    dur = len(files) / fps
-    fade = max(0.0, dur - plan["black"])
-    out = d / f"{name}_short{'' if (w, h) == (1080, 1920) else f'_{w}x{h}'}.mp4"
-    graph = (f"[0:v]vignette=angle=PI/5[b];[1:v]format=rgba[t];[b][t]overlay=0:0:eof_action=pass,"
-             f"noise=alls=5:allf=t,fade=t=out:st={fade:.3f}:d={plan['black']},format=yuv420p[v]")
+    out = d / f"{name}_short{'' if (w, h) == (1080, 1920) else f'_{w}x{h}'}{cta_tag(cta)}.mp4"
+    graph = ("[0:v]vignette=angle=PI/5[b];[1:v]format=rgba[t];[b][t]overlay=0:0:eof_action=pass,"
+             "noise=alls=5:allf=t,format=yuv420p[v]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stats", "-framerate", str(fps), "-pattern_type", "glob",
                     "-i", str(frames / "*.png"), "-i", str(titles), "-i", str(music),
                     "-filter_complex", graph, "-map", "[v]", "-map", "2:a", "-c:a", "aac", "-b:a", "192k",
@@ -764,27 +892,30 @@ def main():
     a_ov = sub.add_parser("overlay")
     a_ov.add_argument("name")
     a_ov.add_argument("--res", default="1080x1920")
+    a_ov.add_argument("--cta", default=CTA_TEXT, help="the call's last line (LINK IN BIO)")
     a_st = sub.add_parser("still", help="titles over one rendered frame: NAME FRAME IN OUT")
     a_st.add_argument("name")
     a_st.add_argument("frame", type=int)
     a_st.add_argument("src")
     a_st.add_argument("dst")
     a_st.add_argument("--res")
+    a_st.add_argument("--cta", default=CTA_TEXT)
     a_en = sub.add_parser("encode")
     a_en.add_argument("name")
     a_en.add_argument("frames", nargs="?")
     a_en.add_argument("--fps", type=int)
     a_en.add_argument("--crf", type=int, default=18)
+    a_en.add_argument("--cta", default=CTA_TEXT, help="the call's last line (LINK IN BIO)")
     a = ap.parse_args()
     if a.cmd == "encode":
-        encode(a.name, a.frames, a.fps, a.crf)
+        encode(a.name, a.frames, a.fps, a.crf, a.cta)
     elif a.cmd == "plan":
         for n in a.names:
             plan(n)
     elif a.cmd == "overlay":
-        overlay(a.name, a.res)
+        overlay(a.name, a.res, a.cta)
     elif a.cmd == "still":
-        still(a.name, a.frame, a.src, a.dst, a.res)
+        still(a.name, a.frame, a.src, a.dst, a.res, a.cta)
 
 
 if __name__ == "__main__":

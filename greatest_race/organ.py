@@ -281,6 +281,11 @@ TUNES = {
         pass_=r"\tuplet 3/2 { c8 c c } g'4 \tuplet 3/2 { e8 e e } c'4 | g2 \tuplet 3/2 { e8 e e } g4 | "
               r"\tuplet 3/2 { c,8 c c } e4 \tuplet 3/2 { g8 g g } c4 | c1",
         chords=["C", "C G", "C", "C"]),
+    "button": dict(                     # the fanfare's last phrase alone: the shorts' sign-off
+        source="the fanfare's last two bars (above), this project's own",
+        rel="c''", meter=4, bpm=120, pickup=0, style="hold", shift=0,
+        pass_=r"\tuplet 3/2 { c8 c c } e4 \tuplet 3/2 { g8 g g } c4 | c1",
+        chords=["C", "C"]),
     "cucaracha": dict(
         source="La Cucaracha, traditional Mexican (the melody as quoted on Wikipedia)",
         rel="c'", meter=3, bpm=138, pickup=1.5, style="waltz", shift=12,
@@ -554,15 +559,17 @@ def roll(part):
 def short_parts(plan):
     """A career short's music (shorts.py): the fanfare under his name, then his era's tune from
     the moment he skates on, easing off as he is overtaken and fades, its last chord held under
-    his numbers to the end."""
+    his numbers; then the fanfare's last phrase under the call to the full race, held to the end."""
     fps = plan["fps"]
     entry, end, n = plan["entry"] / fps, plan["end"] / fps, plan["frames"] / fps
+    cta = plan["cta"] / fps
     m = plan.get("music", {})
     fan = max(entry - 0.4, 7.4)          # the fanfare near its own tempo, even if he is on by then
     return [
         dict(tune="fanfare", t0=0.12, t1=fan, reg="lead", big=True),
-        dict(tune=plan["tune"], t0=max(entry, fan + 0.34), t1=end + m.get("tail", 2.6), gliss=True, hold=n - 0.5,
+        dict(tune=plan["tune"], t0=max(entry, fan + 0.34), t1=end + m.get("tail", 2.6), gliss=True, hold=cta - 0.08,
              **{k: v for k, v in m.items() if k != "tail"}),
+        dict(tune="button", t0=cta + 0.12, t1=cta + 1.75, land=True, hold=n - 0.1, reg="lead", big=True, gain=1.05),
     ]
 
 
@@ -639,7 +646,7 @@ def main():
             print(f"{p['t0']:6.2f}-{p['t1']:6.2f}  {p['tune']:16s} {f['passes']} x, vamp {f['vamp']}, {f['bpm']:.0f} bpm"
                   + (f" x{f['accel']}" if f["accel"] != 1 else ""))
         y = mixdown(events, n, leslie_curve(ps, n))
-        fade = int(1.2 * SR)
+        fade = int(0.8 * SR)
         y[-fade:] *= np.linspace(1, 0, fade)[:, None]
         out = OUT / "shorts" / a.short / "music.wav"
         write_wav(out, y)

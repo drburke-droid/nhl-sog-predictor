@@ -35,8 +35,13 @@ made by `shorts.py` from the same race:
   over it (`intro.py`'s lettering) a season or two before he skates on. His lane is kept for him
   all race long (`--pin PLAYER:10`, the lane nearest the camera), so the rest of the pack is always on
   the far side of him and nobody comes between him and the camera. The pace is scaled until the
-  short runs 60 s: the seasons before he is on the board go by quickly, and so do Lemieux's
-  retirement years (`--pace-span 1998:2002:0.4`), while his first No. 1 and his comeback to it get longer.
+  short runs 63 s (51 s of race, 12 s of ending): the seasons before he is on the board go by
+  quickly, and so do Lemieux's retirement years (`--pace-span 1998:2002:0.4`), while his first
+  No. 1 and his comeback to it get longer. He skates on no sooner than 6.4 s in, so the opening
+  can be read: Lemieux's first season is held 0.9 s longer (`--open-hold`).
+- **What the race is, first.** Under his name, on a dark band, three quick lines a moment apart:
+  EACH SEASON, THE TOP 8 SKATERS RACE / RATED ON POINTS A GAME AGAINST THE STARS OF THEIR DAY /
+  NO. 1 CARRIES THE PUCK. They go with his name as he skates on.
 - **The camera on his shoulder.** While he chases it rides low behind his shoulder, his name card
   in the foreground, looking past him at the men ahead. When he takes the puck as No. 1 it swings
   round in front of him (1.4 s) and looks back at the pack chasing him, and each time he loses it
@@ -50,13 +55,19 @@ made by `shorts.py` from the same race:
   his peak rating and season, how he got it (his last 82 games, the 82 before those and so on, each
   with its pace and what it counts: ×4, ×3, ×2, ×1), his seasons at No. 1 and his career. McDavid
   has not been overtaken, so his ends with him still in front: STILL NO. 1, AND COUNTING.
+- **Then the call.** 8.6 s after the end his card goes, the board goes dark, and the last 3 s send
+  the viewer on: NOW WATCH / THE FULL RACE / EVERY NHL SEASON, 1917 TO TODAY / LINK BELOW, with an
+  arrow bobbing under it. The last line is only in the titles, so another platform's version is a
+  re-encode, not a re-render: `shorts.py encode NAME --cta "LINK IN BIO"` (no arrow) writes
+  `NAME_short_link_in_bio.mp4` beside the default.
 - **The titles** (`shorts.py overlay`): up top through the race, his name and number, the season
   and where he stands (NO. 1, 2ND ... or SAT OUT, RETIRED); NO. 1 stamped across the middle each
   time he takes the puck. They are drawn with alpha and laid over the frames when they are encoded,
   clear of where a phone's buttons and captions go.
 - **The music** (`organ.py --short NAME`): the fanfare under his name, then his era's tune from the
   moment he skates on (Stars and Stripes for Gretzky, the Liberty Bell for Lemieux, the Mountain
-  King rising for Orr, the Maple Leaf Rag for McDavid), its last chord held under his card.
+  King rising for Orr, the Maple Leaf Rag for McDavid), its last chord held under his card; then
+  the fanfare's last phrase, alone, under the call, held to the end.
 
 | Short | Starts | On the board | No. 1 | Overtaken for the last time |
 |---|---|---|---|---|
@@ -69,6 +80,7 @@ made by `shorts.py` from the same race:
 python shorts.py plan                    # out/shorts/NAME/race.json and plan.json, for all four
 blender -b -P blender/build_scene.py -- --short out/shorts/gretzky/plan.json --render out/shorts/gretzky/frames
 python organ.py --short gretzky && python shorts.py encode gretzky
+python shorts.py encode gretzky --cta "LINK IN BIO"     # the same frames, another last line
 ```
 
 The same recipe fits any race of this kind (the NFL race's backs and receivers): a race build that

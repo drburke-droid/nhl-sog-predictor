@@ -87,11 +87,12 @@ Pull the branch again first. Needs Blender 4.5 LTS or newer, Python 3.10+ with
 
 ## 3. The career shorts at 1080 x 1920 on the GPU (after the film, when the person says to start)
 
-Four upright shorts, a minute each, one for each of Gretzky, Lemieux, Orr and McDavid
-(`greatest_race/shorts.py`): the camera rides behind his shoulder as he climbs the ranks, swings round in
-front of him to look back at the pack while he is No. 1, and when he is overtaken for the last time he
-fades off the board while his numbers come up. Each is about 1,800 frames: 7,200 frames in all, the
-same work per frame as the film's.
+Four upright shorts, about a minute each (63 s), one for each of Gretzky, Lemieux, Orr and McDavid
+(`greatest_race/shorts.py`): three quick lines on what the race is under his name; the camera rides
+behind his shoulder as he climbs the ranks, swings round in front of him to look back at the pack while
+he is No. 1, and when he is overtaken for the last time he fades off the board while his numbers come
+up; then 3 s sending the viewer to the full race. Each is about 1,890 frames: 7,570 frames in all, the
+same work per frame as the film's (the last 3 s of each are a dark board under the titles, quick).
 
 1. **Plan them** (needs job 2's step 1 done first: `out/ratings.csv`, the prints and the board):
 
@@ -100,7 +101,8 @@ same work per frame as the film's.
    python shorts.py plan
    ```
 
-   It should print, for each, about 60 s and where he is overtaken (McDavid: "still No. 1").
+   It should print, for each, about 63 s and where he is overtaken (McDavid: "still No. 1"); for
+   Lemieux, "first season held 0.9 s more".
 
 2. **Time one frame** (Gretzky taking the puck in 1980-81):
 
@@ -108,7 +110,7 @@ same work per frame as the film's.
    blender -b -P blender/build_scene.py -- --short out/shorts/gretzky/plan.json --still 380 --out out/shorts/gpu_test.png --device gpu --samples 64 --motion-blur
    ```
 
-   Multiply by 7,200 and tell the person the estimate before starting.
+   Multiply by 7,570 and tell the person the estimate before starting.
 
 3. **Render each** (the frame is upright, 1080 x 1920, by itself with `--short`):
 
@@ -121,12 +123,15 @@ same work per frame as the film's.
    If one stops partway, restart it from the last frame written with `--frames FIRST:LAST`
    (the last is in `plan.json` as `frames` minus one).
 
-4. **Encode each** (the titles, his stats card, the organ music, a fade to black):
+4. **Encode each** (the titles, his stats card, the call to the full race, the organ music):
 
    ```bash
    for n in gretzky lemieux orr mcdavid; do
      python organ.py --short $n && python shorts.py encode $n
+     python shorts.py encode $n --cta "LINK IN BIO"
    done
    ```
 
-   Each lands in `out/shorts/NAME/NAME_short.mp4`. Do not commit them; tell the person where they are.
+   Each lands in `out/shorts/NAME/NAME_short.mp4` (the call ends LINK BELOW, with an arrow, for YouTube's
+   related-video link) and `NAME_short_link_in_bio.mp4` (for TikTok and Instagram): the same frames,
+   only the titles differ. Do not commit them; tell the person where they are.
