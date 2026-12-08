@@ -36,7 +36,7 @@ made by `shorts.py` from the same race:
   all race long (`--pin PLAYER:10`, the lane nearest the camera), so the rest of the pack is always on
   the far side of him and nobody comes between him and the camera. The pace is scaled until the
   short runs 60 s: the seasons before he is on the board go by quickly, and so do Lemieux's
-  retirement years (`--pace-span 1997:2001:0.4`).
+  retirement years (`--pace-span 1998:2002:0.4`), while his first No. 1 and his comeback to it get longer.
 - **The camera on his shoulder.** While he chases it rides low behind his shoulder, his name card
   in the foreground, looking past him at the men ahead. When he takes the puck as No. 1 it swings
   round in front of him (1.4 s) and looks back at the pack chasing him, and each time he loses it

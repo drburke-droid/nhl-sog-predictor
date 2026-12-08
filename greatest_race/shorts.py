@@ -42,12 +42,15 @@ SHORTS_OUT = OUT / "shorts"
 
 SHORTS = {
     # first: the race starts a season or two before he is on the board (his rookie year,
-    # where he was not in the top eight at once); quick: seasons that go by fast (time away);
+    # where he was not in the top eight at once); quick: (first, last, scale) seasons faster (time
+    # away) or slower (Lemieux's first No. 1 and his comeback to it, so they have time to land; a
+    # season's time in race.py is the hold before its move, so 1990 holds 1989-90 longer);
     # tune: the organ's tune for his years (organ.py TUNES)
-    "gretzky": dict(pid=8447400, first=1978, quick=[], tune="starsandstripes", music=dict(accel=0.9)),
-    "lemieux": dict(pid=8448782, first=1984, quick=[(1997, 2001, 0.4)], tune="libertybell", music=dict(accel=0.9)),
+    "gretzky": dict(pid=8447400, first=1978, quick=[], tune="starsandstripes", music=dict(accel=0.9, tail=8.0)),
+    "lemieux": dict(pid=8448782, first=1984, quick=[(1990, 1990, 1.6), (1998, 2002, 0.4), (2003, 2003, 1.8)], tune="libertybell",
+                    music=dict(accel=0.9)),
     "orr": dict(pid=8450070, first=1966, quick=[], tune="mountainking", music=dict(accel=1.5, lift=1, every=True)),
-    "mcdavid": dict(pid=8478402, first=2015, quick=[], tune="mapleleaf", music=dict(tail=4.0)),
+    "mcdavid": dict(pid=8478402, first=2015, quick=[], tune="mapleleaf", music=dict(tail=6.0)),
 }
 LANE = 10                 # his lane: the nearest the camera (race.py lane_y)
 TARGET = 60.0             # seconds, the whole short

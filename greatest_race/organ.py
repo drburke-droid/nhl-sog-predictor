@@ -558,9 +558,10 @@ def short_parts(plan):
     fps = plan["fps"]
     entry, end, n = plan["entry"] / fps, plan["end"] / fps, plan["frames"] / fps
     m = plan.get("music", {})
+    fan = max(entry - 0.4, 7.4)          # the fanfare near its own tempo, even if he is on by then
     return [
-        dict(tune="fanfare", t0=0.12, t1=entry - 0.4, reg="lead", big=True),
-        dict(tune=plan["tune"], t0=entry, t1=end + m.get("tail", 2.6), gliss=True, hold=n - 0.5,
+        dict(tune="fanfare", t0=0.12, t1=fan, reg="lead", big=True),
+        dict(tune=plan["tune"], t0=max(entry, fan + 0.34), t1=end + m.get("tail", 2.6), gliss=True, hold=n - 0.5,
              **{k: v for k, v in m.items() if k != "tail"}),
     ]
 
