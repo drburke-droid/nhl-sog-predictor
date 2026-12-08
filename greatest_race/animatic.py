@@ -66,7 +66,7 @@ def main():
             d0.text((px(r), H - 58 * s), str(r), font=f_small, fill=(90, 84, 78), anchor="mt")
     d0.line([(px(200), top - 6 * s), (px(200), H - 62 * s)], fill=(200, 40, 50), width=max(1, int(2 * s)))
     d0.text((left, 18 * s), "THE GREATEST OF THEIR DAY", font=f_title, fill=(196, 32, 44))
-    d0.text((left + 330 * s, 26 * s), "NHL skaters · 4-season dominance rating · 100 = the league's elite  (animatic)",
+    d0.text((left + 330 * s, 26 * s), "NHL skaters · rating over his games, 82 at a time · 100 = the league's elite  (animatic)",
             font=f_small, fill=(90, 84, 78))
     for ln in range(1, lanes + 1):
         d0.rectangle([left, py(ln) - 4 * s, right, py(ln) + 4 * s], fill=(40, 36, 34))

@@ -195,7 +195,7 @@ def puck_top():
 ADS = [  # (text, background, ink) - period rink-board advertising, carrying the title and the legend
     ("THE GREATEST OF THEIR DAY", (196, 32, 44), (246, 238, 220)),
     ("NHL SKATERS · 1917 TO TODAY", (246, 238, 220), (24, 44, 110)),
-    ("DOMINANCE RATING · 4-SEASON AVERAGE", (30, 70, 160), (246, 238, 220)),
+    ("RATING · HIS GAMES, 82 AT A TIME", (30, 70, 160), (246, 238, 220)),
     ("100 = THE LEAGUE'S ELITE", (246, 238, 220), (196, 32, 44)),
     ("PACE VS. THE NEXT BEST, ERA BY ERA", (242, 194, 40), (28, 24, 22)),
 ]
