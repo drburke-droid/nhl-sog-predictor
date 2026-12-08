@@ -551,9 +551,23 @@ def roll(part):
     return ev
 
 
-def schedule(race):
+def short_parts(plan):
+    """A career short's music (shorts.py): the fanfare under his name, then his era's tune from
+    the moment he skates on, easing off as he is overtaken and fades, its last chord held under
+    his numbers to the end."""
+    fps = plan["fps"]
+    entry, end, n = plan["entry"] / fps, plan["end"] / fps, plan["frames"] / fps
+    m = plan.get("music", {})
+    return [
+        dict(tune="fanfare", t0=0.12, t1=entry - 0.4, reg="lead", big=True),
+        dict(tune=plan["tune"], t0=entry, t1=end + m.get("tail", 2.6), gliss=True, hold=n - 0.5,
+             **{k: v for k, v in m.items() if k != "tail"}),
+    ]
+
+
+def schedule(race, ps=None):
     """Every part fitted, each one's last bar ending just as the next one's pickup begins."""
-    ps = parts(race)
+    ps = parts(race) if ps is None else ps
     for i in range(len(ps) - 2, -1, -1):
         nxt = ps[i + 1]
         if ps[i].get("roll") or nxt.get("roll"):
@@ -610,8 +624,26 @@ def main():
     ap.add_argument("--race", default=str(OUT / "race.json"))
     ap.add_argument("--tune", help="play one tune alone (two passes at its own tempo) to out/organ_<tune>.wav")
     ap.add_argument("--out", default=str(AUDIO / "organ_medley.wav"))
+    ap.add_argument("--short", help="a career short's music (shorts.py): out/shorts/NAME/music.wav")
     a = ap.parse_args()
     rng = np.random.default_rng(1917)
+    if a.short:
+        plan = json.load(open(OUT / "shorts" / a.short / "plan.json"))
+        ps = schedule(None, short_parts(plan))
+        n = int(plan["frames"] / plan["fps"] * SR)
+        events = []
+        for p in ps:
+            ev, f = perform(p, rng)
+            events += ev
+            print(f"{p['t0']:6.2f}-{p['t1']:6.2f}  {p['tune']:16s} {f['passes']} x, vamp {f['vamp']}, {f['bpm']:.0f} bpm"
+                  + (f" x{f['accel']}" if f["accel"] != 1 else ""))
+        y = mixdown(events, n, leslie_curve(ps, n))
+        fade = int(1.2 * SR)
+        y[-fade:] *= np.linspace(1, 0, fade)[:, None]
+        out = OUT / "shorts" / a.short / "music.wav"
+        write_wav(out, y)
+        print(f"-> {out}")
+        return
     if a.tune:
         t = TUNES[a.tune]
         P = len(t["chords"]) * t["meter"]

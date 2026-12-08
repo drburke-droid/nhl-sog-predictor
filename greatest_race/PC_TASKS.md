@@ -1,9 +1,9 @@
 # Jobs for the Claude Code session on the PC
 
-The film is built in a cloud session, which has no GPU and cannot see this PC's files. Two jobs need
-this PC: the channel's logo for the title, and rendering the finished film at 1080p on the GPU (the
-cloud's CPU would take about nine days for it). There is no lower-resolution preview: go straight
-to the 1080p film. Work on the branch
+The film is built in a cloud session, which has no GPU and cannot see this PC's files. Three jobs need
+this PC: the channel's logo for the title, rendering the finished film at 1080p on the GPU (the
+cloud's CPU would take about nine days for it), and the four career shorts (job 3). There is no
+lower-resolution preview: go straight to the 1080p film. Work on the branch
 `claude/happy-hypatia-jsiiug` of `drburke-droid/nhl-sog-predictor`; push only to that branch.
 
 ```bash
@@ -69,6 +69,12 @@ Pull the branch again first. Needs Blender 4.5 LTS or newer, Python 3.10+ with
    The frames take about 20 GB. If it stops partway, restart from the last frame written (frames
    are named by the race's frame number), e.g. `--frames 6120:9091` with the same other options.
 
+   **If the film was already rendered before the scoreboard's scoring cards lost their percentages**
+   (they now read "COUNT ×4 ... ×3 ... ×2 ... ×1" and "LAST 82 GAMES 107 COUNTS ×4"), only two stretches
+   change. Pull, rerun `python race.py && python scoreboard.py` in `greatest_race`, and render just
+   those over the old frames: `--frames 935:1190` and then `--frames 1724:2078`, with the same other
+   options. Then encode again.
+
 4. **Encode** at full quality (the title with the logo, the vignette, grain and the organ music):
 
    ```bash
@@ -78,3 +84,49 @@ Pull the branch again first. Needs Blender 4.5 LTS or newer, Python 3.10+ with
 5. **Deliver.** The film is too big for git (GitHub refuses files over 100 MB): leave it in
    `greatest_race/out/`, tell the person where it is and its size, and do not commit it. Keep the
    frames until the person has watched it.
+
+## 3. The career shorts at 1080 x 1920 on the GPU (after the film, when the person says to start)
+
+Four upright shorts, a minute each, one for each of Gretzky, Lemieux, Orr and McDavid
+(`greatest_race/shorts.py`): the camera rides behind his shoulder as he climbs the ranks, swings round in
+front of him to look back at the pack while he is No. 1, and when he is overtaken for the last time he
+fades off the board while his numbers come up. Each is about 1,800 frames: 7,200 frames in all, the
+same work per frame as the film's.
+
+1. **Plan them** (needs job 2's step 1 done first: `out/ratings.csv`, the prints and the board):
+
+   ```bash
+   cd greatest_race
+   python shorts.py plan
+   ```
+
+   It should print, for each, about 60 s and where he is overtaken (McDavid: "still No. 1").
+
+2. **Time one frame** (Gretzky taking the puck in 1980-81):
+
+   ```bash
+   blender -b -P blender/build_scene.py -- --short out/shorts/gretzky/plan.json --still 380 --out out/shorts/gpu_test.png --device gpu --samples 64 --motion-blur
+   ```
+
+   Multiply by 7,200 and tell the person the estimate before starting.
+
+3. **Render each** (the frame is upright, 1080 x 1920, by itself with `--short`):
+
+   ```bash
+   for n in gretzky lemieux orr mcdavid; do
+     blender -b -P blender/build_scene.py -- --short out/shorts/$n/plan.json --render out/shorts/$n/frames --device gpu --samples 64 --motion-blur
+   done
+   ```
+
+   If one stops partway, restart it from the last frame written with `--frames FIRST:LAST`
+   (the last is in `plan.json` as `frames` minus one).
+
+4. **Encode each** (the titles, his stats card, the organ music, a fade to black):
+
+   ```bash
+   for n in gretzky lemieux orr mcdavid; do
+     python organ.py --short $n && python shorts.py encode $n
+   done
+   ```
+
+   Each lands in `out/shorts/NAME/NAME_short.mp4`. Do not commit them; tell the person where they are.

@@ -157,12 +157,15 @@ def noise1(n, freqs, rng, fps):
     return out / sum(1 / (i + 1) for i in range(len(freqs)))
 
 
-def assign_lanes(top):
+def assign_lanes(top, pin=None):
     """lanes[k][player] for everyone in the race in season k.  The first season
     is laid out by rank down the middle lanes; after that a player keeps his
     lane, one coming back gets his own lane back if it is free, and a newcomer
     takes the free lane whose owner (if any) is the furthest from coming back,
-    preferring one not given up this same season."""
+    preferring one not given up this same season.  pin {player: lane} keeps that
+    lane for him alone, all race long (the career shorts: shorts.py)."""
+    pin = pin or {}
+    kept = set(pin.values())
     appear = {}
     for k, t in enumerate(top):
         for p in t:
@@ -172,13 +175,19 @@ def assign_lanes(top):
     for k, now in enumerate(top):
         if k == 0:
             first = (LANES - len(now)) // 2 + 1
-            cur = {p: first + i for i, p in enumerate(now)}
+            order = [ln for ln in range(first, LANES + 1) if ln not in kept] + \
+                    [ln for ln in range(first - 1, 0, -1) if ln not in kept]
+            rest = iter(order)
+            cur = {p: pin[p] if p in pin else next(rest) for p in now}
         else:
             prev = lanes[k - 1]
             cur = {p: ln for p, ln in prev.items() if p in now}
             vacated = {prev[p] for p in prev if p not in now}
-            free = [ln for ln in range(1, LANES + 1) if ln not in cur.values()]
+            free = [ln for ln in range(1, LANES + 1) if ln not in cur.values() and ln not in kept]
             newcomers = [p for p in now if p not in cur]          # best first
+            for p in [p for p in newcomers if p in pin]:
+                cur[p] = home[p] = pin[p]
+                newcomers.remove(p)
             stats["entries"] += len(newcomers)
             for p in list(newcomers):
                 if p in home:
@@ -258,10 +267,10 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
 
     def row(name, vals, c=A):
         return [(f"{name:<16}", W), ("".join(f"{v:>{w}.2f}" for v, w in zip(vals, (7, 10))), c)]
-    pct = [f"{round(w * 100)}%" for w in metric.BLOCKS]
+    times = [f"×{round(w / min(metric.BLOCKS))}" for w in metric.BLOCKS]    # 40/30/20/10: x4, x3, x2, x1
     era = [[(f"LAST {metric.WINDOW} GAMES" if k == 0 else f"{b['games']} BEFORE THAT", W),
-            (f"{round(b['pace'] * 100):>6}%", A), (f" PACE AT {p}", W)]
-           for k, (b, p) in enumerate(zip(work["blocks"], pct)) if b["games"]]   # newest first
+            (f"{round(b['pace'] * 100):>5}", A), (f"  COUNTS {x}", W)]
+           for k, (b, x) in enumerate(zip(work["blocks"], times)) if b["games"]]   # newest first
     era = [[(f"{r[0][0]:<{max(len(x[0][0]) for x in era)}}", W)] + r[1:] for r in era]
     name = f"{first} {last}".upper()
     return {
@@ -274,9 +283,9 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
         "score": {"title": "THE SCORE", "lines": block([
             [("100 MEANS AS MANY POINTS PER GAME", W)],
             [("AS THE NEXT BEST STARS THAT SEASON.", W)],
-            [(f"RATING: HIS LAST {metric.WINDOW} GAMES AT {pct[0]},", A)],
-            [(f"THE {metric.WINDOW} BEFORE THAT AT {pct[1]},", A)],
-            [(f"THEN {', THEN '.join(pct[2:])}.", A)]])},
+            [(f"RATING: HIS LAST {metric.WINDOW} GAMES COUNT {times[0]},", A)],
+            [(f"THE {metric.WINDOW} BEFORE THAT {times[1]},", A)],
+            [(f"THEN {', THEN '.join(times[2:])}.", A)]])},
         "lead": {"title": "IN THE LEAD WITH THE PUCK", "lines": [
             line(), line(*([(f"{number}  ", R)] if number is not None else []), (name, W)),
             line((TEAM_NAMES.get(team) or look(team, season)["city"], A)), line(),
@@ -293,7 +302,8 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
 
 
 def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
-          first: int, last: int, skate_speed: float = SKATE_SPEED, explain: bool = True) -> dict:
+          first: int, last: int, skate_speed: float = SKATE_SPEED, explain: bool = True, pin=None,
+          spans=()) -> dict:
     r = pd.read_csv(OUT / "ratings.csv")
     r = r[(r.season >= first) & (r.season <= last)]
     bios = json.loads((OUT / "players.json").read_text())
@@ -303,7 +313,9 @@ def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
     n = len(seasons)
 
     # ---- pacing: a slot per season, its move at the end of it
-    spf = [round(pace(s) * pace_scale * fps) for s in seasons]
+    def span_scale(s):              # (first, last, scale): those seasons faster or slower (shorts.py)
+        return math.prod(sc for a, b, sc in spans if a <= s <= b)
+    spf = [round(pace(s) * pace_scale * span_scale(s) * fps) for s in seasons]
 
     def move_len(k):
         return round(min(spf[k] * (QUICK_MOVE if seasons[k] < QUICK else move_frac), MOVE_MAX * fps))
@@ -362,7 +374,7 @@ def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
             team[(row.player_id, k)] = row.team
     top = [[p for p, _ in sorted(((p, rk) for (p, kk), rk in rank.items() if kk == k and rk <= ON_BOARD),
                                  key=lambda v: v[1])] for k in range(n)]
-    lanes, lane_stats = assign_lanes(top)
+    lanes, lane_stats = assign_lanes(top, pin)
     shown = sorted({p for t in top for p in t})
     leader = [t[0] for t in top]
     big_name, names = card_names(shown, bios, top, r)
@@ -1161,10 +1173,16 @@ def main():
     ap.add_argument("--last", type=int, default=2026)
     ap.add_argument("--skate-speed", type=float, default=SKATE_SPEED, help="m/s the ice scrolls")
     ap.add_argument("--no-explainer", action="store_true", help="no rise to the scoreboard in the early years")
+    ap.add_argument("--pin", action="append", default=[], metavar="PLAYER:LANE",
+                    help="keep a lane for one player all race long (the career shorts)")
+    ap.add_argument("--pace-span", action="append", default=[], metavar="FIRST:LAST:SCALE",
+                    help="scale those seasons' time as well (the career shorts: a retirement goes by quickly)")
     ap.add_argument("--out", default=str(OUT / "race.json"))
     a = ap.parse_args()
+    pin = {int(v.split(":")[0]): int(v.split(":")[1]) for v in a.pin}
+    spans = [(int(f), int(l), float(sc)) for f, l, sc in (v.split(":") for v in a.pace_span)]
     race = build(a.pace, a.fps, a.move, a.outro, a.first, a.last, a.skate_speed,
-                 explain=not a.no_explainer)
+                 explain=not a.no_explainer, pin=pin, spans=spans)
     Path(a.out).write_text(json.dumps(race, separators=(",", ":")))
     print(f"{a.out}: {race['frames']} frames ({race['frames'] / a.fps / 60:.2f} min), "
           f"{len(race['players'])} figures, {len(race['passes'])} passes "

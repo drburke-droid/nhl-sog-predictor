@@ -25,6 +25,56 @@ before those 30%, then 20% and 10%) is explained in **[METRIC.md](METRIC.md)**. 
 breaks through (157), Lemieux is third (149), and McDavid, No. 1 for the last ten seasons (level with
 Gretzky's ten), is at his highest yet (128, sixth all-time).
 
+## The career shorts
+
+Four upright shorts (1080 x 1920, about a minute each) for Gretzky, Lemieux, Orr and McDavid,
+made by `shorts.py` from the same race:
+
+- **His years of the race, at his pace.** Each short is `race.py` run over his years alone
+  (`--first`, `--last`), so it opens as the race does, the pack skating in, with his name dropped
+  over it (`intro.py`'s lettering) a season or two before he skates on. His lane is kept for him
+  all race long (`--pin PLAYER:10`, the lane nearest the camera), so the rest of the pack is always on
+  the far side of him and nobody comes between him and the camera. The pace is scaled until the
+  short runs 60 s: the seasons before he is on the board go by quickly, and so do Lemieux's
+  retirement years (`--pace-span 1997:2001:0.4`).
+- **The camera on his shoulder.** While he chases it rides low behind his shoulder, his name card
+  in the foreground, looking past him at the men ahead. When he takes the puck as No. 1 it swings
+  round in front of him (1.4 s) and looks back at the pack chasing him, and each time he loses it
+  it swings back. Every 6 frames it tries a spread of angles and takes the one that best keeps him
+  low in the picture at a steady size, the next three rivals in view and the dark of the room up
+  top, where the titles are; then it smooths the path (`frame_it`). `build_scene.py --short PLAN`
+  keys it, and leaves the race's own scoreboard and the arena scoreboard out.
+- **The end.** The pass that gives up his lead for the last time ends his story: 0.6 s later his
+  figure, its stand and his name card start to fade off the board (3 s, `fade_player`), the
+  picture dims, and his card comes up line by line: his all-time rank among every skater's best,
+  his peak rating and season, how he got it (his last 82 games, the 82 before those and so on, each
+  with its pace and what it counts: ×4, ×3, ×2, ×1), his seasons at No. 1 and his career. McDavid
+  has not been overtaken, so his ends with him still in front: STILL NO. 1, AND COUNTING.
+- **The titles** (`shorts.py overlay`): up top through the race, his name and number, the season
+  and where he stands (NO. 1, 2ND ... or SAT OUT, RETIRED); NO. 1 stamped across the middle each
+  time he takes the puck. They are drawn with alpha and laid over the frames when they are encoded,
+  clear of where a phone's buttons and captions go.
+- **The music** (`organ.py --short NAME`): the fanfare under his name, then his era's tune from the
+  moment he skates on (Stars and Stripes for Gretzky, the Liberty Bell for Lemieux, the Mountain
+  King rising for Orr, the Maple Leaf Rag for McDavid), its last chord held under his card.
+
+| Short | Starts | On the board | No. 1 | Overtaken for the last time |
+|---|---|---|---|---|
+| Gretzky | 1978-79 | 1979-80, 2nd | 1980-81 (Lemieux 1989-90, back 1990-91) | 1991-92, by Lemieux |
+| Lemieux | 1984-85 (9th) | 1985-86, 5th | 1989-90, 1991-94, 1995-97, 2002-03 | 2003-04, by Forsberg |
+| Orr | 1966-67 (12th) | 1968-69, 7th | 1969-70 to 1975-76 | 1976-77, by Lafleur |
+| McDavid | 2015-16 (13th) | 2016-17, 2nd | 2017-18 on | still No. 1 |
+
+```bash
+python shorts.py plan                    # out/shorts/NAME/race.json and plan.json, for all four
+blender -b -P blender/build_scene.py -- --short out/shorts/gretzky/plan.json --render out/shorts/gretzky/frames
+python organ.py --short gretzky && python shorts.py encode gretzky
+```
+
+The same recipe fits any race of this kind (the NFL race's backs and receivers): a race build that
+can be run over one player's years with his lane kept, the frames he holds the lead (here the
+puck), and his numbers; `frame_it` needs only where everyone stands.
+
 ## New in v7
 
 - **A new rating: blocks of 82 games.** A player's rating is now his points per game against the
@@ -42,6 +92,9 @@ Gretzky's ten), is at his highest yet (128, sixth all-time).
   stars and its weight; the board speaks of games, not seasons. The camera now rises to it at 21 s,
   after the 1920s have raced by below the title. The all-time top ten on the scoreboard at the end
   follows the new peaks.
+- **No percentages on the scoring cards.** THE SCORE now says his last 82 games count ×4, the 82
+  before that ×3, then ×2, then ×1 (the same 40-30-20-10), and ERA ADJUSTED gives each block's pace as
+  a plain number on the rating's own scale (100 = the next best stars): LAST 82 GAMES 107 COUNTS ×4.
 - **A title.** Over the cold open, while the first eight skate in, a 1970s broadcast title: three
   racing stripes in red, orange and gold sweep across the frame, THE GREATEST drops onto them in
   chunky italic letters, cream to gold with a red and navy extrude, OF THEIR DAY slides in on a
@@ -379,10 +432,10 @@ Some frames worth looking at:
 |---|---|
 | 90 | the opening: 1917-18, seen low as the first eight skate in, before the camera cranes up |
 | 800 | the scoreboard explainer: HOW THE RACE WORKS, the race going on below |
-| 1060 | THE SCORE: his last 82 games at 40%, the 82 before that at 30%, then 20%, then 10% |
+| 1060 | THE SCORE: his last 82 games count ×4, the 82 before that ×3, then ×2, then ×1 |
 | 1377 | close on Howie Morenz, 1931-32's No. 1, pushing the puck ahead on his forehand |
 | 1600 | Morenz's season against the next best stars and the average skater |
-| 1860 | ERA ADJUSTED: his last 82 games, the 82 before that and so on, each with its pace and weight, make his 106 |
+| 1860 | ERA ADJUSTED: his last 82 games, the 82 before that and so on, each with its pace (100 = the next best stars) and what it counts (×4, ×3, ×2, ×1), make his 106 |
 | 2958 | 1953-54: Howe at the head of the pack with the puck, at his peak of 141 |
 | 4812 | 1980-81: Lafleur's lead pass to Gretzky as Gretzky takes No. 1, and the close shot after it (4863) |
 | 5158 | 1984-85: close on Gretzky at 170, the highest rating in the race |
