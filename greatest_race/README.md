@@ -52,6 +52,10 @@ Gretzky's ten), is at his highest yet (128, sixth all-time).
   `brand/logo.png` (a PNG with a transparent background); `CHANNEL="..." ./encode.sh ...` would
   put a name under it (the film goes without). With no logo the title goes without one.
   `INTRO=none` leaves the title off.
+- **McDavid keeps one sweater.** The Oilers' look changes under him (navy, orange from 2017, royal
+  blue from 2022), so he changed sweaters twice on his way to the top. He now wears the orange from
+  his first season to today, which also sets him apart from Gretzky in the same club's royal blue
+  (`KEEP_LOOK` in `team_colors.py`; his teammates still wear each season's sweater).
 - **The scoreboard hangs from the rafters.** It no longer stands on legs behind the far boards,
   which looked wrong over a rink that scrolls. It hangs from two cables on a steel bar
   (`cable` and `drop` in `BOARD`).
@@ -418,7 +422,8 @@ Some frames worth looking at:
   blade up the ice), `PUSH`, `PUSH_T` and `PUSH_CONTACT` (how far ahead he pushes it, how often, how
   long it stays on his blade). The slots' width and the puck's size are `SLOT_W`, `PUCK_R` and `PUCK_T` in `blender/build_scene.py`.
 - **The rating** (`metric.py`): see METRIC.md. Rerun `run_all.sh` afterwards.
-- **Team colours** (`team_colors.py`): every franchise and its era looks (jersey, stripe, trim, pants).
+- **Team colours** (`team_colors.py`): every franchise and its era looks (jersey, stripe, trim, pants);
+  `KEEP_LOOK` keeps a player in one of his team's sweaters for all his years there.
   `INK_SAT` in `blender/build_scene.py` (or `--ink`) raises their saturation in the render (1.0: as printed);
   `LACQUER` (or `--lacquer 0.6,0,0.06`: roughness, clear coat, specular) is the figures' finish.
 - **Figures** (`figures.py`): the pose and the plate are laid out at the top (reference pixels); the

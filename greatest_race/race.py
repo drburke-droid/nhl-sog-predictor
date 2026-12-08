@@ -45,7 +45,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from team_colors import look, look_id, sweater
+from team_colors import look, look_id, look_season, sweater
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
@@ -413,6 +413,12 @@ def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
     R = {p: np.zeros(F) for p in shown}
     RAT = {p: np.full(F, np.nan) for p in shown}
     swaps = {p: [] for p in shown}       # (frame, team, season, look) sweater changes
+
+    def kit_of(p, k):
+        """(team, season of the sweater, look id) he wears in season k (team_colors.KEEP_LOOK)."""
+        tm = team[(p, k)]
+        s = look_season(p, tm, int(seasons[k]))
+        return tm, s, look_id(tm, s)
     spin_total = {p: 0.0 for p in shown}  # rotations accumulate so keys never jump
     exit_turn, entry = {}, {}
     events, n_spins = [], 0
@@ -464,7 +470,7 @@ def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
                 if (w1 - w[0]) * move[k] >= EXIT_TURN_MIN and not brisk[k]:
                     exit_turn[p] = (fx, EXIT_TURN * ease_io(u / 0.55))
             traded = was and now and (team.get((p, k - 1)) != team.get((p, k)) or   # or his team's new sweater
-                                      look_id(team[(p, k - 1)], seasons[k - 1]) != look_id(team[(p, k)], seasons[k]))
+                                      kit_of(p, k - 1)[2] != kit_of(p, k)[2])
             if traded:
                 spins = 1
             n_spins += spins
@@ -478,11 +484,9 @@ def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
             if now:
                 if traded:   # change sweaters the first time it is edge-on
                     edge = np.argmax(rot - base >= np.pi / 2 - FACING)
-                    swaps[p].append((int(a0 + edge), team[(p, k)], int(seasons[k]),
-                                     look_id(team[(p, k)], seasons[k])))
+                    swaps[p].append((int(a0 + edge), *kit_of(p, k)))
                 elif not swaps[p] or not was:
-                    swaps[p].append((int(a0), team[(p, k)], int(seasons[k]),
-                                     look_id(team[(p, k)], seasons[k])))
+                    swaps[p].append((int(a0), *kit_of(p, k)))
                 X[p][a1:hold_end(k)], Y[p][a1:hold_end(k)] = x_of(p, k), lane_y(lanes[k][p])
                 if p in entry:                 # (one coming in may still be on his way in the hold)
                     fx, xs = entry.pop(p)

@@ -114,6 +114,17 @@ def sweater(pid, team: str, number):
     return SWEATER.get((int(pid), team), number)
 
 
+# a player who keeps one of his team's sweaters all his years there, whatever the team wore:
+# (id, team) -> the season whose sweater he wears.  McDavid wears the Oilers' orange (2017-22)
+# throughout, which also keeps him apart from Gretzky in the same club's royal blue.
+KEEP_LOOK = {(8478402, "EDM"): 2017}
+
+
+def look_season(pid, team: str, season: int) -> int:
+    """The season whose sweater he wears for this team in this season."""
+    return KEEP_LOOK.get((int(pid), team), season)
+
+
 def look(team: str, season: int) -> dict:
     eras = TEAMS[team]
     chosen = eras[0][1]
