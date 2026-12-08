@@ -29,7 +29,7 @@ behind him, towed on a wire and turned to the camera.  Running backs: the No. 1
 pushes a felt ball.  Receivers: the No. 1 carries one, and the dropped ones lie
 about the field.
 
-The stadium scoreboard stands on legs behind the grandstand: a face of bulbs
+The stadium scoreboard hangs on cables from an unseen ceiling, behind the grandstand: a face of bulbs
 printed by scoreboard.py (out/assets_<position>/scoreboard_*.png).  In the early
 years the camera rises to it while it explains the rating page by page, with the
 race still running below; at the end the camera drops to the last No. 1, then
@@ -78,6 +78,7 @@ BOARD = {"y": Y1 + STAND_RUN + 0.09, "z": 0.15, "pitch": 0.004, "border": 0.022,
 # far it creeps in while it holds, and how much it drifts round)
 EXPLAIN_VIEW = {"el": 33.0, "fill": 0.62, "top": 0.95, "fstop": 11.0, "creep": 0.05, "sway": 0.3}
 BOARD_PX = 12                 # texture pixels per bulb (scoreboard.py PX)
+CABLE_UP = 3.0                # the scoreboard's cables run this far up, to a ceiling out of every shot
 BALL_LONG = 1.7               # the ball: its length over its width (race.py BALL_R is its half-width)
 BASE_X = (-0.026, 0.034)      # the plastic base along x from its centre (the nose pushes the ball)
 BASE_W = 0.030                # across
@@ -726,7 +727,7 @@ def board_frame(race):
 
 
 def build_arena_board(race, mats, fonts):
-    """A red tin scoreboard on two legs behind the grandstand, its face a 1980s bulb matrix
+    """A red tin scoreboard hung behind the grandstand on two cables from out of shot, its face a 1980s bulb matrix
     (scoreboard.py: a tile per face it shows, stacked in one texture): out of every shot but
     the explainer's, where its pages light line by line, and the end, where the top ten light
     up line by line, the No. 1 blinking (race.json's "board": which tile, how much is lit)."""
@@ -807,10 +808,15 @@ def build_arena_board(race, mats, fonts):
     title.location = (0, -0.0008, H_ + g + s_ + (band - g - s_) / 2)
     title.rotation_euler = (math.pi / 2, 0, 0)
     parts.append(title)
-    for side in (-1, 1):            # two posts down to the table, behind the stand
+    # it hangs from an unseen ceiling: on each side a bracket on the case's top and a steel cable
+    # straight up out of every shot (posts down to the table read oddly with the field going by)
+    top = H_ + band
+    for side in (-1, 1):
         x = side * W_ * 0.33
-        parts.append(box(f"GR_OB_leg{side}", x - 0.011, x + 0.011, dep / 2 - 0.011, dep / 2 + 0.011,
-                         FLOOR_Z - BOARD["z"], -bd, mats["frame"], bevel=0.002, parent=root))
+        parts.append(box(f"GR_OB_bracket{side}", x - 0.009, x + 0.009, dep / 2 - 0.007, dep / 2 + 0.007,
+                         top - 0.001, top + 0.008, mats["frame"], bevel=0.0015, parent=root))
+        parts.append(box(f"GR_OB_cable{side}", x - 0.0012, x + 0.0012, dep / 2 - 0.0012, dep / 2 + 0.0012,
+                         top + 0.007, top + CABLE_UP, mats["frame"], parent=root))
     for ob in parts:                # nowhere in the race: it comes in once the camera is up high
         visibility(ob, bd_["spans"], F)
     return root
