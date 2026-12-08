@@ -541,33 +541,43 @@ def perform(part, rng):
 
 
 def roll(part):
-    """The drum roll on the organ: a trill on the dominant, swelling, over a held bass G."""
+    """The drum roll on the organ: a trill on the dominant, swelling, over a held bass G
+    (key: moved that many semitones, onto the dominant of the tune that follows)."""
     ev = []
     t, i = part["t0"], 0
     dur = part["t1"] - part["t0"]
+    k = part.get("key", 0)
     while t < part["t1"] - 0.05:
         x = (t - part["t0"]) / dur
         dyad = (67, 71) if i % 2 == 0 else (74, 77)
-        ev += [(t, 0.07, m, "lead", 0.25 + 0.75 * x ** 1.5) for m in dyad]
+        ev += [(t, 0.07, m + k, "lead", 0.25 + 0.75 * x ** 1.5) for m in dyad]
         t += 1 / 9.0
         i += 1
-    ev.append((part["t0"], dur - 0.05, 31, "pedal", 0.9))
-    ev += [(part["t0"] + dur * 0.5, dur * 0.5 - 0.05, m, "comp", 0.6) for m in (59, 62, 65)]
+    ev.append((part["t0"], dur - 0.05, 31 + k, "pedal", 0.9))
+    ev += [(part["t0"] + dur * 0.5, dur * 0.5 - 0.05, m + k, "comp", 0.6) for m in (59, 62, 65)]
     return ev
 
 
 def short_parts(plan):
-    """A career short's music (shorts.py): the fanfare under his name, then his era's tune from
-    the moment he skates on, easing off as he is overtaken and fades, its last chord held under
-    his numbers; then the fanfare's last phrase under the call to the full race, held to the end."""
+    """A career short's music (shorts.py): the fanfare under his name; a roll building under his
+    climb, on the dominant of his era's tune, which bursts in as he takes the puck (or, for a long
+    climb, comes in as he skates on); the tune easing off as he is overtaken and fades, its last
+    chord held under his numbers; then the fanfare's last phrase under the call, held to the end."""
     fps = plan["fps"]
     entry, end, n = plan["entry"] / fps, plan["end"] / fps, plan["frames"] / fps
+    take = plan["holds"][0][0] / fps
     cta = plan["cta"] / fps
     m = plan.get("music", {})
     fan = max(entry - 0.4, 7.4)          # the fanfare near its own tempo, even if he is on by then
+    tune = TUNES[plan["tune"]]
+    root = (chord(tune["chords"][0].split()[0])[0] + tune["shift"]) % 12
+    key = root - 12 if root > 6 else root
+    rolls = take - fan <= 11.0
+    start = take if rolls else max(entry, fan + 0.34)
     return [
         dict(tune="fanfare", t0=0.12, t1=fan, reg="lead", big=True),
-        dict(tune=plan["tune"], t0=max(entry, fan + 0.34), t1=end + m.get("tail", 2.6), gliss=True, hold=cta - 0.08,
+        *([dict(roll=True, t0=fan + 0.15, t1=take - 0.34, key=key)] if rolls else []),
+        dict(tune=plan["tune"], t0=start, t1=end + m.get("tail", 2.6), gliss=True, hold=cta - 0.08,
              **{k: v for k, v in m.items() if k != "tail"}),
         dict(tune="button", t0=cta + 0.12, t1=cta + 1.75, land=True, hold=n - 0.1, reg="lead", big=True, gain=1.05),
     ]
@@ -643,6 +653,9 @@ def main():
         for p in ps:
             ev, f = perform(p, rng)
             events += ev
+            if f is None:
+                print(f"{p['t0']:6.2f}-{p['t1']:6.2f}  roll (key {p.get('key', 0):+d})")
+                continue
             print(f"{p['t0']:6.2f}-{p['t1']:6.2f}  {p['tune']:16s} {f['passes']} x, vamp {f['vamp']}, {f['bpm']:.0f} bpm"
                   + (f" x{f['accel']}" if f["accel"] != 1 else ""))
         y = mixdown(events, n, leslie_curve(ps, n))

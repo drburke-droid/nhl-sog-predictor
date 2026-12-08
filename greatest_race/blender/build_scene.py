@@ -1055,11 +1055,11 @@ def build_short_camera(race, plan):
     cam_data.dof.focus_object = focus
     cam_data.dof.aperture_blades = 6
     cam_data.dof.aperture_rotation = math.radians(15)
-    cam_data.dof.aperture_fstop = c["fstop"]
+    cuts = set(c.get("cuts", []))
     rots, prev = [], None
     for f in range(F):
         rot = look_at(Vector(c["loc"][f]), Vector(c["target"][f]))
-        if prev is not None:
+        if prev is not None and f not in cuts:
             rot.make_compatible(prev)
         prev = rot.copy()
         t = f / fps
@@ -1067,10 +1067,25 @@ def build_short_camera(race, plan):
         rot.z += HANDHELD * drift(t, (0.19, 0.37, 0.71), 3.3)
         rots.append(rot)
     frames = list(range(F))
+    fstop = c["fstop"] if isinstance(c["fstop"], list) else [c["fstop"]] * F
+    keys(cam_data, "dof.aperture_fstop", -1, frames, fstop)
     for i in range(3):
         keys(cam, "location", i, frames, [v[i] for v in c["loc"]])
         keys(focus, "location", i, frames, [v[i] for v in c["focus"]])
         keys(cam, "rotation_euler", i, frames, [r[i] for r in rots])
+    # a cut: each channel holds its last value up to the frame of the cut, and the shutter opens
+    # on the frame, so the motion blur never smears one shot into the next
+    if cuts:
+        for id_ in (cam, focus, cam_data):
+            ad = id_.animation_data
+            for layer in getattr(ad.action, "layers", []):
+                for strip in layer.strips:
+                    cb = strip.channelbag(ad.action_slot)
+                    for fc in (cb.fcurves if cb else []):
+                        for kp in fc.keyframe_points:
+                            if int(round(kp.co[0])) + 1 in cuts:
+                                kp.interpolation = "CONSTANT"
+        bpy.context.scene.render.motion_blur_position = "START"
     board = bpy.data.objects["GR_Scoreboard"]
     for i in range(3):
         keys(board, "scale", i, [0], [0.001])

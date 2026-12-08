@@ -47,8 +47,10 @@ SHORTS = {
     # where he was not in the top eight at once); quick: (first, last, scale) seasons faster (time
     # away) or slower (Lemieux's first No. 1 and his comeback to it, so they have time to land; a
     # season's time in race.py is the hold before its move, so 1990 holds 1989-90 longer);
-    # tune: the organ's tune for his years (organ.py TUNES)
-    "gretzky": dict(pid=8447400, first=1978, quick=[], tune="starsandstripes", music=dict(accel=0.9, tail=8.0)),
+    # tune: the organ's tune for his years (organ.py TUNES), from the moment he takes No. 1 (Stars
+    # and Stripes, the film's for Gretzky's years, would run far too fast in the 45 s left after
+    # his climb; the Saints, a key higher each time round, fits)
+    "gretzky": dict(pid=8447400, first=1978, quick=[], tune="saints", music=dict(lift=1, every=True, tail=8.0)),
     "lemieux": dict(pid=8448782, first=1984, quick=[(1990, 1990, 1.6), (1998, 2002, 0.4), (2003, 2003, 1.8)], tune="libertybell",
                     music=dict(accel=0.9)),
     "orr": dict(pid=8450070, first=1966, quick=[], tune="mountainking", music=dict(accel=1.5, lift=1, every=True)),
@@ -56,8 +58,14 @@ SHORTS = {
 }
 LANE = 10                 # his lane: the nearest the camera (race.py lane_y)
 TARGET = 63.0             # seconds, the whole short
-PRE_SCALE = 0.55          # the seasons before he skates on: quicker
-INTRO = 6.4               # seconds at least before he skates on: his name and what the race is
+INTRO = 6.4               # seconds before he skates on: his name and what the race is
+# his climb, whatever the pace (race.py --slot SEASON:HOLD:MOVE, seconds): he comes on from behind
+# the pack and works up through it, and the season he first takes No. 1 he reels the leader in
+# slowly; the seasons after go at the pace that fills the short
+PRE_SLOT = (0.3, 0.9)     # each season before he is on the board (after the first)
+ENTRY_MOVE = 3.5          # his skating on, up from behind the pack to his place
+CLIMB_SLOT = (0.7, 1.9)   # each season of his climb between that and the one he takes No. 1 in
+TAKE_SLOT = (2.0, 4.0)    # the season he takes No. 1: a hold behind the leader, then the long move past him
 END = 12.0                # seconds after he is overtaken for the last time: he fades, his numbers, the call
 FADE = (0.6, 3.6)         # his figure fades out over these seconds after the pass that ends his lead
 CARD_IN = (2.2, 3.4)      # the numbers fade in (and the picture dims) over these
@@ -92,6 +100,17 @@ SWING = 1.4               # seconds to swing round from behind him to in front, 
 SWING_OUT = 0.12          # it pulls out this much (share of the distance) halfway round
 SWAY = (3.0, 1.2)         # degrees of slow drift: round and up and down
 MID = (0.012, 0.0, 0.05)  # his middle, from his rod
+# while he leads, a new angle each season (a cut as its move starts), none shorter than
+# SHOT_MIN: high behind the pack chasing him, looking up the board at him well ahead (pack);
+# low in front of him, the pack soft behind (low); high in front, looking back down the board
+# at the pack (high); a slow swing round him from behind to in front (orbit); and the look
+# back (lead).
+# The season he loses it in goes back to the look back, so the man who passes him is seen
+# coming.  (The figures are flat tin, printed on the side toward the camera: every view is
+# from that side, never along the board, where they would be edge-on.)
+SHOT_MIN = 2.2
+CYCLE = ("pack", "low", "high", "orbit", "lead")
+FSTOPS = {"base": FSTOP, "low": 2.8, "high": 6.0, "pack": 7.0, "orbit": 4.0}
 FACE = (0.022, 0.0, 0.072)   # his face, for the focus
 
 
@@ -147,21 +166,36 @@ def last_lead(race, pid):
     return out
 
 
-def build_race(name, pace, path, wait=0.0):
+def milestones(name):
+    """His first season on the board, his first at No. 1, and the race's last season."""
     s = SHORTS[name]
     r = ratings()
     mine = r[r.player_id == s["pid"]]
     entry = int(mine[mine["rank"] <= 8].season.min())
-    lead_seasons = mine[mine["rank"] == 1].season
-    last = min(int(r.season.max()), int(lead_seasons.max()) + 2)
+    ones = mine[mine["rank"] == 1].season
+    take = int(ones.min())
+    last = min(int(r.season.max()), int(ones.max()) + 2)
+    seasons = sorted(int(x) for x in r[(r.season >= s["first"]) & (r.season <= last)].season.unique())
+    return entry, take, last, seasons
+
+
+def build_race(name, pace, path):
+    import race as rc
+    s = SHORTS[name]
+    entry, take, last, seasons = milestones(name)
     cmd = [sys.executable, str(ROOT / "race.py"), "--first", str(s["first"]), "--last", str(last),
            "--pin", f"{s['pid']}:{LANE}", "--pace", f"{pace:.4f}", "--no-explainer",
            "--outro", str(END + 4), "--out", str(path)]
-    if entry > s["first"]:
-        cmd += ["--pace-span", f"{s['first']}:{entry - 1}:{PRE_SCALE / pace:.4f}"]
-    if wait:
-        import race
-        cmd += ["--open-hold", f"{race.INTRO_HOLD + wait:.3f}"]
+    # the climb: the seasons before he is on, his skating on (starting INTRO seconds in), the
+    # seasons up to the one he takes No. 1 in, and that one, each its own fixed time
+    pre = [x for x in seasons if s["first"] < x < entry]
+    opening = rc.ENTRY_AT + rc.INTRO_MOVE + rc.INTRO_HOLD
+    slot = {x: PRE_SLOT for x in pre}
+    slot[entry] = (max(0.6, INTRO - opening - sum(PRE_SLOT) * len(pre)), ENTRY_MOVE)
+    slot.update({x: CLIMB_SLOT for x in seasons if entry < x < take})
+    if take > entry:
+        slot[take] = TAKE_SLOT
+    cmd += [a for x, (h, m) in sorted(slot.items()) for a in ("--slot", f"{x}:{h:.3f}:{m:.3f}")]
     for a, b, sc in s["quick"]:
         cmd += ["--pace-span", f"{a}:{b}:{sc:.4f}"]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
@@ -178,28 +212,25 @@ def the_end(race, pid):
 
 
 def fit_race(name):
-    """His race, its pace scaled until the short runs TARGET seconds; and if he skates on
-    sooner than INTRO seconds in, the first season held longer and the pace fitted again."""
+    """His race: the climb at its own fixed times, the pace after it scaled until the short
+    runs TARGET seconds."""
     d = SHORTS_OUT / name
     d.mkdir(parents=True, exist_ok=True)
     path = d / "race.json"
     pid = SHORTS[name]["pid"]
-    pace, wait = 1.0, 0.0
-    for _ in range(2):
-        for _ in range(4):
-            race = build_race(name, pace, path, wait)
-            end, _ = the_end(race, pid)
-            total = end / race["fps"] + END
-            k = min(int(k) for k, v in race["players"][str(pid)]["seasons"].items() if v["lane"] is not None)
-            fixed = race["move_start"][k] / race["fps"]     # up to his skating on: the same at any pace
-            if abs(total - TARGET) < 0.6:
-                break
-            pace *= (TARGET - END - fixed) / max(1.0, end / race["fps"] - fixed)
-        on = race["players"][str(pid)]["spans"][0][0] / race["fps"]
-        if wait or on >= INTRO - 0.15 or k == 0:
+    _, take, _, _ = milestones(name)
+    pace = 1.0
+    for _ in range(6):
+        race = build_race(name, pace, path)
+        fps = race["fps"]
+        end, _ = the_end(race, pid)
+        total = end / fps + END
+        fixed = race["settle"][race["seasons"].index(take)] / fps      # the climb: the same at any pace
+        if abs(total - TARGET) < 0.6:
             break
-        wait = INTRO - on
-    print(f"{name}: pace {pace:.3f}, {total:.1f} s, on at {on:.1f} s" + (f" (first season held {wait:.1f} s more)" if wait else ""))
+        pace *= (TARGET - END - fixed) / max(1.0, end / fps - fixed)
+    on = race["players"][str(pid)]["spans"][0][0] / fps
+    print(f"{name}: pace {pace:.3f}, {total:.1f} s, on at {on:.1f} s, his climb done at {fixed:.1f} s")
     return race, path
 
 
@@ -221,25 +252,43 @@ def project(C, T, P):
             np.einsum("nmk,nk->nm", q, up) / zz / tv, z)
 
 
-def frame_it(mid, others, mode):
-    """The best angle at one moment: (azimuth, elevation, distance, pull, rivals x, rivals y)."""
+# the framings that orbit one figure (frame_it): where round him, how high and far, the share of
+# the way toward the others it looks, where he sits in the picture and how tall, which others
+# it keeps in view (the men ahead of him or behind), and whether the dark of the room stays up top
+FRAMINGS = {
+    "chase": dict(az=CHASE_AZ, el=ELS, dist=DISTS, pull=PULLS, pref=(-50.0, 0.32), hero=(HERO_Y, HERO_H),
+                  who="ahead", horizon=True),
+    "lead": dict(az=LEAD_AZ, el=ELS, dist=DISTS, pull=PULLS, pref=(48.0, 0.32), hero=(HERO_Y, HERO_H),
+                 who="behind", horizon=True),
+    "low": dict(az=(6.0, 34.0), el=(2.0, 9.0), dist=(0.10, 0.22), pull=(0.0, 0.4), pref=(20.0, 0.14),
+                hero=(-0.22, 0.80), who="behind", horizon=False),
+    "high": dict(az=(16.0, 50.0), el=(36.0, 56.0), dist=(0.32, 0.70), pull=(0.2, 0.6), pref=(32.0, 0.45),
+                 hero=(-0.40, 0.24), who="behind", horizon=False),
+    "pack": dict(az=(-50.0, -24.0), el=(26.0, 44.0), dist=(0.28, 0.62), pull=(0.3, 0.8), pref=(-36.0, 0.4),
+                 hero=(-0.42, 0.28), who="behind", horizon=False, across=0.2),
+}
+ORBIT = ((-40.0, 45.0), (14.0, 22.0), 0.30)      # round him: azimuth from and to, elevation, distance
+
+
+def frame_it(mid, others, kind):
+    """The best angle round the figure at mid at one moment, for a framing (FRAMINGS):
+    (azimuth, elevation, distance, pull, rivals x, rivals y)."""
+    fm = FRAMINGS[kind]
     ahead = others[others[:, 0] > mid[0]] if len(others) else others
-    if mode == "chase":
+    if fm["who"] == "ahead":
         riv = ahead[np.argsort(ahead[:, 0])][:len(RIVALS)] if len(ahead) else \
             others[np.argsort(-others[:, 0])][:2] if len(others) else np.zeros((0, 2))
-        azs, pref = CHASE_AZ, -50.0
     else:
         behind = others[others[:, 0] <= mid[0]] if len(others) else others
         riv = behind[np.argsort(-behind[:, 0])][:len(RIVALS)]
-        azs, pref = LEAD_AZ, 48.0
     wts = np.array(RIVALS[:len(riv)])
     if len(riv):
         R = np.array([*(wts[:, None] * riv).sum(0) / wts.sum(), mid[2]])
     else:
-        R = mid + np.array([0.2 if mode == "chase" else -0.2, 0.25, 0.0])
+        R = mid + np.array([0.2 if fm["who"] == "ahead" else -0.2, 0.25, 0.0])
     g = np.linspace(0, 1, GRID)
-    A, E, D, K = np.meshgrid(azs[0] + (azs[1] - azs[0]) * g, ELS[0] + (ELS[1] - ELS[0]) * g,
-                             DISTS[0] + (DISTS[1] - DISTS[0]) * g, PULLS[0] + (PULLS[1] - PULLS[0]) * g, indexing="ij")
+    rng = lambda v: v[0] + (v[1] - v[0]) * g
+    A, E, D, K = np.meshgrid(rng(fm["az"]), rng(fm["el"]), rng(fm["dist"]), rng(fm["pull"]), indexing="ij")
     A, E, D, K = A.ravel(), E.ravel(), D.ravel(), K.ravel()
     C = mid[None] + D[:, None] * orbit(E, A)
     T = mid[None] + K[:, None] * (R - mid)[None]
@@ -248,24 +297,46 @@ def frame_it(mid, others, mode):
     for x, y in riv:
         pts += [np.array([x + 0.01, y, 0.0]), np.array([x + 0.02, y, 0.1])]
     sx, sy, z = project(C, T, np.array(pts))
-    cost = ((sy[:, 0] - HERO_Y) / 0.12) ** 2 + (sx[:, 0] / 0.45) ** 2
+    hy, hh_want = fm["hero"]
+    cost = ((sy[:, 0] - hy) / 0.12) ** 2 + (sx[:, 0] / fm.get("across", 0.45)) ** 2
     hh = np.clip(sy[:, 2] - sy[:, 1], 1e-3, None)
-    cost += (np.log(hh / HERO_H) / 0.2) ** 2
+    cost += (np.log(hh / hh_want) / 0.2) ** 2
     for i, wt in enumerate(wts):
         a, b = 3 + 2 * i, 4 + 2 * i
         out = (np.maximum(0, np.abs(sx[:, a]) - SAFE[0]) + np.maximum(0, np.abs(sx[:, b]) - SAFE[0])
                + np.maximum(0, SAFE[1] - sy[:, a]) + np.maximum(0, sy[:, b] - SAFE[2]))
         cost += wt * (out / 0.08) ** 2 + wt * 50 * (z[:, a] < 0.05)
-    fwd = T - C
-    pitch = -np.arcsin(fwd[:, 2] / np.linalg.norm(fwd, axis=-1))       # looking down: positive
-    horizon = np.tan(np.clip(pitch, -1.2, 1.2)) / (18.0 / LENS)
-    cost += (np.maximum(0, HORIZON - horizon) / 0.08) ** 2
-    cost += ((A - pref) / 20.0) ** 2 + ((D - 0.32) / 0.25) ** 2
+    if fm["horizon"]:
+        fwd = T - C
+        pitch = -np.arcsin(fwd[:, 2] / np.linalg.norm(fwd, axis=-1))       # looking down: positive
+        horizon = np.tan(np.clip(pitch, -1.2, 1.2)) / (18.0 / LENS)
+        cost += (np.maximum(0, HORIZON - horizon) / 0.08) ** 2
+    cost += ((A - fm["pref"][0]) / 20.0) ** 2 + ((D - fm["pref"][1]) / 0.25) ** 2
     i = int(np.argmin(cost))
     return [A[i], E[i], D[i], K[i], R[0], R[1]]
 
 
-# ------------------------------------------------------------------------ the plan
+def track_of(v, F):
+    """A figure's x, y, z over the short's frames (nan where he is not)."""
+    X, Y, Z = np.full(F, np.nan), np.full(F, np.nan), np.full(F, np.nan)
+    f0, n = v["frame0"], len(v["x"])
+    a, b = max(0, f0), min(F, f0 + n)
+    if b > a:
+        X[a:b] = [np.nan if x is None else x for x in v["x"][a - f0:b - f0]]
+        Y[a:b] = v["y"][a - f0:b - f0]
+        Z[a:b] = v["z"][a - f0:b - f0]
+    return X, Y, Z
+
+
+def filled(v, F, hold=None, sigma=0.0):
+    """Gaps filled in (held at the ends), frozen from hold, smoothed."""
+    fr = np.arange(F)
+    ok = ~np.isnan(v)
+    v = np.interp(fr, fr[ok], v[ok]) if ok.any() else np.zeros(F)
+    if hold is not None:
+        v[hold:] = v[hold]
+    return gauss(v, sigma)
+
 
 def plan(name):
     s = SHORTS[name]
@@ -279,31 +350,40 @@ def plan(name):
     p = race["players"][str(pid)]
     S = race["seasons"]
     starts = [0] + race["move_start"][1:]
+    fr = np.arange(F)
 
     def season_at(f):
         return max(k for k, a in enumerate(starts) if a <= f)
 
-    # where he is: his own place along the race when he is settled on the board; while he
-    # skates on, while he is off it and on his way off, where he has been and is going
-    on = {int(k) for k, v in p["seasons"].items() if v["lane"] is not None}
-    tx = np.full(F, np.nan)
-    ty = np.full(F, np.nan)
+    # where he is, wherever he is on the board (skating on and off too); before he is on, where
+    # he comes on from, behind the pack; while he is away, where he was and will be.  When he is
+    # overtaken for the last time the camera lets him go: it stops following
+    HX, HY, HZ = track_of(p, F)
+    on_h = ~np.isnan(HX) & (HZ > -0.02)
+    hold = end + int(FADE[0] * fps) if overtaken else F - 1
+    tx = filled(np.where(on_h, HX, np.nan), F, hold, 9)
+    ty = filled(np.where(on_h, HY, np.nan), F, hold, 9)
+
+    # the others, and the one he is after (the first of them) or who is after him (the next)
+    others = [(int(q), v) for q, v in race["players"].items() if int(q) != pid]
+    OX, OY = np.full((len(others), F), np.nan), np.full((len(others), F), np.nan)
+    for i, (q, v) in enumerate(others):
+        X, Y, Z = track_of(v, F)
+        live = ~np.isnan(X) & (Z > -0.02)
+        OX[i, live], OY[i, live] = X[live], Y[live]
+    with np.errstate(all="ignore"):
+        top_i = np.where(np.isnan(OX).all(0), -1, np.nanargmax(np.nan_to_num(OX, nan=-9.0), axis=0))
+    rx = np.where(top_i >= 0, OX[np.clip(top_i, 0, None), fr], np.nan)
+    # his place as it stands, frame by frame (the chip up top changes as he passes them)
+    place = [int(1 + np.sum(OX[:, f] > HX[f])) if on_h[f] else None for f in range(F)]
+
+    # how far ahead of the next man he is, or behind the leader: his rating against theirs
+    scale = race["scale"]
+    names = [v["last"].upper() for _, v in others]
+    gap = [None] * F
     for f in range(F):
-        i = f - p["frame0"]
-        if not (0 <= i < len(p["x"])) or p["x"][i] is None:
-            continue
-        k = season_at(f)
-        arriving = k in on and (k - 1 not in on) and f < race["settle"][k]
-        if k in on and not arriving:
-            tx[f], ty[f] = p["x"][i], p["y"][i]
-    ok = ~np.isnan(tx)
-    fr = np.arange(F)
-    tx = np.interp(fr, fr[ok], tx[ok])
-    ty = np.interp(fr, fr[ok], ty[ok])
-    hold = end + int(FADE[0] * fps) if overtaken else F - 1    # the camera lets him go: it stops following
-    tx[hold:] = tx[hold]
-    ty[hold:] = ty[hold]
-    tx, ty = gauss(tx, 9), gauss(ty, 9)
+        if on_h[f] and top_i[f] >= 0:
+            gap[f] = [int(round((HX[f] - rx[f]) / scale)), int(top_i[f])]
 
     # in the lead: from the moment he has the puck until he gives it up
     holds = [[a, b if b is not None else F] for a, b in last_lead(race, pid) if a < F]
@@ -317,38 +397,89 @@ def plan(name):
         cur = v0 + (tgt - v0) * float(smooth((f - t0) / sw))
         w[f] = cur
 
-    # the camera
-    figs = [(int(q), v["frame0"], np.array([np.nan if x is None else x for x in v["x"]]), np.array(v["y"]),
-             np.array(v["z"])) for q, v in race["players"].items() if int(q) != pid]
+    # every framing, every STEP frames, then smoothed
     samples = list(range(0, F, STEP)) + [F - 1]
-    best = {m: [] for m in ("chase", "lead")}
+    rows = {k: [] for k in FRAMINGS}
     for f in samples:
         g = min(f, hold)
         mid = np.array([tx[g] + MID[0], ty[g] + MID[1], MID[2]])
-        others = []
-        for q, f0, X, Y, Z in figs:
-            i = g - f0
-            if 0 <= i < len(X) and not np.isnan(X[i]) and Z[i] > -0.02:
-                others.append((X[i], Y[i]))
-        others = np.array(others).reshape(-1, 2)
-        for mode in best:
-            best[mode].append(frame_it(mid, others, mode))
+        live = ~np.isnan(OX[:, g])
+        oth = np.stack([OX[live, g], OY[live, g]], -1).reshape(-1, 2)
+        for k in FRAMINGS:
+            rows[k].append(frame_it(mid, oth, k))
     track = {}
-    for mode, rows in best.items():
-        arr = np.array(rows)                                  # az, el, dist, pull, rx, ry
+    for k, rw in rows.items():
+        arr = np.array(rw)
         full = np.stack([np.interp(fr, samples, arr[:, j]) for j in range(arr.shape[1])], axis=-1)
         full[hold:] = full[hold]
-        track[mode] = np.stack([gauss(full[:, j], SMOOTH) for j in range(full.shape[1])], axis=-1)
+        track[k] = np.stack([gauss(full[:, j], SMOOTH) for j in range(full.shape[1])], axis=-1)
+
+    # the shots while he leads: a cut as each season's move starts, round the CYCLE; back to
+    # the look back for the season he loses it in; for one never overtaken, overhead at the end
+    kind = np.array(["base"] * F, dtype=object)
+    n_cut = 0
+    for a, b in holds:
+        k_loss = season_at(b) if b < F else None
+        last = a                                   # the look back, from the swing round on
+        cuts = []
+        for k, st in enumerate(starts):
+            if st < a + sw + int(0.4 * fps) or st >= min(b, F):
+                continue
+            if k_loss is not None and k >= k_loss:
+                cuts.append((st, "base"))
+                break
+            if st - last >= SHOT_MIN * fps:
+                cuts.append((st, CYCLE[n_cut % len(CYCLE)]))
+                n_cut += 1
+                last = st
+        if not overtaken and b >= F:
+            cuts = [c for c in cuts if c[0] < end - SHOT_MIN * fps] + [(end, "high")]
+        for i, (st, kd) in enumerate(cuts):
+            nxt = cuts[i + 1][0] if i + 1 < len(cuts) else min(b, F)
+            kind[st:nxt] = kd
+            if kd == "lead":
+                kind[st:nxt] = "base"
+    cut_at = [int(f) for f in range(1, F) if kind[f] != kind[f - 1]]
+    prog = np.zeros(F)                              # how far through its shot each frame is
+    bounds = [0] + cut_at + [F]
+    for a, b in zip(bounds[:-1], bounds[1:]):
+        prog[a:b] = np.linspace(0, 1, b - a, endpoint=False)
+
+    # the frames: chasing and the look back blended round him (the swing); the other shots cut in
     m = track["chase"] + (track["lead"] - track["chase"]) * w[:, None]
     t = fr / fps
     az = m[:, 0] + SWAY[0] * drift(t, (1 / 23.0, 1 / 9.7), 0.4)
     el = m[:, 1] + SWAY[1] * drift(t, (1 / 17.0, 1 / 7.3), 2.1)
     dist = m[:, 2] * (1 + SWING_OUT * np.sin(np.pi * w))
     mid = np.stack([tx + MID[0], ty + MID[1], np.full(F, MID[2])], axis=-1)
-    riv = np.stack([m[:, 4], m[:, 5], np.full(F, MID[2])], axis=-1)
     loc = mid + dist[:, None] * orbit(el, az)
-    target = mid + m[:, 3:4] * (riv - mid)
+    target = mid + m[:, 3:4] * (np.stack([m[:, 4], m[:, 5], np.full(F, MID[2])], -1) - mid)
     focus = np.stack([tx + FACE[0], ty + FACE[1], np.full(F, FACE[2])], axis=-1)
+    fstop = np.full(F, FSTOPS["base"])
+    u = prog - 0.5
+    for kd in ("low", "high", "pack"):             # round him, drifting slowly round
+        sel = kind == kd
+        if not sel.any():
+            continue
+        q = track[kd]
+        a_ = q[:, 0] + (14.0 if kd == "low" else 8.0) * u
+        if kd == "pack":
+            q = q.copy()
+            q[:, 2] *= 1.05 - 0.1 * prog                 # pushing in on him
+        R = np.stack([q[:, 4], q[:, 5], np.full(F, MID[2])], -1)
+        loc[sel] = (mid + q[:, 2:3] * orbit(q[:, 1], a_))[sel]
+        target[sel] = (mid + q[:, 3:4] * (R - mid))[sel]
+        fstop[sel] = FSTOPS[kd]
+    sel = kind == "orbit"                          # a swing round him, behind to in front
+    if sel.any():
+        e = smooth(prog)
+        a_ = ORBIT[0][0] + (ORBIT[0][1] - ORBIT[0][0]) * e
+        el_ = ORBIT[1][0] + (ORBIT[1][1] - ORBIT[1][0]) * e
+        d_ = ORBIT[2] * (1 + 0.15 * np.sin(np.pi * e))
+        loc[sel] = (mid + d_[:, None] * orbit(el_, a_))[sel]
+        target[sel] = (mid + np.array([0.0, 0.0, 0.005]))[sel]
+        fstop[sel] = FSTOPS["orbit"]
+
 
     # what the titles need
     r = ratings()
@@ -366,14 +497,13 @@ def plan(name):
     played = sorted(mine.index)
     for i, row in enumerate(seasons):         # a season he did not play, inside his career
         if row["rank"] is None and played[0] < row["season"] < played[-1]:
-            gap = [y for y in range(played[0], played[-1]) if y not in mine.index]
+            gaps = [y for y in range(played[0], played[-1]) if y not in mine.index]
             lo = hi = row["season"]
-            while lo - 1 in gap:
+            while lo - 1 in gaps:
                 lo -= 1
-            while hi + 1 in gap:
+            while hi + 1 in gaps:
                 hi += 1
-            n_run = hi - lo + 1
-            row["status"] = "SAT OUT" if n_run == 1 else "RETIRED"
+            row["status"] = "SAT OUT" if hi - lo + 1 == 1 else "RETIRED"
     fade = [end + int(FADE[0] * fps), end + int(FADE[1] * fps)] if overtaken else None
     out = {
         "name": name, "player": pid, "race": str(race_path), "fps": fps, "frames": F,
@@ -383,15 +513,17 @@ def plan(name):
         "card": [end + int(CARD_IN[0] * fps), end + int(CARD_IN[1] * fps)],
         "card_out": [end + int(CARD_OUT[0] * fps), end + int(CARD_OUT[1] * fps)], "cta": end + int(CTA * fps),
         "holds": holds, "seasons": seasons, "entry": p["spans"][0][0],
-        "camera": {"lens": LENS, "fstop": FSTOP,
+        "gap": gap, "names": names, "place": place,
+        "camera": {"lens": LENS, "fstop": np.round(fstop, 2).tolist(), "cuts": cut_at,
                    "loc": np.round(loc, 5).tolist(), "target": np.round(target, 5).tolist(),
                    "focus": np.round(focus, 5).tolist()},
+        "shots": [[int(b0), str(kind[b0])] for b0 in [0] + cut_at],
         "stats": stats(pid),
     }
     (SHORTS_OUT / name / "plan.json").write_text(json.dumps(out, separators=(",", ":")))
     lead_s = sum(min(b, F) - a for a, b in holds) / fps
-    print(f"{name}: {F} frames ({F / fps:.1f} s), on at {out['entry'] / fps:.1f} s, "
-          f"{len(holds)} spells in the lead ({lead_s:.0f} s), "
+    print(f"{name}: {F} frames ({F / fps:.1f} s), on at {out['entry'] / fps:.1f} s, No. 1 at {holds[0][0] / fps:.1f} s, "
+          f"{len(holds)} spells in the lead ({lead_s:.0f} s), {len(cut_at)} cuts, "
           + (f"overtaken at {end / fps:.1f} s" if overtaken else f"still No. 1 at {end / fps:.1f} s"))
     return out
 
@@ -556,6 +688,7 @@ class Titles:
         self.grad = lambda px: intro.font("Graduate-Regular.ttf", px * s)
         self.seasons = plan["seasons"]
         self.cache = {}
+        self._ranks = None
         self.stamp = chrome("NO. 1", 230 * s, s)
         self.card = self.end_card(st)
         # what the race is, under his name, one line after another
@@ -593,26 +726,75 @@ class Titles:
         out.alpha_composite(tinted(m, intro.CREAM), (r + 2 - m.width // 2, r + 2 - m.height // 2))
         return out
 
-    def strip(self, k):
-        """The strip up top for season k: the season, and where he stands."""
-        key = ("strip", k)
+    def strip(self, k, rank):
+        """The strip up top for season k: the season, and where he stands (rank: his place as
+        it stands, which changes as he passes them or they him)."""
+        key = ("strip", k, rank)
         if key in self.cache:
             return self.cache[key]
         s, row = self.s, self.seasons[k]
         season = shadowed(row["label"], self.anton(84), (255, 196, 80), s, track=0.03)
         if row.get("status"):
             chip = plate(row["status"], self.anton(52), s, (70, 70, 78), intro.CREAM, intro.CREAM, track=0.08)
-        elif row["rank"] is None:
+        elif rank is None:
             chip = None
-        elif row["rank"] == 1:
+        elif rank == 1:
             chip = plate("NO. 1", self.anton(60), s, intro.GOLD, intro.RED, intro.NAVY, track=0.06)
         else:
-            chip = plate(ordinal(row["rank"]), self.anton(60), s, intro.NAVY, intro.CREAM, intro.CREAM, track=0.06)
+            chip = plate(ordinal(rank), self.anton(60), s, intro.NAVY, intro.CREAM, intro.CREAM, track=0.06)
         self.cache[key] = (season, chip)
         return season, chip
 
+    def rank_at(self, f):
+        """His place at frame f, and the frame it last changed."""
+        if self._ranks is None:
+            pl = self.p.get("place") or []
+            ranks, since, prev, at = [], [], None, 0
+            for g in range(self.p["frames"]):
+                k = self.season_at(g)
+                row = self.seasons[k]
+                r = None if row.get("status") else (pl[g] if g < len(pl) and pl[g] is not None else row["rank"])
+                if r != prev:
+                    at, prev = g, r
+                ranks.append(r)
+                since.append(at)
+            self._ranks = (ranks, since)
+        return self._ranks[0][f], self._ranks[1][f]
+
     def season_at(self, f):
         return max(i for i, r in enumerate(self.seasons) if r["frame"] <= f)
+
+    def readout(self, g, who):
+        """How far he is behind the leader or ahead of the next man, on the cards' scale:
+        12 BEHIND DIONNE, LEVEL WITH DIONNE, 45 AHEAD OF DIONNE."""
+        key = ("gap", g, who)
+        if key in self.cache:
+            return self.cache[key]
+        s = self.s
+        name = self.p["names"][who]
+        words = f"BEHIND {name}" if g < 0 else f"AHEAD OF {name}" if g > 0 else f"LEVEL WITH {name}"
+        parts = ([shadowed(str(abs(g)), self.anton(66), (255, 196, 80), s, 0.03)] if g else []) + \
+            [shadowed(words, self.anton(50), intro.CREAM, s, 0.05)]
+        gap = int(14 * s)
+        W, H = sum(q.width for q in parts) + gap * (len(parts) - 1), max(q.height for q in parts)
+        out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        x = 0
+        for q in parts:
+            out.alpha_composite(q, (x, H - q.height if q is parts[-1] and g else (H - q.height) // 2))
+            x += q.width + gap
+        self.cache[key] = out
+        return out
+
+    def scrim(self):
+        """A dark wash down from the top, under the strip, for the bright views."""
+        if "scrim" not in self.cache:
+            h = int(self.h * 0.36)
+            a = (np.clip(1 - np.linspace(0, 1, h) ** 1.4, 0, 1) * 150).astype("uint8")
+            m = Image.fromarray(np.repeat(a[:, None], self.w, 1), "L")
+            im = Image.new("RGBA", (self.w, h), (6, 8, 14, 0))
+            im.putalpha(m)
+            self.cache["scrim"] = im
+        return self.cache["scrim"]
 
     def frame(self, f):
         """The titles at frame f, and a key that is the same for frames that look the same."""
@@ -646,6 +828,7 @@ class Titles:
         c0, c1 = p["card"]
         if t >= t_out and f < c1:
             a = intro.ease_out((t - t_out) / 0.6) * (1 - intro.ease_out((f - c0) / max(1, c1 - c0)))
+            im.alpha_composite(with_alpha(self.scrim(), a))
             top = int(h * 0.105)
             n = self.small_name
             items = [n] + ([self.number] if self.number is not None else [])
@@ -656,12 +839,11 @@ class Titles:
                 im.alpha_composite(with_alpha(it, a), (x, top + (n.height - it.height) // 2))
                 x += it.width + gap
             k = self.season_at(f)
-            season, chip = self.strip(k)
+            rank, changed = self.rank_at(f)
+            season, chip = self.strip(k, rank)
             pop = 1.0
-            since = (f - self.seasons[k]["frame"]) / fps
-            prev = self.seasons[k - 1]["rank"] if k else None
-            if chip is not None and self.seasons[k]["rank"] != prev and not self.seasons[k].get("status") \
-                    and since < 0.5:
+            since = (f - changed) / fps
+            if chip is not None and changed > 0 and not self.seasons[k].get("status") and since < 0.5:
                 pop = 1 + 0.35 * (1 - intro.ease_back(since / 0.4))
             y2 = top + n.height + int(16 * s)
             parts = [season] + ([scaled(chip, pop)] if chip is not None else [])
@@ -672,6 +854,12 @@ class Titles:
                 c = parts[1]
                 im.alpha_composite(with_alpha(c, a), (x + season.width + int(26 * s),
                                                       y2 + season.height // 2 - c.height // 2))
+            gp = p["gap"][f] if f < len(p["gap"]) else None
+            row = self.seasons[k]
+            if gp is not None and row["rank"] is not None and not row.get("status"):
+                R = self.readout(*gp)
+                im.alpha_composite(with_alpha(R, a), (w // 2 - R.width // 2, y2 + season.height + int(4 * s)))
+                key.append(("gap", *gp))
             key.append(("strip", k, round(a, 3), round(pop, 3)))
         # NO. 1, stamped in the middle when he takes the puck the first time (and each time back)
         for a_, b_ in p["holds"]:

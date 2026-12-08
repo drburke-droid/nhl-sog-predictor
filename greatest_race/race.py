@@ -303,7 +303,7 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
 
 def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
           first: int, last: int, skate_speed: float = SKATE_SPEED, explain: bool = True, pin=None,
-          spans=(), open_hold: float = INTRO_HOLD) -> dict:
+          spans=(), open_hold: float = INTRO_HOLD, slots=None) -> dict:
     r = pd.read_csv(OUT / "ratings.csv")
     r = r[(r.season >= first) & (r.season <= last)]
     bios = json.loads((OUT / "players.json").read_text())
@@ -316,8 +316,14 @@ def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
     def span_scale(s):              # (first, last, scale): those seasons faster or slower (shorts.py)
         return math.prod(sc for a, b, sc in spans if a <= s <= b)
     spf = [round(pace(s) * pace_scale * span_scale(s) * fps) for s in seasons]
+    slots = slots or {}                 # season: (hold, move) seconds, whatever the pace (shorts.py)
+    for k, s in enumerate(seasons):
+        if s in slots:
+            spf[k] = round(sum(slots[s]) * fps)
 
     def move_len(k):
+        if seasons[k] in slots:
+            return round(slots[seasons[k]][1] * fps)
         return round(min(spf[k] * (QUICK_MOVE if seasons[k] < QUICK else move_frac), MOVE_MAX * fps))
     E = EXPLAIN
     kS = seasons.index(E["season"]) if explain and E["season"] in seasons else None
@@ -1179,12 +1185,16 @@ def main():
                     help="scale those seasons' time as well (the career shorts: a retirement goes by quickly)")
     ap.add_argument("--open-hold", type=float, default=INTRO_HOLD,
                     help="seconds the first season holds before the second's move (INTRO_HOLD)")
+    ap.add_argument("--slot", action="append", default=[], metavar="SEASON:HOLD:MOVE",
+                    help="that season's hold before its move and its move, in seconds, whatever the pace "
+                         "(the career shorts: his slow climb)")
     ap.add_argument("--out", default=str(OUT / "race.json"))
     a = ap.parse_args()
     pin = {int(v.split(":")[0]): int(v.split(":")[1]) for v in a.pin}
     spans = [(int(f), int(l), float(sc)) for f, l, sc in (v.split(":") for v in a.pace_span)]
     race = build(a.pace, a.fps, a.move, a.outro, a.first, a.last, a.skate_speed,
-                 explain=not a.no_explainer, pin=pin, spans=spans, open_hold=a.open_hold)
+                 explain=not a.no_explainer, pin=pin, spans=spans, open_hold=a.open_hold,
+                 slots={int(v.split(":")[0]): (float(v.split(":")[1]), float(v.split(":")[2])) for v in a.slot})
     Path(a.out).write_text(json.dumps(race, separators=(",", ":")))
     print(f"{a.out}: {race['frames']} frames ({race['frames'] / a.fps / 60:.2f} min), "
           f"{len(race['players'])} figures, {len(race['passes'])} passes "
