@@ -262,6 +262,7 @@ To check the titles over one frame: `python greatest_race_football/shorts.py sti
 | `previews/clip_wr_1986_rice_catches_the_spiral.mp4` | 1985-87, from the 3:13 cut: Rice catches the spiral as he overtakes Largent, and Largent's ball goes loose |
 | `audio/soundtrack_rb.mp3`, `soundtrack_wr.mp3` | each film's sound track, 5:03, timed to its race |
 | `audio/sfx/` | the sound effects, made once by ElevenLabs |
+| `PC_TASKS.md` | the jobs for the PC with the GPU: the films, then the career shorts |
 | `brand/logo.png` | the channel's logo, under the title |
 | `out/ratings_rb.csv`, `ratings_wr.csv` | every rated season at the position since 1932, with score and rating |
 | `out/alltime_rb.csv`, `alltime_wr.csv` | the list behind the top ten at the end: each player's best five seasons since the 1970 merger, counted by the size of the league |
