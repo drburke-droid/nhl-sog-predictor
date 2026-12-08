@@ -72,7 +72,7 @@ All four end the same way. Adjust the last lines for each platform:
 **Title:** Gretzky vs. Every NHL Star of His Day
 
 ```
-Wayne Gretzky at his peak: 1.7 times the points per game of the next best stars of his day. The No. 1 peak ever. He comes on behind Lafleur, takes the puck in his second season and runs away from everyone, until Lemieux.
+Wayne Gretzky at his peak, rating 170 (1984-85): 1.7 times the points per game of the next best stars of his day. The No. 1 peak ever. He comes on behind Lafleur, takes the puck in his second season and runs away from everyone, until Lemieux.
 
 The rating is points per game against the next best stars of that season (100 = them), not a points total. Exact formula in the full video's description.
 
@@ -85,7 +85,7 @@ Full race, every NHL season 1917 to today: the link under the video.
 **Title:** Mario Lemieux's Fight for No. 1
 
 ```
-Mario Lemieux climbs from 5th to No. 1, loses it, and keeps taking it back: through injuries, illness and a comeback from retirement. Peak: 1.49 times the points per game of the next best stars of his day (1992-93), 3rd best of all time.
+Mario Lemieux climbs from 5th to No. 1, loses it, and keeps taking it back: through injuries, illness and a comeback from retirement. Peak rating 149 (1992-93): about 1.5 times the points per game of the next best stars of his day, 3rd best of all time.
 
 The rating is points per game against the next best stars of that season (100 = them), not a points total. Exact formula in the full video's description.
 
@@ -98,7 +98,7 @@ Full race, every NHL season 1917 to today: the link under the video.
 **Title:** Bobby Orr: The Defenceman Who Ruled the Race
 
 ```
-Bobby Orr goes from 7th to No. 1 and holds it for seven seasons, as a defenceman. Peak: 1.57 times the points per game of the next best stars of his day (1973-74), 2nd best of all time.
+Bobby Orr goes from 7th to No. 1 and holds it for seven seasons, as a defenceman. Peak rating 157 (1973-74): about 1.6 times the points per game of the next best stars of his day, 2nd best of all time.
 
 The rating is points per game against the next best stars of that season (100 = them), not a points total. Defencemen are measured ¾ against all skaters and ¼ against defencemen. Exact formula in the full video's description.
 
@@ -111,7 +111,7 @@ Full race, every NHL season 1917 to today: the link under the video.
 **Title:** Connor McDavid: No. 1 Since 2017
 
 ```
-Connor McDavid takes the puck in his third season and nobody has taken it back. At 1.28 times the points per game of the next best stars of his day (2026-27, the season in progress), he is 6th best of all time.
+Connor McDavid takes the puck in his third season and nobody has taken it back. Peak rating 128 (2026-27, the season in progress): about 1.3 times the points per game of the next best stars of his day, 6th best of all time.
 
 The rating is points per game against the next best stars of that season (100 = them), not a points total. Exact formula in the full video's description.
 
