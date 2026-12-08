@@ -276,7 +276,7 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
     return {
         "rules": {"title": "HOW THE RACE WORKS", "lines": block([
             [("EVERY SKATER GETS A RATING", W)],
-            [("EACH SEASON, FOR HIS SCORING", W)],
+            [("EACH SEASON: HIS POINTS PER GAME", W)],
             [("AGAINST THE STARS OF HIS DAY.", W)],
             [(f"THE TOP {ON_BOARD} SKATE IN THE RACE.", W)],
             [("THE NO. 1 CARRIES THE PUCK.", A)]])},

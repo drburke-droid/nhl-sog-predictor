@@ -40,8 +40,9 @@ made by `shorts.py` from the same race:
   No. 1 and his comeback to it get longer. He skates on no sooner than 6.4 s in, so the opening
   can be read: Lemieux's first season is held 0.9 s longer (`--open-hold`).
 - **What the race is, first.** Under his name, on a dark band, three quick lines a moment apart:
-  EACH SEASON, THE TOP 8 SKATERS RACE / RATED ON POINTS A GAME AGAINST THE STARS OF THEIR DAY /
-  NO. 1 CARRIES THE PUCK. They go with his name as he skates on.
+  EACH SEASON, THE TOP 8 SKATERS RACE / RATED ON POINTS PER GAME, 100 = THE NEXT BEST STARS OF THEIR
+  DAY / NO. 1 CARRIES THE PUCK. A rating is about the size of a great season's points, so it says
+  plainly that it is points per game. They go with his name as he skates on.
 - **The camera on his shoulder.** While he chases it rides low behind his shoulder, his name card
   in the foreground, looking past him at the men ahead. When he takes the puck as No. 1 it swings
   round in front of him (1.4 s) and looks back at the pack chasing him, and each time he loses it
@@ -52,7 +53,8 @@ made by `shorts.py` from the same race:
 - **The end.** The pass that gives up his lead for the last time ends his story: 0.6 s later his
   figure, its stand and his name card start to fade off the board (3 s, `fade_player`), the
   picture dims, and his card comes up line by line: his all-time rank among every skater's best,
-  his peak rating and season, how he got it (his last 82 games, the 82 before those and so on, each
+  his peak rating and season and what it means (1.7 TIMES THE POINTS PER GAME OF THE NEXT BEST
+  STARS OF HIS DAY), how he got it (his last 82 games, the 82 before those and so on, each
   with its pace and what it counts: ×4, ×3, ×2, ×1), his seasons at No. 1 and his career. McDavid
   has not been overtaken, so his ends with him still in front: STILL NO. 1, AND COUNTING.
 - **Then the call.** 8.6 s after the end his card goes, the board goes dark, and the last 3 s send
@@ -107,6 +109,10 @@ puck), and his numbers; `frame_it` needs only where everyone stands.
 - **No percentages on the scoring cards.** THE SCORE now says his last 82 games count ×4, the 82
   before that ×3, then ×2, then ×1 (the same 40-30-20-10), and ERA ADJUSTED gives each block's pace as
   a plain number on the rating's own scale (100 = the next best stars): LAST 82 GAMES 107 COUNTS ×4.
+- **Points per game, said plainly.** A rating is about the size of a great season's points (170,
+  149, 128), so it could be taken for them: HOW THE RACE WORKS now says the rating is his points per
+  game against the stars of his day, and the shorts say it in their opening and on the card
+  (170 = 1.7 TIMES THE POINTS PER GAME OF THE NEXT BEST STARS OF HIS DAY).
 - **A title.** Over the cold open, while the first eight skate in, a 1970s broadcast title: three
   racing stripes in red, orange and gold sweep across the frame, THE GREATEST drops onto them in
   chunky italic letters, cream to gold with a red and navy extrude, OF THEIR DAY slides in on a
@@ -138,8 +144,8 @@ puck), and his numbers; `frame_it` needs only where everyone stands.
 - **The scoreboard explains the score.** During the move into 1920-21 (8.9 s in) the camera pulls
   back and pans up to the arena scoreboard, and the race goes on in the foreground below it, at
   its early pace. The scoreboard's bulbs spell out:
-  - HOW THE RACE WORKS: every skater gets a rating each season for his scoring against the stars
-    of his day; the top eight skate; the No. 1 carries the puck.
+  - HOW THE RACE WORKS: every skater gets a rating each season, his points per game against the
+    stars of his day; the top eight skate; the No. 1 carries the puck.
   - THE SCORE: 100 means as many points per game as the next best stars that season, missed games
     cost him, and the rating weights his last four seasons 40-30-20-10.
   - IN THE LEAD WITH THE PUCK: the 1922-23 No. 1, 4 BABE DYE, Toronto St. Patricks, rating 113.

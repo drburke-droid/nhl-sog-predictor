@@ -520,6 +520,11 @@ def lines(texts, fnt, color, s, track=0.04, gap=0.18):
     return out
 
 
+def fit(im, width):
+    """Scaled down to the width if it is wider."""
+    return scaled(im, width / im.width) if im.width > width else im
+
+
 def arrow(s, color=intro.GOLD, edge=intro.NAVY):
     """A fat chevron pointing down: to the link under the short."""
     W, H, t, e = int(84 * s), int(50 * s), int(26 * s), max(2, int(5 * s))
@@ -555,11 +560,12 @@ class Titles:
         self.card = self.end_card(st)
         # what the race is, under his name, one line after another
         from race import ON_BOARD
-        self.explain = [
+        # (the number on the cards is points per game against the stars of the day, not points:
+        # say so, as a season's points are numbers of the same size)
+        self.explain = [fit(l, 0.94 * w) for l in (
             lines([f"EACH SEASON, THE TOP {ON_BOARD} SKATERS RACE"], self.anton(60), intro.CREAM, s),
-            lines(["RATED ON POINTS A GAME", "AGAINST THE STARS OF THEIR DAY"], self.anton(60), (255, 196, 80), s),
-            plate("NO. 1 CARRIES THE PUCK", self.anton(56), s, intro.GOLD, intro.RED, intro.NAVY, track=0.06),
-        ]
+            lines(["RATED ON POINTS PER GAME", "100 = THE NEXT BEST STARS OF THEIR DAY"], self.anton(60), (255, 196, 80), s),
+            plate("NO. 1 CARRIES THE PUCK", self.anton(56), s, intro.GOLD, intro.RED, intro.NAVY, track=0.06))]
         # the call: on to the full race
         big = chrome("THE FULL RACE", 150 * s, s)
         if big.width > 0.92 * w:
@@ -758,7 +764,7 @@ class Titles:
         s, w, h = self.s, self.w, self.h
         p = self.p
         rows = []
-        y = int(h * 0.27)
+        y = int(h * 0.22)
         t = 0.3
 
         def add(layer, gap=12, dt=0.22):
@@ -772,7 +778,10 @@ class Titles:
         else:
             add(shadowed("STILL NO. 1  ·  ALL-TIME", self.grad(40), intro.CREAM, s, 0.12), 0)
         add(chrome(f"#{st['all_time']}", 210 * s, s), 4, 0.5)
-        add(shadowed(f"PEAK RATING {st['peak']}  ·  {st['peak_season']}", self.anton(62), (255, 196, 80), s, 0.04), 26)
+        add(shadowed(f"PEAK RATING {st['peak']}  ·  {st['peak_season']}", self.anton(62), (255, 196, 80), s, 0.04), 6)
+        times = f"{st['peak'] / 100:.1f}".rstrip("0").rstrip(".")
+        add(fit(lines([f"{times} TIMES THE POINTS PER GAME", "OF THE NEXT BEST STARS OF HIS DAY"], self.anton(46),
+                      intro.CREAM, s), 0.92 * w), 24, 0.3)
         add(shadowed(f"HOW HE GOT {st['peak']}", self.grad(38), (236, 90, 80), s, 0.14), 8)
         f_row = self.anton(52)
         names = ["LAST 82 GAMES"] + ["82 BEFORE THAT"] * 3
@@ -799,7 +808,8 @@ class Titles:
             add(out, 2, 0.16)
         if st["cut"] < 0.995:
             add(shadowed(f"TIME MISSED  × {st['cut']:.2f}", self.anton(44), (200, 200, 205), s, 0.04), 2)
-        add(shadowed("100 = AS MANY POINTS A GAME AS THE NEXT BEST STARS", self.grad(24), (200, 200, 205), s, 0.05), 30)
+        add(fit(shadowed("POINTS PER GAME IN EACH 82  ·  100 = THE NEXT BEST STARS", self.grad(26), (200, 200, 205), s, 0.05),
+                0.92 * w), 30)
         n1 = st["at_one"]
         add(shadowed(f"{n1} SEASON{'S' if n1 != 1 else ''} AT NO. 1" + ("" if p["overtaken"] else " AND COUNTING"),
                      self.anton(62), intro.CREAM, s, 0.04), 8)

@@ -69,11 +69,12 @@ Pull the branch again first. Needs Blender 4.5 LTS or newer, Python 3.10+ with
    The frames take about 20 GB. If it stops partway, restart from the last frame written (frames
    are named by the race's frame number), e.g. `--frames 6120:9091` with the same other options.
 
-   **If the film was already rendered before the scoreboard's scoring cards lost their percentages**
-   (they now read "COUNT ×4 ... ×3 ... ×2 ... ×1" and "LAST 82 GAMES 107 COUNTS ×4"), only two stretches
-   change. Pull, rerun `python race.py && python scoreboard.py` in `greatest_race`, and render just
-   those over the old frames: `--frames 935:1190` and then `--frames 1724:2078`, with the same other
-   options. Then encode again.
+   **If the film was already rendered before the scoreboard's cards were last reworded** (HOW THE
+   RACE WORKS now reads "EACH SEASON: HIS POINTS PER GAME", the scoring cards "COUNT ×4 ... ×3 ... ×2
+   ... ×1" and "LAST 82 GAMES 107 COUNTS ×4", with no percentages), only two stretches change. Pull,
+   rerun `python race.py && python scoreboard.py` in `greatest_race`, and render just those over the
+   old frames: `--frames 665:1190` and then `--frames 1724:2078`, with the same other options. Then
+   encode again.
 
 4. **Encode** at full quality (the title with the logo, the vignette, grain and the organ music):
 
