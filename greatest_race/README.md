@@ -25,6 +25,9 @@ before those 30%, then 20% and 10%) is explained in **[METRIC.md](METRIC.md)**. 
 breaks through (157), Lemieux is third (149), and McDavid, No. 1 for the last ten seasons (level with
 Gretzky's ten), is at his highest yet (128, sixth all-time).
 
+Descriptions to post with the film and the shorts, including the rating's exact formula and
+chapter times: [DESCRIPTIONS.md](DESCRIPTIONS.md).
+
 ## The career shorts
 
 Four upright shorts (1080 x 1920, about a minute each) for Gretzky, Lemieux, Orr and McDavid,
