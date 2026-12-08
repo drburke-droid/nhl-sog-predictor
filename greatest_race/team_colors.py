@@ -105,8 +105,10 @@ TEAMS = {
 
 
 # the number a player wore for a team, where it is not the one the NHL gives him (his last):
-# Esposito wore 7 in Boston and Coffey 7 in Edmonton before both took 77
-SWEATER = {(8446722, "BOS"): 7, (8446117, "EDM"): 7}
+# Esposito wore 7 in Boston and Coffey 7 in Edmonton before both took 77; Turgeon wore 77
+# everywhere but Colorado, where it was retired for Bourque and he took 87
+SWEATER = {(8446722, "BOS"): 7, (8446117, "EDM"): 7,
+           **{(8451991, t): 77 for t in ("BUF", "NYI", "MTL", "STL", "DAL")}}
 
 
 def sweater(pid, team: str, number):
