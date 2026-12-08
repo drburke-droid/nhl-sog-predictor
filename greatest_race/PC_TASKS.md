@@ -1,7 +1,8 @@
 # Jobs for the Claude Code session on the PC
 
-The film is built in a cloud session, which has no GPU and cannot see this PC's files. Two jobs need
-this PC: the channel's logo for the title, and rendering the preview on the GPU. Work on the branch
+The film is built in a cloud session, which has no GPU and cannot see this PC's files. Three jobs need
+this PC: the channel's logo for the title, rendering the preview on the GPU, and then the finished
+film at 1080p (the cloud's CPU would take about nine days for it). Work on the branch
 `claude/happy-hypatia-jsiiug` of `drburke-droid/nhl-sog-predictor`; push only to that branch.
 
 ```bash
@@ -75,3 +76,34 @@ Pull the branch again first. Needs Blender 4.5 LTS or newer, Python 3.10+ with
 5. **Deliver.** If the MP4 is under 95 MB, copy it to `greatest_race/previews/full_race_preview_720p15.mp4`,
    commit it alone ("Greatest race: 720p GPU preview") and push. If it is bigger, leave it in
    `greatest_race/out/` and tell the person where it is and its size.
+
+## 3. The finished film at 1080p (when the person asks, after the preview)
+
+The same inputs as job 2 (pull and rebuild them first if the branch has moved on). Every frame, 30
+fps, 64 samples with motion blur: 9,091 frames.
+
+1. **Time one frame** at the final settings and tell the person the estimate (seconds × 9,091)
+   before starting:
+
+   ```bash
+   blender -b -P greatest_race/blender/build_scene.py -- --still 4863 --out greatest_race/out/gpu_test_1080.png --device gpu --res 1920x1080 --samples 64 --motion-blur
+   ```
+
+2. **Render**:
+
+   ```bash
+   blender -b -P greatest_race/blender/build_scene.py -- --render greatest_race/out/frames_final --device gpu --res 1920x1080 --samples 64 --motion-blur
+   ```
+
+   The frames take about 20 GB. If it stops partway, restart from the last frame written, e.g.
+   `--frames 6120:9091` with the same other options.
+
+3. **Encode** at full quality (the title with the logo, the vignette, grain and the organ music):
+
+   ```bash
+   bash greatest_race/encode.sh greatest_race/out/frames_final 30 greatest_race/out/greatest_of_their_day_1080p.mp4
+   ```
+
+4. **Deliver.** The film is too big for git (GitHub refuses files over 100 MB): leave it in
+   `greatest_race/out/`, tell the person where it is and its size, and do not commit it. Keep the
+   frames until the person has watched it.
