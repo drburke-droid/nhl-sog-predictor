@@ -374,11 +374,17 @@ def plan(name):
     with np.errstate(all="ignore"):
         top_i = np.where(np.isnan(OX).all(0), -1, np.nanargmax(np.nan_to_num(OX, nan=-9.0), axis=0))
     rx = np.where(top_i >= 0, OX[np.clip(top_i, 0, None), fr], np.nan)
-    # his place as it stands, frame by frame (the chip up top changes as he passes them)
-    place = [int(1 + np.sum(OX[:, f] > HX[f])) if on_h[f] else None for f in range(F)]
+    # his place as it stands, frame by frame (the chip up top changes as he passes them); NO. 1
+    # only once he is clearly past the leader, by half a point, as the readout below has it, so
+    # the chip never says NO. 1 while the readout says LEVEL WITH
+    scale = race["scale"]
+    place = [None] * F
+    for f in np.flatnonzero(on_h):
+        place[f] = int(1 + np.sum(OX[:, f] > HX[f]))
+        if place[f] == 1 and np.any(OX[:, f] > HX[f] - 0.5 * scale):
+            place[f] = 2
 
     # how far ahead of the next man he is, or behind the leader: his rating against theirs
-    scale = race["scale"]
     names = [v["last"].upper() for _, v in others]
     gap = [None] * F
     for f in range(F):
