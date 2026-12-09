@@ -137,6 +137,22 @@ def ease_io(t):
     return t * t * t * (t * (6 * t - 15) + 10)
 
 
+def steady_run(t, xa, xb, others, sig=0.015, k=4.0, a=0.15):
+    """A steady run from xa to xb that slows through traffic, for a comeback watched past each
+    man (race.py --steady): time spent per metre is 1, plus k near each of the others (their x,
+    a gaussian sig wide), and it eases in and out over the first and last a of the time."""
+    s = np.linspace(0.0, 1.0, 2001)
+    x = xa + (xb - xa) * s
+    dens = 1.0 + k * sum(np.exp(-0.5 * ((x - xo) / sig) ** 2) for xo in others)
+    T = np.concatenate([[0.0], np.cumsum((dens[1:] + dens[:-1]) / 2)])
+    T /= T[-1]
+    t = np.clip(t, 0.0, 1.0)
+    vmax = 1.0 / (1.0 - a)            # trapezoid speed in time: up over a, steady, down over a
+    tt = np.where(t < a, vmax * t * t / (2 * a),
+                  np.where(t > 1 - a, 1 - vmax * (1 - t) ** 2 / (2 * a), vmax * (a / 2 + t - a)))
+    return np.interp(tt, T, x)
+
+
 def window(t, w):
     return ease_io((t - w[0]) / (w[1] - w[0]))
 
@@ -303,7 +319,7 @@ def explainer_pages(season: int, pid: int, rating: float, first: str, last: str,
 
 def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
           first: int, last: int, skate_speed: float = SKATE_SPEED, explain: bool = True, pin=None,
-          spans=(), open_hold: float = INTRO_HOLD, slots=None) -> dict:
+          spans=(), open_hold: float = INTRO_HOLD, slots=None, steady=()) -> dict:
     r = pd.read_csv(OUT / "ratings.csv")
     r = r[(r.season >= first) & (r.season <= last)]
     bios = json.loads((OUT / "players.json").read_text())
@@ -455,9 +471,11 @@ def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
         for p in prev_top | now_top:
             was, now = p in prev_top, p in now_top
             spins = 0
+            slow = seasons[k] in steady and p in (pin or {})     # a comeback, watched past each man
+            pack = [(x_of(q, k - 1) + x_of(q, k)) / 2 for q in prev_top & now_top if q != p] if slow else []
             if was and now:
                 xa, xb = x_of(p, k - 1), x_of(p, k)
-                X[p][fr] = xa + (xb - xa) * ease_io(t)
+                X[p][fr] = steady_run(t, xa, xb, pack) if slow else xa + (xb - xa) * ease_io(t)
                 RAT[p][fr] = rating[(p, k - 1)] + (rating[(p, k)] - rating[(p, k - 1)]) * ease_io(t)
                 Y[p][fr] = lane_y(lanes[k][p])
                 overtook = [q for q in prev_top & now_top if q != p
@@ -466,11 +484,14 @@ def build(pace_scale: float, fps: int, move_frac: float, outro_s: float,
                     spins = 1                  # (the new No. 1 spins later, with the puck)
             elif now:                          # skating up from behind the frame
                 xb = x_of(p, k)
-                w = (0.0, 1.0) if k == 0 else SHARED_ENTRY_T if lanes[k][p] in shared else ENTRY_T
+                w = (0.0, 1.0) if k == 0 or slow else SHARED_ENTRY_T if lanes[k][p] in shared else ENTRY_T
                 w1 = w[1] if w[1] is not None else (hold_end(k) - a0) / move[k]
                 fx = np.arange(a0, min(F, a0 + int(math.ceil(w1 * move[k]))))
                 u = np.clip(((fx - a0) / move[k] - w[0]) / (w1 - w[0]), 0, 1)
-                xs = x_off[fx] + (xb - x_off[fx]) * (1 - (1 - u) ** 3)
+                if slow:
+                    xs = steady_run(u, x_off[a0], xb, pack) + (x_off[fx] - x_off[a0]) * (1 - u)
+                else:
+                    xs = x_off[fx] + (xb - x_off[fx]) * (1 - (1 - u) ** 3)
                 xs[u <= 0] = np.nan
                 X[p][fr], RAT[p][fr], Y[p][fr] = np.nan, rating[(p, k)], lane_y(lanes[k][p])
                 entry[p] = (fx, xs)
@@ -1188,13 +1209,17 @@ def main():
     ap.add_argument("--slot", action="append", default=[], metavar="SEASON:HOLD:MOVE",
                     help="that season's hold before its move and its move, in seconds, whatever the pace "
                          "(the career shorts: his slow climb)")
+    ap.add_argument("--steady", action="append", default=[], type=int, metavar="SEASON",
+                    help="the pinned player's move that season runs steadily and slows past each man "
+                         "(the career shorts: a comeback)")
     ap.add_argument("--out", default=str(OUT / "race.json"))
     a = ap.parse_args()
     pin = {int(v.split(":")[0]): int(v.split(":")[1]) for v in a.pin}
     spans = [(int(f), int(l), float(sc)) for f, l, sc in (v.split(":") for v in a.pace_span)]
     race = build(a.pace, a.fps, a.move, a.outro, a.first, a.last, a.skate_speed,
                  explain=not a.no_explainer, pin=pin, spans=spans, open_hold=a.open_hold,
-                 slots={int(v.split(":")[0]): (float(v.split(":")[1]), float(v.split(":")[2])) for v in a.slot})
+                 slots={int(v.split(":")[0]): (float(v.split(":")[1]), float(v.split(":")[2])) for v in a.slot},
+                 steady=set(a.steady))
     Path(a.out).write_text(json.dumps(race, separators=(",", ":")))
     print(f"{a.out}: {race['frames']} frames ({race['frames'] / a.fps / 60:.2f} min), "
           f"{len(race['players'])} figures, {len(race['passes'])} passes "

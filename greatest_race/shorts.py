@@ -51,8 +51,12 @@ SHORTS = {
     # and Stripes, the film's for Gretzky's years, would run far too fast in the 45 s left after
     # his climb; the Saints, a key higher each time round, fits)
     "gretzky": dict(pid=8447400, first=1978, quick=[], tune="saints", music=dict(lift=1, every=True, tail=8.0)),
-    "lemieux": dict(pid=8448782, first=1984, quick=[(1990, 1990, 1.6), (1998, 2002, 0.4), (2003, 2003, 1.8)], tune="libertybell",
-                    music=dict(accel=0.9)),
+    # comeback: seasons he climbs back to No. 1 in from the back or from off the board, each given
+    # COMEBACK_SLOT and a steady run that slows past each man (race.py --steady), so the passes can
+    # be watched (1995-96 after sitting out, 2002-03 after retiring); target: his short's length,
+    # if not TARGET (Lemieux's two comebacks take 11 s, and his seasons in front keep their time)
+    "lemieux": dict(pid=8448782, first=1984, quick=[(1990, 1990, 1.6), (1998, 2001, 0.4), (2003, 2003, 1.8)], tune="libertybell",
+                    comeback=[1995, 2002], target=68.0, music=dict(accel=0.9)),
     "orr": dict(pid=8450070, first=1966, quick=[], tune="mountainking", music=dict(accel=1.5, lift=1, every=True)),
     "mcdavid": dict(pid=8478402, first=2015, quick=[], tune="mapleleaf", music=dict(tail=6.0)),
 }
@@ -66,6 +70,7 @@ PRE_SLOT = (0.3, 0.9)     # each season before he is on the board (after the fir
 ENTRY_MOVE = 3.5          # his skating on, up from behind the pack to his place
 CLIMB_SLOT = (0.7, 1.9)   # each season of his climb between that and the one he takes No. 1 in
 TAKE_SLOT = (2.0, 4.0)    # the season he takes No. 1: a hold behind the leader, then the long move past him
+COMEBACK_SLOT = (1.0, 4.4)  # a comeback (SHORTS comeback): the hold at the back, then reeling them all in
 END = 12.0                # seconds after he is overtaken for the last time: he fades, his numbers, the call
 FADE = (0.6, 3.6)         # his figure fades out over these seconds after the pass that ends his lead
 CARD_IN = (2.2, 3.4)      # the numbers fade in (and the picture dims) over these
@@ -108,10 +113,17 @@ MID = (0.012, 0.0, 0.05)  # his middle, from his rod
 # The season he loses it in goes back to the look back, so the man who passes him is seen
 # coming.  (The figures are flat tin, printed on the side toward the camera: every view is
 # from that side, never along the board, where they would be edge-on.)
-SHOT_MIN = 2.2
+SHOT_MIN = 2.0
 CYCLE = ("pack", "low", "high", "orbit", "lead")
 FSTOPS = {"base": FSTOP, "low": 2.8, "high": 6.0, "pack": 7.0, "orbit": 4.0}
 FACE = (0.022, 0.0, 0.072)   # his face, for the focus
+# now and then while he chases, the focus pulls to the leader he is after, holds on him while he
+# goes soft, and comes back (seconds: the pull, the hold, the return): at the start of a hold
+# behind him, the last before each pass first, none starting within RACK_GAP of another, and
+# only where the leader is in the picture clear of the titles (RACK_SEE: across, below, above)
+RACK = (0.45, 1.3, 0.5)
+RACK_GAP = 4.5
+RACK_SEE = (0.85, -0.85, 0.40)
 
 
 def season_label(s: int) -> str:
@@ -195,6 +207,8 @@ def build_race(name, pace, path):
     slot.update({x: CLIMB_SLOT for x in seasons if entry < x < take})
     if take > entry:
         slot[take] = TAKE_SLOT
+    slot.update({x: COMEBACK_SLOT for x in s.get("comeback", [])})
+    cmd += [a for x in s.get("comeback", []) for a in ("--steady", str(x))]
     cmd += [a for x, (h, m) in sorted(slot.items()) for a in ("--slot", f"{x}:{h:.3f}:{m:.3f}")]
     for a, b, sc in s["quick"]:
         cmd += ["--pace-span", f"{a}:{b}:{sc:.4f}"]
@@ -226,9 +240,12 @@ def fit_race(name):
         end, _ = the_end(race, pid)
         total = end / fps + END
         fixed = race["settle"][race["seasons"].index(take)] / fps      # the climb: the same at any pace
-        if abs(total - TARGET) < 0.6:
+        target = SHORTS[name].get("target", TARGET)
+        if abs(total - target) < 0.6:
             break
-        pace *= (TARGET - END - fixed) / max(1.0, end / fps - fixed)
+        come = sum(COMEBACK_SLOT) * sum(1 for x in SHORTS[name].get("comeback", [])
+                                        if race["settle"][race["seasons"].index(x)] <= end)
+        pace *= (target - END - fixed - come) / max(1.0, end / fps - fixed - come)
     on = race["players"][str(pid)]["spans"][0][0] / fps
     print(f"{name}: pace {pace:.3f}, {total:.1f} s, on at {on:.1f} s, his climb done at {fixed:.1f} s")
     return race, path
@@ -495,6 +512,38 @@ def plan(name):
         target[sel] = (mid + np.array([0.0, 0.0, 0.005]))[sel]
         fstop[sel] = FSTOPS["orbit"]
 
+    # the pulls of focus to the leader he is chasing (RACK)
+    takes = [a for a, _ in holds]
+    racks = []
+    n_r = int(round(sum(RACK) * fps))
+    a0, a1, a2 = (int(round(x * fps)) for x in RACK)
+    for c in sorted({int(x) for x in race["settle"] if 0 < x < F}, reverse=True):
+        e_ = c + n_r
+        nxt = [a for a in takes if a > c]
+        if e_ >= (nxt[0] - int(0.3 * fps) if nxt else end):
+            continue
+        if not on_h[c] or place[c] is None or place[c] < 2 or gap[c] is None or gap[c][0] >= 0:
+            continue
+        if w[c:e_].max() > 0.01 or (kind[c:e_] != "base").any():
+            continue
+        if any(abs(c - r[0]) < RACK_GAP * fps for r in racks):
+            continue
+        i = int(top_i[c])
+        fw = np.arange(c, e_)
+        P = np.stack([OX[i, fw] + FACE[0], OY[i, fw] + FACE[1], np.full(len(fw), FACE[2])], -1)
+        if np.isnan(P).any():
+            continue
+        sx_, sy_, z_ = project(loc[fw], target[fw], P)
+        sx_, sy_, z_ = np.diagonal(sx_), np.diagonal(sy_), np.diagonal(z_)
+        if (z_ < 0.05).any() or (np.abs(sx_) > RACK_SEE[0]).any() or (sy_ < RACK_SEE[1]).any() \
+                or (sy_ > RACK_SEE[2]).any():
+            continue
+        u_ = np.arange(n_r)
+        e = np.where(u_ < a0, smooth(u_ / a0), np.where(u_ < a0 + a1, 1.0, smooth(1 - (u_ - a0 - a1) / a2)))
+        focus[fw] = focus[fw] + e[:, None] * (P - focus[fw])
+        racks.append([c, e_, names[i]])
+    racks.sort()
+
 
     # what the titles need
     r = ratings()
@@ -533,12 +582,14 @@ def plan(name):
                    "loc": np.round(loc, 5).tolist(), "target": np.round(target, 5).tolist(),
                    "focus": np.round(focus, 5).tolist()},
         "shots": [[int(b0), str(kind[b0])] for b0 in [0] + cut_at],
+        "racks": racks,
         "stats": stats(pid),
     }
     (SHORTS_OUT / name / "plan.json").write_text(json.dumps(out, separators=(",", ":")))
     lead_s = sum(min(b, F) - a for a, b in holds) / fps
     print(f"{name}: {F} frames ({F / fps:.1f} s), on at {out['entry'] / fps:.1f} s, No. 1 at {holds[0][0] / fps:.1f} s, "
           f"{len(holds)} spells in the lead ({lead_s:.0f} s), {len(cut_at)} cuts, "
+          f"focus on {', '.join(f'{n} at {c / fps:.1f} s' for c, _, n in racks) or 'no one else'}, "
           + (f"overtaken at {end / fps:.1f} s" if overtaken else f"still No. 1 at {end / fps:.1f} s"))
     return out
 
@@ -763,25 +814,30 @@ class Titles:
     def rank_at(self, f):
         """His place at frame f, and the frame it last changed."""
         if self._ranks is None:
-            # where he is off the board for a moment once on it (a dip as he turns to skate back
-            # on), his last place in the season holds: the season's final rank would give it away
+            # off the board in a season he is on it in at other times (turning to skate back on),
+            # his last place holds: the season's final rank would give away where he ends up.  A
+            # season he is never on the board in (out of the top eight) shows his rank in it.
             pl = self.p.get("place") or []
             on = next((g for g, v in enumerate(pl) if v is not None), len(pl))
-            ranks, since, prev, at, held = [], [], None, 0, (None, None)
+            has_live = set()
+            for g, v in enumerate(pl[:self.p["frames"]]):
+                if v is not None:
+                    has_live.add(self.season_at(g))
+            ranks, since, prev, at, held = [], [], None, 0, None
             for g in range(self.p["frames"]):
                 k = self.season_at(g)
                 row = self.seasons[k]
                 live = pl[g] if g < len(pl) else None
                 if live is not None:
-                    held = (k, live)
+                    held = live
                 if row.get("status"):
                     r = None
                 elif live is not None:
                     r = live
-                elif g < on:
+                elif g < on or k not in has_live:
                     r = row["rank"]
                 else:
-                    r = held[1] if held[0] == k else None
+                    r = held
                 if r != prev:
                     at, prev = g, r
                 ranks.append(r)
