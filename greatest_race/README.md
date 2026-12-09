@@ -39,7 +39,7 @@ made by `shorts.py` from the same race:
   all race long (`--pin PLAYER:10`, the lane nearest the camera), so the rest of the pack is always on
   the far side of him and nobody comes between him and the camera. The pace of his years at the
   top is scaled until the short runs 63 s (51 s of race, 12 s of ending); Lemieux's retirement
-  years go quickly (`--pace-span 1998:2002:0.4`), his comeback seasons slowly.
+  years go quickly (`--pace-span 1998:2001:0.4`), and his runs 68 s for his two comebacks.
 - **A chase first.** None of them starts at No. 1. His climb has its own times, whatever the pace
   (`race.py --slot SEASON:HOLD:MOVE`): the seasons before he is on the board go by in 1.2 s each;
   6.8 s in he skates on from behind the pack up to his place (3.5 s); each season of his climb
@@ -47,7 +47,14 @@ made by `shorts.py` from the same race:
   then reels him in over 4 s. Under the season a readout counts it down in rating points
   (30 BEHIND HULL, 21 BEHIND HULL ...), and the NO. 1 chip comes only when he has actually
   passed the leader, not when the season starts. He is No. 1 between 13.7 s (McDavid) and
-  22.4 s (Lemieux, five seasons of climbing) in.
+  22.4 s (Lemieux, five seasons of climbing) in. Once in each chase (twice in Lemieux's) the
+  focus pulls to the leader he is after, holds on him for 1.3 s while he goes soft, and comes back
+  (`RACK`): at the start of a hold behind him, the last before the pass first, and only where the
+  leader is in the picture below the titles.
+- **Lemieux's comebacks.** In 1995-96, back from sitting out, he climbs from 9th to No. 1, and in
+  2002-03, back from retirement, from off the board to No. 1. Each has its own time (1 s at the
+  back, then 4.4 s, `COMEBACK_SLOT`) and a steady run that slows past each man (`race.py
+  --steady SEASON`), so the passes come one by one over about 3 s.
 - **What the race is, first.** Under his name, on a dark band, three quick lines a moment apart:
   EACH SEASON, THE TOP 8 SKATERS RACE / RATED ON POINTS PER GAME, 100 = THE NEXT BEST STARS OF THEIR
   DAY / NO. 1 CARRIES THE PUCK. A rating is about the size of a great season's points, so it says
@@ -61,7 +68,7 @@ made by `shorts.py` from the same race:
   keys it, and leaves the race's own scoreboard and the arena scoreboard out.
 - **How far ahead he is.** Once he leads, holding the same look back for 30 s would be dull, and
   his margin over the rest is the story, so the camera cuts to a new angle as each season's move
-  starts (no shot shorter than 2.2 s), in turn: high behind the pack, looking up the board at him
+  starts (no shot shorter than 2 s), in turn: high behind the pack, looking up the board at him
   well ahead of it (pack); low at the ice in front of him, the pack soft behind (low); high in front,
   looking back down the board at the pack (high); a slow swing round him from behind to in front
   (orbit); and the look back. Each has its own focus (f/2.8 low to f/7 over the pack). The
@@ -97,7 +104,7 @@ made by `shorts.py` from the same race:
 | Short | Starts | On the board | No. 1 | Overtaken for the last time | On, No. 1, end of race |
 |---|---|---|---|---|---|
 | Gretzky | 1978-79 | 1979-80, 2nd | 1980-81 (Lemieux 1989-90, back 1990-91) | 1991-92, by Lemieux | 6.8 s, 14.3 s, 51.0 s |
-| Lemieux | 1984-85 (9th) | 1985-86, 5th (then 3rd, 2nd, 2nd) | 1989-90, 1991-94, 1995-97, 2002-03 | 2003-04, by Forsberg | 6.8 s, 22.4 s, 51.0 s |
+| Lemieux | 1984-85 (9th) | 1985-86, 5th (then 3rd, 2nd, 2nd) | 1989-90, 1991-94, 1995-97, 2002-03 | 2003-04, by Forsberg | 6.8 s, 22.4 s, 55.8 s |
 | Orr | 1966-67 (12th) | 1968-69, 7th | 1969-70 to 1975-76 | 1976-77, by Lafleur | 6.8 s, 15.5 s, 51.1 s |
 | McDavid | 2015-16 (13th) | 2016-17, 2nd | 2017-18 on | still No. 1 | 6.8 s, 13.7 s, 51.1 s |
 

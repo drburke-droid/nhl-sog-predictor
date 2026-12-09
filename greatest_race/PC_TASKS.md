@@ -88,13 +88,14 @@ Pull the branch again first. Needs Blender 4.5 LTS or newer, Python 3.10+ with
 
 ## 3. The career shorts at 1080 x 1920 on the GPU (after the film, when the person says to start)
 
-Four upright shorts, about a minute each (63 s), one for each of Gretzky, Lemieux, Orr and McDavid
+Four upright shorts, about a minute each (63 s; Lemieux's 68 s), one for each of Gretzky, Lemieux, Orr and McDavid
 (`greatest_race/shorts.py`): three quick lines on what the race is under his name; he skates on
-behind the leader and the camera rides behind his shoulder as he climbs to No. 1 (14 to 22 s in);
+behind the leader and the camera rides behind his shoulder as he climbs to No. 1 (14 to 22 s in),
+the focus pulling to the leader for a moment;
 while he leads it cuts to a new angle each season, showing how far ahead of the pack he is; when
 he is overtaken for the last time he fades off the board while his numbers come up; then 3 s sending
-the viewer to the full race. Each is about 1,890 frames (Gretzky 1,891, Lemieux 1,891, Orr 1,894,
-McDavid 1,893): 7,569 frames in all, the same work per frame as the film's (the last 3 s of each are
+the viewer to the full race. Gretzky 1,891 frames, Lemieux 2,034, Orr 1,894, McDavid 1,893:
+7,712 frames in all, the same work per frame as the film's (the last 3 s of each are
 a dark board under the titles, quick).
 
 1. **Plan them** (needs job 2's step 1 done first: `out/ratings.csv`, the prints and the board):
@@ -104,9 +105,11 @@ a dark board under the titles, quick).
    python shorts.py plan
    ```
 
-   It should print, for each, about 63 s, "on at 6.8 s", when he is No. 1 (Gretzky 14.3 s, Lemieux
-   22.4 s, Orr 15.5 s, McDavid 13.7 s), the number of cuts (9, 2, 7, 10) and where he is overtaken
-   (McDavid: "still No. 1"). If the frame counts differ from those above, stop and tell the person.
+   It should print, for each, about 63 s (Lemieux 68 s), "on at 6.8 s", when he is No. 1 (Gretzky
+   14.3 s, Lemieux 22.4 s, Orr 15.5 s, McDavid 13.7 s), the number of cuts (9, 2, 7, 10), who the
+   focus pulls to (Lafleur, Gretzky twice, Hull, Crosby) and where he is overtaken (McDavid: "still
+   No. 1"). If the frame counts differ from those above, stop and tell the person: an older checkout
+   plans the earlier shorts (Gretzky 1,814 frames), so pull first.
 
 2. **Time one frame** (Gretzky passing Lafleur for No. 1 in 1980-81):
 
@@ -114,7 +117,7 @@ a dark board under the titles, quick).
    blender -b -P blender/build_scene.py -- --short out/shorts/gretzky/plan.json --still 430 --out out/shorts/gpu_test.png --device gpu --samples 64 --motion-blur
    ```
 
-   Multiply by 7,569 and tell the person the estimate before starting.
+   Multiply by 7,712 and tell the person the estimate before starting.
 
 3. **Render each** (the frame is upright, 1080 x 1920, by itself with `--short`):
 
