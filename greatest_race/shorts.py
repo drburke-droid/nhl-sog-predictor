@@ -1147,11 +1147,13 @@ def encode(name, frames=None, fps=None, crf=18, cta=CTA_TEXT):
         raise SystemExit(f"no frames in {frames}")
     fps = fps or plan["fps"]
     w, h = Image.open(files[0]).size
+    # the titles and the music are made again whenever the plan is newer than they are
+    stale = lambda f: not f.exists() or f.stat().st_mtime < (d / "plan.json").stat().st_mtime
     titles = d / f"titles_{w}x{h}{cta_tag(cta)}.mov"
-    if not titles.exists():
+    if stale(titles):
         overlay(name, f"{w}x{h}", cta)
     music = d / "music.wav"
-    if not music.exists():
+    if stale(music):
         subprocess.run([sys.executable, str(ROOT / "organ.py"), "--short", name], check=True)
     out = d / f"{name}_short{'' if (w, h) == (1080, 1920) else f'_{w}x{h}'}{cta_tag(cta)}.mp4"
     graph = ("[0:v]vignette=angle=PI/5[b];[1:v]format=rgba[t];[b][t]overlay=0:0:eof_action=pass,"
