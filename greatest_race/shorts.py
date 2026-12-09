@@ -390,6 +390,15 @@ def plan(name):
     for f in range(F):
         if on_h[f] and top_i[f] >= 0:
             gap[f] = [int(round((HX[f] - rx[f]) / scale)), int(top_i[f])]
+    # a moment off the board (he dips below it as he turns to skate back on): both hold
+    for f in range(1, F):
+        if place[f] is None and place[f - 1] is not None:
+            e = f
+            while e < F and place[e] is None:
+                e += 1
+            if e < F and e - f <= fps // 2:
+                for g in range(f, e):
+                    place[g], gap[g] = place[f - 1], gap[f - 1]
 
     # in the lead: from the moment he has the puck until he gives it up
     holds = [[a, b if b is not None else F] for a, b in last_lead(race, pid) if a < F]
@@ -754,12 +763,25 @@ class Titles:
     def rank_at(self, f):
         """His place at frame f, and the frame it last changed."""
         if self._ranks is None:
+            # where he is off the board for a moment once on it (a dip as he turns to skate back
+            # on), his last place in the season holds: the season's final rank would give it away
             pl = self.p.get("place") or []
-            ranks, since, prev, at = [], [], None, 0
+            on = next((g for g, v in enumerate(pl) if v is not None), len(pl))
+            ranks, since, prev, at, held = [], [], None, 0, (None, None)
             for g in range(self.p["frames"]):
                 k = self.season_at(g)
                 row = self.seasons[k]
-                r = None if row.get("status") else (pl[g] if g < len(pl) and pl[g] is not None else row["rank"])
+                live = pl[g] if g < len(pl) else None
+                if live is not None:
+                    held = (k, live)
+                if row.get("status"):
+                    r = None
+                elif live is not None:
+                    r = live
+                elif g < on:
+                    r = row["rank"]
+                else:
+                    r = held[1] if held[0] == k else None
                 if r != prev:
                     at, prev = g, r
                 ranks.append(r)
