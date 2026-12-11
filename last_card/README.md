@@ -25,8 +25,9 @@ height, the stacks never showed anything the board did not.
 - **The scene** (`blender/build_scene.py`): the wall, the hooks, the tags, the fall and the heap.
 - **Card faces:** three real scans, all public domain: the T206 Eddie Plank (the Met) and two T206 Ty Cobbs
   (the Library of Congress). The other 251 are placeholders, each marked NO SCAN YET.
-- **Previews** (`previews/`): look-test stills and two rendered clips at 480x270, 15 fps: the Lindros beat, and
-  the finale through the reveal to the end.
+- **Previews** (`previews/`): `animatic.mp4`, a flat animatic of the whole film (`preview.py`: the wall as
+  thumbnails draining into tags, the heap below, the board and the beats); and two rendered clips at
+  480x270, 15 fps: the Lindros beat, and the finale through the reveal to the end.
 
 ## What it needs
 
@@ -169,7 +170,7 @@ which is how this session rendered the previews: CPU only, so small and noisy.
 | `scp_import.py` | the catalogue download, read into `data/catalog.csv` |
 | `filmlook.py` | the football film's 16 mm look, unchanged |
 | `fonts/` | Anton, Alfa Slab One, Graduate, Inter (OFL, licences alongside) |
-| `previews/` | look-test stills and preview clips |
+| `previews/` | the animatic and preview clips |
 | `faces_in/` | real scans (`<id>.jpg`) and `sources.csv`, each scan's source and licence |
 
 ## To do
@@ -183,4 +184,3 @@ which is how this session rendered the previews: CPU only, so small and noisy.
   - the hall's murmur;
   - a cash-register bell for the last card.
 - The hall around the wall: roof trusses, haze, the lamps' fittings. It is a dark void beyond the back wall.
-- `preview.py`, the flat animatic, still draws the old stacks: redraw it as the wall.
