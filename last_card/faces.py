@@ -112,19 +112,43 @@ def placeholder(c):
 
 
 def real_scan(c):
+    """The card's own scan, cropped to the card beforehand.  A scan near the modern card's shape (2.5 x 3.5 in)
+    fills the face; an older card of another shape (a T206 is 1 7/16 x 2 5/8 in, a Goudey 2 3/8 x 2 7/8) is
+    never cropped, which would cut its caption off: it stands whole, at its true size against the modern card's,
+    on the dark backing of the holder it sits in."""
     for ext in ("png", "jpg", "jpeg", "webp"):
         p = ROOT / "faces_in" / f"{c['id']}.{ext}"
-        if p.exists():
-            im = Image.open(p).convert("RGB")
-            w, h = im.size
-            if w / h > W / H:          # centre crop to the card's shape
-                nw = int(h * W / H)
-                im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
-            else:
-                nh = int(w * H / W)
-                im = im.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+        if not p.exists():
+            continue
+        im = Image.open(p).convert("RGB")
+        w, h = im.size
+        if abs((w / h) / (W / H) - 1) < 0.06:
             return im.resize((W, H), Image.LANCZOS)
+        size = SCAN_SIZE_IN.get(c["id"])
+        if size:                                  # true size, against the 2.5 x 3.5 in face
+            fw, fh = W * size[0] / 2.5, H * size[1] / 3.5
+            k = min(fw / w, fh / h)
+        else:                                     # size unknown: as large as the face allows
+            k = min(W * 0.94 / w, H * 0.94 / h)
+        im = im.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
+        face = Image.new("RGB", (W, H), (34, 32, 30))
+        face.paste(im, ((W - im.width) // 2, (H - im.height) // 2))
+        return face
     return None
+
+
+def scan_sizes():
+    """faces_in/sources.csv: where each scan came from, its licence and the card's size in inches."""
+    out = {}
+    p = ROOT / "faces_in" / "sources.csv"
+    if p.exists():
+        for r in csv.DictReader(open(p, newline="", encoding="utf-8")):
+            if r.get("width_in") and r.get("height_in"):
+                out[r["id"]] = (float(r["width_in"]), float(r["height_in"]))
+    return out
+
+
+SCAN_SIZE_IN = scan_sizes()
 
 
 def slab_label(c):

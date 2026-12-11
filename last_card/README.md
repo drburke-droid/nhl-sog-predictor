@@ -19,7 +19,10 @@ the longest look, at $69.99.
   (every card SportsCardsPro prices) once it can be downloaded.
 - **The film's plan** (`story.py`): it runs 5:14, with 30 beats and the finale.
 - **The scene** (`blender/build_scene.py`) and the board (`board.py`): the look test is in `previews/`.
-- **Card faces are placeholders**, each marked NO SCAN YET. Real scans drop into `faces_in/` (below).
+- **Card faces:** one real scan so far, the T206 Eddie Plank (public domain, from the Met; see below). The
+  other 253 are placeholders, each marked NO SCAN YET. Real scans drop into `faces_in/` (below).
+- **Previews** (`previews/`): the flat animatic of the whole film; stills; two rendered clips at 480x270, 15 fps
+  (the opening to the Lindros beat, and the finale to the end); and a close look at the real Plank scan.
 
 ## What it needs
 
@@ -32,6 +35,17 @@ the longest look, at $69.99.
    winner, then the cards the camera visits, then by value. A front scan saved as `faces_in/<id>.jpg` (or
    .png/.webp), cropped to the card, replaces the placeholder the next time `faces.py` runs. The 30 beats and
    the top 10 matter most; the field is seen from far away.
+   - A scan near the modern card's shape fills the face. An older card of another shape is never cropped (its
+     caption would go): it stands whole on the holder's dark backing, at its true size when `faces_in/sources.csv`
+     gives it (`width_in`, `height_in`).
+   - `faces_in/sources.csv` records where each scan came from and its licence. Keep it filled in.
+   - **Public-domain scans.** The Met's open-access collection (the Burdick collection of 30,000 cards) is
+     the one legitimate source of real faces this session could reach. It marks rights card by card: of the
+     12 cards here from before 1931, it offers an open-access image only for the T206 Eddie Plank. The T206
+     Wagner, Cobbs and Magie are in its collection without one, and searches found none for the Joe Jackson,
+     Ruth and Gehrig cards either.
+     Cards from 1931 on are under copyright: their faces need scans the filmmaker has the right to use.
+   - To check a scan in the scene: `build_scene.py -- --frames 5600 --look <card id>` frames that card close.
 3. **A check of the research.** The researchers could not open pages in this session (every fetch was
    blocked), so every figure comes from search-result summaries and their source URLs were not opened. Each
    `research/*/notes.md` lists the doubtful rows. The finale depends on two reported private sales: the
@@ -104,8 +118,14 @@ ending sees it.
   60 m at the end.
 - **For a beat** it swoops down in 1.3 s, arrives before the card stops, and creeps in. Its angle is chosen
   so that no card stands between it and the face.
-- **At the end** it holds on the winner, makes a full turn round the skyline that swells out to take it all
-  in, then pulls back to the board's top ten.
+- **At the end** it holds on the winner. Then it makes a full turn round the skyline, swelling out until
+  every tower stands whole in the frame. Last, it pulls back to a low view from the front, the way a city's
+  skyline is photographed, with the towers' tops kept clear of the board's top ten. Both wide views are fitted
+  to the towers by a pinhole projection (`fit_dist` in `story.py`), so they hold whatever the catalogue's
+  tallest stack turns out to be.
+- **The board** is laid over the top of the frame the whole way, except during the turn round the skyline. It
+  comes back for the top ten, because the board hung in the hall is too far off to read by then, and the hung
+  one is taken down meanwhile.
 
 **What the scale means at the end.** The skyline is the honest picture of the hobby: a flat plain of cards
 and a few needles. A column of bills the size of one note, 14 m tall, is 90 times taller than it is wide.
@@ -127,6 +147,7 @@ Other `build_scene.py` options:
 - `--frames N ...` renders single frames.
 - `--step 2` renders every second frame (pass `encode.sh` a rate of 15 to match).
 - `--save scene.blend` saves the scene to look round in Blender; its frame handler plays it.
+- `--look <card id>` frames one card close, in place of the film's camera (to check a scan).
 
 It also runs without Blender installed, through the `bpy` module (`pip install bpy` under Python 3.11),
 which is how this session rendered the previews: CPU only, so small and noisy.
@@ -141,7 +162,8 @@ which is how this session rendered the previews: CPU only, so small and noisy.
 | `scp_import.py` | the catalogue download, read into `data/catalog.csv` |
 | `filmlook.py` | the football film's 16 mm look, unchanged |
 | `fonts/` | Anton, Alfa Slab One, Graduate, Inter (OFL, licences alongside) |
-| `previews/` | look-test stills and preview clips |
+| `previews/` | the animatic, look-test stills and preview clips |
+| `faces_in/` | real scans (`<id>.jpg`) and `sources.csv`, each scan's source and licence |
 
 ## To do
 

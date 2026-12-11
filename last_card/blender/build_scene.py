@@ -3,6 +3,7 @@ Builds the film's scene in Blender from out/story.json and renders it.
 
     blender -b -P last_card/blender/build_scene.py -- [--frames 120 1141 ...] [--range A B [--step N]]
             [--res 1920x1080] [--samples 64] [--device cpu|gpu] [--out last_card/out/frames] [--save scene.blend]
+            [--look <card id>]      (a close look at one card in place of the film's camera: to check a scan)
 
 or, without Blender installed, with the bpy module (pip install bpy, Python 3.11):
 
@@ -51,7 +52,7 @@ TOPLOADER_FROM, SLAB_FROM, STRAPS_FROM = 50.0, 1000.0, 10_000.0
 def args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     a = {"frames": [], "range": None, "step": 1, "res": (960, 540), "samples": 48, "device": "cpu",
-         "out": str(OUT / "stills"), "save": None, "board_px": 6}
+         "out": str(OUT / "stills"), "save": None, "board_px": 6, "look": None}
     i = 0
     while i < len(argv):
         k = argv[i]
@@ -69,7 +70,7 @@ def args():
             a["res"] = tuple(int(v) for v in argv[i + 1].split("x"))
         elif k in ("--samples", "--step", "--board_px"):
             a[k[2:]] = int(argv[i + 1])
-        elif k in ("--device", "--out", "--save"):
+        elif k in ("--device", "--out", "--save", "--look"):
             a[k[2:]] = argv[i + 1]
         i += 2
     return a
@@ -529,6 +530,15 @@ class Scene:
             ob.hide_render = gone
         board_mod.board_image(st, f, self.a["board_px"]).save(self.board_img_path)
         self.board_tex.image.reload()
+        if self.a["look"]:          # --look <card id>: a close look at one card, in place of the film's camera
+            c = next(c for c in st["cards"] if c["id"] == self.a["look"])
+            h = max(0.0001092, min(price, c["value"]) / 100.0 * 0.0001092) if t >= st["intro"] else 0.0001092
+            tgt = (c["x"], c["y"], h + st["card"][1] * 0.62)
+            d, az, el = 0.30, math.radians(-14), math.radians(9)
+            self.cam.location = (tgt[0] + d * math.sin(az) * math.cos(el), tgt[1] - d * math.cos(az) * math.cos(el),
+                                 tgt[2] + d * math.sin(el))
+            self.target.location = tgt
+            self.cam.data.lens = 50.0
 
 
 def look_at(o, point):
