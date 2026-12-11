@@ -4,48 +4,62 @@ A race in the style of the hockey and football films (`greatest_race/`, `greates
 `claude/awesome-noether-7zau5n`): a real object staged in Blender, shot as a miniature, finished as an old
 16 mm print (their `filmlook.py`), with a bulb-matrix board doing the explaining (their 5 x 7 bulb font).
 
-**The idea.** Every sports card we can find a value for stands upright on a stack of $100 bills on the floor
-of an old gym. An auction clock raises the price from $1. While the price is below a card's value, its stack
-grows with the price. When the price passes it, the stack stops, an orange card-show price tent pops up in
-front of it, and the card is out. So the cards still in are always level with each other: a plateau that thins
-as it climbs, leaving the skyline behind it. The last card still rising is the most valuable card in the hobby.
-The camera carries the scale: it opens at macro on cards lifting a bill or two and ends on towers 14 m tall.
-The camera spends most of its time on the most popular cards, not the most expensive: the Lindros rookie gets
-the longest look, at $69.99.
+**The idea.** Every sports card we can find a value for hangs on the pegboard wall of an old hall, in its
+holder on a hook, the wall running in time from left to right. An auction clock raises the price from $1.
+When the price passes a card's value, the card drops off its hook and falls to the heap at the foot of the
+wall, and the orange price tag it was hiding swings on the empty hook. In each column the dearest card hangs
+at the top, so the wall drains from the bottom up. It ends as a wall of price tags with one card still
+hanging on it: the most valuable card in the hobby. The camera spends most of its time on the most popular
+cards, not the most expensive: it follows the Lindros rookie down to the heap in slow motion, at $69.99.
+
+An earlier version stood each card on a stack of $100 bills that grew with the price (commit `a427765d` on
+this branch). It was dropped: card values span seven orders of magnitude, so the stacks were slivers for most
+of the film and needles 90 times taller than wide at the end, and since every card still in stood at the same
+height, the stacks never showed anything the board did not.
 
 ## Status (this commit)
 
-- **Data:** 254 cards so far, from research only (below). The film is built to take the full catalogue
-  (every card SportsCardsPro prices) once it can be downloaded.
-- **The film's plan** (`story.py`): it runs 5:14, with 30 beats and the finale.
-- **The scene** (`blender/build_scene.py`) and the board (`board.py`): the look test is in `previews/`.
-- **Card faces:** one real scan so far, the T206 Eddie Plank (public domain, from the Met; see below). The
-  other 253 are placeholders, each marked NO SCAN YET. Real scans drop into `faces_in/` (below).
-- **Previews** (`previews/`): the flat animatic of the whole film; stills; two rendered clips at 480x270, 15 fps
-  (the opening to the Lindros beat, and the finale to the end); and a close look at the real Plank scan.
+- **Data:** 254 cards so far, from research only (below). The film is built to take a bigger catalogue.
+- **The film's plan** (`story.py`): it runs 5:14, with 30 beats and the finale; on 16 of the beats the camera
+  follows the card down to the heap.
+- **The scene** (`blender/build_scene.py`): the wall, the hooks, the tags, the fall and the heap.
+- **Card faces:** three real scans, all public domain: the T206 Eddie Plank (the Met) and two T206 Ty Cobbs
+  (the Library of Congress). The other 251 are placeholders, each marked NO SCAN YET.
+- **Previews** (`previews/`): look-test stills and two rendered clips at 480x270, 15 fps: the Lindros beat, and
+  the finale through the reveal to the end.
 
 ## What it needs
 
-1. **The catalogue: every card's price.** SportsCardsPro has it (ungraded and every grade, for every card
-   in every set), but its site turns away scripts. The sanctioned way in is a Retailer subscription's price-list
-   download (CSV). Put the CSVs in `data/scp/` and run `scp_import.py` (written from their documentation and
-   not yet tried on a real file), then `aggregate.py` and the rest. The field then grows from 254 cards to
-   hundreds of thousands. The scene then needs instancing (below).
-2. **Real card faces.** `out/faces_wanted.csv` lists every card without a scan, most important first: the
-   winner, then the cards the camera visits, then by value. A front scan saved as `faces_in/<id>.jpg` (or
-   .png/.webp), cropped to the card, replaces the placeholder the next time `faces.py` runs. The 30 beats and
-   the top 10 matter most; the field is seen from far away.
+1. **A bigger catalogue.** SportsCardsPro has every card's price (ungraded and every grade), but its site
+   turns away scripts, and its price-list download (CSV) comes with a paid Retailer subscription. The film's
+   maker would rather not pay, so the film stays with the research for now. `scp_import.py` reads that
+   download if one is ever bought (written from their documentation, tried on sample files only).
+2. **Real card faces.** On the wall a card is a few pixels across, so only the cards the camera stops on need a
+   real face: the 30 beats and the last card, about 30 images. `out/faces_wanted.csv` lists every card without
+   a scan, most important first. A front scan saved as `faces_in/<id>.jpg` (or .png/.webp), cropped to the
+   card, replaces the placeholder the next time `faces.py` runs.
    - A scan near the modern card's shape fills the face. An older card of another shape is never cropped (its
-     caption would go): it stands whole on the holder's dark backing, at its true size when `faces_in/sources.csv`
-     gives it (`width_in`, `height_in`).
+     caption would go): it stands whole on the holder's dark backing, at its true size when
+     `faces_in/sources.csv` gives it (`width_in`, `height_in`).
    - `faces_in/sources.csv` records where each scan came from and its licence. Keep it filled in.
-   - **Public-domain scans.** The Met's open-access collection (the Burdick collection of 30,000 cards) is
-     the one legitimate source of real faces this session could reach. It marks rights card by card: of the
-     12 cards here from before 1931, it offers an open-access image only for the T206 Eddie Plank. The T206
-     Wagner, Cobbs and Magie are in its collection without one, and searches found none for the Joe Jackson,
-     Ruth and Gehrig cards either.
-     Cards from 1931 on are under copyright: their faces need scans the filmmaker has the right to use.
-   - To check a scan in the scene: `build_scene.py -- --frames 5600 --look <card id>` frames that card close.
+   - To check a scan in the scene: `build_scene.py -- --frames 1000 --look <card id>` frames that card close.
+
+   **Free sources, cleanest first:**
+   - **Public domain.** Cards printed before 1931 are out of copyright in the US. Two collections offer
+     free scans of them:
+     - The Library of Congress's Benjamin K. Edwards collection (cards of 1887-1914, "no known restrictions on
+       publication") has all four T206 Cobb poses. The red portrait (the front the Ty Cobb back is printed
+       with) and bat off shoulder are in. It has no Honus Wagner. The "Smoking Tobacco" Cobb's pose is not
+       known here, so it stays a placeholder.
+     - The Met's open-access Burdick collection marks rights card by card. Of the 12 cards here from before
+       1931 it offers an open image only for the T206 Plank. Its T206 Wagner, Cobbs and Magie have none, and
+       searches found none for the Joe Jackson, Ruth and Gehrig cards either.
+   - **Photos of cards the filmmaker, friends or a local shop own.** They cost nothing. The card's design
+     still belongs to its maker.
+   - **Fair use, for the modern cards.** Card channels routinely show a card briefly to identify it in
+     commentary and data videos, and a non-commercial channel's case is stronger. That is a judgement for the
+     filmmaker, not a guarantee. Auction houses (Heritage, Goldin) show high-resolution fronts, which can be
+     saved by hand. Nothing here downloads from sites that turn away scripts.
 3. **A check of the research.** The researchers could not open pages in this session (every fetch was
    blocked), so every figure comes from search-result summaries and their source URLs were not opened. Each
    `research/*/notes.md` lists the doubtful rows. The finale depends on two reported private sales: the
@@ -60,18 +74,20 @@ T206 Wagner (any back, any condition) is one card; a parallel (a Superfractor 1/
 card of its own. Copies signed after they came out of the pack are left out (10 sales). `out/cards.csv` says
 where each value comes from (`value_kind`: 176 sales, 78 from price guides).
 
-**The money is real size.** A US $100 bill is 156 x 66 mm and 0.109 mm thick, so each card's stack is its
-value in $100 bills:
+**The wall is real size.** Cards hang on hooks an inch-pitch pegboard holds, 11.5 cm apart across and
+17.5 cm down. A card worth $1,000 or more hangs in a graded slab (80 x 134 mm) whose plain label names it and
+its grade (no grader's trade dress); the rest hang in toploaders. A black clip on each holder's top edge
+hangs it on its hook. The 254 cards make a wall of 37 columns by 7 rows, 4.3 m by 1.2 m, under a wooden
+header that names the decades, with a brass batten down the pegboard where each decade begins.
 
-| Value | Stack |
-|---|---|
-| $1 | one bill, 0.1 mm |
-| $10,000 | 1.1 cm |
-| $1M | 1.09 m |
-| $12.9M | 14.1 m |
+**The fall.** A card drops off its hook under real gravity: half a second from the top row. It tumbles,
+lands face up or face down, and lies where it lands. `story.py` works out every landing in the order the
+cards fall, on a height map of the heap (1 cm squares), so later cards land on earlier ones. The heap is
+8 cm deep at its deepest with 253 cards; a big catalogue would build a mound.
 
-From $10,000 the bills come in straps of 100 with the mustard band of a real $10,000 strap. The top bill of
-every stack is a plain stylized note, not a copy of real currency.
+**The tag.** Each card's price tag hangs on a string from its hook, behind the card, hidden until the card
+goes. Then it swings, knocked by the card going, and shows what the card sold for. By the end the wall is a
+grid of orange tags.
 
 **The clock** is logarithmic: each power of ten takes its own number of seconds (10 s a decade below $1,000,
 rising to 26 s above $1M), because a linear clock would be over for 99% of cards in the first second. Around
@@ -98,11 +114,10 @@ Upper Deck #1, Gwynn, Elway, Bird/Magic/Erving, Payton, Montana, Rice, Rickey He
 1986-87 Fleer Jordan, Gretzky O-Pee-Chee. Then the finale, up to the Jordan/Kobe Dual Logoman at
 $12,932,000.
 
-**The field.** Oldest at the front, newest at the back, filled row by row in order of year, then sport, set
-and number. Odd rows are offset by half a pitch (20 cm across, 15 cm deep), so each card shows between the
-two in front of it. Each decade is painted on the floor where its cards begin. Cards lean back 10 degrees
-in a black stand, facing the front of the hall. A card from $50 is in a top-loader, and from $1,000 in a
-graded slab whose plain label names it and its grade (no grader's trade dress).
+**The layout.** Oldest at the left, newest at the right: the cards fill the columns in order of year, then
+sport, set and number, and each column hangs its cards dearest at the top. So the wall drains from the
+bottom up, the modern cards' columns first, and the columns that hold out longest show where the hobby's
+value is.
 
 **The board** (`board.py`) is 40 characters by 6 lines of bulbs, in the football and hockey films' font.
 - **Before the clock starts,** it spells out the rules.
@@ -110,28 +125,20 @@ graded slab whose plain label names it and its grade (no grader's trade dress).
   the card's name and price after each beat.
 - **At the end,** it shows the winner, then the top ten, five to a page.
 
-It is laid over the top of every frame (`overlay.py`) and also hangs above the field at the back, where the
-ending sees it.
+It is laid over the top of every frame (`overlay.py`), above the wall; wide views of the wall are fitted to
+leave it room.
 
 **The camera** (`story.py`):
-- **Between beats** it looks at the plateau from a distance that grows with the stacks: 0.75 m at the start,
-  60 m at the end.
-- **For a beat** it swoops down in 1.3 s, arrives before the card stops, and creeps in. Its angle is chosen
-  so that no card stands between it and the face.
-- **At the end** it holds on the winner. Then it makes a full turn round the skyline, swelling out until
-  every tower stands whole in the frame. Last, it pulls back to a low view from the front, the way a city's
-  skyline is photographed, with the towers' tops kept clear of the board's top ten. Both wide views are fitted
-  to the towers by a pinhole projection (`fit_dist` in `story.py`), so they hold whatever the catalogue's
-  tallest stack turns out to be.
-- **The board** is laid over the top of the frame the whole way, except during the turn round the skyline. It
-  comes back for the top ten, because the board hung in the hall is too far off to read by then, and the hung
-  one is taken down meanwhile.
-
-**What the scale means at the end.** The skyline is the honest picture of the hobby: a flat plain of cards
-and a few needles. A column of bills the size of one note, 14 m tall, is 90 times taller than it is wide.
-Fatter towers would need wider stacks for the dearer cards. That would break the level plateau (every card
-still in at the same height), which is what makes the race readable, so the film keeps one note's
-footprint.
+- **Between beats** it takes turns: the whole wall, drifting, and a closer look travelling along the line
+  where the cards are falling. Late on, the closer look settles on the few cards still hanging.
+- **For a beat** it swoops in, arrives before the price reaches the card, and creeps in.
+  - On the longer beats (16 of the 30: the most popular cards and the top of the finale), the card falls in
+    slow motion, three times slower than life. The camera rides down with it to the heap, holds on it there,
+    then rises to the tag swinging on the empty hook. The camera stays on after the price has moved on.
+  - On the short beats it lifts straight to the tag.
+- **At the end** it holds on the last card hanging. Then it drops down past the empty hooks to the heap, low
+  across the floor, and pulls back to the whole wall: the tags, the heap, one card. The board comes back for
+  the top ten.
 
 ## Pipeline
 
@@ -162,20 +169,18 @@ which is how this session rendered the previews: CPU only, so small and noisy.
 | `scp_import.py` | the catalogue download, read into `data/catalog.csv` |
 | `filmlook.py` | the football film's 16 mm look, unchanged |
 | `fonts/` | Anton, Alfa Slab One, Graduate, Inter (OFL, licences alongside) |
-| `previews/` | the animatic, look-test stills and preview clips |
+| `previews/` | look-test stills and preview clips |
 | `faces_in/` | real scans (`<id>.jpg`) and `sources.csv`, each scan's source and licence |
 
 ## To do
 
-- The catalogue (above), and with it **instancing**: the scene is one object per card now, fine for a few
-  thousand. Hundreds of thousands need geometry nodes: instances carrying value and position, face textures in
-  atlases (a few thousand faces close up, set-typical faces for the far field).
+- A bigger catalogue (above), and with it **instancing**: the scene is one object per card now, fine for a
+  few thousand. More need geometry nodes, with face textures in atlases.
 - Real faces (above).
 - A sound track:
   - an adding machine's ratchet as the price climbs;
   - a gavel on each beat;
   - the hall's murmur;
   - a cash-register bell for the last card.
-- The hall around the field: walls, roof trusses, haze. It is a dark void now.
-- A finale that stages the duel. The last two cards stand in different rows; the camera could hold both
-  towers in one frame as they rise together.
+- The hall around the wall: roof trusses, haze, the lamps' fittings. It is a dark void beyond the back wall.
+- `preview.py`, the flat animatic, still draws the old stacks: redraw it as the wall.

@@ -66,10 +66,10 @@ SOLD_HOLD = 3.2        # s the SOLD line stays up after a beat's card drops out
 LINGER = 0.6           # s each intro page holds lit before it clears for the next
 
 INTRO_PAGES = [         # (start s, lines): what the board spells out before the clock starts
-    (0.6, [("LAST CARD STANDING", AMBER), ("", WHITE), ("EVERY CARD WE COULD PRICE", WHITE),
-           ("STANDS ON WHAT ITS BEST COPY", WHITE), ("HAS SOLD FOR, IN $100 BILLS", WHITE)]),
-    (6.2, [("THE PRICE GOES UP", AMBER), ("", WHITE), ("A CARD RISES UNTIL THE PRICE", WHITE),
-           ("PASSES WHAT IT SOLD FOR.", WHITE), ("LAST CARD STANDING WINS.", RED)]),
+    (0.6, [("LAST CARD STANDING", AMBER), ("", WHITE), ("EVERY CARD WE COULD PRICE,", WHITE),
+           ("PRICED AT WHAT ITS BEST COPY", WHITE), ("HAS EVER SOLD FOR", WHITE)]),
+    (6.2, [("THE PRICE GOES UP", AMBER), ("", WHITE), ("WHEN IT PASSES A CARD,", WHITE),
+           ("THE CARD COMES OFF THE WALL.", WHITE), ("LAST CARD HANGING WINS.", RED)]),
     (11.4, [("OPENING BID", AMBER), ("", WHITE), ("$1", AMBER)]),
 ]
 
@@ -130,14 +130,15 @@ def lines_at(story, f):
     s = t - story["t_win"]
     win = next(c for c in story["cards"] if c["id"] == story["winner"])
     top = sorted(story["cards"], key=lambda c: -c["value"])[:10]
-    o = story.get("outro", {"hold": 3.0, "skyline": 16.0})
-    if s < o["hold"] + o["skyline"]:
+    o = story.get("outro", {"hold": 3.0, "reveal": 16.0})
+    before_top10 = o["hold"] + o.get("reveal", o.get("skyline", 16.0))
+    if s < before_top10:
         out.append((0, money(win["value"]), AMBER, 2, "centre"))
         out.append((2, "SOLD. LAST CARD STANDING:", RED, 1, "centre"))
         out.append((4, win["label"][0], WHITE, 1, "centre"))
         out.append((5, win["label"][1], WHITE, 1, "centre"))
         return out
-    s -= o["hold"] + o["skyline"]
+    s -= before_top10
     page = 0 if s < 6.0 else 1
     out.append((0, "TOP 10 BEST COPIES EVER SOLD", AMBER, 1, "centre"))
     for i, c in enumerate(top[page * 5:page * 5 + 5]):

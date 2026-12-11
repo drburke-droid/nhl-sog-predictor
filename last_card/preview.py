@@ -59,13 +59,13 @@ def main():
     W, H = (int(v) for v in a.size.split("x"))
     st = json.loads((OUT / "story.json").read_text())
     fps, nfr = st["fps"], st["frames"]
-    cards = sorted(st["cards"], key=lambda c: (c["y"], c["x"]))
+    cards = sorted(st["cards"], key=lambda c: (c["col"], c["row"]) if "col" in c else (c["y"], c["x"]))
     n = len(cards)
     vals = np.array([c["value"] for c in cards])
     tdrop = np.array([c["t_drop"] for c in cards])
     by_id = {c["id"]: c for c in st["cards"]}
     index = {c["id"]: i for i, c in enumerate(cards)}
-    win_h = max(c["height"] for c in cards)
+    win_h = max(c["value"] for c in cards) / 100 * 0.0001092      # the bars are drawn as stacks of $100 bills
 
     plot = (40, int(H * 0.30), int(W * 0.74), int(H * 0.88))     # x0, y0, x1, y1
     x0, y0, x1, y1 = plot

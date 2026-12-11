@@ -13,3 +13,4 @@ set_set,baseball,1916,M101-4 Morehouse Baking,151,Babe Ruth,*,,M101-4 Sporting N
 set_set,soccer,2002-03,Panini Futebol Portugal,,Cristiano Ronaldo,*,,Panini Futebol,
 set_number,basketball,1997-98,SkyBox Metal Universe,,Kobe Bryant,Precious Metal Gems Emerald,,81,the Kobe PMG is card 81 (as in the Green row)
 set_variant,hockey,1990-91,Score,440,Eric Lindros,*,,Base,"""Future Superstar"" is the card's printed caption, not a parallel"
+drop,baseball,1909-11,T206 White Border,,Ty Cobb,Ty Cobb back,876000,,cites the article on the $870k bat-off-shoulder Cobb (the same sale read twice); the Ty Cobb back's sourced sale is REA's $153750

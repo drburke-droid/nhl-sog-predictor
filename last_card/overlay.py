@@ -1,8 +1,8 @@
 """
 Lays the auction board over rendered frames, so the price is always on screen: the board strip at the top of
-the frame (board.py's board, its bulbs drawn at the frame's scale).  It fades out once the price has reached
-the winner and been held, leaves the turn round the skyline clear, and comes back for the top ten (the hung
-board in the scene is too far off by then to read).
+the frame (board.py's board, its bulbs drawn at the frame's scale), above the wall.  It fades out once the
+price has reached the last card and been held, leaves the reveal (down to the heap and back) clear, and comes
+back for the top ten.
 
     python last_card/overlay.py FRAMES_DIR OUT_DIR       frame_<n>.png in, the same names out
 """
@@ -22,10 +22,10 @@ TOP = 0.025           # its gap from the top, as a share of the frame's height
 
 def overlay(story, f, frame):
     t = f / story["fps"]
-    o = story.get("outro", {"hold": 3.0, "skyline": 16.0})
-    t_off = story["t_win"] + o["hold"]                   # SOLD held on the winner, then out
-    t_back = t_off + o["skyline"]                        # back in for the top ten
-    fade = max(0.0, min(1.0, 1 - (t - t_off) / 1.0)) if t < t_back - 1.0 else min(1.0, (t - (t_back - 1.0)) / 1.0)
+    o = story.get("outro", {"hold": 3.0, "reveal": 16.0})
+    t_off = story["t_win"] + o["hold"]                   # SOLD held on the last card, then out
+    t_back = t_off + o.get("reveal", o.get("skyline", 16.0))     # back in for the top ten
+    fade = max(0.0, min(1.0, 1 - (t - t_off) / 1.0)) if t < t_back else min(1.0, (t - t_back) / 0.8)
     if fade <= 0:
         return frame
     w = int(frame.width * WIDTH)
