@@ -23,8 +23,8 @@ height, the stacks never showed anything the board did not.
 - **The film's plan** (`story.py`): it runs 5:14, with 30 beats and the finale; on 16 of the beats the camera
   follows the card down to the heap.
 - **The scene** (`blender/build_scene.py`): the wall, the hooks, the tags, the fall and the heap.
-- **Card faces:** three real scans, all public domain: the T206 Eddie Plank (the Met) and two T206 Ty Cobbs
-  (the Library of Congress). The other 251 are placeholders, each marked NO SCAN YET.
+- **Card faces:** drawn, not photographed (below). Three are real scans, all public domain: the T206 Eddie
+  Plank (the Met) and two T206 Ty Cobbs (the Library of Congress). The other 251 are illustrated.
 - **Previews** (`previews/`): `animatic.mp4`, a flat animatic of the whole film (`preview.py`: the wall as
   thumbnails draining into tags, the heap below, the board and the beats); and two rendered clips at
   480x270, 15 fps: the Lindros beat, and the finale through the reveal to the end.
@@ -35,23 +35,41 @@ height, the stacks never showed anything the board did not.
    turns away scripts, and its price-list download (CSV) comes with a paid Retailer subscription. The film's
    maker would rather not pay, so the film stays with the research for now. `scp_import.py` reads that
    download if one is ever bought (written from their documentation, tried on sample files only).
-2. **Real card faces.** On the wall a card is a few pixels across, so only the cards the camera stops on need a
-   real face: the 30 beats and the last card, about 30 images. `out/faces_wanted.csv` lists every card without
-   a scan, most important first. A front scan saved as `faces_in/<id>.jpg` (or .png/.webp), cropped to the
-   card, replaces the placeholder the next time `faces.py` runs.
+2. **Nothing, for the card faces.** Collecting a photo of every card by hand is not realistic, so the faces
+   are drawn, and drawn as the film's look, not as stand-ins (`faces.py`):
+   - **The player** is a pictogram in the manner of the 1972 Munich Olympic signs: a round head, limbs as
+     thick strokes. One or two poses per sport (batter, pitcher, jump shot, dunk, quarterback, runner, skater,
+     kick, golfer at address, boxer, a racing car side on), a ball cap, football helmet or hockey visor. A card
+     of two or three players shows two or three figures.
+   - **The era** sets the card around it: a cream tobacco card with a caption before 1948, a white border, sky
+     and banner to 1979, a stadium at dusk to 1999 (each set keeps one of three frames, so the 1989 Upper
+     Deck cards match each other), a dark modern frame after. The ground is the sport's: grass and base
+     path, gridiron, hardwood, ice and its lines, a striped pitch, a fairway, asphalt, a ring.
+   - **The kind of card** shows: a gold foil frame and the parallel's name, a refractor's rainbow, a
+     Superfractor's gold, a serial number (1/1, /99), a jersey swatch in its window (a Logoman's carries a
+     plain figure, no league's mark), an autograph (an invented scribble, no real person's signature).
+   - The faces carry no logos and copy no card's design, so they need no permission.
+   - `python3 faces.py --draft` marks every drawn face NO SCAN YET, for a working copy.
+
+   **A real scan still wins where there is one.** A front saved as `faces_in/<id>.jpg` (or .png/.webp),
+   cropped to the card, replaces the drawing the next time `faces.py` runs. `out/faces_wanted.csv` lists the
+   drawn cards, the ones the camera stops on first.
    - A scan near the modern card's shape fills the face. An older card of another shape is never cropped (its
      caption would go): it stands whole on the holder's dark backing, at its true size when
      `faces_in/sources.csv` gives it (`width_in`, `height_in`).
    - `faces_in/sources.csv` records where each scan came from and its licence. Keep it filled in.
-   - To check a scan in the scene: `build_scene.py -- --frames 1000 --look <card id>` frames that card close.
+   - To check a face in the scene: `build_scene.py -- --frames 1000 --look <card id>` frames that card close.
+   - Mixing a few photographs into a wall of drawings may look odd; the three public-domain scans are old
+     cards that sit in the first columns, so they read as the oldest cards, not as a different style. Whether
+     to keep them is a matter of taste: delete them from `faces_in/` to have the whole wall drawn.
 
-   **Free sources, cleanest first:**
+   **Free sources of scans, if wanted:**
    - **Public domain.** Cards printed before 1931 are out of copyright in the US. Two collections offer
      free scans of them:
      - The Library of Congress's Benjamin K. Edwards collection (cards of 1887-1914, "no known restrictions on
        publication") has all four T206 Cobb poses. The red portrait (the front the Ty Cobb back is printed
        with) and bat off shoulder are in. It has no Honus Wagner. The "Smoking Tobacco" Cobb's pose is not
-       known here, so it stays a placeholder.
+       known here, so it stays drawn.
      - The Met's open-access Burdick collection marks rights card by card. Of the 12 cards here from before
        1931 it offers an open image only for the T206 Plank. Its T206 Wagner, Cobbs and Magie have none, and
        searches found none for the Joe Jackson, Ruth and Gehrig cards either.
@@ -59,8 +77,7 @@ height, the stacks never showed anything the board did not.
      still belongs to its maker.
    - **Fair use, for the modern cards.** Card channels routinely show a card briefly to identify it in
      commentary and data videos, and a non-commercial channel's case is stronger. That is a judgement for the
-     filmmaker, not a guarantee. Auction houses (Heritage, Goldin) show high-resolution fronts, which can be
-     saved by hand. Nothing here downloads from sites that turn away scripts.
+     filmmaker, not a guarantee. Nothing here downloads from sites that turn away scripts.
 3. **A check of the research.** The researchers could not open pages in this session (every fetch was
    blocked), so every figure comes from search-result summaries and their source URLs were not opened. Each
    `research/*/notes.md` lists the doubtful rows. The finale depends on two reported private sales: the
@@ -155,7 +172,7 @@ Other `build_scene.py` options:
 - `--frames N ...` renders single frames.
 - `--step 2` renders every second frame (pass `encode.sh` a rate of 15 to match).
 - `--save scene.blend` saves the scene to look round in Blender; its frame handler plays it.
-- `--look <card id>` frames one card close, in place of the film's camera (to check a scan).
+- `--look <card id>` frames one card close, in place of the film's camera (to check a face).
 
 It also runs without Blender installed, through the `bpy` module (`pip install bpy` under Python 3.11),
 which is how this session rendered the previews: CPU only, so small and noisy.

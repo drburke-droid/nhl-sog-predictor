@@ -108,13 +108,14 @@ def mat_simple(name, colour, rough=0.5, metal=0.0):
     return m
 
 
-def mat_image(name, path, rough=0.35, emission=0.0, coat=0.0):
+def mat_image(name, path, rough=0.35, emission=0.0, coat=0.0, spec=0.5):
     m = bpy.data.materials.new(name)
     nt, out = nodes_of(m)
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = bpy.data.images.load(str(path), check_existing=True)
     tex.interpolation = "Cubic"
     p = principled(nt, rough=rough)
+    p.inputs["Specular IOR Level"].default_value = spec
     nt.links.new(tex.outputs["Color"], p.inputs["Base Color"])
     if emission:
         nt.links.new(tex.outputs["Color"], p.inputs["Emission Color"])
@@ -132,6 +133,7 @@ def mat_glass(name, rough=0.03):
     p = principled(nt, (0.97, 0.98, 1.0), rough)
     p.inputs["Transmission Weight"].default_value = 1.0
     p.inputs["IOR"].default_value = 1.49
+    p.inputs["Specular IOR Level"].default_value = 0.22      # less glare than real acrylic: the faces must read
     lp = nt.nodes.new("ShaderNodeLightPath")
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     mix = nt.nodes.new("ShaderNodeMixShader")
@@ -390,7 +392,8 @@ class Scene:
             card.location = (c["x"], c["y"], c["z"])
             card.rotation_mode = "XYZ"
             face_path = OUT / "faces" / f"{cid}.png"
-            m_face, _ = mat_image(f"face:{cid}", face_path, rough=0.42, coat=0.15 if c["year"] >= 1990 else 0.0)
+            m_face, _ = mat_image(f"face:{cid}", face_path, rough=0.5, coat=0.08 if c["year"] >= 1990 else 0.0,
+                                  spec=0.2)
             if c["holder"] == "slab":
                 hh, th = slab[1], slab[2]
                 obj(f"slab:{cid}", me_slab, m_glass, card)
@@ -435,6 +438,8 @@ class Scene:
             self.coll.objects.link(lo)
             lo.location = loc
             look_at(lo, Vector(aim))
+            if k == 0:      # flagged off the plastic: behind the camera, its reflection veiled every card face
+                lo.visible_glossy = False
 
     def camera(self):
         cam = bpy.data.cameras.new("cam")
