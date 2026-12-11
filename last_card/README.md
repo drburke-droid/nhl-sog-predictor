@@ -28,6 +28,9 @@ height, the stacks never showed anything the board did not.
 - **Previews** (`previews/`): `animatic.mp4`, a flat animatic of the whole film (`preview.py`: the wall as
   thumbnails draining into tags, the heap below, the board and the beats); and two rendered clips at
   480x270, 15 fps: the Lindros beat, and the finale through the reveal to the end.
+  `faces_sheet.jpg` shows the drawn faces: the last card and the beat cards first, then a sample of the rest;
+  `stills_faces.jpg`, three of them in the scene (Lindros, Wembanyama, the last card).
+  (The clips predate the drawn faces.)
 
 ## What it needs
 
@@ -187,7 +190,7 @@ which is how this session rendered the previews: CPU only, so small and noisy.
 | `scp_import.py` | the catalogue download, read into `data/catalog.csv` |
 | `filmlook.py` | the football film's 16 mm look, unchanged |
 | `fonts/` | Anton, Alfa Slab One, Graduate, Inter (OFL, licences alongside) |
-| `previews/` | the animatic and preview clips |
+| `previews/` | the animatic, preview clips and a sheet of the drawn faces |
 | `faces_in/` | real scans (`<id>.jpg`) and `sources.csv`, each scan's source and licence |
 
 ## To do
