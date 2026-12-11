@@ -30,7 +30,7 @@ height, the stacks never showed anything the board did not.
   480x270, 15 fps: the Lindros beat, and the finale through the reveal to the end.
   `faces_sheet.jpg` shows the drawn faces: the last card and the beat cards first, then a sample of the rest;
   `stills_faces.jpg`, three of them in the scene (Lindros, Wembanyama, the last card).
-  (The clips predate the drawn faces.)
+  (The finale clip predates the drawn faces.)
 
 ## What it needs
 
