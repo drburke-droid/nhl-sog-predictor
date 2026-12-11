@@ -41,7 +41,7 @@ def price(v, pennies):
         x = float(s)
     except ValueError:
         return None
-    return x / 100.0 if pennies and "." not in s and "$" not in str(v) else x
+    return x / 100.0 if pennies else x
 
 
 def parse_set(console):
@@ -75,32 +75,43 @@ def main():
     if not files:
         print(f"no downloads in {SRC}")
         return
-    rows = []
+    rows, skipped = [], 0
     for f in files:
-        for r in csv.DictReader(open(f, newline="", encoding="utf-8-sig")):
-            r = {k.strip().lower(): v for k, v in r.items() if k}
-            pennies = all("." not in str(r.get(k, "")) and "$" not in str(r.get(k, "")) for k, _ in GRADES if r.get(k))
+        with open(f, newline="", encoding="utf-8-sig") as fh:
+            file_rows = [{k.strip().lower(): v for k, v in r.items() if k} for r in csv.DictReader(fh)]
+        # pennies (the API's integers) or dollars, decided once for the whole file: a single row with only
+        # whole numbers in it cannot say which it is
+        cells = [str(r.get(k) or "") for r in file_rows for k in ["loose-price"] + [g for g, _ in GRADES]]
+        pennies = not any("." in v or "$" in v for v in cells if v.strip())
+        for r in file_rows:
             sport, season, set_name = parse_set(r.get("console-name", ""))
+            if sport is None:          # not "<Sport> Cards <year> <set>": not a sports card, or a name to check
+                skipped += 1
+                continue
             player, variant, number = parse_card(r.get("product-name", ""))
             best, grade = None, ""
             for k, g in GRADES:
                 p = price(r.get(k), pennies)
                 if p and (best is None or p > best):
                     best, grade = p, g
-            rows.append({"sport": sport or "other", "season": season or "", "year": (season or "")[:4],
+            rows.append({"sport": sport, "season": season, "year": season[:4],
                          "set": set_name, "number": number, "player": player, "variant": variant,
                          "raw_usd": price(r.get("loose-price"), pennies) or "", "best_usd": best or "",
                          "best_grade": grade, "sales_volume": r.get("sales-volume", ""),
                          "image_url": r.get("image") or r.get("image-url") or "",
                          "url": f"https://www.sportscardspro.com/game/{r.get('id', '')}" if r.get("id") else "",
                          "as_of": r.get("as-of", "")})
+    if not rows:
+        print(f"no sports cards read from {len(files)} files ({skipped} rows skipped)")
+        return
     DST.parent.mkdir(parents=True, exist_ok=True)
     with open(DST, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
     priced = sum(1 for r in rows if r["best_usd"] or r["raw_usd"])
-    print(f"{len(rows)} cards from {len(files)} files, {priced} with a price -> {DST}")
+    print(f"{len(rows)} cards from {len(files)} files, {priced} with a price -> {DST}"
+          + (f" ({skipped} rows skipped: their set names did not read as a sport, a year and a set)" if skipped else ""))
 
 
 if __name__ == "__main__":

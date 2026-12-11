@@ -130,13 +130,14 @@ def lines_at(story, f):
     s = t - story["t_win"]
     win = next(c for c in story["cards"] if c["id"] == story["winner"])
     top = sorted(story["cards"], key=lambda c: -c["value"])[:10]
-    if s < 3.0 + 16.0:          # OUTRO_HOLD + SKYLINE in story.py
+    o = story.get("outro", {"hold": 3.0, "skyline": 16.0})
+    if s < o["hold"] + o["skyline"]:
         out.append((0, money(win["value"]), AMBER, 2, "centre"))
         out.append((2, "SOLD. LAST CARD STANDING:", RED, 1, "centre"))
         out.append((4, win["label"][0], WHITE, 1, "centre"))
         out.append((5, win["label"][1], WHITE, 1, "centre"))
         return out
-    s -= 19.0
+    s -= o["hold"] + o["skyline"]
     page = 0 if s < 6.0 else 1
     out.append((0, "TOP 10 BEST COPIES EVER SOLD", AMBER, 1, "centre"))
     for i, c in enumerate(top[page * 5:page * 5 + 5]):

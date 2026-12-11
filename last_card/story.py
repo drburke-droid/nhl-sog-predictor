@@ -60,6 +60,7 @@ BEAT_WIDTH = 0.012                       # decades either side of a beat over wh
 POPULAR_MIN = 0.30                       # popularity needed for a beat
 POPULAR_MAX_BEATS = 22
 FINALE = 10                              # the last cards out before the winner each get a beat
+SKYLINE_EL = math.radians(16)              # the turn round the skyline, at its widest
 FLY = 1.3                                # s for the camera to swoop between a wide view and a beat
 
 
@@ -327,7 +328,12 @@ def main():
         heights = stack_height(np.minimum(b["value"] * 1.0001, [o["value"] for o in cs]))
         beat_poses.append(beat_pose(c, heights, cs, b["kind"] == "finale"))
     win_h = float(stack_height(winner["value"]))
-    end_view = end_pose(winner, field, win_h)
+    end_view = end_pose(cs, field, win_h)
+    # the widest point of the turn round the skyline: the towers whole, from the far side and a little above
+    sky_target = (0.0, field["depth"] * 0.5, win_h * 0.5)
+    sky_far = max(fit_dist(sky_target, math.radians(-18) + math.pi + da, SKYLINE_EL, 35.0,
+                           skyline_points(cs, field)) for da in np.radians([-30, -15, 0, 15, 30]))
+    sky = {"target": sky_target, "dist": sky_far}
 
     def close(i, t):
         """Beat i's pose at time t: it creeps in while the card stops."""
@@ -337,7 +343,7 @@ def main():
 
     def camera(f, t):
         if t >= t_win:
-            return outro_pose(t - t_win, winner, field, win_h, end_view)
+            return outro_pose(t - t_win, winner, field, win_h, end_view, sky)
         wide = wide_pose(t, max(price[f], P0), centre[f])
         for i, b in enumerate(beats):
             if b["t0"] <= t <= b["t1"]:
@@ -353,7 +359,7 @@ def main():
             if b["t1"] < t <= b["t1"] + FLY:
                 return blend_pose(close(i, b["t1"]), wide, (t - b["t1"]) / FLY)
         if t_win - FLY * 2 < t:          # into the winner's close-up
-            return blend_pose(wide, outro_pose(0.0, winner, field, win_h, end_view), (t - (t_win - 2 * FLY)) / (2 * FLY))
+            return blend_pose(wide, outro_pose(0.0, winner, field, win_h, end_view, sky), (t - (t_win - 2 * FLY)) / (2 * FLY))
         return wide
 
     cam = []
@@ -364,6 +370,7 @@ def main():
 
     story = {
         "fps": fps, "frames": nfr, "duration": round(total, 3), "intro": INTRO, "t_win": round(t_win, 3),
+        "outro": {"hold": OUTRO_HOLD, "skyline": SKYLINE, "top10": TOP10, "tail": TAIL},
         "bill": BILL, "card": CARD, "pitch": PITCH, "field": field,
         "winner": winner["id"],
         "cards": [{"id": c["id"], "x": round(c["x"], 4), "y": round(c["y"], 4), "value": c["value"],
@@ -389,14 +396,64 @@ def main():
     print(f"winner: {' '.join(label(winner)[:2])} at ${winner['value']:,.0f}, a stack {win_h:.2f} m tall")
 
 
-def end_pose(winner, field, h):
-    """The last view: from the front and above, the whole field and its skyline."""
-    far = max(field["width"] * 0.9, field["depth"], h * 1.4) + 2.0
-    return {"target": (0.0, field["depth"] * 0.5, h * 0.42), "dist": far, "az": math.radians(-12),
-            "el": math.radians(24), "lens": 35.0}
+def fit_dist(target, az, el, lens, pts, fill=0.84, top=None, aspect=16 / 9):
+    """The distance at which every point in pts sits inside the frame for a camera on (target, az, el, lens):
+    within fill of the frame's half-width and half-height, and below top (a share of the half-height above
+    the centre) when given.  The bisection of a pinhole projection."""
+    hx, hy = fill * 18.0 / lens, fill * 18.0 / aspect / lens
+    hy_top = hy if top is None else top * 18.0 / aspect / lens
+    tgt = np.array(target, float)
+    up = np.array((0.0, 0.0, 1.0))
+
+    def fits(d):
+        cam = np.array(pose_point({"target": target, "dist": d, "az": az, "el": el}))
+        fwd = (tgt - cam) / np.linalg.norm(tgt - cam)
+        right = np.cross(fwd, up)
+        right /= np.linalg.norm(right)
+        upv = np.cross(right, fwd)
+        for p in pts:
+            v = np.array(p, float) - cam
+            z = v @ fwd
+            y = v @ upv / z
+            if z <= 0.05 or abs(v @ right) / z > hx or y > hy_top or y < -hy:
+                return False
+        return True
+
+    lo, hi = 0.3, 2000.0
+    for _ in range(50):
+        mid = math.sqrt(lo * hi)
+        lo, hi = (lo, mid) if fits(mid) else (mid, hi)
+    return hi
 
 
-def outro_pose(s, winner, field, h, end_view):
+def skyline_points(cs, field, board=False):
+    """What a wide shot of the end must hold: the field's corners on the floor, the top of every card standing
+    on its stack, and (board=True) the auction board hung at the back, sized as blender/build_scene.py hangs it."""
+    w, dep = field["width"], field["depth"]
+    pts = [(sx * w / 2, y, 0.0) for sx in (-1, 1) for y in (-PITCH[1], dep + PITCH[1])]
+    pts += [(c["x"], c["y"], float(stack_height(c["value"])) + CARD[1] * 1.1) for c in cs]
+    if board:
+        top = max(float(stack_height(c["value"])) for c in cs)
+        cols, lines = 40, 6                     # board.py's COLS x LINES, as its DOTS works them out
+        bw = max(2.0, 0.22 * max(w, top))
+        bh = bw * (2 * 3 + lines * 7 + (lines - 1) * 3) / (2 * 3 + cols * 6 - 1)
+        z, y = max(2.5, top * 1.08 + 0.5), dep + 1.2 + bw * 0.15
+        pts += [(sx * bw * 0.52, y, zz) for sx in (-1, 1) for zz in (z - bh * 0.04, z + bh * 1.04)]
+    return pts
+
+
+def end_pose(cs, field, h):
+    """The last view: from the front, low, the way a city's skyline is photographed, far enough back to hold
+    the whole field and every tower to its top, the towers' tops kept clear of the board laid over the top
+    of the frame (overlay.py) while it lists the top ten."""
+    az, el, lens = math.radians(-12), math.radians(9), 35.0
+    pts = skyline_points(cs, field)
+    best = min((fit_dist((0.0, field["depth"] * 0.5, h * k), az, el, lens, pts, fill=0.86, top=0.40), k)
+               for k in np.linspace(0.3, 0.9, 25))
+    return {"target": (0.0, field["depth"] * 0.5, h * best[1]), "dist": best[0], "az": az, "el": el, "lens": lens}
+
+
+def outro_pose(s, winner, field, h, end_view, sky):
     """After the price reaches the winner: close on it as it stops, then a full turn round the skyline that
     swells out to take it all in and comes back to the card, then the slow pull back to the last view while
     the board shows the top ten."""
@@ -408,10 +465,9 @@ def outro_pose(s, winner, field, h, end_view):
     if s < SKYLINE:
         e = float(smoothstep(s / SKYLINE))
         out = math.sin(math.pi * e)
-        far = end_view["dist"] * 0.8
-        tgt = tuple(card["target"][i] + (end_view["target"][i] - card["target"][i]) * out for i in range(3))
-        return {"target": tgt, "dist": math.exp(math.log(0.9) + (math.log(far) - math.log(0.9)) * out),
-                "az": card["az"] + 2 * math.pi * e, "el": card["el"] + math.radians(22) * out,
+        tgt = tuple(card["target"][i] + (sky["target"][i] - card["target"][i]) * out for i in range(3))
+        return {"target": tgt, "dist": math.exp(math.log(0.9) + (math.log(sky["dist"]) - math.log(0.9)) * out),
+                "az": card["az"] + 2 * math.pi * e, "el": card["el"] + (SKYLINE_EL - card["el"]) * out,
                 "lens": 50.0 - 15.0 * out}
     s -= SKYLINE
     e = float(smoothstep(s / (TOP10 * 0.7)))

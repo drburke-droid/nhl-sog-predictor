@@ -10,3 +10,4 @@ out/seg_*/
 out/frames*/
 data/scp/
 __pycache__/
+out/stills_over/

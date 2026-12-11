@@ -474,11 +474,12 @@ class Scene:
         z = max(2.5, top * 1.08 + 0.5)
         b = obj("board", plane_mesh("board", bw, bh), m, loc=(0, f["depth"] + 1.2 + bw * 0.15, z + bh / 2))
         frame = mat_simple("board_frame", (0.35, 0.05, 0.04), 0.5, 0.3)
-        obj("board_frame", box_mesh("board_frame", bw * 1.04, 0.08, bh * 1.08, "centre"), frame,
-            loc=(0, b.location.y + 0.045, b.location.z))
+        self.board_objs = [b, obj("board_frame", box_mesh("board_frame", bw * 1.04, 0.08, bh * 1.08, "centre"),
+                                  frame, loc=(0, b.location.y + 0.045, b.location.z))]
         cable_m = mat_simple("cable", (0.05, 0.05, 0.05), 0.5)
         for sx in (-0.4, 0.4):
-            obj(f"board_cable_{sx}", box_mesh("bc", 0.01, 0.01, max(6.0, top)), cable_m, loc=(sx * bw, b.location.y + 0.04, z + bh))
+            self.board_objs.append(obj(f"board_cable_{sx}", box_mesh("bc", 0.01, 0.01, max(6.0, top)), cable_m,
+                                       loc=(sx * bw, b.location.y + 0.04, z + bh)))
 
     def camera(self):
         cam = bpy.data.cameras.new("cam")
@@ -520,6 +521,12 @@ class Scene:
         self.cam.location = (cx, cy, cz)
         self.target.location = (tx, ty, tz)
         self.cam.data.lens = lens
+        # the top ten is read off the board laid over the frame (overlay.py), which sits where the hung board
+        # would come into view on the pull back: the hung one is taken down while the list is up
+        o = st.get("outro", {"hold": 3.0, "skyline": 16.0})
+        gone = t >= st["t_win"] + o["hold"] + o["skyline"]
+        for ob in self.board_objs:
+            ob.hide_render = gone
         board_mod.board_image(st, f, self.a["board_px"]).save(self.board_img_path)
         self.board_tex.image.reload()
 
