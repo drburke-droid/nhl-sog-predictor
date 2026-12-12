@@ -676,14 +676,12 @@ class Shop:
         block("riser", 0.36, 0.26, 0.10, m["wood"], (tx + 0.02, ty + 0.06, Ht + 0.05), bevel=0.006,
               rot=(0, 0, math.radians(-12)))
         self.hero_toy((tx + 0.02, ty + 0.05, Ht + 0.10), math.radians(-18))
-        # its carton lying on the cloth beside it
+        # its carton standing on the cloth beside it, turned to the room
         hero = self.proof["hero"]
         lay = self.layout[hero]
         me = carton_mesh("hero_carton", lay["w"], lay["h"], lay["d"], self.rng, bulge=0.001)
         me.materials.append(self.mats.get(hero) or mat_carton(hero))
-        o = obj("hero_carton", me, None, (tx + 0.30, ty - 0.20, Ht + 0.003), (0, 0, math.radians(-32)))
-        o.rotation_euler = (math.radians(-90), 0, math.radians(-32))
-        o.location.z = Ht + 0.002 + lay["d"]
+        obj("hero_carton", me, None, (tx + 0.27, ty - 0.17, Ht + 0.001), (0, 0, math.radians(-38)))
 
     def hero_toy(self, base, rz):
         """A drawing toy of 1960: red plastic frame, grey screen with a drawing, two white knobs."""
