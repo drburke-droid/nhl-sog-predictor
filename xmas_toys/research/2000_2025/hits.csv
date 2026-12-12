@@ -1,0 +1,60 @@
+year,toy_id,toy,maker,category,lists,pick,notes
+2000,razor-scooter,Razor scooter,Razor USA (first sold through The Sharper Image),outdoor,goodhousekeeping;businessinsider-hardest;cnn,1,Three independent lists; Mental Floss's copy of GH puts it in 2001 (one year late)
+2000,playstation-2,PlayStation 2,Sony,console-or-gadget,stacker;mentalfloss,0,Stacker price $299
+2000,pokemon-cards,Pokémon trading cards,Wizards of the Coast (US) / Nintendo,game,goodhousekeeping-mfcopy,0,"Mental Floss copy of GH; alignment doubtful (one year late, = GH 1999)"
+2001,bratz,Bratz dolls,MGA Entertainment,doll,stacker;mentalfloss;businessinsider-hardest,1,BI: so successful in 2001 they surpassed Barbie as the No. 1-selling toy for girls
+2001,razor-scooter,Razor scooter,Razor USA,outdoor,goodhousekeeping-mfcopy,0,Mental Floss copy of GH; alignment doubtful (= GH 2000)
+2002,beyblade,Beyblade spinning tops,Takara (Japan) / Hasbro (US),game,stacker;mentalfloss;businessinsider-hardest,1,Stacker price $10 and up
+2002,bratz,Bratz dolls,MGA Entertainment,doll,goodhousekeeping-mfcopy,0,Mental Floss copy of GH; alignment doubtful (= GH 2001)
+2003,cranium-hullabaloo,Cranium Hullabaloo,Cranium Inc.,game,stacker;mentalfloss,1,Weak pick: Stacker says Toy Association ranked it the #1 game of 2003; tie with Robosapien (GH) broken because Robosapien's hit season was 2004
+2003,robosapien,Robosapien,WowWee,electronic-toy,goodhousekeeping,0,GH (Yahoo copy) dates it 2003; every other list and BI's sales figure point to 2004
+2003,beyblade,Beyblade spinning tops,Takara / Hasbro,game,goodhousekeeping-mfcopy,0,Mental Floss copy of GH; alignment doubtful (= GH 2002). Reasonable alternative pick for 2003
+2004,robosapien,Robosapien,WowWee,electronic-toy,stacker;mentalfloss;businessinsider-hardest;goodhousekeeping-mfcopy,1,BI: more than 1.5 million units sold in 2004
+2004,nintendo-ds,Nintendo DS,Nintendo,console-or-gadget,goodhousekeeping,0,
+2005,xbox-360,Xbox 360,Microsoft,console-or-gadget,stacker;mentalfloss;goodhousekeeping;businessinsider-hardest,1,Console; no non-gadget candidate found for 2005. Stacker price $399
+2005,nintendo-ds,Nintendo DS,Nintendo,console-or-gadget,goodhousekeeping-mfcopy,0,Mental Floss copy of GH; alignment doubtful
+2006,wii,Nintendo Wii,Nintendo,console-or-gadget,mentalfloss;goodhousekeeping,1,"Console; Stacker's own 2006 entry not seen (Mental Floss's Stacker-based list gives Wii, $250). TMX Elmo, the expected toy pick, was not found on any list read"
+2006,xbox-360,Xbox 360,Microsoft,console-or-gadget,goodhousekeeping-mfcopy,0,Mental Floss copy of GH; alignment doubtful
+2007,wii,Nintendo Wii,Nintendo,console-or-gadget,cnn;yahoo-since1989;goodhousekeeping-mfcopy,1,Console; CNN: breakout year 2007
+2007,guitar-hero,Guitar Hero,RedOctane / Activision,console-or-gadget,stacker;mentalfloss,0,Video game; Stacker price $90
+2007,ipod-touch,iPod Touch,Apple,console-or-gadget,goodhousekeeping,0,
+2008,wall-e-toys,WALL-E toys,Thinkway Toys and others (Disney-Pixar licence),figure,stacker;yahoo-since1989,1,"Generic toy line, no sales figures found; Stacker price $7 and up"
+2008,bakugan,Bakugan Battle Brawlers,Spin Master / Sega Toys,game,goodhousekeeping,0,Mental Floss copy of GH puts it in 2009
+2009,zhu-zhu-pets,Zhu Zhu Pets,Cepia LLC,electronic-toy,yahoo-since1989;abc7;time;rakuten;goodhousekeeping-mfcopy,1,Time: hottest toy of the 2009 holiday season (MF copy of GH says 2010)
+2009,angry-birds,Angry Birds,Rovio,console-or-gadget,stacker,0,Mobile video game; Stacker price $5 and up
+2009,bakugan,Bakugan Battle Brawlers,Spin Master / Sega Toys,game,goodhousekeeping-mfcopy,0,Mental Floss copy of GH; alignment doubtful (= GH 2008)
+2010,ipad,iPad,Apple,console-or-gadget,stacker;rakuten;gizmodo,1,Gadget; best non-gadget alternative is Silly Bandz. Stacker price $499
+2010,silly-bandz,Silly Bandz,BCP Imports,craze,aol-obsessed,0,Best non-gadget alternative for 2010
+2010,zhu-zhu-pets,Zhu Zhu Pets,Cepia LLC,electronic-toy,goodhousekeeping-mfcopy,0,Mental Floss copy of GH; alignment doubtful (= GH 2009)
+2011,lets-rock-elmo,Let's Rock Elmo,Hasbro (Playskool),plush,yahoo-since1989;gizmodo,1,Tied 2-2 with LeapPad Explorer; toy preferred over gadget
+2011,leappad-explorer,LeapPad Explorer,LeapFrog,console-or-gadget,goodhousekeeping;rakuten,0,Kids' tablet; GH version 'Kids Loved This Toy the Year You Were Born'
+2011,skylanders,Skylanders: Spyro's Adventure,Activision,console-or-gadget,stacker,0,Toys-to-life video game; Stacker price $5 and up
+2012,furby,Furby (2012 relaunch),Hasbro,electronic-toy,gizmodo,1,"Weak pick: one list, attribution of the snippet to Gizmodo not certain; tied with LeapPad Explorer (Stacker), toy preferred over gadget"
+2012,leappad-explorer,LeapPad Explorer,LeapFrog,console-or-gadget,stacker,0,Stacker price $99.99
+2013,rainbow-loom,Rainbow Loom,Choon's Design,craft,coolmompicks,1,Three-way tie (one source each); broken by sales evidence: NPD says $124 million of Rainbow Looms sold in 2013
+2013,tekno-robotic-puppy,Tekno the Robotic Puppy,Manley Toy Quest,electronic-toy,stacker;mentalfloss,0,Stacker and Mental Floss are one source
+2013,big-hugs-elmo,Big Hugs Elmo,Hasbro (Playskool),plush,yahoo-since1989,0,
+2014,frozen-elsa-doll,Frozen Elsa doll (incl. Snow Glow Elsa),Disney Store / Mattel / Jakks Pacific,doll,stacker;mentalfloss;cnn;cosmopolitan;yahoo-lifestyle,1,CNN: Snow Glow Elsa was the second best-selling toy of 2014; Stacker price $10 and up
+2015,shopkins,Shopkins,Moose Toys,figure,stacker;npd-circana,1,NPD: Shopkins 12-Pack was the US best-selling toy of 2015; Stacker price $5 and up
+2015,bb-8,Sphero BB-8 droid,Sphero,electronic-toy,goodhousekeeping,0,NPD: No. 8 best-selling US toy of 2015; strong alternative pick
+2016,hatchimals,Hatchimals,Spin Master,electronic-toy,stacker;abc7;wikipedia,1,Stacker price $49.99 to $59.99
+2017,fingerlings,Fingerlings,WowWee,electronic-toy,stacker;aarp;wikipedia,1,Wikipedia: #1 toy for Christmas 2017
+2017,fidget-spinner,Fidget spinner,various,craze,cosmopolitan,0,
+2017,lol-surprise,L.O.L. Surprise! dolls,MGA Entertainment,doll,npd-circana,0,NPD: L.O.L. Surprise! Doll Assortment was the US top-selling toy of 2017
+2018,lol-surprise,L.O.L. Surprise! dolls,MGA Entertainment,doll,npd-circana;amazon,1,NPD: top-selling toy and top property of 2018; topped Amazon's 2018 best-seller list
+2018,dont-step-in-it,Don't Step In It,Hasbro,game,stacker,0,Stacker price $19.99
+2019,baby-shark-puppet,Baby Shark song puppet,WowWee (Pinkfong licence),plush,stacker;cosmopolitan;allthatsinteresting,1,Stacker price $19.99
+2019,lol-surprise,L.O.L. Surprise! dolls,MGA Entertainment,doll,wakefield,0,Wakefield Research 2019 Toy Popularity Index; NPD: top toy property across 13 global markets in 2019
+2020,the-child-plush,The Child / Baby Yoda (Grogu) toys,Mattel (plush) / Hasbro (animatronic),plush,stacker;cosmopolitan,1,Stacker highlights the animatronic Grogu; merchandise was delayed from 2019 to 2020
+2020,barbie,Barbie Dreamhouse,Mattel,doll,npd-circana,0,NPD: US top-selling toy of 2020
+2021,reversible-octopus-plush,TeeTurtle reversible octopus plush,TeeTurtle,plush,stacker;allthatsinteresting,1,Stacker price $15; All That's Interesting may follow Stacker
+2021,magic-mixies,Magic Mixies cauldron,Moose Toys,electronic-toy,cosmopolitan,0,Strong alternative pick
+2021,hot-wheels,Hot Wheels 1:64 singles,Mattel,vehicle,npd-circana,0,NPD: US and global top-selling toy of 2021
+2022,squishmallows,Squishmallows,Jazwares (Kellytoy),plush,stacker;cosmopolitan;allthatsinteresting;npd-circana,1,NPD: Squishmallows 16-inch assortment was the US top-selling toy of 2022; Stacker price $20
+2023,squishmallows,Squishmallows (8-inch assortment),Jazwares,plush,npd-circana,1,Three-way tie (one list each); broken by sales: Circana US top-selling toy of 2023. Toy Insider: 2023 has no clear top toy
+2023,bitzee,Bitzee interactive digital pet,Spin Master,electronic-toy,stacker,0,Strong alternative pick
+2023,barbie,Barbie,Mattel,doll,cosmopolitan,0,Barbie film year
+2024,hot-wheels,Hot Wheels 1:64 singles,Mattel,vehicle,npd-circana,1,Only source found for 2024 (search budget ran out before 2024 retrospectives were searched)
+2025,labubu,Labubu (The Monsters) plush blind box,Pop Mart (designer Kasing Lung),plush,cosmopolitan,1,Only list naming a toy of 2025
+2025,pokemon-cards,Pokémon (cards and toys),The Pokémon Company,game,npd-circana,0,"Circana: top US toy property of 2025, $2.5 billion US sales; a property award, not one toy"
+2025,hot-wheels,Hot Wheels 1:64 singles,Mattel,vehicle,npd-circana,0,Circana: global top-selling toy of 2025; the US overall winner was not confirmed

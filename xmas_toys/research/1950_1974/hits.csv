@@ -1,0 +1,71 @@
+year,toy_id,toy,maker,category,lists,pick,notes
+1950,magic-8-ball,Magic 8 Ball,Alabe Crafts,craze,stuckeys;stacker,1,"Stacker 'holiday gift crazes and fads' has '1950: Magic 8 Ball'; Mental Floss Christmas list's 1950 entry could not be read reliably (one summary gave Magic 8 Ball, another Clue)"
+1950,little-people,Little People,Fisher-Price,figure,goodhousekeeping,0,GH: first appeared in 1950 with the Looky Fire Truck; other sources say the figures became a hit only with the 1959 school bus
+1950,gilbert-atomic-energy-lab,Gilbert U-238 Atomic Energy Lab,A.C. Gilbert Company,craft,metv,0,science kit; MeTV 1950s year-by-year list (entry only seen in a search summary)
+1951,colorforms,Colorforms,Colorforms,craft,mentalfloss;metv,1,Mental Floss price 25 cents
+1951,view-master,View-Master,Sawyer's,electronic-toy,stuckeys,0,"optical viewer, not electronic (nearest category); Stuckey's ties 1951 to Disney reels"
+1951,mr-potato-head,Mr. Potato Head,Hasbro,figure,goodhousekeeping,0,GH dates it 1951; toy went on sale in 1952
+1951,magic-8-ball,Magic 8 Ball,Alabe Crafts,craze,cosmopolitan,0,
+1952,mr-potato-head,Mr. Potato Head,Hasbro,figure,mentalfloss;stuckeys;cnn;aarp;history.com;metv,1,first toy advertised on TV; History.com decade pick for the 1950s; CNN breakout year 1952
+1952,slinky-dog,Slinky Dog,James Industries,figure,goodhousekeeping,0,could be merged into slinky
+1952,slinky,Slinky,James Industries,craze,cosmopolitan,0,
+1953,matchbox,Matchbox cars,Lesney Products,vehicle,stuckeys;metv;cosmopolitan,1,
+1953,model-car,Model car kit,various,construction,mentalfloss,0,Mental Floss: model car $1-$2
+1954,scrabble,Scrabble,Selchow & Righter,game,mentalfloss,1,five-way tie at one list each; Scrabble chosen as the pick of the Christmas-specific Mental Floss/Stacker list (see notes.md)
+1954,play-doh,Play-Doh,Rainbow Crafts,craft,goodhousekeeping,0,GH dates it 1954; sold as a toy from 1956
+1954,wiffle-ball,Wiffle Ball and Bat,The Wiffle Ball Inc.,outdoor,stuckeys,0,
+1954,candy-land,Candy Land,Milton Bradley,game,cosmopolitan,0,
+1954,transistor-radio,Transistor radio,various,console-or-gadget,metv,0,
+1954,robert-the-robot,Robert the Robot,Ideal,figure,history.com,0,"History.com: debuted in the Sears Christmas catalog, first plastic robot made in the US"
+1955,silly-putty,Silly Putty,Peter Hodgson (Binney & Smith/Crayola from 1977),craze,mentalfloss;goodhousekeeping;historycollection,1,GH entry seen only as a photo caption; Mental Floss price $1
+1955,gumby,Gumby,various licensees,figure,stuckeys;metv,0,
+1955,colorforms,Colorforms,Colorforms,craft,cosmopolitan,0,
+1955,woolly-willy,Wooly Willy,Smethport Specialty Co.,craft,metv,0,
+1956,play-doh,Play-Doh,Rainbow Crafts,craft,mentalfloss;metv,1,Mental Floss price 99 cents for four cans
+1956,gumby,Gumby,various licensees,figure,goodhousekeeping,0,
+1956,mr-potato-head,Mr. Potato Head,Hasbro,figure,countryliving,0,attributed in one summary to Cosmopolitan and in another to the Yahoo/Country Living 'fad toy' list
+1956,pez,PEZ character dispensers,PEZ,craze,stuckeys,0,Stuckey's entry was garbled in the search text
+1957,frisbee,Frisbee,Wham-O,outdoor,stuckeys,1,tie at one list each; Frisbee chosen (Wham-O renamed the Pluto Platter 'Frisbee' in 1957); see notes.md
+1957,water-balloons,Water balloons,various,outdoor,mentalfloss,0,Mental Floss price 10 cents
+1957,colorforms,Colorforms,Colorforms,craft,goodhousekeeping,0,
+1957,play-doh,Play-Doh,Rainbow Crafts,craft,countryliving,0,
+1957,sea-monkeys,Sea-Monkeys (Instant Life),Harold von Braunhut,craze,metv,0,
+1957,corn-popper,Corn Popper push toy,Fisher-Price,vehicle,metv,0,from MeTV's '10 toys every kid in the 1950s wanted for Christmas'
+1958,hula-hoop,Hula Hoop,Wham-O,craze,goodhousekeeping;mentalfloss;stuckeys;historycollection;metv;cnn,1,History.com lists it as a 1950s honorable mention; Mental Floss price $1.98
+1958,view-master,View-Master,Sawyer's,electronic-toy,countryliving,0,caption garbled in search text
+1959,barbie,Barbie,Mattel,doll,goodhousekeeping;mentalfloss;stuckeys;metv;cosmopolitan,1,History.com lists it as a 1950s honorable mention; Mental Floss price $3
+1960,etch-a-sketch,Etch A Sketch,Ohio Art,craft,mentalfloss;cnn;readersdigest,1,Mental Floss price $2.99; CNN breakout year 1960
+1961,ken,Ken,Mattel,doll,countryliving;kiplinger;vintagecashcow,1,chosen on list count; weak (see notes.md)
+1961,chatty-cathy,Chatty Cathy,Mattel,doll,stuckeys,0,"MeTV ranks it #1 of its '10 most wanted Christmas toys of the 1960s' (decade list, not year)"
+1961,chatter-telephone,Chatter Telephone,Fisher-Price,vehicle,goodhousekeeping,0,pull toy (nearest category)
+1961,slip-n-slide,Slip 'N Slide,Wham-O,outdoor,mentalfloss,0,Mental Floss: $8.95 'per box of six' (as given)
+1962,chatter-telephone,Chatter Telephone,Fisher-Price,vehicle,mentalfloss;historycollection,1,Mental Floss price $1.42
+1962,troll-doll,Troll doll,Dam Things (Thomas Dam),doll,goodhousekeeping,0,"GH caption 1962, text mentions 1963"
+1962,etch-a-sketch,Etch A Sketch,Ohio Art,craft,countryliving,0,
+1962,lego,Lego,The Lego Group,construction,stuckeys,0,Stuckey's: took off after the Lego wheel arrived
+1962,duncan-yo-yo,Duncan Butterfly yo-yo,Duncan,craze,kiplinger,0,
+1963,easy-bake-oven,Easy-Bake Oven,Kenner,electronic-toy,mentalfloss;stuckeys;aarp;historycollection;cnn;goodhousekeeping,1,AARP: hottest Christmas toy of the season; Mental Floss price $15
+1964,gi-joe,G.I. Joe,Hasbro,figure,mentalfloss;stuckeys;goodhousekeeping;history.com,1,History.com decade pick for the 1960s
+1965,operation,Operation,Milton Bradley,game,stuckeys;historycollection;goodhousekeeping,1,
+1965,frisbee,Frisbee,Wham-O,outdoor,mentalfloss,0,Mental Floss: Wham-O Frisbee 79 cents; another search summary gave Lite-Brite $10 for this Mental Floss year
+1965,rock-em-sock-em-robots,Rock 'Em Sock 'Em Robots,Marx,game,kiplinger,0,
+1966,twister,Twister,Milton Bradley,game,mentalfloss;stuckeys;gadgetreview,1,"Tonight Show (Eva Gabor, Johnny Carson) May 3 1966"
+1966,spirograph,Spirograph,Kenner (US); Denys Fisher (UK),craft,goodhousekeeping;aarp,0,
+1967,lite-brite,Lite-Brite,Hasbro,craft,goodhousekeeping;historycollection,1,Mental Floss's 1967 entry was unreadable/garbled
+1967,barrel-of-monkeys,Barrel of Monkeys,Lakeside,game,stuckeys,0,
+1968,hot-wheels,Hot Wheels,Mattel,vehicle,mentalfloss;stuckeys;goodhousekeeping;gadgetreview,1,Mental Floss price 59 cents
+1969,lego,Lego,The Lego Group,construction,mentalfloss;gadgetreview,1,Mental Floss: 10 to 30 cents per brick; four lists name four different toys (see notes.md)
+1969,snoopy-astronaut,Snoopy Astronaut,unknown (Peanuts licensee),plush,goodhousekeeping,0,moon-landing tie-in
+1969,flatsy,Flatsy,Ideal,doll,stuckeys,0,
+1969,hot-wheels,Hot Wheels,Mattel,vehicle,kiplinger;247wallst,0,
+1970,nerf,Nerf ball,Parker Brothers,outdoor,mentalfloss;stuckeys;goodhousekeeping;kiplinger,1,Mental Floss price $2
+1971,weebles,Weebles,Hasbro (Romper Room),figure,mentalfloss;stuckeys;goodhousekeeping;metv;gadgetreview,1,MeTV text says Playskool's egg-shaped 'sensation' (read as Weebles); Mental Floss price $6.58
+1972,uno,Uno,International Games (Merle Robbins),game,mentalfloss;goodhousekeeping;vintagecashcow;inquirer,1,
+1972,nerf,Nerf football,Parker Brothers,outdoor,cnn,0,CNN breakout year 1972 for the Nerf football
+1973,baby-alive,Baby Alive,Kenner,doll,goodhousekeeping;stuckeys,1,
+1973,shrinky-dinks,Shrinky Dinks,K&B Innovations,craft,mentalfloss,0,
+1973,evel-knievel-stunt-cycle,Evel Knievel Stunt Cycle,Ideal,vehicle,metv,0,
+1974,connect-four,Connect Four,Milton Bradley,game,cosmopolitan;countryliving,1,tie with skateboard on raw count; chosen because the two skateboard lists share one data source (see notes.md)
+1974,skateboard,Skateboard,various,outdoor,mentalfloss;stacker,0,Mental Floss/Stacker: $20-$60
+1974,baby-alive,Baby Alive,Kenner,doll,thepeoplehistory,0,'one of the most popular toys sold during Christmastime in 1974'; Mental Floss's copy of the GH list may also put it at 1974
+1974,mood-ring,Mood ring,various,craze,kiplinger,0,
