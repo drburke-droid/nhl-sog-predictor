@@ -2,10 +2,10 @@ toy_id,name,launch,category,colour,long_seller
 magic-8-ball,MAGIC 8 BALL,1950,craze,30 30 40,1
 colorforms,COLORFORMS,1951,craft,230 200 40,1
 mr-potato-head,MR. POTATO HEAD,1952,figure,170 120 70,1
-matchbox,MATCHBOX CARS,1953,vehicle,240 200 40,1
-scrabble,SCRABBLE,1948,game,150 30 40,1
+matchbox,MATCHBOX CARS,1953,vehicle,25 115 110,1
+scrabble,SCRABBLE,1949,game,150 30 40,1
 silly-putty,SILLY PUTTY,1950,craze,230 80 90,1
-play-doh,PLAY-DOH,1956,craft,240 200 30,1
+play-doh,PLAY-DOH,1956,craft,60 140 210,1
 frisbee,FRISBEE,1957,outdoor,220 60 40,1
 hula-hoop,HULA HOOP,1958,outdoor,240 90 60,1
 barbie,BARBIE,1959,doll,240 90 160,1
@@ -28,7 +28,7 @@ pet-rock,PET ROCK,1975,craze,170 165 155,0
 stretch-armstrong,STRETCH ARMSTRONG,1976,figure,240 200 40,0
 star-wars-figures,STAR WARS FIGURES,1978,figure,30 30 34,1
 simon,SIMON,1978,electronic-toy,30 30 30,1
-rubiks-cube,RUBIK'S CUBE,1980,puzzle,30 120 210,1
+rubiks-cube,RUBIK'S CUBE,1980,puzzle,30 60 160,1
 masters-of-the-universe,HE-MAN,1982,figure,110 60 130,0
 my-little-pony,MY LITTLE PONY,1982,figure,240 150 200,1
 cabbage-patch-kids,CABBAGE PATCH KIDS,1983,doll,110 170 90,1
@@ -38,10 +38,33 @@ jenga,JENGA,1983,game,220 190 140,1
 troll-dolls,TROLL DOLLS,1959,doll,40 170 90,1
 tmnt-figures,NINJA TURTLES,1988,figure,60 140 60,1
 talkboy,TALKBOY,1992,electronic-toy,140 140 150,0
-super-soaker,SUPER SOAKER,1990,outdoor,250 120 30,1
+super-soaker,SUPER SOAKER,1990,outdoor,150 210 50,1
 power-rangers,POWER RANGERS,1993,figure,200 30 40,1
 beanie-babies,BEANIE BABIES,1993,plush,200 120 200,0
 tickle-me-elmo,TICKLE ME ELMO,1996,plush,220 30 30,0
 tamagotchi,TAMAGOTCHI,1996,electronic-toy,240 200 40,1
 furby,FURBY,1998,electronic-toy,120 80 160,1
 pokemon-cards,POKEMON CARDS,1996,game,250 210 40,1
+beyblade,BEYBLADE,1999,craze,160 165 175,1
+bratz,BRATZ,2001,doll,160 50 150,1
+fingerlings,FINGERLINGS,2017,electronic-toy,120 200 180,0
+hatchimals,HATCHIMALS,2016,electronic-toy,130 70 180,1
+labubu,LABUBU,2019,plush,210 150 110,1
+lol-surprise,L.O.L. SURPRISE!,2016,doll,240 110 180,1
+pogs,POGS,1991,craze,40 130 170,0
+rainbow-loom,RAINBOW LOOM,2011,craft,80 170 220,0
+razor-scooter,RAZOR SCOOTER,2000,outdoor,150 155 165,1
+robosapien,ROBOSAPIEN,2004,electronic-toy,70 70 80,0
+shopkins,SHOPKINS,2014,figure,240 130 180,1
+silly-bandz,SILLY BANDZ,2008,craze,250 180 40,0
+squishmallows,SQUISHMALLOWS,2017,plush,250 160 130,1
+webkinz,WEBKINZ,2005,plush,90 160 70,0
+zhu-zhu-pets,ZHU ZHU PETS,2009,electronic-toy,220 170 60,0
+dora-talking-kitchen,DORA'S KITCHEN,2005,electronic-toy,240 110 160,0
+wall-e-toys,WALL-E,2008,figure,200 150 50,0
+cranium-hullabaloo,HULLABALOO,2003,game,60 150 200,0
+lets-rock-elmo,LET'S ROCK ELMO,2011,electronic-toy,220 40 40,0
+frozen-elsa-doll,ELSA DOLL,2013,doll,120 180 230,1
+baby-shark-puppet,BABY SHARK,2019,plush,240 200 60,0
+the-child-plush,THE CHILD,2020,plush,120 150 100,0
+reversible-octopus-plush,REVERSIBLE OCTOPUS,2021,plush,230 120 160,0

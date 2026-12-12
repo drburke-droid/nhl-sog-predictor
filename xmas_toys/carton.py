@@ -494,6 +494,43 @@ def shelf_card(name, count, path):
     bmp.save(path.with_name(path.stem + "_bmp.png"))
 
 
+def race_card(name, path):
+    """The race's shelf card: the toy's name printed, a blank where the scene sets the money spent in red type
+    (a live text object), and SPENT under it."""
+    W, H = int(0.24 * CARD_PX), int(0.16 * CARD_PX)
+
+    def draw(dr, db):
+        m = int(W * 0.035)
+        dr.rectangle((m, m, W - m, H - m), outline=255, width=max(2, W // 160))
+        dr.rectangle((m + 7, m + 7, W - m - 7, H - m - 7), outline=255, width=1)
+        f = fit(name, "Bevan.ttf", H * 0.20, W * 0.82)
+        db.text((W / 2, H * 0.30), name, font=f, fill=255, anchor="mm")
+        db.text((W / 2, H * 0.85), "SPENT", font=F("Oswald.ttf", H * 0.085), fill=255, anchor="mm")
+    col, bmp = letterpress(W, H, draw, abs(hash(name)) % 2 ** 32)
+    col.save(path.with_name(path.stem + "_col.png"))
+    bmp.save(path.with_name(path.stem + "_bmp.png"))
+
+
+def year_card(path):
+    """The card on the display table: "Christmas" in script over a blank where the scene sets the year."""
+    W, H = int(0.20 * CARD_PX), int(0.13 * CARD_PX)
+
+    def draw(dr, db):
+        m = int(W * 0.04)
+        db.rectangle((m, m, W - m, H - m), outline=255, width=max(2, W // 150))
+        f = fit("Christmas", "Lobster.ttf", H * 0.32, W * 0.78)
+        dr.text((W / 2, H * 0.30), "Christmas", font=f, fill=255, anchor="mm")
+    col, bmp = letterpress(W, H, draw, 1225)
+    col.save(path.with_name(path.stem + "_col.png"))
+    bmp.save(path.with_name(path.stem + "_bmp.png"))
+
+
+def race_extras(outdir, toys):
+    for k, t in toys.items():
+        race_card(t["name"], outdir / f"rcard_{k}.png")
+    year_card(outdir / "year_card.png")
+
+
 def screen_drawing(path):
     """The drawing toy's grey screen with a picture done in one unbroken line, as those pictures are."""
     W, H = int(0.165 * PX), int(0.115 * PX)
@@ -555,6 +592,7 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--sheet", action="store_true", help="also write a contact sheet of the fronts")
     ap.add_argument("--proof", action="store_true", help="the look test's shelf cards and screen")
+    ap.add_argument("--race", action="store_true", help="the race's shelf cards and year card")
     a = ap.parse_args()
     data = json.loads((OUT / "toys.json").read_text())
     meta = {}
@@ -572,6 +610,12 @@ def main():
         (OUT / "cartons").mkdir(parents=True, exist_ok=True)
         proof_extras(OUT / "cartons")
         print("proof extras in out/cartons/")
+        return
+    if a.race:
+        (OUT / "cartons").mkdir(parents=True, exist_ok=True)
+        race_extras(OUT / "cartons", {k: toys[k] for k in toys if k in {t["id"] for t in data["toys"]}})
+        proof_extras(OUT / "cartons")
+        print("race cards in out/cartons/")
         return
     only = [s for s in a.only.split(",") if s]
     outdir = OUT / "cartons"

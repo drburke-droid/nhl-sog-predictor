@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
 
-FPS = 30
+FPS = 24
 FIRST, LAST = 1950, 2025
 YEAR_S = 3.6           # s of film per year
 INTRO = 16.0           # s before 1950 starts: the board explains, the shelves stand still
@@ -32,6 +32,7 @@ TAIL = 2.0
 SHELVES = 8
 MAXBOX = 40            # the leader's row never has more boxes than this
 SWAP_S = 0.8           # s a row takes to move to another shelf
+LOOKAHEAD = 2.5        # s ahead the leader's total is looked at when a carton comes to count more
 STEP_S = 1.4           # s the rows take to pack down when a box comes to count more
 STEPS = [m * 10 ** e for e in range(6, 12) for m in (1, 2, 5)]     # a box is worth $1 million at least
 
@@ -107,6 +108,10 @@ def main():
     per = []
     u = None
     steps = []           # (frame, old u, new u)
+    def lead_at(f):
+        y = when(f / FPS)
+        return max((fn(y) for k, (launch, fn) in curve.items() if y >= launch), default=0.0)
+
     for f in range(frames):
         y = when(f / FPS)
         vals = {k: fn(y) for k, (launch, fn) in curve.items() if y >= launch}
@@ -115,9 +120,13 @@ def main():
         need = next(s for s in STEPS if lead / s <= MAXBOX)
         if u is None:
             u = need
-        elif need > u:
-            steps.append((f, u, need))
-            u = need
+        elif need > u and (not steps or f - steps[-1][0] >= (STEP_S + 0.3) * FPS):
+            # a carton's new worth is chosen for where the leader will be a little later, so that one packing
+            # down does not follow hard on another
+            ahead = lead_at(min(frames - 1, f + int(LOOKAHEAD * FPS)))
+            new = next(s for s in STEPS if ahead / s <= MAXBOX)
+            steps.append((f, u, new))
+            u = new
         per.append((y, vals, order, u))
 
     # shelf slots: each toy eases to its rank's shelf; off the shelves is slot SHELVES (below the bottom)
@@ -134,7 +143,7 @@ def main():
             cur = s[0] + (s[1] - s[0]) * ease((t - s[2]) / SWAP_S)
             if target != s[1]:
                 state[k] = [cur, target, t]
-        step = next((((f - sf) / (STEP_S * FPS), ou, nu) for sf, ou, nu in reversed(steps)
+        step = next((((f - sf) / (STEP_S * FPS), ou, nu, sf) for sf, ou, nu in reversed(steps)
                      if 0 <= f - sf < STEP_S * FPS), None)
         rows = []
         for k, s in state.items():
@@ -143,7 +152,7 @@ def main():
                 continue
             v = vals.get(k, 0.0)
             n = int(v // u)
-            n_old = int(v // step[1]) if step else n
+            n_old = int(per[step[3]][1].get(k, 0.0) // step[1]) if step else n    # as the step began
             # [id, slot now, units, boxes, boxes before the step, move from slot, move to slot, move start s]
             rows.append([k, round(slot, 4), round(v), n, n_old, round(s[0], 4), s[1], round(s[2], 3)])
         rows.sort(key=lambda r: r[1])
