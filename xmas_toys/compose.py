@@ -3,6 +3,11 @@ The film from the rendered frames: the bulb board laid over each frame, the film
 
     python3 xmas_toys/compose.py [--frames xmas_toys/out/frames] [--out xmas_toys/out/race.mp4]
                                  [--start F] [--end F] [--audio soundtrack.wav] [--no-look] [--fps 12]
+                                 [--step 3] [--size 960x540]
+
+A draft rendered at a step (build_scene.py --step 3, or every 3rd frame some other way) is played at the film's
+speed with --step 3 (8 fps).  --size scales the frames before the board goes on, so a small draft render still
+gets a sharp board.
 
 The frames are Blender's (blender/build_scene.py: frame_00000.png ...).  A frame that is missing (a range not
 rendered yet) is skipped, so a part of the film can be checked before the rest is done.  The board hangs at the
@@ -50,18 +55,21 @@ def main():
     ap.add_argument("--audio", default=None)
     ap.add_argument("--no-look", action="store_true")
     ap.add_argument("--fps", type=float, default=None,
-                    help="the rate to play the frames at, when they were rendered at a step (every 2nd: half)")
+                    help="the rate to play the frames at (default: the film's, divided by --step)")
+    ap.add_argument("--step", type=int, default=1, help="use every Nth frame from --start")
+    ap.add_argument("--size", default=None, help="WxH to scale the frames to before the board")
     a = ap.parse_args()
     story = json.loads((OUT / "story.json").read_text())
     end = story["frames"] - 1 if a.end is None else a.end
     src = Path(a.frames)
-    frames = [f for f in range(a.start, end + 1) if (src / f"frame_{f:05d}.png").exists()]
+    frames = [f for f in range(a.start, end + 1, a.step) if (src / f"frame_{f:05d}.png").exists()]
     if not frames:
         raise SystemExit(f"no frames in {src} between {a.start} and {end}")
-    W, H = Image.open(src / f"frame_{frames[0]:05d}.png").size
+    W, H = (tuple(int(v) for v in a.size.split("x")) if a.size
+            else Image.open(src / f"frame_{frames[0]:05d}.png").size)
     g = "[0:v]null[out]" if a.no_look else "[0:v]" + filmlook.graph(W, H)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-           "-r", f"{a.fps or story['fps']:g}", "-i", "-"]
+           "-r", f"{a.fps or story['fps'] / a.step:g}", "-i", "-"]
     if a.audio:
         cmd += ["-ss", f"{a.start / story['fps']:.3f}", "-i", a.audio]
     cmd += ["-filter_complex", g, "-map", "[out]"]
@@ -72,6 +80,8 @@ def main():
     cache_key, cache = None, None
     for i, f in enumerate(frames):
         im = Image.open(src / f"frame_{f:05d}.png").convert("RGB")
+        if im.size != (W, H):
+            im = im.resize((W, H), Image.LANCZOS)
         key = tuple(board.lines_at(story, f))
         if key != cache_key:
             cache_key, cache = key, board.board_image(story, f, 8)
