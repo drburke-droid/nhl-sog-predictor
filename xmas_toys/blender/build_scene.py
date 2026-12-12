@@ -3,7 +3,9 @@ The race, in the store of shop.py: every toy's row of cartons on the toy wall, b
 
     python3 xmas_toys/blender/build_scene.py -- [--frames 120 1141 ...] [--range A B [--step N]]
             [--res 1920x1080] [--samples 64] [--device cpu|gpu] [--out xmas_toys/out/frames]
-            [--save race.blend] [--no-blur] [--no-dof] [--shot aisle|table|wide]
+            [--save race.blend] [--no-blur] [--no-dof] [--shot aisle|table|wide] [--overwrite]
+
+Frames already in --out are skipped unless --overwrite, so a render that is stopped picks up where it stopped.
 
 (with the bpy module, or under Blender: blender -b -P xmas_toys/blender/build_scene.py -- ...)
 
@@ -61,7 +63,7 @@ INSERT_S = 3.0         # s on the table at those Christmases
 def args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     a = {"frames": [], "range": None, "step": 1, "res": (1920, 1080), "samples": 64, "device": "cpu",
-         "out": str(OUT / "frames"), "save": None, "blur": True, "dof": True, "shot": None}
+         "out": str(OUT / "frames"), "save": None, "blur": True, "dof": True, "shot": None, "overwrite": False}
     i = 0
     while i < len(argv):
         k = argv[i]
@@ -77,6 +79,10 @@ def args():
             continue
         if k in ("--no-blur", "--no-dof"):
             a[k[5:]] = False
+            i += 1
+            continue
+        if k == "--overwrite":
+            a["overwrite"] = True
             i += 1
             continue
         if k == "--res":
@@ -234,12 +240,19 @@ class Race(Store):
     def camera_plan(self):
         """Shots as (start s, end s, kind, blend-in s); the aisle shot runs with the leading rows' ends."""
         st = self.story
-        ends = []
+        # where the camera looks along the wall: the ends of the second to fourth rows, a third of the way on
+        # toward the leader's end (a runaway leader's row runs on out of the picture overhead)
+        xs = []
         for fr in self.fd:
-            top = [r for r in fr["rows"] if r[1] < 2.5]            # the top three shelves
-            n = max((max(r[3], r[4]) for r in top), default=0)
-            ends.append(X0 + self.pitch * n)
-        self.lead_end = smooth(ends, 2.2 * self.fps)
+            e0, e13 = X0, X0
+            for r in fr["rows"]:
+                end = X0 + self.pitch * max(r[3], r[4])
+                if r[1] < 0.5:
+                    e0 = max(e0, end)
+                elif r[1] < 3.5:
+                    e13 = max(e13, end)
+            xs.append(e13 + 0.35 * max(0.0, e0 - e13))
+        self.lead_end = smooth(xs, 2.5 * self.fps)
         t_end = st["t_end"]
         plan = [(0.0, 7.5, "table", 0.0), (7.5, t_end + 0.5, "aisle", 6.0)]
         for te, y, k in self.entries:
@@ -256,16 +269,15 @@ class Race(Store):
             k = 0.10 * ease(t / 40.0) if t < 40 else 0.0
             return ((-2.25 + k, -2.45 + k, 1.08), (tx + 0.10, ty + 0.05, 1.0), 75, 0.02,
                     (tx + 0.02, ty + 0.03, 0.95), 2.8)
-        if kind == "wide":
-            return ((2.0, -6.8, 1.5), (2.0, 0.0, 1.5), 32, 0.07, (2.0, -DEPTH, 1.6), 5.6)
+        if kind == "wide":                     # back across the floor, the whole wall at an angle
+            return ((7.5, -5.4, 1.95), (3.4, -0.3, 1.70), 28, 0.0, (3.0, -DEPTH, 1.6), 5.6)
         f = max(0.0, min(len(self.lead_end) - 1.0, t * self.fps))
         i = int(f)
         xe = lerp(self.lead_end[i], self.lead_end[min(i + 1, len(self.lead_end) - 1)], f - i)
-        xe = max(1.3, xe)
-        drift = 0.06 * math.sin(t * 0.21)
-        z_top = self.shelf_z(0)
-        return ((xe + 0.85 + drift, -2.30, 1.78), (xe - 1.9, -0.25, 2.05 + 0.03 * math.sin(t * 0.13)), 30, 0.0,
-                (xe - 0.2, -DEPTH, z_top - 0.3), 4.0)
+        xe = max(1.0, xe)
+        drift = 0.08 * math.sin(t * 0.21)
+        return ((xe + 1.5 + drift, -2.6, 2.25), (xe - 1.2, -0.3, 2.75 + 0.03 * math.sin(t * 0.13)), 35, 0.0,
+                (xe, -DEPTH, 2.3), 4.0)
 
     def camera_at(self, t, t_cut):
         """The camera at time t; t_cut (the frame's own time) picks the shot, so a cut stays a cut under
@@ -500,9 +512,12 @@ def main():
     out = Path(a["out"])
     out.mkdir(parents=True, exist_ok=True)
     for f in frames:
+        path = out / f"frame_{f:05d}.png"
+        if path.exists() and not a["overwrite"]:          # rendered already: a stopped render picks up here
+            continue
         sc.frame_set(f)
         race.apply(f, f)
-        sc.render.filepath = str(out / f"frame_{f:05d}.png")
+        sc.render.filepath = str(path)
         bpy.ops.render.render(write_still=True)
         print(f"rendered frame {f}", flush=True)
 

@@ -37,7 +37,7 @@ PLANK = 0.028
 DEPTH = 0.36
 GAP = 0.015            # between boxes
 X0 = 0.08              # a row's first box
-LENGTH = 5.8           # the wall unit
+LENGTH = 7.0           # the wall unit: room for 50 cartons and the card
 CEIL = 4.0
 TABLE = (-0.80, -1.20)
 TOP = BASE + (SHELVES - 1) * PITCH          # the top shelf's top
@@ -220,9 +220,12 @@ def mat_carton(tid):
     rgh = image(nt, CART / f"{tid}_rgh.png", False, uv.outputs[0])
     bmp = image(nt, CART / f"{tid}_bmp.png", False, uv.outputs[0])
     p = N(nt, "ShaderNodeBsdfPrincipled")
-    p.inputs["Specular IOR Level"].default_value = 0.45
-    p.inputs["Sheen Weight"].default_value = 0.15
+    # printed board: a little specular, a trace of sheen taking the print's colour (a white sheen glows at a
+    # glancing view, which is how a row of cartons is seen, and washes the inks out to pastel)
+    p.inputs["Specular IOR Level"].default_value = 0.38
+    p.inputs["Sheen Weight"].default_value = 0.03
     p.inputs["Sheen Roughness"].default_value = 0.4
+    L(nt, col.outputs[0], p.inputs["Sheen Tint"])
     fib = noise(nt, 2500.0, 2.0)
     bump = N(nt, "ShaderNodeBump", Strength=0.25, Distance=0.0004)
     L(nt, math_(nt, "ADD", bmp.outputs[0], math_(nt, "MULTIPLY", fib, 0.3)), bump.inputs["Height"])
@@ -703,7 +706,8 @@ class Store:
 
     def globes(self):
         g = mat_globe()
-        for i, (x, y) in enumerate(((-0.8, -1.6), (1.2, -1.6), (3.2, -1.6), (5.2, -1.6), (1.2, -3.6), (3.2, -3.6))):
+        spots = ((-0.8, -1.6), (1.2, -1.6), (3.2, -1.6), (5.2, -1.6), (7.2, -1.6), (1.2, -3.6), (3.2, -3.6), (5.2, -3.6))
+        for i, (x, y) in enumerate(spots):
             z = CEIL - 0.85
             bm = bmesh.new()
             bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=0.17)
@@ -784,7 +788,8 @@ class Store:
         foil = principled("bell_foil", (0.85, 0.65, 0.3), 0.25, metal=1.0)
         cord = principled("cord", (0.8, 0.78, 0.72), 0.8)
         rng = random.Random(4)
-        spots = [(-1.3, -1.9), (0.3, -1.3), (1.6, -2.1), (2.9, -1.4), (4.1, -2.0), (5.2, -1.5), (-0.4, -2.6), (2.3, -3.0)]
+        # over the table end and out over the floor, clear of the aisle camera's path along the wall
+        spots = [(-1.3, -1.9), (0.3, -1.3), (-0.4, -2.6), (-1.9, -3.3), (1.0, -3.7), (2.6, -4.0), (4.2, -3.7), (5.8, -4.1)]
         for i, (x, y) in enumerate(spots):
             z = rng.uniform(2.85, 3.35)
             sc_ = rng.uniform(0.9, 1.4)
@@ -857,7 +862,7 @@ def setup_render(samples, res, device="cpu", blur=False):
     sc.render.resolution_x, sc.render.resolution_y = res
     sc.render.resolution_percentage = 100
     sc.view_settings.view_transform = "AgX"
-    sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.look = "AgX - Punchy"
     sc.view_settings.exposure = -0.45
     sc.view_settings.use_white_balance = True
     sc.view_settings.white_balance_temperature = 3700
