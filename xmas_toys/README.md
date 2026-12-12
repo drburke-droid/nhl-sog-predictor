@@ -86,8 +86,11 @@ Blender 5.0 (the scripts use its API). On a fresh checkout run `prepare.py` firs
 - Time one frame first: `--frames 4315` (1995, the aisle) and `--frames 100` (the table). The scene takes about
   a minute to build before the first frame.
 - `--res 1920x1080` and `--samples 64` are the defaults (with denoising and adaptive sampling); motion blur
-  is on (a 180-degree shutter). `--step 2` and `--res 960x540` give a quick draft.
+  is on (a 180-degree shutter).
 - Then `python xmas_toys\compose.py` (with ffmpeg on the PATH).
+- The draft in `previews/race_preview_8fps.mp4` (every 3rd frame, about 3 hours on a 4-core CPU):
+  `--range 0 7429 --step 3 --res 480x270 --samples 6 --no-blur --out xmas_toys/out/preview_frames`, then
+  `compose.py --frames xmas_toys/out/preview_frames --step 3 --size 960x540`.
 
 ## Credits
 
