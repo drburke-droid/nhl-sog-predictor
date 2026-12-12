@@ -895,6 +895,13 @@ class Shop:
             cam.lens = 50
             focus = (0.62, -DEPTH, 1.15)
             fstop = 4.0
+        elif a["shot"] == "aisle":       # down the wall from its far end, the rows growing toward the lens
+            o.location = (3.3, -2.05, 1.62)
+            target = (0.0, -0.55, 1.45)
+            cam.lens = 26
+            cam.shift_y = 0.04
+            focus = (1.75, -DEPTH, 1.5)
+            fstop = 4.0
         else:                            # the whole wall: the race's view
             o.location = (2.0, -6.8, 1.5)
             target = (2.0, 0.0, 1.5)

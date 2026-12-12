@@ -33,7 +33,7 @@ SHELVES = 8
 MAXBOX = 40            # the leader's row never has more boxes than this
 SWAP_S = 0.8           # s a row takes to move to another shelf
 STEP_S = 1.4           # s the rows take to pack down when a box comes to count more
-STEPS = [m * 10 ** e for e in range(5, 11) for m in (1, 2, 5)]     # a box counts 100,000 at least
+STEPS = [m * 10 ** e for e in range(6, 12) for m in (1, 2, 5)]     # a box is worth $1 million at least
 
 
 def pchip(xs, ys):

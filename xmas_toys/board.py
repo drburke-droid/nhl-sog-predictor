@@ -70,10 +70,10 @@ def intro_pages(story):
     return [
         (0.6, [("THE MUST-HAVE TOY", AMBER), ("", WHITE), ("EVERY CHRISTMAS HAS ONE:", WHITE),
                ("THE TOY EVERYBODY WANTS", WHITE)]),
-        (5.6, [("THE RACE", AMBER), ("", WHITE), ("EACH ONE, BY HOW MANY HAVE BEEN", WHITE),
-               ("SOLD SINCE IT CAME OUT.", WHITE), ("THE TOP EIGHT GET A SHELF.", RED)]),
-        (10.8, [("EACH BOX ON THE SHELVES", AMBER), ("", WHITE), (f"{words(first_u)}", AMBER),
-                ("", WHITE), ("SOLD", WHITE)]),
+        (5.6, [("THE RACE", AMBER), ("", WHITE), ("EACH TOY, BY THE MONEY SPENT ON IT", WHITE),
+               ("SINCE IT CAME OUT, IN TODAY'S DOLLARS.", WHITE), ("THE TOP EIGHT GET A SHELF.", RED)]),
+        (10.8, [("EACH BOX ON THE SHELVES", AMBER), ("", WHITE), (money(first_u), AMBER),
+                ("", WHITE), ("SPENT", WHITE)]),
     ]
 
 
@@ -86,6 +86,11 @@ def words(n):
         v = n / 1e6
         return (f"{v:.1f}".rstrip("0").rstrip(".") if v < 10 else f"{v:.0f}") + " MILLION"
     return f"{n:,.0f}"
+
+
+def money(n):
+    """1,500,000 -> '$1.5 MILLION'."""
+    return "$" + words(n)
 
 
 def cell(text, width):
@@ -121,28 +126,30 @@ def lines_at(story, f):
     fr = story["frames_data"][min(f, len(story["frames_data"]) - 1)]
     out = []
     if t < story["t_end"] + story["hold"]:
+        # the year and its must-have toy, then the top five by dollars to date
         year = min(story["last"], int(fr["year"]))
-        out.append((0, str(year), AMBER, 2, "centre"))
         hit = story["hits"].get(str(year))
-        if hit:
-            out.append((2, "THIS CHRISTMAS:", WHITE, 1, "centre"))
-            out.append((3, story.get("names", {}).get(hit, hit.upper()), RED, 1, "centre"))
+        name = cell(story.get("names", {}).get(hit, (hit or "").upper()), COLS - 16)
+        out.append((0, f"{year}  THE HIT: {name}" if hit else str(year), AMBER, 1, "left"))
+        standing = sorted(((r[0], r[2]) for r in fr["rows"]), key=lambda kv: -kv[1])[:5]
+        for i, (k, v) in enumerate(standing):
+            out.append((1 + i, f"{i + 1} {cell(toys[k]['name'], 22):<22} {money(v):>15}"[:COLS], WHITE, 1, "left"))
         u = fr["u"]
         recent = [s for s in story["steps"] if 0 <= f - s[0] < NOW_S * fps]
-        if recent and int((f - recent[-1][0]) / fps * 3) % 2 == 0:
-            out.append((5, f"EACH BOX NOW {words(u)}", AMBER, 1, "centre"))
-        elif not recent:
-            out.append((5, f"EACH BOX: {words(u)} SOLD", DIM, 1, "centre"))
+        if recent:                      # the box counts for more: say so, flashing, on the last line
+            out = [o for o in out if o[0] != 5]
+            if int((f - recent[-1][0]) / fps * 3) % 2 == 0:
+                out.append((5, f"EACH BOX NOW {money(u)}", GREEN, 1, "centre"))
         return out
     s = t - story["t_end"] - story["hold"]
     page = 0 if s < story["top_list"] / 2 else 1
-    out.append((0, f"MOST SOLD, {story['first']} TO {story['last']}", AMBER, 1, "centre"))
+    out.append((0, f"MOST SPENT, {story['first']} TO {story['last']}", AMBER, 1, "centre"))
     top = story["final"][:10]
     for i, (k, v) in enumerate(top[page * 5:page * 5 + 5]):
         rank = page * 5 + i + 1
         if s - page * story["top_list"] / 2 >= 0.35 * i:
             name = cell(toys[k]["name"], 22)
-            out.append((1 + i, f"{rank:>2} {name:<22} {words(v):>13}"[:COLS], WHITE, 1, "left"))
+            out.append((1 + i, f"{rank:>2} {name:<22} {money(v):>14}"[:COLS], WHITE, 1, "left"))
     return out
 
 
