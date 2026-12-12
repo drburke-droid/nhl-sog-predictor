@@ -42,7 +42,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import board  # noqa: E402  (money())
-from shop import (CART, DEPTH, GAP, OUT, PITCH, PLANK, TABLE, X0, Store, block, look_at,  # noqa: E402
+from shop import (CART, DEPTH, GAP, LENGTH, OUT, PITCH, PLANK, TABLE, X0, Store, block, look_at,  # noqa: E402
                   mat_printed, obj, plane, principled, setup_render)
 
 LEAP = 0.55            # m a carton comes out from the shelf as it moves to another
@@ -270,7 +270,9 @@ class Race(Store):
             return ((-2.25 + k, -2.45 + k, 1.08), (tx + 0.10, ty + 0.05, 1.0), 75, 0.02,
                     (tx + 0.02, ty + 0.03, 0.95), 2.8)
         if kind == "wide":                     # back across the floor, the whole wall at an angle
-            return ((7.5, -5.4, 1.95), (3.4, -0.3, 1.70), 28, 0.0, (3.0, -DEPTH, 1.6), 5.6)
+            c = LENGTH / 2 - 0.1                 # the unit's middle
+            return ((LENGTH + 0.6, -0.77 * LENGTH, 1.95 + 0.04 * LENGTH), (c, -0.3, 1.70), 28, 0.0,
+                    (c - 0.4, -DEPTH, 1.6), 5.6)
         f = max(0.0, min(len(self.lead_end) - 1.0, t * self.fps))
         i = int(f)
         xe = lerp(self.lead_end[i], self.lead_end[min(i + 1, len(self.lead_end) - 1)], f - i)

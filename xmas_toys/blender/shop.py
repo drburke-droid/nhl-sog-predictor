@@ -37,7 +37,7 @@ PLANK = 0.028
 DEPTH = 0.36
 GAP = 0.015            # between boxes
 X0 = 0.08              # a row's first box
-LENGTH = 7.0           # the wall unit: room for 50 cartons and the card
+LENGTH = 8.9           # the wall unit: room for 64 cartons and the card (story.MAXBOX)
 CEIL = 4.0
 TABLE = (-0.80, -1.20)
 TOP = BASE + (SHELVES - 1) * PITCH          # the top shelf's top
@@ -488,10 +488,11 @@ class Store:
     # --- the room
     def room(self):
         m = self.m
-        block("floor", 14, 10, 0.04, m["floor"], (2.5, -4.0, -0.02), bevel=0)
-        block("back_wall", 14, 0.1, CEIL, m["wall"], (2.5, 0.07, CEIL / 2), bevel=0)
+        W, cx = LENGTH + 7.0, (LENGTH - 2.0) / 2        # from past the left wall to 2.5 m beyond the unit
+        block("floor", W, 10, 0.04, m["floor"], (cx, -4.0, -0.02), bevel=0)
+        block("back_wall", W, 0.1, CEIL, m["wall"], (cx, 0.07, CEIL / 2), bevel=0)
         block("left_wall", 0.1, 10, CEIL, m["wall"], (-2.6, -4.0, CEIL / 2), bevel=0)
-        block("ceiling", 14, 10, 0.1, m["ceiling"], (2.5, -4.0, CEIL + 0.05), bevel=0)
+        block("ceiling", W, 10, 0.1, m["ceiling"], (cx, -4.0, CEIL + 0.05), bevel=0)
         block("skirting_left", 0.03, 10, 0.16, m["panel"], (-2.54, -4.0, 0.08), bevel=0.004)
         # wainscot on the left wall
         block("wainscot", 0.025, 3.6, 1.0, m["panel"], (-2.535, -1.8, 0.5), bevel=0.004)
@@ -507,7 +508,7 @@ class Store:
         block("plinth", L_, DEPTH + 0.02, 0.10, m["wood"], (cx, -DEPTH / 2 + 0.03, 0.05), bevel=0.004)
         block("base", L_, DEPTH, BASE - PLANK - 0.10, m["wood"], (cx, -DEPTH / 2, 0.10 + (BASE - PLANK - 0.10) / 2),
               bevel=0.006)
-        nd = 6
+        nd = max(6, round(L_ / 1.15))
         for i in range(nd):
             dx = L_ / nd
             x = cx - L_ / 2 + dx * (i + 0.5)
@@ -706,7 +707,8 @@ class Store:
 
     def globes(self):
         g = mat_globe()
-        spots = ((-0.8, -1.6), (1.2, -1.6), (3.2, -1.6), (5.2, -1.6), (7.2, -1.6), (1.2, -3.6), (3.2, -3.6), (5.2, -3.6))
+        xs = np.arange(-0.8, LENGTH + 0.5, 2.0)          # a row near the wall, a row back by the aisle
+        spots = [(x, -1.6) for x in xs] + [(x, -3.6) for x in xs[1:-1]]
         for i, (x, y) in enumerate(spots):
             z = CEIL - 0.85
             bm = bmesh.new()
@@ -739,7 +741,8 @@ class Store:
             o.rotation_euler = (math.radians(38), 0, 0)
             o.visible_camera = False
         # bounce from the room behind the camera
-        o = light("fill", "AREA", (1.5, -6.0, 2.2), 70, 3400, 4.0, size_y=2.5, target=(1.5, 0, 1.4))
+        fx = LENGTH / 2 - 2.0
+        o = light("fill", "AREA", (fx, -6.0, 2.2), 10 * LENGTH, 3400, 0.57 * LENGTH, size_y=2.5, target=(fx, 0, 1.4))
         o.visible_camera = False
         o.visible_glossy = False
 

@@ -21,8 +21,8 @@ the final standings.
 - Final top eight: Barbie $64B, Hot Wheels $44B, Matchbox $13B, Squishmallows $11B, Cabbage Patch Kids $11B,
   Beyblade $10B, G.I. Joe $8.1B, Scrabble $6B. 16 of the 41 toys in the race reach a shelf.
 - A carton is worth $1 million at first; as the leader's row fills the wall, every row packs down (the cartons
-  no longer needed are pushed off the shelf and fall) and a carton comes to be worth more, nine times up to
-  $2 billion (2020, when Barbie's row runs past the wall's 50 cartons).
+  no longer needed are pushed off the shelf and fall) and a carton comes to be worth more, eight times up to
+  $1 billion (2001). The 9 m wall holds 64 cartons, so Barbie's $64B ends as one full top shelf.
 
 ## The data (`research/`, `aggregate.py`)
 
