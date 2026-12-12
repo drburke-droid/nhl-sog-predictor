@@ -16,13 +16,13 @@ the final standings.
 
 ## How it plays (`story.py`, the race's plan)
 
-- Lead changes: Scrabble, Silly Putty, Scrabble, Matchbox (1953), Hula Hoop (1960), Matchbox (1962), Barbie
-  (1970), then Pokemon cards (2023) passing Barbie and Hot Wheels in the last years.
-- Final top eight: Pokemon cards $49B, Hot Wheels $44B, Barbie $33B, Matchbox $13B, Squishmallows $11B,
-  Cabbage Patch Kids $11B, Beyblade $10B, G.I. Joe $8.1B.
+- Lead changes: Scrabble, Silly Putty, Scrabble, Matchbox (1953), Hula Hoop (1960), Matchbox (1962), then
+  Barbie (1970) to the end. Below her, Hot Wheels climbs to second, passing Matchbox in 1999.
+- Final top eight: Barbie $64B, Hot Wheels $44B, Matchbox $13B, Squishmallows $11B, Cabbage Patch Kids $11B,
+  Beyblade $10B, G.I. Joe $8.1B, Scrabble $6B. 16 of the 41 toys in the race reach a shelf.
 - A carton is worth $1 million at first; as the leader's row fills the wall, every row packs down (the cartons
-  no longer needed are pushed off the shelf and fall) and a carton comes to be worth more, eight times up to
-  $1 billion (1991).
+  no longer needed are pushed off the shelf and fall) and a carton comes to be worth more, nine times up to
+  $2 billion (2020, when Barbie's row runs past the wall's 50 cartons).
 
 ## The data (`research/`, `aggregate.py`)
 
@@ -35,9 +35,15 @@ the final standings.
 Things to know before publishing:
 - **Toys only.** Years whose pick was a console or a gadget (Atari 2600, Game Boy, SNES, Xbox 360, Wii, iPad)
   take that year's top toy instead; in dollars the consoles would swamp the toys.
-- **Pokemon cards win on cards produced**, the only count The Pokemon Company gives (85 billion by March 2026),
-  priced at the 1999 pack price per card ($3.29 for 11). Read as cards sold, it is the dearest toy; that is
-  the film's biggest claim and the one most open to challenge.
+- **Pokemon cards are left out of the race** (`exclude` in `merge_fixes.csv`): the only count The Pokemon
+  Company gives is cards produced (85 billion by March 2026), not sold. They are still 1999's toy on the table.
+- **Barbie after 2009**: her last published total is "1 billion" (2006, repeated in 2009). She is carried on
+  at the 58 million dolls a year Mattel gave for her 60th birthday (2019). Held flat instead, she would end at
+  $33B and Hot Wheels would pass her in 2023, but only because of the gap: she needs just 21 million dolls a
+  year to stay ahead, and every published yearly figure is more than twice that.
+- **Many long-sellers are held flat** after their last published total (Cabbage Patch Kids after 2003,
+  G.I. Joe after 2004, Star Wars figures after 1985, and others; `out/aggregate_report.md` lists them). Their
+  totals are floors.
 - **Launch price for every unit**: a 1968 Hot Wheels car at 59 cents, a Squishmallow at $20 (the only price
   found, from 2022; most sell for less, so its total is likely high).
 - **Left out for want of a figure**: Lego (no total of sets sold), Uno and Twister (no launch price), Bratz,

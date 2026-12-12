@@ -45,3 +45,4 @@ fill_2000_2025,76,drop,,"T.M.X. Elmo's 2006 season: a new model under Elmo's id;
 ,,price,play-doh:1956:0.2475,"Play-Doh is counted by the can: 99 cents bought four cans in 1956"
 ,,price,star-wars-figures:1978:1.97,"Star Wars figures are counted by the figure: $1.97 each in 1978 (the 1977 $7.99 bought a mail-in certificate for four)"
 ,,price,baby-alive:1973:10.87,"Baby Alive: $10.87, its only price, year not stated; read as its launch year"
+,,exclude,pokemon-cards,"Pokemon cards: the only count is cards produced, not sold; the film leaves them out of the race (still 1999's toy on the table)"

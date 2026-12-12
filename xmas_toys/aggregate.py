@@ -16,7 +16,8 @@ Inputs (research/, see research/SCHEMA.md):
   research/fill_*/hits_changes.csv the toy that takes a console's or a gadget's year
   research/cpi_us.csv              US CPI-U, annual average (2025: 11 months, October 2025 was never published)
   research/merge_fixes.csv         the calls made by hand: rows dropped, "period" figures read as totals since
-                                   launch, picks changed, a toy's price chosen ("price": YEAR:USD)
+                                   launch, picks changed, a toy's price chosen ("price": toy:YEAR:USD),
+                                   a toy kept out of the race ("exclude": toy; it can still be on the table)
 
 How a toy's totals are built, in order:
   1. its first season (or its first year's in_year figure) is its total at the end of its launch year;
@@ -75,6 +76,7 @@ def main():
     as_total = {(f["era"], int(f["row"])) for f in fixes if f["action"] == "total"}
     set_year = {(f["era"], int(f["row"])): int(f["value"]) for f in fixes if f["action"] == "year"}
     pick_fix = {int(f["value"].split(":")[0]): f["value"].split(":")[1] for f in fixes if f["action"] == "pick"}
+    exclude = {f["value"] for f in fixes if f["action"] == "exclude"}
     price_fix = {f["value"].split(":")[0]: (int(f["value"].split(":")[1]), float(f["value"].split(":")[2]))
                  for f in fixes if f["action"] == "price"}
     cpi = {int(r["year"]): float(r["cpi_u"]) for r in read_csv(RES / "cpi_us.csv")}
@@ -125,6 +127,9 @@ def main():
         m = meta.get(tid)
         if m is None:
             report.append(f"- **{tid}**: no row in toys_meta.csv, left out")
+            continue
+        if tid in exclude:
+            report.append(f"- **{tid}**: left out of the race by hand (merge_fixes.csv)")
             continue
         launch = int(m["launch"])
         pts = {}

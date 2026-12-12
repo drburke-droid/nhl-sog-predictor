@@ -193,3 +193,11 @@ Notes on the picks:
 - **Blocked hosts** (fetch failed: name not resolved): corporate.pokemon.co.jp, www.pokebeach.com. The Pokémon
   Company's "Pokémon in Figures" page (corporate.pokemon.co.jp/en/aboutus/figures) is the primary source for the card
   totals and is worth checking if that host is allowed.
+- **Barbie after 2009 (added after Pokémon left the race):** the last Barbie total is "1 billion" (2006, repeated
+  2009), and Mattel still says "more than a billion" today. Held flat, Barbie would end at $33B and Hot Wheels would
+  pass her in 2023 on its 2024 rate of 709 million cars a year. That ending came from the gap, not the sales, so
+  Barbie's own current rate goes in: "58 million a year" (AFP for her 60th birthday, 2019, and Fox Business), read
+  from search snippets because the pages' hosts are blocked here. A search for "86 million dolls in 2021" found no
+  source for it (Mattel's 2021 results give dollars, $1.67B gross billings, not dolls), so it is not used. Barbie
+  needs only about 21 million dolls a year after 2009 to stay ahead of Hot Wheels; every published yearly figure is
+  more than double that.
