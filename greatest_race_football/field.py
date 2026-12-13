@@ -5,7 +5,7 @@ edge, the grandstand along the far side and the ball's felt.
     python greatest_race_football/field.py   ->  out/assets/field_tile.png, field_wear.png,
                                                    ruler.png, stands.png, fascia_rb.png, fascia_wr.png, ball_skin.png,
                                                    and the quarterbacks' field_qb.png, field_qb_wear.png, ruler_qb.png,
-                                                   fascia_qb.png
+                                                   fascia_qb.png, stand_row.png
 
 The figures run on a field with no ends: one seamless tile of a hundred yards
 (yard lines every five, numbers every ten, hash marks every yard, but no end
@@ -414,6 +414,51 @@ def stands():
     return STANDS_REPEAT
 
 
+def stand_row():
+    """The stands behind the quarterbacks' far end zone: one row of fans seated on the step below,
+    printed on each riser (END_STAND "rise" high), seamless along its length."""
+    ppm = 8000
+    rise = END_STAND["rise"]
+    w, h = int(STANDS_REPEAT * ppm), int(rise * ppm)
+    rng = np.random.default_rng(23)
+    im = Image.new("RGB", (w, h), (86, 82, 78))
+    d = ImageDraw.Draw(im)
+    seat_w = 0.0072 * ppm
+    coats = [(150, 36, 40), (40, 60, 120), (226, 222, 210), (96, 70, 50), (210, 120, 40), (60, 90, 60),
+             (30, 30, 34), (180, 160, 120), (120, 30, 60), (200, 180, 60), (70, 110, 160)]
+    skins = [(236, 200, 170), (214, 170, 132), (176, 126, 90), (120, 82, 56), (90, 60, 42)]
+    hats = [(40, 36, 34), (150, 36, 40), (226, 222, 210), (40, 60, 120), (110, 84, 60)]
+    d.rectangle([0, h - 0.0016 * ppm, w, h], fill=(64, 60, 56))             # the bench's back edge
+    x = -seat_w
+    while x < w + seat_w:
+        x += seat_w * rng.uniform(0.88, 1.12)
+        if rng.random() < 0.05:
+            continue
+        cx = x + rng.normal(0, 1.0)
+        coat = coats[rng.integers(len(coats))]
+        bw, bh = seat_w * 0.42, h * 0.48
+        top = h - bh
+        hr = seat_w * 0.23
+        hy = top - hr * 0.75
+        up = rng.random() < 0.12                                        # cheering: an arm up
+        for dx in (0, -w, w):
+            d.rounded_rectangle([cx - bw + dx, top, cx + bw + dx, h + 2], radius=int(bw * 0.6), fill=coat)
+            if up:
+                side = rng.choice([-1, 1])
+                d.line([(cx + side * bw * 0.8 + dx, top + bh * 0.2), (cx + side * bw * 1.3 + dx, top - bh * 0.9)],
+                       fill=coat, width=int(seat_w * 0.18))
+            d.ellipse([cx - hr + dx, hy - hr, cx + hr + dx, hy + hr], fill=skins[rng.integers(len(skins))])
+            if rng.random() < 0.3:
+                hc = hats[rng.integers(len(hats))]
+                d.chord([cx - hr * 1.15 + dx, hy - hr * 1.2, cx + hr * 1.15 + dx, hy + hr * 0.5], 180, 360, fill=hc)
+    a = np.asarray(im.filter(ImageFilter.GaussianBlur(2.0))).astype(np.float32)
+    a += rng.normal(0, 3, a.shape)
+    yy, xx = np.mgrid[0:h, 0:w]
+    screen = 0.5 + 0.5 * np.cos(2 * np.pi * xx / 14) * np.cos(2 * np.pi * yy / 14)
+    a *= (0.95 + 0.08 * screen)[..., None]
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(ASSETS / "stand_row.png")
+
+
 PANELS = {  # per film, (text, background, ink): the band below the crowd, carrying the title and the legend
     kind: [("THE GREATEST OF THEIR DAY", (190, 36, 40), (246, 238, 220)),
            (f"{who} · 1970 TO TODAY", (246, 238, 220), (24, 44, 110)),
@@ -483,6 +528,7 @@ if __name__ == "__main__":
     print("field_qb.png %dx%d" % field_qb())
     print("ruler_qb.png %dx%d" % ruler_qb())
     print(f"stands.png: one repeat is {stands():.3f} m")
+    stand_row()
     for kind in PANELS:
         print(f"fascia_{kind}.png: one repeat is {fascia(kind):.3f} m")
     ball_skin()

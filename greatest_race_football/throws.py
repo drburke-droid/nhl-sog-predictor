@@ -60,7 +60,7 @@ import numpy as np
 import pandas as pd
 
 import metric
-from field import END_STAND, QB_SCALE, QB_YD, YARD
+from field import END_STAND, QB_RULER, QB_SCALE, QB_X, QB_YD, YARD
 from figures import (BALL_LONG, BALL_R as BALL_RADII, LIFT, PIVOT_X, PX_PER_M, QB_ELBOW, QB_HAND, QB_SHOULDER,
                      TAB_BOT)
 from race import (OUTRO, card_names, ease, ease_io, hum, plain, quat, season_label, split_name)
@@ -418,9 +418,9 @@ def explainer_pages(ex) -> dict:
         "example": {"title": name, "lines": block([
             [(f"{int(ex.pass_yds):,} PASSING + {int(ex.rush_yds):,} RUSHING YARDS", W)],
             [(f"+ {metric.QB_TD} X {tds} TD - {metric.QB_INT} X {int(ex.pass_int)} INT", W)],
-            [(f"= {int(ex.total):,} IN {games} GAMES", W)]]) + [
-            line((f"X {G}/{games} = ", W), (f"{ex.score:,.0f}", A)),
-            line(("THE BALL GOES ", W), (f"{ex.score / QB_YD:.1f}", A), (" YARDS", W))]},
+            [(f"= {int(ex.total):,} IN {games} GAMES", W)],
+            [(f"X {G}/{games} = ", W), (f"{ex.score:,.0f}", A)],
+            [("THE BALL GOES ", W), (f"{ex.score / QB_YD:.1f}", A), (" YARDS", W)]])},
     }
 
 
@@ -846,7 +846,8 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
     print_flags(flags, seasons)
     return {
         "fps": fps, "frames": int(F), "position": "qb", "on_line": ON_LINE, "scale": SCALE, "yd_per": QB_YD,
-        "goal_x": GOAL_X, "end_x": END_X, "stands": END_STAND, "goalpost": GOALPOST,
+        "goal_x": GOAL_X, "end_x": END_X, "stands": END_STAND, "goalpost": GOALPOST, "sheet_x": QB_X,
+        "ruler": QB_RULER,
         "lanes": LANES, "stand_x": STAND_X, "sink": SINK, "ball_r": BALL_R, "ball_long": BALL_LONG,
         "held_pitch": HELD_PITCH, "fig_gap": FIG_GAP, "fore_gap": FORE_GAP, "arm_t": ARM_T, "hand_y": HAND_Y,
         "flag": FLAG,

@@ -810,9 +810,11 @@ def pennant(fl: dict) -> Image.Image:
     im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
     d = ImageDraw.Draw(im)
     hem = 44
-    d.rectangle([0, 0, hem, ch], fill=mixc(cloth, (0, 0, 0), 0.35))
+    hx = 0 if fl.get("dir", 1) > 0 else cw - hem    # the hem on the pole's side: it flies down the field or back
+    d.rectangle([hx, 0, hx + hem, ch], fill=mixc(cloth, (0, 0, 0), 0.35))
     for y in range(18, ch, 46):                    # the rings round the pole
-        d.ellipse([hem / 2 - 9, y - 9, hem / 2 + 9, y + 9], fill=(196, 196, 190), outline=(90, 90, 86), width=3)
+        d.ellipse([hx + hem / 2 - 9, y - 9, hx + hem / 2 + 9, y + 9], fill=(196, 196, 190), outline=(90, 90, 86),
+                  width=3)
     size = 190
     room = cw - hem - 60
     while size > 40:
@@ -822,7 +824,7 @@ def pennant(fl: dict) -> Image.Image:
             break
         size -= 4
     bb = d.textbbox((0, 0), fl["name"], font=fn)
-    cx = hem + 30 + room / 2
+    cx = (hem + 30 if hx == 0 else 30) + room / 2
     d.text((cx - (bb[0] + bb[2]) / 2, ch * 0.36 - (bb[1] + bb[3]) / 2), fl["name"], font=fn, fill=ink)
     fs = ImageFont.truetype(str(FONTS / "Graduate-Regular.ttf"), 62)
     d.text((cx, ch * 0.80), f"{fl['season']}  ·  {fl['score']:,}", font=fs, fill=sub, anchor="mm")

@@ -32,7 +32,8 @@ FONTS = ROOT / "fonts"
 BRAND = ROOT / "brand"
 
 TITLE, SUB = "THE GREATEST", "OF THEIR DAY"
-YEARS_OF = {"rb": "NFL RUNNING BACKS  ·  1970 TO TODAY", "wr": "NFL RECEIVERS  ·  1970 TO TODAY"}
+YEARS_OF = {"rb": "NFL RUNNING BACKS  ·  1970 TO TODAY", "wr": "NFL RECEIVERS  ·  1970 TO TODAY",
+            "qb": "NFL QUARTERBACKS  ·  1970 TO TODAY"}
 YEARS = YEARS_OF["rb"]
 CREAM, NAVY, RED, ORANGE, GOLD = (250, 240, 214), (16, 28, 58), (200, 32, 46), (240, 118, 30), (246, 184, 34)
 STRIPES = (RED, ORANGE, GOLD)
@@ -244,7 +245,8 @@ class Intro:
 def main():
     global YEARS
     ap = argparse.ArgumentParser()
-    ap.add_argument("--position", choices=["rb", "wr"], default="rb", help="running backs or receivers")
+    ap.add_argument("--position", choices=["rb", "wr", "qb"], default="rb",
+                    help="running backs, receivers or quarterbacks")
     ap.add_argument("--res", default="1920x1080")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--logo", default=str(BRAND / "logo.png"))

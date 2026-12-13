@@ -8,9 +8,9 @@
 # none), and a fade to black on the last second. How the race is scored is told by the
 # stadium scoreboard in the render itself (scoreboard.py, race.py EXPLAIN).
 #
-#   greatest_race_football/encode.sh rb|wr FRAMES_DIR [FPS] [OUT.mp4]
+#   greatest_race_football/encode.sh rb|wr|qb FRAMES_DIR [FPS] [OUT.mp4]
 #
-# rb is the running backs' film, wr the receivers'. FPS is the rate the frames were
+# rb is the running backs' film, wr the receivers', qb the quarterbacks' (throws.py). FPS is the rate the frames were
 # rendered for: 30 for every frame, 15 for a --frame-step 2 preview (the title is made
 # at that rate; the sound is timed to the race's own 30 fps clock either way).
 # FILM_LOOK=0.5 halves the look, FILM_LOOK=0 drops it;
@@ -23,7 +23,7 @@ pos="$1"
 frames="$2"
 fps="${3:-30}"
 out="${4:-greatest_of_their_day_${pos}.mp4}"
-case "$pos" in rb|wr) ;; *) echo "first argument: rb or wr" >&2; exit 1 ;; esac
+case "$pos" in rb|wr|qb) ;; *) echo "first argument: rb, wr or qb" >&2; exit 1 ;; esac
 py="${PYTHON:-python3}"
 files=("$frames"/*.png)
 res="${RES:-$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "${files[0]}")}"
