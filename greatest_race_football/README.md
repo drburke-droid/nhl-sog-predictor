@@ -344,7 +344,7 @@ To check the titles over one frame: `python greatest_race_football/shorts.py sti
 | `previews/clip_wr_1986_rice_catches_the_spiral.mp4` | 1985-87, from the 3:13 cut: Rice catches the spiral as he overtakes Largent, and Largent's ball goes loose |
 | `previews/animatic_qb.mp4` | the quarterbacks' film as an animatic through its own camera, in perspective (the field, the stands, every figure as a post with its arm, the balls, the flags, the scoreboard's pages), with its sound track |
 | `previews/stills_qb/` | 1080p Blender frames of the quarterbacks' film, graded, named by season |
-| `previews/clip_qb_1992_the_line_throws.mp4` | frames 3250-3398 in Blender, small (960 x 540, 15 fps), low-sample and graded, with its stretch of the sound track: the camera comes down the goal line as the ten of 1992 throw, Marino nearest, each arm whipping over on its rivets |
+| `previews/clip_qb_1994_the_line_throws.mp4` | frames 3535-3683 in Blender, small (960 x 540, 15 fps), low-sample and graded, with its stretch of the sound track: the camera comes down the goal line as the ten of 1994 throw, Elway and Marino nearest, each arm whipping over on its rivets |
 | `previews/clip_qb_2013_manning_into_the_stands.mp4` | frames 6290-6590, the same way: the ten of 2013 throw, the camera goes in close as Manning's ball lands in the end-zone stands (the crowd roars, the horn goes twice), and as it pulls back the season box, on 2014 by then, comes up with 2013: INTO THE STANDS! |
 | `audio/soundtrack_rb.mp3`, `soundtrack_wr.mp3`, `soundtrack_qb.mp3` | each film's sound track, timed to its race |
 | `audio/sfx/` | the sound effects, made once by ElevenLabs |
@@ -554,7 +554,7 @@ Quarterbacks (`build_throws.py`):
 | 1400 | 1978: the worked example on the scoreboard, Brodie's 1970 |
 | 1700 | 1980: close on Fouts's flag, the best season yet |
 | 2230 | 1984: Marino's, the best season yet, 1.7 yards short of the goal line |
-| 3304 | 1992: close on the line, Marino's arm at the top of his throw |
+| 3617 | 1994: close on the line, Elway's ball away and Marino's arm at the top of his throw |
 | 5100 | 2004: Culpepper's touchdown, the first |
 | 6400 | 2013: Manning's ball in the stands |
 | 6540 | 2014: the camera back out, and the season box up with the call held from the landing, 2013: INTO THE STANDS! |
