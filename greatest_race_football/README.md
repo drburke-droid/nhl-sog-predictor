@@ -343,6 +343,7 @@ To check the titles over one frame: `python greatest_race_football/shorts.py sti
 | `previews/animatic_qb.mp4` | the quarterbacks' film as an animatic through its own camera, in perspective (the field, the stands, every figure as a post with its arm, the balls, the flags, the scoreboard's pages), with its sound track |
 | `previews/stills_qb/` | 1080p Blender frames of the quarterbacks' film, graded, named by season |
 | `previews/clip_qb_1992_the_line_throws.mp4` | frames 3250-3398 in Blender, small (960 x 540, 15 fps), low-sample and graded, with its stretch of the sound track: the camera comes down the goal line as the ten of 1992 throw, Marino nearest, each arm whipping over on its rivets |
+| `previews/clip_qb_2013_manning_into_the_stands.mp4` | frames 6290-6590, the same way: the ten of 2013 throw, the camera goes in close as Manning's ball lands in the end-zone stands (the crowd roars, the horn goes twice), and as it pulls back the season box, on 2014 by then, comes up with 2013: INTO THE STANDS! |
 | `audio/soundtrack_rb.mp3`, `soundtrack_wr.mp3`, `soundtrack_qb.mp3` | each film's sound track, timed to its race |
 | `audio/sfx/` | the sound effects, made once by ElevenLabs |
 | `PC_TASKS.md` | the jobs for the PC with the GPU: the films, then the career shorts |
