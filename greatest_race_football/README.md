@@ -8,6 +8,10 @@ electric-football game in Blender and finished as an old, faded film print. As i
 and lights up the top ten since the 1970 merger at the end. They are sisters of the hockey film:
 5:03 each, under its title, with a sound track of the board and the stadium.
 
+A third film, **the quarterbacks' throws**, is on the same board but is not a race: each season the
+top ten quarterbacks throw from the goal line, and each ball goes as far as his season. See [The
+quarterbacks' film](#the-quarterbacks-film-the-throws) below.
+
 The rating is the hockey race's, built on yards and touchdowns: each season against the elite at
 his own position that year, smoothed over four seasons. The running backs' version scales rushing
 yards by yards per carry, so Barry Sanders (peak 166, No. 1 in four seasons) rates well above
@@ -175,6 +179,52 @@ Moss, Harrison, Fitzgerald, Calvin Johnson, Antonio Brown, Adams, Hill, Chase, N
 Smith-Njigba among them. There are 38 close shots, and one more on Branch while the scoreboard
 works through his 1976 rating.
 
+## The quarterbacks' film: the throws
+
+The third film (`throws.py`, `blender/build_throws.py`) is not a race. Each season, that year's top
+ten quarterbacks toe the goal line on the same tin board, and each throws once. The ball goes as far
+as his season. 1970 to today, 57 seasons, 5:09 (9,258 frames).
+
+- **The score.** Passing yards + rushing yards + 20 for each touchdown (passing or rushing) - 45 for
+  each interception, regular season. It is then put on today's schedule: times 17 over his team's
+  games that season. The 14-game seasons of the 1970s count 17/14, the 1982 strike season's nine
+  games 17/9, and the season in progress counts on pace (17 over the games played so far). Nothing
+  else is adjusted for the era: the passing game has grown, and the film shows it. The full list is
+  in `out/sniff_test_qb.md`.
+- **The field.** 57 season yards make one yard down the field. 5,700 reaches the far goal line, a
+  touchdown. 6,270 reaches the end line, where stepped stands of seated fans begin behind the end
+  zone, with the goal posts in front of them. The scale strip along the near side is marked in
+  season yards.
+- **The throw.** His throwing arm is two tin pieces on rivets, at the shoulder and the elbow. He
+  winds up and whips it over with the forearm trailing, releases, and follows through down across
+  his front. Then the spring takes the arm back, the forearm flopping on its rivet, and a new ball
+  is in his hand. The ten throw a fifth of a second apart, and the seasons run on without a break.
+- **The ball** flies a slow-motion parabola, spiralling, nose along its path. It lands, bounces
+  twice (off the front of the stands, if it gets that far), skids, lies there a couple of seconds
+  and is gone. A ball in the stands hops once on its row and stays.
+- **The flags.** The ten longest throws so far each have a gold flag where they landed, a tin
+  pennant with the name and year. When a throw beats the tenth, a new flag springs up and the
+  shortest is pulled. The season's longest throw, if it isn't a gold one, gets a red flag until
+  the next season's longest lands. At the end the gold flags are the ten longest since 1970.
+
+John Brodie sets the first mark in 1970. The record then goes to Roman Gabriel (1973), Ken Anderson
+(1975), Bert Jones (1976), and Dan Fouts three years running (1980-82; his 1982 is the strike
+season, 2,756 in nine games, a 5,206 pace). Dan Marino's 1984 lands 1.7 yards short of the goal
+line. Daunte Culpepper's 2004 is the first touchdown, followed by Tom Brady's 2007 and Drew Brees's
+2011. Peyton Manning's 2013, 6,498, goes 114 yards, into the stands: the only throw that gets
+there. The top ten since 1970: Manning 2013, Brees 2011, Mahomes 2018, Watson 2020, Brady 2011,
+Mahomes 2022, Brady 2007, Rodgers 2011, Mahomes 2020, Brees 2013. The season's longest throw went
+64 yards on average in the 1970s, and 99 since 2020. Joe Burrow's 2026, on pace, scores by a hair.
+
+The scoreboard explains the throw in the early years, with the 1970 season's longest as the worked
+example. The camera comes in close on every new gold flag, closest on a record. The ticker calls
+TOP 10 THROW, TOUCHDOWN!, NEW RECORD! and INTO THE STANDS!.
+
+The sound is the films' board and stadium. Each throw's spring twangs at its release, and the ball
+taps the tin at every bounce, as loud as it was falling fast. A flag springs up with a boing. The
+crowd cheers a top 10 throw, roars a touchdown, and blows an air horn for a record (twice for the
+stands). The tin sounds are synthesised in `sound.py`; the crowd is the films' ElevenLabs effects.
+
 ## The career shorts
 
 There are four upright shorts, 1080 x 1920 and about a minute each, made by `shorts.py` from the same races:
@@ -267,12 +317,15 @@ To check the titles over one frame: `python greatest_race_football/shorts.py sti
 | `previews/stills_rb/`, `stills_wr/` | 1080p Blender frames, graded, named by season: the scoreboard's pages, the worked examples close up, the great No. 1s, and the top ten since the merger. They were rendered from the 3:13 cut (2 s a season), but for the two ERA ADJUSTED pages, re-rendered from the 5:03 cut at frames 1909 and 2269 once the board lost its percentages; the same moments are at the frames listed under "Some frames worth looking at" below |
 | `previews/clip_rb_1990_sanders_takes_the_ball.mp4` | 1989-91 in Blender, small, low-sample and graded, from the 3:13 cut: Sanders takes the ball from Dickerson |
 | `previews/clip_wr_1986_rice_catches_the_spiral.mp4` | 1985-87, from the 3:13 cut: Rice catches the spiral as he overtakes Largent, and Largent's ball goes loose |
-| `audio/soundtrack_rb.mp3`, `soundtrack_wr.mp3` | each film's sound track, 5:03, timed to its race |
+| `previews/animatic_qb.mp4` | the quarterbacks' film as an animatic through its own camera, in perspective (the field, the stands, every figure as a post with its arm, the balls, the flags, the scoreboard's pages), with its sound track |
+| `previews/stills_qb/` | 1080p Blender frames of the quarterbacks' film, graded, named by season |
+| `audio/soundtrack_rb.mp3`, `soundtrack_wr.mp3`, `soundtrack_qb.mp3` | each film's sound track, timed to its race |
 | `audio/sfx/` | the sound effects, made once by ElevenLabs |
 | `PC_TASKS.md` | the jobs for the PC with the GPU: the films, then the career shorts |
 | `brand/logo.png` | the channel's logo, under the title |
 | `out/ratings_rb.csv`, `ratings_wr.csv` | every rated season at the position since 1932, with score and rating |
 | `out/alltime_rb.csv`, `alltime_wr.csv` | the list behind the top ten at the end: each player's best five seasons since the 1970 merger, counted by the size of the league |
+| `out/ratings_qb.csv`, `out/sniff_test_qb.md` | every quarterback's season since 1932 with its throw, and the longest throws, head to head, most top tens, season by season |
 | `out/sniff_test_rb.md`, `sniff_test_wr.md` | the top 25 since the merger and the top ten before it, head-to-head checks, No. 1 by season, seasons at No. 1, highest peaks, best single seasons |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
 
@@ -311,17 +364,28 @@ field.py          -> out/assets/field_tile.png           one repeat of the print
                      out/assets/stands.png               the printed crowd
                      out/assets/fascia_<pos>.png         the panels below it, per film
                      out/assets/ball_skin.png            the ball's cover
+                     out/assets/field_qb.png             the quarterbacks' whole field, end line to end line, its
+                     out/assets/ruler_qb.png             scale strip in season yards, the end stand's panels
+                     out/assets/fascia_qb.png            and a row of its seated fans
+                     out/assets/stand_row.png
+throws.py         -> out/race_qb.json                    the quarterbacks' film: every figure's comings and goings and
+                                                         arm (shoulder and elbow) per frame, every ball's flight,
+                                                         bounces and spin, the flags, the camera, the ticker, the
+                                                         scoreboard's pages and the ending
 animatic.py       -> previews/animatic_<pos>.mp4
 sound.py          -> audio/soundtrack_<pos>.mp3          the sound track, timed to race_<pos>.json; its effects are
                      audio/sfx/*.mp3                     made once by ElevenLabs (ELEVENLABS_API_KEY) and cached
 intro.py          -> out/intro_<pos>_<WxH>_<fps>.mov     the title, with alpha (encode.sh makes it if it is missing)
 blender/build_scene.py                                   builds a film's scene from race_<pos>.json and renders it
+blender/build_throws.py                                  the same for the quarterbacks' film (race_qb.json), with
+                                                         build_scene.py's table, materials and scoreboard
 filmlook.py                                              the film grade: one ffmpeg filter graph
 encode.sh                                                frames + the film look + the title + the sound + a fade
                                                          out -> the film
 ```
 
-`<pos>` is `rb` or `wr`. `./run_all.sh` runs it all but the Blender render, for both films: it
+`<pos>` is `rb`, `wr` or `qb` (the quarterbacks' choreography is `throws.py`, not `race.py`; its
+field, scale strip, end panels and stand rows come from `field.py` too). `./run_all.sh` runs it all but the Blender render, for both films: it
 re-pulls the season in progress from nflverse, then rebuilds the ratings, the races, the prints, the
 animatics and the sound tracks. The 1932-1998 rows are in the repository; `fetch_pfa.py` only needs
 running again to re-scrape them.
@@ -383,6 +447,18 @@ The title and the sound are timed in seconds from the film's start (the sound to
 clock), so a `--frame-step 2` preview encoded at 15 fps keeps them in step. After changing the race,
 rerun `sound.py` for that film.
 
+The quarterbacks' film is rendered the same way with its own script, and has 9,258 frames:
+
+```bash
+python throws.py && python scoreboard.py --position qb && python figures.py --position qb && python sound.py --position qb
+blender -b -P greatest_race_football/blender/build_throws.py -- \
+    --render greatest_race_football/out/frames_qb --device gpu --res 1920x1080 --samples 32 \
+    --quality preview --motion-blur
+CRF=25 greatest_race_football/encode.sh qb greatest_race_football/out/frames_qb 30 greatest_of_their_day_qb_1080p.mp4
+```
+
+`build_throws.py` takes the same options as `build_scene.py` below, but `--position` and `--short`.
+
 Useful options for `build_scene.py`:
 
 | | |
@@ -440,6 +516,21 @@ Receivers:
 | 6889 | 2015: close on Antonio Brown |
 | 8685 | the end: SINCE THE MERGER, and Don Hutson the best before it |
 | 9010 | the end: the top ten since the merger, Jerry Rice first |
+
+Quarterbacks (`build_throws.py`):
+
+| frame | |
+|---|---|
+| 60 | the opening: the board off, the first ten at the line |
+| 1000 | 1976: the scoreboard's page on the field, 57 yards to one |
+| 1400 | 1978: the worked example on the scoreboard, Brodie's 1970 |
+| 1700 | 1980: close on Fouts's record flag |
+| 2230 | 1984: Marino's record, 1.7 yards short of the goal line |
+| 3304 | 1992: close on the line, Marino's arm at the top of his throw |
+| 5100 | 2004: Culpepper's touchdown, the first |
+| 6400 | 2013: Manning's ball in the stands |
+| 7200 | 2019: the wide view, the gold flags at the far end |
+| 9215 | the end: the longest throws since 1970, Manning first |
 
 ## Knobs
 

@@ -102,3 +102,44 @@ Each short is about 1,800 frames, so 7,200 frames in all, with the same work per
    - The output is CRF 18 (`--crf`).
 
    Each short lands in `greatest_race_football/out/shorts/NAME/NAME_short.mp4`. Don't commit them: tell the person where they are and how big. Keep the frames until the person has watched them.
+
+## 3. The quarterbacks' film at 1080p (when the person says to start)
+
+The quarterbacks' film is the throws: each season's top ten throw from the goal line, and each ball goes as far as his season (see "The quarterbacks' film" in `README.md`). It has its own scene script, `blender/build_throws.py`, and 9,258 frames.
+
+1. **Build the inputs** in `greatest_race_football`. This doesn't re-pull the season in progress, so the film matches the previews:
+
+   ```bash
+   python aggregate.py && python metric.py && python field.py
+   python throws.py && python scoreboard.py --position qb && python figures.py --position qb
+   python sound.py --position qb
+   ```
+
+   - `throws.py` should print 9258 frames, 160 quarterbacks and 570 throws. If it doesn't, stop and tell the person.
+   - `figures.py --position qb` paints every quarterback's body, upper arm, forearm and name tag, and the flags' pennants. It takes a while.
+   - The tin sounds are made in `sound.py`, and the crowd is in `audio/sfx/`, so the sound needs no key.
+
+2. **Time one frame.** Use 2013, Manning's throw landing in the stands:
+
+   ```bash
+   blender -b -P greatest_race_football/blender/build_throws.py -- --still 6400 --out greatest_race_football/out/qb_gpu_test.png --device gpu --samples 32 --quality preview --motion-blur
+   ```
+
+   - Check that the log found the GPU.
+   - Multiply the seconds per frame by 9,258 and tell the person the estimate before starting.
+
+3. **Render it.**
+
+   ```bash
+   blender -b -P greatest_race_football/blender/build_throws.py -- --render greatest_race_football/out/frames_qb --device gpu --res 1920x1080 --samples 32 --quality preview --motion-blur
+   ```
+
+   If it stops partway, restart from the last frame written with `--frames FIRST:9257`.
+
+4. **Encode it.**
+
+   ```bash
+   CRF=25 greatest_race_football/encode.sh qb greatest_race_football/out/frames_qb 30 greatest_of_their_day_qb_1080p.mp4
+   ```
+
+   Don't commit the film: tell the person where it is and how big. Keep the frames until the person has watched it.
