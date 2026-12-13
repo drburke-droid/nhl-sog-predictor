@@ -541,6 +541,7 @@ Quarterbacks (`build_throws.py`):
 | frame | |
 |---|---|
 | 60 | the opening: the board off, the first ten at the line |
+| 480 | 1971: the scoreboard's first page, HOW IT WORKS: each throw is a whole season, not one pass |
 | 1000 | 1976: the scoreboard's page on the field, 57 yards to one |
 | 1400 | 1978: the worked example on the scoreboard, Brodie's 1970 |
 | 1700 | 1980: close on Fouts's flag, the best season yet |
@@ -549,6 +550,7 @@ Quarterbacks (`build_throws.py`):
 | 5100 | 2004: Culpepper's touchdown, the first |
 | 6400 | 2013: Manning's ball in the stands |
 | 7200 | 2019: the wide view, the gold flags at the far end |
+| 8950 | the end: THE GREATEST SEASONS, how the game opened up |
 | 9215 | the end: the greatest QB seasons since 1970 in yards down the field, Manning first at 114.0 |
 
 ## Knobs
