@@ -555,7 +555,8 @@ Quarterbacks (`build_throws.py`):
 | 3304 | 1992: close on the line, Marino's arm at the top of his throw |
 | 5100 | 2004: Culpepper's touchdown, the first |
 | 6400 | 2013: Manning's ball in the stands |
-| 7200 | 2019: the wide view, the gold flags at the far end |
+| 6540 | 2014: the camera back out, and the season box up with the call held from the landing, 2013: INTO THE STANDS! |
+| 7200 | 2019: the wide view, the gold flags at the far end (the box: 2018: TOUCHDOWN!) |
 | 8950 | the end: THE GREATEST SEASONS, how the game opened up |
 | 9215 | the end: the greatest QB seasons since 1970 in yards down the field, Manning first at 114.0 |
 
