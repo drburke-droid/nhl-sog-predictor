@@ -1,12 +1,12 @@
 # Sniff test: quarterbacks
 
-A season's throw: passing yards + rushing yards + 20 x touchdowns (passing and rushing) - 45 x interceptions, regular season, times 17 / his team's games that season.  Not otherwise adjusted for the era.  In the film the ball goes that many yards over 57 down the field (Yards), and that is the number it shows.
+A season's score: passing yards + rushing yards + 20 x touchdowns (passing and rushing) - 45 x interceptions, regular season, times 17 / his team's games that season.  Not otherwise adjusted for the era.  In the film each top-10 quarterback throws one ball a season, and it goes the score over 57 yards down the field (Yards): the throw stands for his whole season, so the longest throws are the greatest seasons, and Yards is the number the film shows.
 
 2026 is in progress (games through 2026-12-06): it counts on pace.
 
-## Longest throws since 1970
+## Greatest seasons since 1970
 
-| # | Player | Season | Throw | Yards | Pass yds | Pass TD | Rush yds | Rush TD | INT | Games | Raw |
+| # | Player | Season | Score | Yards | Pass yds | Pass TD | Rush yds | Rush TD | INT | Games | Raw |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Peyton Manning (DEN) | 2013 | 6498 | 114.0 | 5477 | 55 | -31 | 1 | 10 | 16/16 | 6116 |
 | 2 | Drew Brees (NO) | 2011 | 6239 | 109.5 | 5476 | 46 | 86 | 1 | 14 | 16/16 | 5872 |
@@ -51,9 +51,9 @@ A season's throw: passing yards + rushing yards + 20 x touchdowns (passing and r
 
 ## Head to head
 
-Longest throw, and seasons in the top ten.
+Best season (score), and seasons in the top ten.
 
-| Player | Longest | Top tens | Contemporary | Longest | Top tens |
+| Player | Best | Top tens | Contemporary | Best | Top tens |
 |---|---|---|---|---|---|
 | Dan Marino | 5602 | 14 | Joe Montana | 4904 | 10 |
 | Peyton Manning | 6498 | 15 | Tom Brady | 5997 | 18 |

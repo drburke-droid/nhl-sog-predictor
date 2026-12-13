@@ -17,8 +17,9 @@ rink organ (organ.py); this one has the board and the stadium.
 The quarterbacks' film (throws.py) has no lead changes: instead every throw's spring twangs at its
 release, and the ball taps the tin at every bounce, found in its own flight path (the first
 landing loudest, each bounce as loud as the ball is falling fast), panned down the field with
-it; a flag pops up on its spring, and the crowd answers the ticker: a cheer for a top 10 throw,
-more for a touchdown, an air horn for a new record, and the most for the throw into the stands.
+it; a flag pops up on its spring, and the crowd answers the ticker: a cheer for a top 10 season,
+more for a touchdown, an air horn for the best season yet, and the most for the throw into the
+stands.
 
 The effects are made by ElevenLabs (text to sound effects) and kept in audio/sfx/, named by a hash
 of the prompt and settings, so nothing is paid for twice; the key comes from the environment
@@ -430,26 +431,25 @@ def throws_sound(race, sfx, tin, sec, ex):
     for j, fl in enumerate(race["flags"]):
         tin.add(pan(pop[j % len(pop)], x_pan(fl["x"])), sec(fl["pop"]) + 0.03, -12.0 if fl["kind"] == "gold" else -16.0)
 
-    # the crowd: the ticker's calls (the loudest of those at one moment)
-    pri = {"INTO THE STANDS!": 4, "RECORD TOUCHDOWN!": 3, "NEW RECORD!": 3, "TOUCHDOWN!": 2, "TOP 10 THROW": 1}
+    # the crowd: the ticker's calls (the loudest of those at one moment), by their kind (throws.py TICKER)
+    pri = {"stands": 4, "record_td": 3, "record": 3, "touchdown": 2, "gold": 1}
     calls = {}
     for e in race["events"]:
-        f = e["frame"]
+        f, kind = e["frame"], e["kind"]
         near = next((g for g in calls if abs(g - f) <= 6), None)
         if near is None:
-            calls[f] = e["text"]
-        elif pri.get(e["text"], 0) > pri.get(calls[near], 0):
-            calls[near] = e["text"]
+            calls[f] = kind
+        elif pri.get(kind, 0) > pri.get(calls[near], 0):
+            calls[near] = kind
     up = (sec(ex["up"][0]) - 1.0, sec(ex["down"][1])) if ex else (-1, -1)
-    gain = {"TOP 10 THROW": -5.0, "TOUCHDOWN!": -1.0, "NEW RECORD!": 1.0, "RECORD TOUCHDOWN!": 2.0,
-            "INTO THE STANDS!": 3.0}
+    gain = {"gold": -5.0, "touchdown": -1.0, "record": 1.0, "record_td": 2.0, "stands": 3.0}
     horns, last_horn, cheers = [], -1e9, {}
     for i, f in enumerate(sorted(calls)):
         what, t = calls[f], sec(f)
         quiet = up[0] < t < up[1]
         sfx.add(clip("cheer", i % 4), t - 0.35, gain.get(what, -5.0) - (7.0 if quiet else 0.0), fade_in=0.3)
         cheers[what] = cheers.get(what, 0) + 1
-        if what == "INTO THE STANDS!":   # the one: the crowd up twice over, and the horn twice
+        if what == "stands":             # the one: the crowd up twice over, and the horn twice
             sfx.add(clip("cheer", (i + 2) % 4), t + 0.9, 1.0, fade_in=0.5)
             for dt in (0.2, 1.7):
                 sfx.add(clip("air_horn"), t + dt, -4.0)

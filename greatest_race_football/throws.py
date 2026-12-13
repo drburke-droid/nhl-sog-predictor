@@ -1,8 +1,9 @@
 """
 Choreograph the quarterbacks' film: every season since the 1970 merger, the ten best
 quarterbacks stand on the goal line of a tin football field and each throws one ball,
-and how far it goes is his season (metric.py --position qb).  Blender only replays
-what this writes.
+and how far it goes is his whole season (metric.py --position qb): the throw is a
+yardstick for the season, not a pass he threw, so the longest throws are the greatest
+seasons.  Blender only replays what this writes.
 
     python greatest_race_football/throws.py [--seconds-per-season 4.75] [--fps 30]
         ->  out/race_qb.json
@@ -35,10 +36,11 @@ set by how long it hangs), nose along its path and spiralling; on the field it l
 bounces twice (off the stands' front, if it gets that far), skids and lies there a
 couple of seconds, then is gone; in the stands it hops once on its row and stays.
 
-Flags: the ten longest throws so far each have a gold flag where they landed.  When a
-throw beats the tenth, a gold flag pops up there and the shortest one is pulled.  The
-season's longest throw, if it is not a gold one, gets a red flag, pulled when the next
-season's longest lands.  At the end the gold flags are the ten longest throws since 1970.
+Flags: the ten greatest seasons so far (the ten longest throws) each have a gold flag where
+the ball landed.  When a season beats the tenth, a gold flag pops up there and the shortest
+one is pulled.  The year's best season, if it is not a gold one, gets a red flag, pulled
+when the next year's best lands.  At the end the gold flags are the ten greatest seasons
+since 1970, and the scoreboard lists them in yards down the field.
 A flag's pennant flies down the field from its pole, or back up it, or higher on the pole,
 whichever keeps its name clear of the flags already standing.
 
@@ -46,11 +48,11 @@ The camera: it opens low along the line while the board is off and the title is 
 the switch clicks, the board hums, the first volley flies and the camera cranes up to the
 wide view of the whole field.  In the early years it rises to the stadium scoreboard
 behind the grandstand (scoreboard.py), which spells out how a season becomes a throw and
-the first season's longest throw as a worked example, the throws going on below.  Then
-the wide view, coming in close on every new gold flag (longest on a new record), and in
+the first year's best season as a worked example, the throws going on below.  Then the
+wide view, coming in close on every new gold flag (longest on the best season yet), and in
 the quieter years now and then along the line as a volley goes off, or down on the
 season's red flag.  At the end the board is switched off, the camera looks over the gold
-flags and comes down on the longest, then rises to the scoreboard: the ten longest throws.
+flags and comes down on the longest, then rises to the scoreboard: the ten greatest seasons.
 """
 import argparse
 import json
@@ -140,8 +142,10 @@ EXPLAIN = {"after": 0.6, "first": 1.4, "up": 2.8, "down": 2.8, "early": 1.0, "wi
 # the end: the board off, a look over the gold flags, down on the longest, up to the scoreboard
 OUTRO_QB = {"hold": 1.4, "stop": 2.5, "over": 2.6, "look": 4.2, "in": 2.2, "linger": 1.6, "rise": 4.5,
             "page": 9.0, "first_row": 0.5, "row": 0.42, "tail": 3.0}
-TICKER = {"stands": (4, "INTO THE STANDS!"), "record": (3, "NEW RECORD!"), "record_td": (3, "RECORD TOUCHDOWN!"),
-          "touchdown": (2, "TOUCHDOWN!"), "gold": (1, "TOP 10 THROW")}   # what the season box says when a ball lands (the higher wins)
+# what the season box says when a ball lands (the higher wins): the throw stands for his season, so the
+# calls are about the season (a gold flag is a top 10 season since 1970, a record the best season yet)
+TICKER = {"stands": (4, "INTO THE STANDS!"), "record": (3, "BEST SEASON YET!"),
+          "record_td": (3, "TOUCHDOWN! BEST SEASON YET!"), "touchdown": (2, "TOUCHDOWN!"), "gold": (1, "TOP 10 SEASON")}
 RNG = np.random.default_rng(1970)
 
 
@@ -382,8 +386,8 @@ def place_flag(x, y, z, standing):
 
 
 def explainer_pages(ex) -> dict:
-    """The scoreboard's pages: how the throws work, what makes his throw, how the field measures it,
-    and the first season's longest throw worked through."""
+    """The scoreboard's pages: how the throws work (each is a whole season, not a pass), what makes
+    his throw, how the field measures it, and the first season's best worked through."""
     W, A, R = "white", "amber", "red"
 
     def line(*segs, center=True):
@@ -401,10 +405,10 @@ def explainer_pages(ex) -> dict:
     return {
         "rules": {"title": "HOW IT WORKS", "lines": block([
             [("EVERY SEASON THE TOP 10 QUARTERBACKS", W)],
-            [("THROW ONE BALL EACH. HOW FAR IT", W)],
-            [("GOES IS HIS SEASON.", W)],
-            [("GOLD FLAGS: THE 10 LONGEST SO FAR.", A)],
-            [("RED: THE LONGEST OF THE SEASON.", A)]])},
+            [("THROW ONE BALL. HOW FAR IT GOES IS", W)],
+            [("HIS WHOLE SEASON, NOT ONE PASS.", W)],
+            [("GOLD FLAGS: THE 10 BEST SEASONS YET.", A)],
+            [("RED: THE BEST OF THE YEAR.", A)]])},
         "throw": {"title": "HIS SEASON", "lines": block([
             [("HIS PASSING AND RUSHING YARDS,", W)],
             [(f"+ {metric.QB_TD} FOR EVERY TOUCHDOWN,", W)],
@@ -428,13 +432,15 @@ def explainer_pages(ex) -> dict:
 
 def outro_page(first_no1, last_no1) -> dict:
     W, A = "white", "amber"
-    rows = [[("EVERY SEASON SINCE THE 1970 MERGER.", W)],
-            [("THE BALL WENT FARTHER EVERY ERA:", W)],
-            [(f"THE NO. 1 THROW AVERAGED {first_no1:.0f} YARDS", A)],
+    """The page before the top ten: how the game opened up (the year's best season, in yards down the
+    field, in the 1970s and since 2020), and what the list counts."""
+    rows = [[("THE GAME OPENED UP ERA BY ERA:", W)],
+            [(f"THE YEAR'S BEST SEASON WENT {first_no1:.0f} YARDS", A)],
             [(f"IN THE 1970S, {last_no1:.0f} SINCE 2020.", A)],
-            [("THE TEN LONGEST:", W)]]
+            [("THE TEN GREATEST SINCE THE MERGER,", W)],
+            [("IN YARDS DOWNFIELD:", W)]]
     w = max(sum(len(t) for t, _ in r) for r in rows)
-    return {"title": "THE LONGEST THROWS", "lines": [
+    return {"title": "THE GREATEST SEASONS", "lines": [
         {"segs": [list(sg) for sg in r] + [[" " * (w - sum(len(t) for t, _ in r)), W]], "center": True}
         for r in rows]}
 
@@ -478,7 +484,7 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
              for row in top[top.season == s].itertuples()}
     team = {(row.player_id, k): row.team for k, s in enumerate(seasons) for row in top[top.season == s].itertuples()}
 
-    # ---- the flags: the ten longest so far (gold), and the season's longest (red)
+    # ---- the flags: the ten greatest seasons so far (gold), and the year's best (red)
     def land_frame(p, k):
         return rel[(p, k)] + sec(flight_time(score[(p, k)] * SCALE))
     throws = sorted(((land_frame(p, k), p, k) for (p, k) in rel), key=lambda v: v[0])
@@ -678,7 +684,7 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
     ex = {"season": int(seasons[0]), "up": [up0, up0 + sec(E["up"])], "down": [down0, down0 + sec(E["down"])],
           "pages": pages}
 
-    # ---- the scoreboard's tiles: the pages, the outro's page and the ten longest throws
+    # ---- the scoreboard's tiles: the pages, the outro's page and the ten greatest seasons
     tiles, tile_keys, reveal, tile_ix = [], [], [[0, 0.0]], {}
 
     def tile(spec):
@@ -699,7 +705,7 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
             reveal += [[off - sec(E["clear"]), 1.0], [off, 0.0]]
         else:
             reveal += [[off, 1.0], [off + 1, 0.0]]
-    no1s = top.groupby("season").score.max() / QB_YD             # the season's longest throw, yards
+    no1s = top.groupby("season").score.max() / QB_YD             # the year's best season, yards downfield
     page = outro_page(no1s[(no1s.index >= 1970) & (no1s.index < 1980)].mean(), no1s[no1s.index >= 2020].mean())
     tile_keys.append([o_rise, tile(page)])
     reveal += [[o_page, 0.0], [o_page + sec(E["wipe"] * lines_of(page)), 1.0],
@@ -712,7 +718,7 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
                                  else f"{names[p][0][:1]}. {names[p][1]}").upper()
     ten = [{"player": fl["player"], "number": f"{fl['season'] % 100:02d}", "name": board_name(fl["player"])[:9],
             "rating": f"{fl['yards']:.1f}", "season": fl["season"]} for fl in final]      # how far it went, yards
-    title = f"LONGEST THROWS SINCE {seasons[0]}"
+    title = f"GREATEST QB SEASONS SINCE {seasons[0]}"
     tile_keys.append([o_ten, tile({"title": title, "top_ten": ten})])
     step = (o_rows[-1] - o_rows[0]) / (len(o_rows) - 1)
     reveal += [[o_rows[0], 0.0], [round(o_rows[0] + step * len(o_rows)), 1.0]]
@@ -807,10 +813,10 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
     (u0, u1), (d0, d1) = ex["up"], ex["down"]
     fr_ = np.arange(F)
     ew = np.minimum(ease_io((fr_ - u0) / (u1 - u0)), 1 - ease_io((fr_ - d0) / (d1 - d0)))
-    hud = np.ones(F)
-    for f in range(F):
-        w = max(ew[f], 0.0)
-        for sh in shots:
+    hud = np.ones(F)                                # the season box: tucked away for the scoreboard's pages, the
+    for f in range(F):                              # close shots (where it could only sit out of focus: the field
+        w = max(ew[f], 0.0)                         # below the frame is nearer than what is in focus), the
+        for sh in shots:                            # opening and the end
             c0, c1, c2, c3 = sh["c"]
             if c0 <= f < c3:
                 w = max(w, smooth((f - c0) / (c1 - c0)) if f < c1 else (1.0 if f < c2 else 1 - smooth((f - c2) / (c3 - c2))))
@@ -821,23 +827,27 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
         hud[f] = 1 - w
 
     # ---- the ticker on the tin season box, and what the sound needs
-    cands = []                                      # (frame, priority, text): when a ball lands
+    cands = []                                      # (frame, priority, kind): when a ball lands
     for b in balls:
         x = b["score"] * SCALE
         if x >= END_STAND["x"]:
-            cands.append((b["land"] + 1, *TICKER["stands"]))
+            cands.append((b["land"] + 1, TICKER["stands"][0], "stands"))
         elif x >= GOAL_X:
-            cands.append((b["land"] + 1, *TICKER["touchdown"]))
+            cands.append((b["land"] + 1, TICKER["touchdown"][0], "touchdown"))
     for fl in flags:
         if fl["kind"] == "gold" and fl["season"] > seasons[0]:
-            cands.append((fl["pop"], *TICKER[("record_td" if fl["touchdown"] else "record") if fl["record"] else "gold"]))
-    events = []                                     # a higher one cuts the one showing short; a lower one waits its turn
-    for f, pri, text in sorted(cands):
+            kind = ("record_td" if fl["touchdown"] else "record") if fl["record"] else "gold"
+            cands.append((fl["pop"], TICKER[kind][0], kind))
+    events = []                                     # a higher one cuts the one showing short (or replaces one at
+    for f, pri, kind in sorted(cands):              # the same frame); a lower one waits its turn
         if events and f < events[-1]["frame"] + events[-1]["frames"]:
             if pri <= events[-1]["pri"]:
                 continue
-            events[-1]["frames"] = max(1, f - events[-1]["frame"])
-        events.append({"frame": int(f), "text": text, "frames": sec(2.4), "pri": pri})
+            if f == events[-1]["frame"]:
+                events.pop()
+            else:
+                events[-1]["frames"] = f - events[-1]["frame"]
+        events.append({"frame": int(f), "text": TICKER[kind][1], "kind": kind, "frames": sec(2.4), "pri": pri})
     for e in events:
         e.pop("pri")
     label_frames = [0] + [volley[k] - sec(0.4) for k in range(1, n)]

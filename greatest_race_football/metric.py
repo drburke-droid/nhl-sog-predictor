@@ -152,26 +152,29 @@ QB_CHECKS = [("Dan Marino", "Joe Montana"), ("Peyton Manning", "Tom Brady"), ("D
 
 
 def qb_report(q: pd.DataFrame, info=None) -> str:
-    """The quarterbacks' sniff test: the longest throws, each season's top three, the most top-ten throws."""
+    """The quarterbacks' sniff test: the greatest seasons, head to head, the most top tens, each
+    season's top three."""
     lines = ["# Sniff test: quarterbacks", "",
-             f"A season's throw: passing yards + rushing yards + {QB_TD} x touchdowns (passing and rushing) "
+             f"A season's score: passing yards + rushing yards + {QB_TD} x touchdowns (passing and rushing) "
              f"- {QB_INT} x interceptions, regular season, times {QB_GAMES} / his team's games that season.  "
-             "Not otherwise adjusted for the era.  In the film the ball goes that many yards over "
-             f"{QB_YD} down the field (Yards), and that is the number it shows.", ""]
+             "Not otherwise adjusted for the era.  In the film each top-10 quarterback throws one ball a "
+             f"season, and it goes the score over {QB_YD} yards down the field (Yards): the throw stands for "
+             "his whole season, so the longest throws are the greatest seasons, and Yards is the number the "
+             "film shows.", ""]
     if info:
         lines += [f"{info['label']} is in progress (games through {info['through']}): it counts on pace.", ""]
     q = q.sort_values(["season", "score"], ascending=[True, False]).copy()
     q["rank"] = q.groupby("season").cumcount() + 1
     since = q[q.season >= ALL_TIME_SINCE] if ALL_TIME_SINCE else q
-    cols = "| # | Player | Season | Throw | Yards | Pass yds | Pass TD | Rush yds | Rush TD | INT | Games | Raw |"
-    lines += [f"## Longest throws since {ALL_TIME_SINCE}", "", cols, "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    cols = "| # | Player | Season | Score | Yards | Pass yds | Pass TD | Rush yds | Rush TD | INT | Games | Raw |"
+    lines += [f"## Greatest seasons since {ALL_TIME_SINCE}", "", cols, "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, (_, x) in enumerate(since.sort_values("score", ascending=False).head(40).iterrows()):
         lines.append(f"| {i + 1} | {x['name']} ({x['team_code'].upper()}) | {x['season']} | {x['score']:.0f} | "
                      f"{x['score'] / QB_YD:.1f} | {x['pass_yds']:.0f} | {x['pass_td']:.0f} | {x['rush_yds']:.0f} | {x['rush_td']:.0f} | "
                      f"{x['pass_int']:.0f} | {x['gp']:.0f}/{x['team_games']:.0f} | {x['total']:.0f} |")
     top10 = since[since["rank"] <= 10]
-    lines += ["", "## Head to head", "", "Longest throw, and seasons in the top ten.", "",
-              "| Player | Longest | Top tens | Contemporary | Longest | Top tens |", "|---|---|---|---|---|---|"]
+    lines += ["", "## Head to head", "", "Best season (score), and seasons in the top ten.", "",
+              "| Player | Best | Top tens | Contemporary | Best | Top tens |", "|---|---|---|---|---|---|"]
     best, tens = since.groupby("name").score.max(), top10.groupby("name").size()
     for a, b in QB_CHECKS:
         cell = lambda n: f"{n} | {best.get(n, float('nan')):.0f} | {tens.get(n, 0)}"
@@ -389,7 +392,7 @@ def main():
         out.to_csv(OUT / "ratings_qb.csv", index=False)
         (OUT / "sniff_test_qb.md").write_text(qb_report(q, info))
         top = q[q.season >= ALL_TIME_SINCE].sort_values("score", ascending=False).head(10)
-        print(f"wrote {OUT / 'ratings_qb.csv'} and sniff_test_qb.md; longest throws:",
+        print(f"wrote {OUT / 'ratings_qb.csv'} and sniff_test_qb.md; greatest seasons:",
               ", ".join(f"{x['name']} {x['season']} {x['score']:.0f}" for _, x in top.iterrows()))
     for key in [k for k in POSITIONS if args.position in (k, "both", "all")]:
         r = ratings(season_scores(df, POSITIONS[key]), (info["season"], info["share"]) if info else None)

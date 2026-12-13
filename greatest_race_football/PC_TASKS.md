@@ -105,7 +105,7 @@ Each short is about 1,800 frames, so 7,200 frames in all, with the same work per
 
 ## 3. The quarterbacks' film at 1080p (when the person says to start)
 
-The quarterbacks' film is the throws: each season's top ten throw from the goal line, and each ball goes as far as his season (see "The quarterbacks' film" in `README.md`). It has its own scene script, `blender/build_throws.py`, and 9,258 frames.
+The quarterbacks' film is the throws: each season's top ten throw from the goal line, and each ball goes as far as his whole season carries it, so the longest throws are the greatest seasons (see "The quarterbacks' film" in `README.md`). It has its own scene script, `blender/build_throws.py`, and 9,258 frames.
 
 1. **Build the inputs** in `greatest_race_football`. This doesn't re-pull the season in progress, so the film matches the previews:
 

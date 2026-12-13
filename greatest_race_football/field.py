@@ -472,7 +472,7 @@ PANELS = {  # per film, (text, background, ink): the band below the crowd, carry
 PANELS["qb"] = [("THE GREATEST OF THEIR DAY", (190, 36, 40), (246, 238, 220)),
                 ("QUARTERBACKS · 1970 TO TODAY", (246, 238, 220), (24, 44, 110)),
                 ("ONE SEASON, ONE THROW", (24, 44, 110), (246, 238, 220)),
-                (f"{QB_YD} YARDS = 1 YARD DOWN THE FIELD", (246, 238, 220), (190, 36, 40)),
+                (f"{QB_YD} SEASON YARDS = 1 YARD DOWNFIELD", (246, 238, 220), (190, 36, 40)),
                 ("YARDS + TDS - INTS, 17 GAMES", (232, 186, 40), (28, 24, 22))]
 PANEL_W = 0.17                         # one panel, metres along x
 PANEL_PPM = 6000

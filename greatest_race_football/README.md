@@ -8,9 +8,10 @@ electric-football game in Blender and finished as an old, faded film print. As i
 and lights up the top ten since the 1970 merger at the end. They are sisters of the hockey film:
 5:03 each, under its title, with a sound track of the board and the stadium.
 
-A third film, **the quarterbacks' throws**, is on the same board but is not a race: each season the
-top ten quarterbacks throw from the goal line, and each ball goes as far as his season. See [The
-quarterbacks' film](#the-quarterbacks-film-the-throws) below.
+A third film, **the quarterbacks'**, is on the same board but is not a race: each season the top ten
+quarterbacks throw from the goal line, and each ball goes as far as his whole season carries it, a
+yardstick for the greatest seasons. See [The quarterbacks' film](#the-quarterbacks-film-a-season-thrown)
+below.
 
 The rating is the hockey race's, built on yards and touchdowns: each season against the elite at
 his own position that year, smoothed over four seasons. The running backs' version scales rushing
@@ -179,11 +180,12 @@ Moss, Harrison, Fitzgerald, Calvin Johnson, Antonio Brown, Adams, Hill, Chase, N
 Smith-Njigba among them. There are 38 close shots, and one more on Branch while the scoreboard
 works through his 1976 rating.
 
-## The quarterbacks' film: the throws
+## The quarterbacks' film: a season, thrown
 
 The third film (`throws.py`, `blender/build_throws.py`) is not a race. Each season, that year's top
-ten quarterbacks toe the goal line on the same tin board, and each throws once. The ball goes as far
-as his season. 1970 to today, 57 seasons, 5:09 (9,258 frames).
+ten quarterbacks toe the goal line on the same tin board, and each throws one ball. **The throw is a
+yardstick, not a pass:** the ball goes as far as his whole season carries it, so the longest throws
+are the greatest seasons. 1970 to today, 57 seasons, 5:09 (9,258 frames).
 
 - **The score.** Passing yards + rushing yards + 20 for each touchdown (passing or rushing) - 45 for
   each interception, regular season. It is then put on today's schedule: times 17 over his team's
@@ -191,10 +193,13 @@ as his season. 1970 to today, 57 seasons, 5:09 (9,258 frames).
   games 17/9, and the season in progress counts on pace (17 over the games played so far). Nothing
   else is adjusted for the era: the passing game has grown, and the film shows it. The full list is
   in `out/sniff_test_qb.md`.
-- **The field.** 57 season yards make one yard down the field. 5,700 reaches the far goal line, a
-  touchdown. 6,270 reaches the end line, where stepped stands of seated fans begin behind the end
-  zone, with the goal posts in front of them. The scale strip along the near side is marked in
-  season yards.
+- **The field.** 57 season yards carry the ball one yard down the field. 5,700 reaches the far goal
+  line, a touchdown. 6,270 reaches the end line, where stepped stands of seated fans begin behind
+  the end zone, with the goal posts in front of them. The scale strip along the near side is
+  marked in season yards.
+- **The numbers.** Every number the film shows for a season (its pennant, the name tag, the top
+  ten at the end) is how far its ball went, yards down the field to a tenth. Only the scoreboard's
+  explainer pages and the scale strip count in season yards, to show how one becomes the other.
 - **The throw.** His throwing arm is two tin pieces on rivets, at the shoulder and the elbow. He
   winds up and whips it over with the forearm trailing, releases, and follows through down across
   his front. Then the spring takes the arm back, the forearm flopping on its rivet, and a new ball
@@ -202,32 +207,42 @@ as his season. 1970 to today, 57 seasons, 5:09 (9,258 frames).
 - **The ball** flies a slow-motion parabola, spiralling, nose along its path. It lands, bounces
   twice (off the front of the stands, if it gets that far), skids, lies there a couple of seconds
   and is gone. A ball in the stands hops once on its row and stays.
-- **The flags.** The ten longest throws so far each have a gold flag where they landed, a tin
-  pennant with the name, the year and how far it went (BREES, 2011 · 109.5 YARDS). Every number
-  the film shows for a throw (its pennant, the name tag, the top ten at the end) is that
-  distance, yards down the field to a tenth; only the scoreboard's explainer pages and the scale
-  strip count in season yards, to show how one becomes the other. When a throw beats the tenth, a new flag springs up and the
-  shortest is pulled. The season's longest throw, if it isn't a gold one, gets a red flag until
-  the next season's longest lands. At the end the gold flags are the ten longest since 1970.
+- **The flags.** The ten greatest seasons so far each have a gold flag where the ball landed, a tin
+  pennant with the name, the year and how far it went (BREES, 2011 · 109.5 YARDS). When a season
+  beats the tenth, a new flag springs up and the shortest is pulled. The year's best season, if it
+  isn't a gold one, gets a red flag until the next year's best lands. At the end the gold flags are
+  the ten greatest seasons since 1970.
 
-John Brodie sets the first mark in 1970. The record then goes to Roman Gabriel (1973), Ken Anderson
-(1975), Bert Jones (1976), and Dan Fouts three years running (1980-82; his 1982 is the strike
-season, 2,756 in nine games, a 5,206 pace: 91.3 yards). Dan Marino's 1984 goes 98.3 yards, 1.7
-short of the goal line. Daunte Culpepper's 2004 is the first touchdown (101.6), followed by Tom
+John Brodie's 1970 sets the first mark. The best season yet then goes to Roman Gabriel (1973), Ken
+Anderson (1975), Bert Jones (1976), and Dan Fouts three years running (1980-82; his 1982 is the
+strike season, 2,756 in nine games, a 5,206 pace: 91.3 yards). Dan Marino's 1984 goes 98.3 yards,
+1.7 short of the goal line. Daunte Culpepper's 2004 is the first touchdown (101.6), followed by Tom
 Brady's 2007 (104.1) and Drew Brees's 2011 (109.5). Peyton Manning's 2013, 6,498, goes 114.0
-yards, into the stands: the only throw that gets there. The top ten since 1970, in yards: Manning
-2013 114.0, Brees 2011 109.5, Mahomes 2018 109.4, Watson 2020 105.7, Brady 2011 105.2, Mahomes
-2022 104.7, Brady 2007 104.1, Rodgers 2011 104.1, Mahomes 2020 104.0, Brees 2013 102.8. The season's longest throw went
-64 yards on average in the 1970s, and 99 since 2020. Joe Burrow's 2026, on pace, scores by a hair.
+yards, into the stands: the only season that gets there. The greatest seasons since 1970, in yards
+down the field: Manning 2013 114.0, Brees 2011 109.5, Mahomes 2018 109.4, Watson 2020 105.7, Brady
+2011 105.2, Mahomes 2022 104.7, Brady 2007 104.1, Rodgers 2011 104.1, Mahomes 2020 104.0, Brees
+2013 102.8. The year's best season went 64 yards on average in the 1970s, and 99 since 2020. Joe
+Burrow's 2026, on pace, scores by a hair.
 
-The scoreboard explains the throw in the early years, with the 1970 season's longest as the worked
-example. The camera comes in close on every new gold flag, closest on a record. The ticker calls
-TOP 10 THROW, TOUCHDOWN!, NEW RECORD! and INTO THE STANDS!.
+What the film says on screen:
+
+- **The scoreboard**, in the early years: HOW IT WORKS ("every season the top 10 quarterbacks throw
+  one ball; how far it goes is his whole season, not one pass"), HIS SEASON (the score), THE FIELD
+  (57 to one), and the 1970 season's best, John Brodie's, worked through to 64.8 yards.
+- **The ticker** on the season box: TOP 10 SEASON, TOUCHDOWN!, BEST SEASON YET!, TOUCHDOWN! BEST
+  SEASON YET! and INTO THE STANDS!.
+- **The end**: THE GREATEST SEASONS (how the game opened up), then GREATEST QB SEASONS SINCE 1970,
+  the ten in yards down the field.
+- **The panels** under the grandstand: ONE SEASON, ONE THROW · 57 SEASON YARDS = 1 YARD DOWNFIELD ·
+  YARDS + TDS - INTS, 17 GAMES.
+
+The camera comes in close on every new gold flag, closest on the best season yet.
 
 The sound is the films' board and stadium. Each throw's spring twangs at its release, and the ball
 taps the tin at every bounce, as loud as it was falling fast. A flag springs up with a boing. The
-crowd cheers a top 10 throw, roars a touchdown, and blows an air horn for a record (twice for the
-stands). The tin sounds are synthesised in `sound.py`; the crowd is the films' ElevenLabs effects.
+crowd cheers a top 10 season, roars a touchdown, and blows an air horn for the best season yet
+(twice for the stands). The tin sounds are synthesised in `sound.py`; the crowd is the films'
+ElevenLabs effects.
 
 ## The career shorts
 
@@ -329,7 +344,7 @@ To check the titles over one frame: `python greatest_race_football/shorts.py sti
 | `brand/logo.png` | the channel's logo, under the title |
 | `out/ratings_rb.csv`, `ratings_wr.csv` | every rated season at the position since 1932, with score and rating |
 | `out/alltime_rb.csv`, `alltime_wr.csv` | the list behind the top ten at the end: each player's best five seasons since the 1970 merger, counted by the size of the league |
-| `out/ratings_qb.csv`, `out/sniff_test_qb.md` | every quarterback's season since 1932 with its throw, and the longest throws, head to head, most top tens, season by season |
+| `out/ratings_qb.csv`, `out/sniff_test_qb.md` | every quarterback's season since 1932 with its score, and the greatest seasons (with how far each throws the ball), head to head, most top tens, season by season |
 | `out/sniff_test_rb.md`, `sniff_test_wr.md` | the top 25 since the merger and the top ten before it, head-to-head checks, No. 1 by season, seasons at No. 1, highest peaks, best single seasons |
 | `out/season_info.json` | the season in progress: how much of it is played, games through |
 
@@ -528,13 +543,13 @@ Quarterbacks (`build_throws.py`):
 | 60 | the opening: the board off, the first ten at the line |
 | 1000 | 1976: the scoreboard's page on the field, 57 yards to one |
 | 1400 | 1978: the worked example on the scoreboard, Brodie's 1970 |
-| 1700 | 1980: close on Fouts's record flag |
-| 2230 | 1984: Marino's record, 1.7 yards short of the goal line |
+| 1700 | 1980: close on Fouts's flag, the best season yet |
+| 2230 | 1984: Marino's, the best season yet, 1.7 yards short of the goal line |
 | 3304 | 1992: close on the line, Marino's arm at the top of his throw |
 | 5100 | 2004: Culpepper's touchdown, the first |
 | 6400 | 2013: Manning's ball in the stands |
 | 7200 | 2019: the wide view, the gold flags at the far end |
-| 9215 | the end: the longest throws since 1970 in yards, Manning first at 114.0 |
+| 9215 | the end: the greatest QB seasons since 1970 in yards down the field, Manning first at 114.0 |
 
 ## Knobs
 
