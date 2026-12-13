@@ -146,6 +146,10 @@ OUTRO_QB = {"hold": 1.4, "stop": 2.5, "over": 2.6, "look": 4.2, "in": 2.2, "ling
 # calls are about the season (a gold flag is a top 10 season since 1970, a record the best season yet)
 TICKER = {"stands": (4, "INTO THE STANDS!"), "record": (3, "BEST SEASON YET!"),
           "record_td": (3, "TOUCHDOWN! BEST SEASON YET!"), "touchdown": (2, "TOUCHDOWN!"), "gold": (1, "TOP 10 SEASON")}
+# a call made while the box is folded away (a close shot) waits for it to be up "read" seconds, up to "wait"
+# seconds (longer, as for the scoreboard's pages, and it goes uncalled); an equal call after it lets it show
+# "least" seconds first; a call cut shorter than "read" is not shown
+TICKER_HOLD = {"wait": 5.5, "least": 1.6, "read": 1.0}
 RNG = np.random.default_rng(1970)
 
 
@@ -827,30 +831,61 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
         hud[f] = 1 - w
 
     # ---- the ticker on the tin season box, and what the sound needs
-    cands = []                                      # (frame, priority, kind): when a ball lands
+    cands = []                                      # (frame, priority, kind, season): when a ball lands
     for b in balls:
         x = b["score"] * SCALE
         if x >= END_STAND["x"]:
-            cands.append((b["land"] + 1, TICKER["stands"][0], "stands"))
+            cands.append((b["land"] + 1, TICKER["stands"][0], "stands", int(b["season"])))
         elif x >= GOAL_X:
-            cands.append((b["land"] + 1, TICKER["touchdown"][0], "touchdown"))
+            cands.append((b["land"] + 1, TICKER["touchdown"][0], "touchdown", int(b["season"])))
     for fl in flags:
         if fl["kind"] == "gold" and fl["season"] > seasons[0]:
             kind = ("record_td" if fl["touchdown"] else "record") if fl["record"] else "gold"
-            cands.append((fl["pop"], TICKER[kind][0], kind))
-    events = []                                     # a higher one cuts the one showing short (or replaces one at
-    for f, pri, kind in sorted(cands):              # the same frame); a lower one waits its turn
+            cands.append((fl["pop"], TICKER[kind][0], kind, int(fl["season"])))
+    events, of = [], []                             # a higher one cuts the one showing short (or replaces one at
+    for f, pri, kind, season in sorted(cands):      # the same frame); a lower one waits its turn
         if events and f < events[-1]["frame"] + events[-1]["frames"]:
             if pri <= events[-1]["pri"]:
                 continue
             if f == events[-1]["frame"]:
                 events.pop()
+                of.pop()
             else:
                 events[-1]["frames"] = f - events[-1]["frame"]
         events.append({"frame": int(f), "text": TICKER[kind][1], "kind": kind, "frames": sec(2.4), "pri": pri})
+        of.append(season)
+    # what the box shows of them (the sound keeps the events, at the landing): a call made while the box
+    # is folded away, or about to fold, waits until it is up for a second; a higher call cuts the one
+    # showing short, an equal one lets it show a while first, a lower one goes uncalled; one cut to a
+    # flash is not shown at all; and each says whose season it is (most are still up as the box moves on)
+    label_frames = [0] + [volley[k] - sec(0.4) for k in range(1, n)]
+    wait, least, read = (sec(TICKER_HOLD[k]) for k in ("wait", "least", "read"))
+    up = hud >= 0.5
+    held = []
+    for e, season in zip(events, of):
+        s = e["frame"]
+        while s < F - read and s - e["frame"] <= wait and not up[s:s + read].all():
+            s += 1
+        if s < F - read and s - e["frame"] <= wait:
+            held.append((s, -e["pri"], e, season))
+    ticker = []
+    for s, _, e, season in sorted(held, key=lambda h: h[:2]):
+        if ticker and s < ticker[-1]["frame"] + ticker[-1]["frames"]:
+            cur = ticker[-1]
+            if e["pri"] < cur["pri"]:
+                continue
+            if e["pri"] == cur["pri"]:
+                s = max(s, cur["frame"] + least)
+        ticker.append({"frame": int(s), "text": e["text"], "frames": e["frames"], "pri": e["pri"], "season": season})
+    ticker.sort(key=lambda t: t["frame"])
+    for t, nxt in zip(ticker, ticker[1:]):
+        t["frames"] = min(t["frames"], nxt["frame"] - t["frame"])
+    ticker = [t for t in ticker if t["frames"] >= read]
+    for t in ticker:
+        t["text"] = f"{season_label(t.pop('season'))}: {t['text']}"
+        t.pop("pri")
     for e in events:
         e.pop("pri")
-    label_frames = [0] + [volley[k] - sec(0.4) for k in range(1, n)]
     outro = {"stop": [int(stop_a), int(stop_a + sec(o["stop"]))], "over": int(o_over), "in": int(o_in),
              "rise": int(o_rise), "board": int(o_board), "page": int(o_page), "ten": int(o_ten),
              "rows": [int(v) for v in o_rows], "blink": int(o_blink), "down": int(o_over),
@@ -866,7 +901,7 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
         "seasons": [int(s) for s in seasons], "season_labels": [season_label(int(s)) for s in seasons],
         "label_frames": [int(v) for v in label_frames], "volleys": [int(v) for v in volley],
         "board_on": int(on_f), "board_off": [int(stop_a), int(stop_a + sec(o["stop"]))],
-        "players": players, "balls": balls, "flags": flags, "shots": shots, "events": events,
+        "players": players, "balls": balls, "flags": flags, "shots": shots, "events": events, "ticker": ticker,
         "explainer": ex, "outro": outro, "board": board,
         "camera": {"lens": LENS, "frames": [{"t": [round(v, 4) for v in c["t"]], "w": round(c["w"], 4),
                                              "el": round(c["el"], 3), "az": round(c["az"], 3),

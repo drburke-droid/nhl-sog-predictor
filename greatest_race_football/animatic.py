@@ -399,7 +399,7 @@ def throws_animatic(a):
         if cam["hud"][f] > 0.5:
             k = int(k_of[f])
             d.text((24 * s, H - 14 * s), race["season_labels"][k], font=f_big, fill=(255, 170, 60), anchor="lb")
-            for e in race["events"]:
+            for e in race.get("ticker", race["events"]):
                 if e["frame"] <= f < e["frame"] + e.get("frames", 60):
                     d.text((24 * s, H - 76 * s), e["text"], font=f_mid, fill=(255, 80, 60), anchor="lb")
         face = board_face(f)

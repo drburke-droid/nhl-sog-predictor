@@ -611,7 +611,7 @@ def install_handler(race, carriers):
         "label_frames": race["label_frames"],
         "labels": race["season_labels"],
         "seasons": race["seasons"],
-        "events": [[e["frame"], e["text"], e["frames"]] for e in race["events"]],
+        "events": [[e["frame"], e["text"], e["frames"]] for e in race.get("ticker", race["events"])],
         "ticker_frames": int(race["fps"] * 2.4),
         "carriers": carriers,
     }

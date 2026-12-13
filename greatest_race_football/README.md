@@ -230,7 +230,11 @@ What the film says on screen:
   one ball; how far it goes is his whole season, not one pass"), HIS SEASON (the score), THE FIELD
   (57 to one), and the 1970 season's best, John Brodie's, worked through to 64.8 yards.
 - **The ticker** on the season box: TOP 10 SEASON, TOUCHDOWN!, BEST SEASON YET!, TOUCHDOWN! BEST
-  SEASON YET! and INTO THE STANDS!.
+  SEASON YET! and INTO THE STANDS!, each with its year in front (2013: INTO THE STANDS!), as most
+  are still up when the box moves on to the next season. The box folds away while the camera is in
+  close, so a call made then waits for it to come back up (`TICKER_HOLD`, up to 5.5 s): the big
+  ones all fall in close shots, and come up as the camera pulls back. The crowd's roar stays on the
+  landing. The calls made under the scoreboard's opening pages go unshown.
 - **The end**: THE GREATEST SEASONS (how the game opened up), then GREATEST QB SEASONS SINCE 1970,
   the ten in yards down the field.
 - **The panels** under the grandstand: ONE SEASON, ONE THROW · 57 SEASON YARDS = 1 YARD DOWNFIELD ·
