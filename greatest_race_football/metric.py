@@ -5,9 +5,11 @@ several seasons.  The same method as the hockey race (greatest_race/metric.py),
 with yards and touchdowns in place of goals and assists.  There are two films,
 one for running backs and one for receivers, and each has its own rating.
 
-    python greatest_race_football/metric.py            ->  both films
+    python greatest_race_football/metric.py            ->  all three films
     python greatest_race_football/metric.py --position rb
         -> out/ratings_rb.csv, out/sniff_test_rb.md  (and _wr for receivers)
+    python greatest_race_football/metric.py --position qb
+        -> out/ratings_qb.csv, out/sniff_test_qb.md  (the quarterbacks' throws: one season, one score)
 
 Who is in it: a season counts for the position he played that season (HB and
 FB are running backs; flankers, split ends and the ends of the 1930s-50s are
@@ -34,6 +36,13 @@ Per season (see METRIC.md for the reasoning):
 The rating shown is a weighted average of his last four played seasons at the
 position (45/30/17/8), times 100; slots before his debut count as ROOKIE_PRIOR.
 A season in progress counts in proportion to how much of it has been played.
+
+The quarterbacks' film is simpler: each season is one throw, so a quarterback's
+score is that season alone, regular season only, times 100.  His production is
+his adjusted net passing yards (yards, less the yards lost to sacks, plus
+QB_TD for each touchdown pass, less QB_INT for each interception: the numerator
+of the familiar ANY/A) plus his rushing yards and QB_TD for each rushing
+touchdown; then steps 2 and 3 as above, against the other passers that season.
 """
 import argparse
 import json
@@ -56,6 +65,7 @@ PLAYOFF_SHRINK = 1            # playoff pace shrunk toward the benchmark by this
 WEIGHTS = [0.45, 0.30, 0.17, 0.08]   # this season, last season, ...
 ROOKIE_PRIOR = 0.70           # fills the window's slots before a player's debut
 KEEP_TOP = 100                # ratings_<pos>.csv keeps this many a season
+QB_TD, QB_INT = 20, 45        # the quarterbacks: a touchdown adds, an interception costs, this many yards
 SKIP_TOP = 2                  # the benchmark leaves out the top this-many (the outliers)
 
 # all time (the scoreboard's top ten at the end of each film): the race rates a player against
@@ -117,6 +127,76 @@ def production(df: pd.DataFrame, cfg: dict) -> pd.Series:
     else:
         main, other = df.rec_yds, df.rush_yds
     return main + cfg["other"] * other + TD_YARDS * (df.rush_td + df.rec_td)
+
+
+def qb_scores(df: pd.DataFrame) -> pd.DataFrame:
+    """The quarterbacks' season scores (x100): adjusted net yards and rushing per game, with the
+    games-played penalty, against the passers ranked 3 to K+1 that season.  Every passer season
+    (more passes than runs and catches), regular season only."""
+    teams = df.groupby(["season", "league"]).team.nunique().rename("teams").reset_index()
+    teams["k"] = teams.teams.map(bench_k)
+    q = df[passer(df) & (df.pass_att >= 1)].copy()
+    q["net_yds"] = q.pass_yds - q.pass_sk_yds
+    q["prod"] = q.net_yds + QB_TD * q.pass_td - QB_INT * q.pass_int + q.rush_yds + QB_TD * q.rush_td
+    q["avail"] = np.minimum(1.0, q.gp / q.team_games)
+    q["pace"] = q["prod"] / q.gp.clip(lower=1) * q.avail ** AVAIL_EXP
+    q["qual"] = q.gp >= QUALIFY * q.team_games
+    q = q.merge(teams[["season", "league", "k"]], on=["season", "league"])
+
+    def benchmark(group: pd.DataFrame) -> float:
+        k = int(group.k.iloc[0])
+        top = group[group.qual].pace.sort_values(ascending=False)
+        skip = SKIP_TOP if len(top) > SKIP_TOP + 2 else 0
+        return top.iloc[skip:skip + k - 1].mean()
+
+    keys = ["season", "league"]
+    b = q.groupby(keys)[["pace", "qual", "k"]].apply(benchmark).rename("bench").reset_index()
+    q = q.merge(b, on=keys)
+    q["score"] = q.pace / q.bench * 100
+    return q
+
+
+QB_CHECKS = [("Dan Marino", "Joe Montana"), ("Peyton Manning", "Tom Brady"), ("Dan Fouts", "Terry Bradshaw"),
+             ("Steve Young", "Brett Favre"), ("Patrick Mahomes", "Josh Allen"), ("Drew Brees", "Aaron Rodgers"),
+             ("Roger Staubach", "Fran Tarkenton"), ("Warren Moon", "Jim Kelly")]
+
+
+def qb_report(q: pd.DataFrame, info=None) -> str:
+    """The quarterbacks' sniff test: the best throws, each season's top three, the most top-ten throws."""
+    lines = ["# Sniff test: quarterbacks", "",
+             f"A season's score: (passing yards - sack yards + {QB_TD} x TD passes - {QB_INT} x interceptions "
+             f"+ rushing yards + {QB_TD} x rushing TDs) a game, times sqrt(share of his team's games played, "
+             f"at most 1), against the average of the qualified passers ranked 3 to K+1 that season, x 100. "
+             "Regular season only.", ""]
+    if info:
+        lines += [f"{info['label']} is in progress (games through {info['through']}).", ""]
+    q = q.sort_values(["season", "score"], ascending=[True, False]).copy()
+    q["rank"] = q.groupby("season").cumcount() + 1
+    since = q[q.season >= ALL_TIME_SINCE] if ALL_TIME_SINCE else q
+    cols = "| # | Player | Season | Score | Pass yds | Sack yds | TD | INT | Rush yds | Rush TD | Games |"
+    lines += [f"## Best seasons since {ALL_TIME_SINCE}", "", cols, "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for i, (_, x) in enumerate(since.sort_values("score", ascending=False).head(40).iterrows()):
+        lines.append(f"| {i + 1} | {x['name']} ({x['team_code'].upper()}) | {x['season']} | {x['score']:.1f} | "
+                     f"{x['pass_yds']:.0f} | {x['pass_sk_yds']:.0f} | {x['pass_td']:.0f} | {x['pass_int']:.0f} | "
+                     f"{x['rush_yds']:.0f} | {x['rush_td']:.0f} | {x['gp']:.0f}/{x['team_games']:.0f} |")
+    top10 = since[since["rank"] <= 10]
+    lines += ["", "## Head to head", "", "Best season score, and seasons in the top ten.", "",
+              "| Player | Best | Top tens | Contemporary | Best | Top tens |", "|---|---|---|---|---|---|"]
+    best, tens = since.groupby("name").score.max(), top10.groupby("name").size()
+    for a, b in QB_CHECKS:
+        cell = lambda n: f"{n} | {best.get(n, float('nan')):.1f} | {tens.get(n, 0)}"
+        lines.append(f"| {cell(a)} | {cell(b)} |")
+    lines += ["", "## Most seasons in the top ten", "", "| Player | Top tens | No. 1 | Span |", "|---|---|---|---|"]
+    ones = since[since["rank"] == 1].groupby("name").size()
+    span = top10.groupby("name").season.agg(["min", "max"])
+    for n, c in tens.sort_values(ascending=False).head(25).items():
+        lines.append(f"| {n} | {c} | {ones.get(n, 0)} | {span.loc[n, 'min']}-{span.loc[n, 'max']} |")
+    lines += ["", "## Season by season", "", "| Season | #1 | #2 | #3 | #10 |", "|---|---|---|---|---|"]
+    for s, g in since.groupby("season"):
+        t = g.head(10).to_dict("records")
+        cell = lambda x: f"{x['name']} ({x['team_code'].upper()}) {x['score']:.0f}"
+        lines.append(f"| {s} | **{cell(t[0])}** | {cell(t[1])} | {cell(t[2])} | {cell(t[-1])} |")
+    return "\n".join(lines) + "\n"
 
 
 def season_scores(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
@@ -300,11 +380,29 @@ def load() -> tuple[pd.DataFrame, dict | None]:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--position", choices=[*POSITIONS, "both"], default="both")
+    ap.add_argument("--position", choices=[*POSITIONS, "qb", "both", "all"], default="all",
+                    help="both: rb and wr; all: rb, wr and qb")
     args = ap.parse_args()
     df, info = load()
     (OUT / "season_info.json").write_text(json.dumps(info))
-    for key in POSITIONS if args.position == "both" else [args.position]:
+    if args.position in ("qb", "all"):
+        q = qb_scores(df)
+        keep = ["season", "league", "player_id", "name", "team", "team_code", "gp", "team_games", "pass_att",
+                "pass_cmp", "pass_yds", "pass_td", "pass_int", "pass_sk", "pass_sk_yds", "rush_att", "rush_yds",
+                "rush_td", "prod", "pace", "bench", "score"]
+        out = q[keep].sort_values(["season", "score"], ascending=[True, False])
+        out = out[out.groupby("season").cumcount() < KEEP_TOP].copy()
+        ints = ["gp", "team_games", "pass_att", "pass_cmp", "pass_yds", "pass_td", "pass_int", "pass_sk",
+                "pass_sk_yds", "rush_att", "rush_yds", "rush_td", "prod"]
+        out[ints] = out[ints].round().astype(int)
+        out[["pace", "bench"]] = out[["pace", "bench"]].round(3)
+        out["score"] = out.score.round(3)
+        out.to_csv(OUT / "ratings_qb.csv", index=False)
+        (OUT / "sniff_test_qb.md").write_text(qb_report(q, info))
+        top = q[q.season >= ALL_TIME_SINCE].sort_values("score", ascending=False).head(10)
+        print(f"wrote {OUT / 'ratings_qb.csv'} and sniff_test_qb.md; best throws:",
+              ", ".join(f"{x['name']} {x['season']} {x['score']:.1f}" for _, x in top.iterrows()))
+    for key in [k for k in POSITIONS if args.position in (k, "both", "all")]:
         r = ratings(season_scores(df, POSITIONS[key]), (info["season"], info["share"]) if info else None)
         keep = ["season", "league", "player_id", "name", "pos", "pos_career", "team", "team_code", "teams", "gp",
                 "team_games", "rush_att", "rush_yds", "rush_td", "rec", "rec_yds", "rec_td", "yds", "td", "po_gp",

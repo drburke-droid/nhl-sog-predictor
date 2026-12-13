@@ -3,7 +3,7 @@ Every team-season of pro football from 1932 (the first season with official
 individual statistics) to 1998, from Pro Football Archives
 (profootballarchives.com): the roster (number, position, height, weight, age,
 games played) and each player's rushing, receiving and passing, regular season
-and playoffs.  The AFL's ten seasons (1960-69) are included: the NFL's record
+and playoffs (passing with interceptions and sacks).  The AFL's ten seasons (1960-69) are included: the NFL's record
 book counts them.  The AAFC (1946-49) is not, as the NFL's does not.
 
     python greatest_race_football/fetch_pfa.py            # 1932-1998
@@ -121,7 +121,8 @@ def stat_rows(t: dict, title: str, cols: dict) -> dict:
 STATS = {
     "RUSHING": {"rush_att": "ATT", "rush_yds": "YDS", "rush_td": "TD"},
     "RECEIVING": {"rec": "REC", "rec_yds": "YDS", "rec_td": "TD"},
-    "PASSING": {"pass_att": "ATT", "pass_cmp": "COM", "pass_yds": "YDS", "pass_td": "TD"},
+    "PASSING": {"pass_att": "ATT", "pass_cmp": "COM", "pass_yds": "YDS", "pass_td": "TD", "pass_int": "INT",
+                "pass_sk": "TS", "pass_sk_yds": "YL"},           # TS, YL: times sacked, yards lost
 }
 
 

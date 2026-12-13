@@ -8,6 +8,8 @@ played), the player list (height, weight, birth date) and the season rosters
 
     python greatest_race_football/fetch_nflverse.py          # 1999 to metric.LAST_SEASON
     python greatest_race_football/fetch_nflverse.py 2026     # re-pull the season in progress
+    python greatest_race_football/fetch_nflverse.py --cached # re-roll the player seasons from the cached
+                                                              # weekly files alone (no download)
 
 The weekly files are cached in out/cache/nflverse/ (not committed); the season
 in progress is always fetched fresh.  Writes data/nfl_history/
@@ -49,11 +51,13 @@ def season_rows(season: int, fresh: bool) -> pd.DataFrame:
     stats = {"carries": "rush_att", "rushing_yards": "rush_yds", "rushing_tds": "rush_td",
              "receptions": "rec", "receiving_yards": "rec_yds", "receiving_tds": "rec_td",
              "attempts": "pass_att", "completions": "pass_cmp", "passing_yards": "pass_yds",
-             "passing_tds": "pass_td"}
+             "passing_tds": "pass_td", "passing_interceptions": "pass_int", "sacks_suffered": "pass_sk",
+             "sack_yards_lost": "pass_sk_yds"}
     g = (w.groupby(["season", "game_type", "player_id", "team"])
          .agg(name=("player_display_name", "last"), pos=("position", "last"),
               gp=("game_id", "nunique"), **{v: (k, "sum") for k, v in stats.items()})
          .reset_index())
+    g["pass_sk_yds"] = -g.pass_sk_yds        # nflverse counts the yards lost as negative; the archive, positive
     g["league"] = "nfl"
     g["team_code"] = g.team
     return g
@@ -108,6 +112,19 @@ def main(seasons):
           f"games through {teams.last_date.max()}")
 
 
+def cached(seasons):
+    """The player seasons again from the weekly files already in the cache, nothing downloaded (the
+    season in progress as it was last pulled), so a new column leaves every film's numbers as they were."""
+    rows = [season_rows(s, fresh=False) for s in seasons]
+    df = pd.concat(rows)
+    path = DATA / "nflverse_player_seasons.csv.gz"
+    df.sort_values(["season", "game_type", "team_code", "player_id"]).to_csv(path, index=False, compression="gzip")
+    print(f"{len(df)} player rows from the cache -> {path}")
+
+
 if __name__ == "__main__":
-    args = [int(a) for a in sys.argv[1:]]
-    main(args or list(range(FIRST, LAST_SEASON + 1)))
+    if "--cached" in sys.argv:
+        cached(list(range(FIRST, LAST_SEASON + 1)))
+    else:
+        args = [int(a) for a in sys.argv[1:]]
+        main(args or list(range(FIRST, LAST_SEASON + 1)))

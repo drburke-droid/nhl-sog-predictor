@@ -17,6 +17,9 @@ Columns of seasons.csv
     team            the team he played most games for (team_name in full); teams 'A>B'
     gp, team_games  games he played, games his team played
     rush_att, rush_yds, rush_td, rec, rec_yds, rec_td, pass_att
+    pass_cmp, pass_yds, pass_td, pass_int, pass_sk, pass_sk_yds
+                    passing: completions, yards, touchdowns, interceptions, times
+                    sacked and the yards lost to sacks (the quarterbacks' film)
     po_gp, po_yds, po_td    playoffs: games, scrimmage yards, scrimmage touchdowns
     last_date       the date of the last game played that season (1999 on)
 
@@ -35,7 +38,8 @@ DATA = ROOT.parent / "data" / "nfl_history"
 OUT = ROOT / "out"
 SEAM = 1999
 
-STAT = ["rush_att", "rush_yds", "rush_td", "rec", "rec_yds", "rec_td", "pass_att"]
+STAT = ["rush_att", "rush_yds", "rush_td", "rec", "rec_yds", "rec_td", "pass_att",
+        "pass_cmp", "pass_yds", "pass_td", "pass_int", "pass_sk", "pass_sk_yds"]
 BACKS = {"QB", "TB", "HB", "FB", "WB", "BB", "LH", "RH", "LOH", "ROH", "OH", "LHB", "RHB", "RB", "B", "SB",
          "UB", "OB", "DB", "QB-TB"}
 ENDS = {"E", "OE", "LOE", "ROE", "LE", "RE", "SE", "FL", "WR", "SPE", "OE-DE", "WB/E"}
@@ -269,7 +273,19 @@ def main():
     prod = out.rush_yds + out.rec_yds + 20 * (out.rush_td + out.rec_td)
     rank = prod.groupby(out.season).rank(ascending=False, method="first")
     real = set(out.player_id[rank <= 60])
-    bios = {k: v for k, v in bios.items() if k in real}
+    # the quarterbacks' film: a passing season among the top forty of its year; one who is in it
+    # alone wears the number of his best passing season (the others keep the one picked above)
+    passing = out.pass_yds - out.pass_sk_yds + 20 * out.pass_td - 45 * out.pass_int
+    qb_rank = passing.groupby(out.season).rank(ascending=False, method="first")
+    qbs = set(out.player_id[qb_rank <= 40]) - real
+    best_qb = (out.assign(prod=passing).sort_values(["prod", "season"], kind="stable")
+               .groupby("player_id").tail(1)[["player_id", "season"]])
+    for pid, num in zip(*best_qb[best_qb.player_id.isin(qbs)].merge(worn, on=["player_id", "season"], how="left")
+                        [["player_id", "number"]].to_numpy().T):
+        num = num if pd.notna(num) else usual.get(pid)
+        if pid in bios and num is not None and pd.notna(num):
+            bios[pid]["number"] = str(int(num))
+    bios = {k: v for k, v in bios.items() if k in real | qbs}
     (OUT / "players.json").write_text(json.dumps(bios, separators=(",", ":")))
     print(f"{len(out)} player-seasons {out.season.min()}-{out.season.max()}, {len(bios)} players")
 
