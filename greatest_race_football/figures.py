@@ -793,12 +793,12 @@ def main(kind: str, only=None):
 # ------------------------------------------------------------ the quarterbacks' flags
 
 FLAG_PX = (880, 320)             # the pennant's print (blender/build_throws.py FLAG_W x FLAG_H)
-FLAG_INKS = {"gold": ((226, 176, 52), (30, 26, 22), (150, 38, 32)),    # (cloth, name, year and score)
+FLAG_INKS = {"gold": ((226, 176, 52), (30, 26, 22), (150, 38, 32)),    # (cloth, name, year and yards)
              "red": ((176, 40, 36), (246, 238, 218), (246, 214, 120))}
 
 
 def pennant(fl: dict) -> Image.Image:
-    """A flag's cloth (throws.py "flags"): his name as big as it will go, the season and the score
+    """A flag's cloth (throws.py "flags"): his name as big as it will go, the season and how far it went
     under it, a hem along the pole; enamelled tin, gold for the ten longest throws so far, red for
     the season's longest."""
     cw, ch = FLAG_PX
@@ -826,8 +826,15 @@ def pennant(fl: dict) -> Image.Image:
     bb = d.textbbox((0, 0), fl["name"], font=fn)
     cx = (hem + 30 if hx == 0 else 30) + room / 2
     d.text((cx - (bb[0] + bb[2]) / 2, ch * 0.36 - (bb[1] + bb[3]) / 2), fl["name"], font=fn, fill=ink)
-    fs = ImageFont.truetype(str(FONTS / "Graduate-Regular.ttf"), 62)
-    d.text((cx, ch * 0.80), f"{fl['season']}  ·  {fl['score']:,}", font=fs, fill=sub, anchor="mm")
+    sub_text = f"{fl['season']}  ·  {fl['yards']:.1f} YARDS"      # the season, and how far the ball went
+    size = 62
+    while size > 30:
+        fs = ImageFont.truetype(str(FONTS / "Graduate-Regular.ttf"), size)
+        bb = d.textbbox((0, 0), sub_text, font=fs)
+        if bb[2] - bb[0] <= room:
+            break
+        size -= 2
+    d.text((cx, ch * 0.80), sub_text, font=fs, fill=sub, anchor="mm")
     d.rectangle([0, 0, cw - 1, ch - 1], outline=mixc(cloth, (0, 0, 0), 0.5), width=6)
     return im
 

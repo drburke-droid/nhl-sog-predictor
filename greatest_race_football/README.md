@@ -203,17 +203,21 @@ as his season. 1970 to today, 57 seasons, 5:09 (9,258 frames).
   twice (off the front of the stands, if it gets that far), skids, lies there a couple of seconds
   and is gone. A ball in the stands hops once on its row and stays.
 - **The flags.** The ten longest throws so far each have a gold flag where they landed, a tin
-  pennant with the name and year. When a throw beats the tenth, a new flag springs up and the
+  pennant with the name, the year and how far it went (BREES, 2011 · 109.5 YARDS). Every number
+  the film shows for a throw (its pennant, the name tag, the top ten at the end) is that
+  distance, yards down the field to a tenth; only the scoreboard's explainer pages and the scale
+  strip count in season yards, to show how one becomes the other. When a throw beats the tenth, a new flag springs up and the
   shortest is pulled. The season's longest throw, if it isn't a gold one, gets a red flag until
   the next season's longest lands. At the end the gold flags are the ten longest since 1970.
 
 John Brodie sets the first mark in 1970. The record then goes to Roman Gabriel (1973), Ken Anderson
 (1975), Bert Jones (1976), and Dan Fouts three years running (1980-82; his 1982 is the strike
-season, 2,756 in nine games, a 5,206 pace). Dan Marino's 1984 lands 1.7 yards short of the goal
-line. Daunte Culpepper's 2004 is the first touchdown, followed by Tom Brady's 2007 and Drew Brees's
-2011. Peyton Manning's 2013, 6,498, goes 114 yards, into the stands: the only throw that gets
-there. The top ten since 1970: Manning 2013, Brees 2011, Mahomes 2018, Watson 2020, Brady 2011,
-Mahomes 2022, Brady 2007, Rodgers 2011, Mahomes 2020, Brees 2013. The season's longest throw went
+season, 2,756 in nine games, a 5,206 pace: 91.3 yards). Dan Marino's 1984 goes 98.3 yards, 1.7
+short of the goal line. Daunte Culpepper's 2004 is the first touchdown (101.6), followed by Tom
+Brady's 2007 (104.1) and Drew Brees's 2011 (109.5). Peyton Manning's 2013, 6,498, goes 114.0
+yards, into the stands: the only throw that gets there. The top ten since 1970, in yards: Manning
+2013 114.0, Brees 2011 109.5, Mahomes 2018 109.4, Watson 2020 105.7, Brady 2011 105.2, Mahomes
+2022 104.7, Brady 2007 104.1, Rodgers 2011 104.1, Mahomes 2020 104.0, Brees 2013 102.8. The season's longest throw went
 64 yards on average in the 1970s, and 99 since 2020. Joe Burrow's 2026, on pace, scores by a hair.
 
 The scoreboard explains the throw in the early years, with the 1970 season's longest as the worked
@@ -530,7 +534,7 @@ Quarterbacks (`build_throws.py`):
 | 5100 | 2004: Culpepper's touchdown, the first |
 | 6400 | 2013: Manning's ball in the stands |
 | 7200 | 2019: the wide view, the gold flags at the far end |
-| 9215 | the end: the longest throws since 1970, Manning first |
+| 9215 | the end: the longest throws since 1970 in yards, Manning first at 114.0 |
 
 ## Knobs
 

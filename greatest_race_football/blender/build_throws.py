@@ -47,7 +47,7 @@ from team_colors import hex_linear  # noqa: E402
 
 FIG = os.path.join(ROOT, "out", "assets_qb")
 SHEET_FROM = -1.0             # the sheet runs on past the print behind the line (the figures buzz off along it)
-TAG_SIZE = 0.0118             # the tag's number: a quarterback's season, four digits and a comma
+TAG_SIZE = 0.0118             # the tag's number: his throw, yards to a tenth (109.5)
 HUD = {"depth": 0.80, "x": -0.36, "y": -0.268, "size": 0.85}   # the tin season box, in the camera's view (see build_camera)
 POOL = 3                      # flight balls kept per lane
 
@@ -605,7 +605,7 @@ def build_lights():
 
 def install_handler(race, carriers):
     """build_scene's frame handler: the season box and its ticker, and each tag's number (his last
-    throw, with a comma; blank before his first lands) and his age."""
+    throw, how far it went in yards to a tenth; blank before his first lands) and his age."""
     sc = bpy.context.scene
     meta = {
         "label_frames": race["label_frames"],
@@ -618,7 +618,7 @@ def install_handler(race, carriers):
     sc["gr_meta"] = json.dumps(meta)
     old = '''_set(bpy.data.objects.get("GR_val_" + pid), "%d" % round(r[i]))'''
     assert old in bs.HANDLER
-    code = bs.HANDLER.replace(old, '''_set(bpy.data.objects.get("GR_val_" + pid), "{:,}".format(int(round(r[i]))) if r[i] >= 0 else "")''')
+    code = bs.HANDLER.replace(old, '''_set(bpy.data.objects.get("GR_val_" + pid), "%.1f" % r[i] if r[i] >= 0 else "")''')
     txt = bpy.data.texts.new("gr_handlers.py")
     txt.write(code)
     txt.use_module = True

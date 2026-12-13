@@ -67,6 +67,7 @@ ROOKIE_PRIOR = 0.70           # fills the window's slots before a player's debut
 KEEP_TOP = 100                # ratings_<pos>.csv keeps this many a season
 QB_TD, QB_INT = 20, 45        # the quarterbacks: a touchdown adds, an interception costs, this many yards
 QB_GAMES = 17                 # and each season is put on today's schedule
+QB_YD = 57                    # in the film (field.py, throws.py) this many of them carry the ball a yard down the field
 SKIP_TOP = 2                  # the benchmark leaves out the top this-many (the outliers)
 
 # all time (the scoreboard's top ten at the end of each film): the race rates a player against
@@ -155,17 +156,18 @@ def qb_report(q: pd.DataFrame, info=None) -> str:
     lines = ["# Sniff test: quarterbacks", "",
              f"A season's throw: passing yards + rushing yards + {QB_TD} x touchdowns (passing and rushing) "
              f"- {QB_INT} x interceptions, regular season, times {QB_GAMES} / his team's games that season.  "
-             "Not otherwise adjusted for the era.", ""]
+             "Not otherwise adjusted for the era.  In the film the ball goes that many yards over "
+             f"{QB_YD} down the field (Yards), and that is the number it shows.", ""]
     if info:
         lines += [f"{info['label']} is in progress (games through {info['through']}): it counts on pace.", ""]
     q = q.sort_values(["season", "score"], ascending=[True, False]).copy()
     q["rank"] = q.groupby("season").cumcount() + 1
     since = q[q.season >= ALL_TIME_SINCE] if ALL_TIME_SINCE else q
-    cols = "| # | Player | Season | Throw | Pass yds | Pass TD | Rush yds | Rush TD | INT | Games | Raw |"
-    lines += [f"## Longest throws since {ALL_TIME_SINCE}", "", cols, "|---|---|---|---|---|---|---|---|---|---|---|"]
+    cols = "| # | Player | Season | Throw | Yards | Pass yds | Pass TD | Rush yds | Rush TD | INT | Games | Raw |"
+    lines += [f"## Longest throws since {ALL_TIME_SINCE}", "", cols, "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, (_, x) in enumerate(since.sort_values("score", ascending=False).head(40).iterrows()):
         lines.append(f"| {i + 1} | {x['name']} ({x['team_code'].upper()}) | {x['season']} | {x['score']:.0f} | "
-                     f"{x['pass_yds']:.0f} | {x['pass_td']:.0f} | {x['rush_yds']:.0f} | {x['rush_td']:.0f} | "
+                     f"{x['score'] / QB_YD:.1f} | {x['pass_yds']:.0f} | {x['pass_td']:.0f} | {x['rush_yds']:.0f} | {x['rush_td']:.0f} | "
                      f"{x['pass_int']:.0f} | {x['gp']:.0f}/{x['team_games']:.0f} | {x['total']:.0f} |")
     top10 = since[since["rank"] <= 10]
     lines += ["", "## Head to head", "", "Longest throw, and seasons in the top ten.", "",

@@ -90,7 +90,7 @@ def layout(tile):
             o = (i + 1) * step
             num = f"{e['number']:>2}" if e.get("number") is not None else "  "
             val = f"{e['rating']:>3}"
-            nw = NAME_W + 3 - len(val)                     # a 4-digit value (a quarterback's yards) takes a letter
+            nw = NAME_W + 3 - len(val)                     # a longer value (a quarterback's throw, 109.5) takes letters
             items += [(col, row, num, RED, o, col, ENTRY_W, step, i == 0),
                       (col + 3, row, e["name"][:nw], WHITE, o, col, ENTRY_W, step, i == 0),
                       (col + 3 + nw + 1, row, val, AMBER, o, col, ENTRY_W, step, i == 0)]

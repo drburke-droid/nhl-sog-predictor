@@ -28,6 +28,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import metric
+
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "out" / "assets"
 FONTS = ROOT / "fonts"
@@ -156,7 +158,7 @@ def field_tile():
 
 
 QB_X = (-0.40, 1.65)                  # the quarterbacks' sheet along x (blender/build_throws.py: same)
-QB_YD = 57                            # yards of a quarterback's season that carry his ball one yard (throws.py)
+QB_YD = metric.QB_YD                  # yards of a quarterback's season that carry his ball one yard (57)
 QB_SCALE = YARD / QB_YD               # metres per yard of his season
 QB_RULER = (0, 6250)                  # the scale strip: from the goal line to the back of the far end zone
 # the stands behind the far end zone: their front (a band of panels, "front" high) at the end line, then

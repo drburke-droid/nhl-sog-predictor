@@ -360,7 +360,7 @@ def throws_animatic(a):
                      outline=(40, 36, 34))
                 q = pr((x - 0.135, y, 0.02))
                 if q:
-                    d.text(q, p["card"] + (f"  {rv:.0f}" if rv > 0 else ""), font=f_small, fill=(30, 26, 22), anchor="mm")
+                    d.text(q, p["card"] + (f"  {rv:.1f}" if rv > 0 else ""), font=f_small, fill=(30, 26, 22), anchor="mm")
                 lx = lambda u, z: (x + (u * math.cos(ln) + z * math.sin(ln)) * c, y + (u * math.cos(ln) + z * math.sin(ln)) * sn,
                                    -u * math.sin(ln) + z * math.cos(ln))
                 poly([(x - 0.026 * c, y - 0.026 * sn - 0.015, 0.002), (x + 0.034 * c, y + 0.034 * sn - 0.015, 0.002),

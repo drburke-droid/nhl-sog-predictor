@@ -15,6 +15,8 @@ and less 45 for each interception, on a 17-game schedule (metric.py); a ball lan
 exactly that many yards over QB_YD (57) from the goal line.  So 5,700 reaches the far
 goal line, a touchdown, and only a season past 6,270 clears the end zone into the
 stands.  The scale strip on the near apron is ticked in those yards, from the goal line.
+What the film shows for a throw (its flag, his name tag, the top ten at the end) is how
+far the ball went, in yards down the field to a tenth: Manning's 2013, 6,498, goes 114.0.
 
 Ten lanes run down the field, one per man.  A quarterback keeps his lane as long as he
 stays in the top ten; one who drops out turns and buzzes back off the line and out of
@@ -512,7 +514,7 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
         fn, ln = names[p]
         nm = plain(ln if len(lasts[ln.upper()]) == 1 else f"{fn[:1]}. {ln}")
         fl = {"kind": "gold" if is_gold else "red", "player": p, "season": int(seasons[k]), "name": nm,
-              "label": f"{nm} {seasons[k]}", "score": int(round(sc)), "x": round(x, 5), "y": round(y0 + dy, 5),
+              "label": f"{nm} {seasons[k]}", "score": int(round(sc)), "yards": round(sc / QB_YD, 1), "x": round(x, 5), "y": round(y0 + dy, 5),
               "z": round(z, 4), "stands": bool(x >= END_STAND["x"]), "touchdown": bool(x >= GOAL_X),
               "dir": d, "tier": tier, "pop": int(lf + 1), "drop": None, "record": sc > record and k > 0,
               "hidden": round(hid, 3)}
@@ -657,7 +659,7 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
             "arm_e": [round(float(v), 4) for v in AE[f_a:f_b]],
             "lean": [round(float(v), 4) for v in LN[f_a:f_b]],
             "hold": [round(float(v), 3) for v in HOLD[f_a:f_b]],
-            "r": [round(float(v), 1) for v in RV[f_a:f_b]],
+            "r": [round(float(v) / QB_YD, 1) if v >= 0 else -1.0 for v in RV[f_a:f_b]],   # his throw, yards
         }
 
     # ---- the explainer: up to the scoreboard once the first season's flags are up
@@ -709,7 +711,7 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
     board_name = lambda p: plain(names[p][1] if len(in_ten[names[p][1].upper()]) == 1
                                  else f"{names[p][0][:1]}. {names[p][1]}").upper()
     ten = [{"player": fl["player"], "number": f"{fl['season'] % 100:02d}", "name": board_name(fl["player"])[:9],
-            "rating": fl["score"], "season": fl["season"]} for fl in final]
+            "rating": f"{fl['yards']:.1f}", "season": fl["season"]} for fl in final]      # how far it went, yards
     title = f"LONGEST THROWS SINCE {seasons[0]}"
     tile_keys.append([o_ten, tile({"title": title, "top_ten": ten})])
     step = (o_rows[-1] - o_rows[0]) / (len(o_rows) - 1)
