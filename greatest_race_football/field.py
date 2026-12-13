@@ -3,7 +3,9 @@ Paint the board: an endless football field, the scale laid along its near
 edge, the grandstand along the far side and the ball's felt.
 
     python greatest_race_football/field.py   ->  out/assets/field_tile.png, field_wear.png,
-                                                   ruler.png, stands.png, fascia_rb.png, fascia_wr.png, ball_skin.png
+                                                   ruler.png, stands.png, fascia_rb.png, fascia_wr.png, ball_skin.png,
+                                                   and the quarterbacks' field_qb.png, field_qb_wear.png, ruler_qb.png,
+                                                   fascia_qb.png
 
 The figures run on a field with no ends: one seamless tile of a hundred yards
 (yard lines every five, numbers every ten, hash marks every yard, but no end
@@ -13,6 +15,13 @@ printed on it: it is a separate enamelled strip lying along the near apron,
 ticked in rating points, that stays put while the field slides under it.  The
 grandstand along the far side (a printed crowd above a band of panels that
 carry the title and the legend) scrolls with the field.
+
+The quarterbacks throw on a field that stands still (field_qb): the hundred yards
+from the goal line they throw from (x = 0) to the far one, an end zone at each end
+and the apron beyond, and stepped stands behind the far end zone (END_STAND, built in
+blender/build_throws.py).  Their scale strip (ruler_qb) is ticked in yards of a
+quarterback's season from the goal line: QB_YD of them carry his ball one yard, so
+5,700 reaches the far goal line, a touchdown, and past 6,270 it is in the stands.
 """
 from pathlib import Path
 
@@ -146,6 +155,155 @@ def field_tile():
     return w, h
 
 
+QB_X = (-0.40, 1.65)                  # the quarterbacks' sheet along x (blender/build_throws.py: same)
+QB_YD = 57                            # yards of a quarterback's season that carry his ball one yard (throws.py)
+QB_SCALE = YARD / QB_YD               # metres per yard of his season
+QB_RULER = (0, 6250)                  # the scale strip: from the goal line to the back of the far end zone
+# the stands behind the far end zone: their front (a band of panels, "front" high) at the end line, then
+# "rows" rows of seats stepping back, each "run" deep and "rise" higher; a back wall "back" above the top
+# row (metres; throws.py lands a ball on a row, blender/build_throws.py builds them)
+END_STAND = {"x": round(110 * YARD + 0.0025, 4), "front": 0.020, "run": 0.020, "rise": 0.015, "rows": 6,
+             "back": 0.014}
+
+
+def field_qb():
+    """The quarterbacks' field, one piece: the same green, lines and numbers as the races' tile,
+    with the goal lines, an end zone at each end (its name across it) and the apron beyond."""
+    x0m, x1m = QB_X
+    w, h = int(round((x1m - x0m) * PX)), int(round((Y1 - Y0) * PX))
+    rng = np.random.default_rng(6)
+    X = lambda yd: (yd * YARD - x0m) * PX
+    Y = lambda y: (Y1 - y) * PX
+    ys = Y1 - (np.arange(h) + 0.5) / PX
+    xs = (x0m + (np.arange(w) + 0.5) / PX) / YARD           # yards from the goal line
+    g1, g2 = np.array([64, 106, 56], np.float32), np.array([72, 116, 62], np.float32)
+    band = ((np.floor(xs / 5)) % 2).astype(np.float32)[None, :, None]
+    img = np.broadcast_to(g1 * (1 - band) + g2 * band, (h, w, 3)).copy()
+    img *= 0.93 + 0.12 * wrap_noise(rng, w, h, 48)[..., None]
+    img *= 0.97 + 0.05 * wrap_noise(rng, w, h, 6)[..., None]
+    zone = (xs < 0) | (xs > 100)
+    ends = np.where(xs < 0, 0, 1)
+    for i, col in enumerate(((150, 30, 36), (26, 44, 104))):      # the end zones: red where they throw from, navy
+        m = ((zone & (ends == i) & (xs > -10) & (xs < 110))[None, :] & ((ys > SIDE[0]) & (ys < SIDE[1]))[:, None])[..., None]
+        img = np.where(m, np.array(col, np.float32) * (0.92 + 0.1 * wrap_noise(rng, w, h, 30)[..., None]), img)
+    out = ((ys < SIDE[0]) | (ys > SIDE[1]))[:, None, None] | ((xs < -10) | (xs > 110))[None, :, None]
+    img = np.where(out, img * np.array([0.78, 0.80, 0.78], np.float32), img)
+    img += rng.normal(0, 1.5, img.shape)
+    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+    d.rectangle([X(-10), Y(SIDE[0]) - 0.002 * PX, X(110), Y(SIDE[0]) + 0.002 * PX], fill=CHALK)
+    d.rectangle([X(-10), Y(SIDE[1]) - 0.002 * PX, X(110), Y(SIDE[1]) + 0.002 * PX], fill=CHALK)
+    width = SIDE[1] - SIDE[0]
+
+    def vline(yd, ya, yb, wd):
+        d.rectangle([X(yd) - wd * PX / 2, Y(yb), X(yd) + wd * PX / 2, Y(ya)], fill=CHALK)
+    for yd in (-10, 110):
+        vline(yd, SIDE[0], SIDE[1], 0.004)
+    for yd in range(0, 101, 5):
+        vline(yd, SIDE[0], SIDE[1], 0.0036 if yd in (0, 100) else 0.0018)
+    for yd in range(1, 100):
+        if yd % 5:
+            for ya in (SIDE[0], SIDE[1] - 0.008):
+                vline(yd, ya, ya + 0.008, 0.0012)
+            for fr in (0.405, 0.595):
+                c = SIDE[0] + fr * width
+                vline(yd, c - 0.004, c + 0.004, 0.0012)
+    num_h = 2 * YARD
+    font = ImageFont.truetype(str(FONTS / "AlfaSlabOne-Regular.ttf"), 100)
+    bb = font.getbbox("0")
+    font = ImageFont.truetype(str(FONTS / "AlfaSlabOne-Regular.ttf"), int(100 * num_h * PX / (bb[3] - bb[1])))
+    for yd in range(10, 100, 10):
+        label = str(min(yd, 100 - yd))
+        for far in (False, True):
+            cy = (SIDE[1] - 10 * YARD) if far else (SIDE[0] + 10 * YARD)
+            layer = Image.new("L", (int(10 * YARD * PX), int(num_h * PX * 1.6)), 0)
+            ld = ImageDraw.Draw(layer)
+            lw, lh = layer.size
+            gap = 0.5 * YARD * PX
+            ld.text((lw / 2 - gap, lh / 2), label[0], font=font, fill=255, anchor="rm")
+            ld.text((lw / 2 + gap, lh / 2), label[1], font=font, fill=255, anchor="lm")
+            if yd != 50:
+                toward = (-1 if yd < 50 else 1) * (-1 if far else 1)
+                dw = ld.textlength(label[0], font=font)
+                ax = lw / 2 + toward * (gap + dw + 0.35 * YARD * PX)
+                sz = 0.42 * YARD * PX
+                ay = lh / 2 - 0.25 * num_h * PX
+                ld.polygon([(ax + toward * sz * 1.3, ay), (ax, ay - sz * 0.75), (ax, ay + sz * 0.75)], fill=255)
+            if far:
+                layer = layer.rotate(180)
+            im.paste(Image.new("RGB", layer.size, CHALK), (int(X(yd) - lw / 2), int(Y(cy) - lh / 2)), layer)
+    # the end zones' names, across the field, read from the goal line
+    fz = ImageFont.truetype(str(FONTS / "AlfaSlabOne-Regular.ttf"), int(6.2 * YARD * PX))
+    for (ya, yb), text, rot in (((-10, 0), "PASSERS", 90), ((100, 110), "TOUCHDOWN", -90)):
+        tw = int(d.textlength(text, font=fz)) + 40
+        layer = Image.new("L", (tw, int(8 * YARD * PX)), 0)
+        ImageDraw.Draw(layer).text((tw / 2, layer.height / 2), text, font=fz, fill=255, anchor="mm")
+        layer = layer.rotate(rot, expand=True)
+        k = min(1.0, width * 0.9 * PX / layer.height)
+        layer = layer.resize((int(layer.width * k), int(layer.height * k)), Image.LANCZOS)
+        cx, cy = X((ya + yb) / 2), Y(SIDE[0] + width / 2)
+        im.paste(Image.new("RGB", layer.size, CHALK), (int(cx - layer.width / 2), int(cy - layer.height / 2)), layer)
+    a = np.asarray(im).astype(np.float32)
+    base = np.asarray(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))).astype(np.float32)
+    chalk = (a.mean(axis=2) > 170)[..., None]
+    patchy = wrap_noise(rng, w, h, 20)[..., None]
+    a = np.where(chalk, a + (base - a) * (0.04 + 0.30 * patchy ** 3), a)
+    yy = np.minimum(np.arange(h), np.arange(h)[::-1])[:, None] / PX
+    a *= (1 - (np.clip(1 - yy / 0.03, 0, 1) ** 2 * 0.16)[..., None])
+    # the bases' scuffs where they stand on the line, and the balls' where they come down
+    marks = Image.new("L", (w, h), 0)
+    md = ImageDraw.Draw(marks)
+    for _ in range(1400):
+        near_line = rng.random() < 0.45
+        x0 = X(rng.normal(-2.5, 2.5) if near_line else rng.uniform(45, 109))
+        y0 = Y(rng.uniform(SIDE[0] + 0.02, SIDE[1] - 0.03))
+        ang = rng.normal(0, 0.35) if rng.random() < 0.7 else rng.uniform(0, np.pi)
+        ln = rng.uniform(0.004, 0.03 if near_line else 0.015) * PX
+        md.line([(x0, y0), (x0 + ln * np.cos(ang), y0 + ln * np.sin(ang))], fill=int(rng.uniform(25, 90)),
+                width=int(rng.uniform(0.0006, 0.002) * PX))
+    m = np.asarray(marks.filter(ImageFilter.GaussianBlur(3))).astype(np.float32)[..., None] / 255
+    a = a * (1 - 0.25 * m) + np.array([60, 58, 46], np.float32) * 0.25 * m
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))
+    im.save(ASSETS / "field_qb.png")
+    # its wear: the races' tile's scratches and dents, laid end to end (not seamless: it does not repeat)
+    wear = Image.open(ASSETS / "field_wear.png")
+    ww = int(round((x1m - x0m) * 1200))
+    tiled = Image.new("RGB", (ww, wear.height))
+    for xo in range(0, ww, wear.width):
+        tiled.paste(wear, (xo, 0))
+    tiled.save(ASSETS / "field_qb_wear.png")
+    return w, h
+
+
+def ruler_qb():
+    """The quarterbacks' scale, in yards of his season from the goal line: ticked every 250, numbered
+    every 1,000, the far goal line (a touchdown) marked."""
+    w, h = int((QB_RULER[1] - QB_RULER[0]) * QB_SCALE * PX), int(RULER_W * PX)
+    im = Image.new("RGB", (w, h), (241, 234, 214))
+    d = ImageDraw.Draw(im)
+    f = ImageFont.truetype(str(FONTS / "Anton-Regular.ttf"), int(0.015 * PX))
+    fs = ImageFont.truetype(str(FONTS / "Anton-Regular.ttf"), int(0.0075 * PX))
+    X = lambda v: (v - QB_RULER[0]) * QB_SCALE * PX
+    edge = 0.0016 * PX
+    d.rectangle([0, 0, w, edge], fill=RED)
+    d.rectangle([0, h - edge, w, h], fill=RED)
+    for v in range(QB_RULER[0], QB_RULER[1] + 1, 250):
+        x = X(v)
+        long = v % 1000 == 0
+        half = 0.0006 * PX
+        d.rectangle([max(0, x - half), h - edge - (0.017 if long else 0.009 if v % 500 else 0.012) * PX, x + half,
+                     h - edge], fill=INK)
+        if long and 0 < v < QB_RULER[1]:
+            d.text((x, h - edge - 0.019 * PX), f"{v:,}", font=f, fill=INK, anchor="mb")
+    td = 100 * QB_YD                                       # the far goal line
+    x = X(td)
+    d.rectangle([x - 0.0009 * PX, h - edge - 0.024 * PX, x + 0.0009 * PX, h - edge], fill=RED)
+    d.text((x - 0.003 * PX, h - edge - 0.0035 * PX), f"TOUCHDOWN {td:,}", font=fs, fill=RED, anchor="rb")
+    d.text((X(60), h - edge - 0.0035 * PX), "YARDS IN A SEASON", font=fs, fill=INK, anchor="lb")
+    im.save(ASSETS / "ruler_qb.png")
+    return w, h
+
+
 def field_wear():
     """Gloss and bump for the tin: fine scratches, mostly up and down the field where the
     bases buzz, and a few dents; red = scratches, green = dents (one tile, seamless)."""
@@ -264,6 +422,11 @@ PANELS = {  # per film, (text, background, ink): the band below the crowd, carry
            (f"{what} + TDS VS. THE NEXT BEST, ERA BY ERA", (232, 186, 40), (28, 24, 22))]
     for kind, who, what in (("rb", "RUNNING BACKS", "RUSHING YARDS"), ("wr", "RECEIVERS", "RECEIVING YARDS"))
 }
+PANELS["qb"] = [("THE GREATEST OF THEIR DAY", (190, 36, 40), (246, 238, 220)),
+                ("QUARTERBACKS · 1970 TO TODAY", (246, 238, 220), (24, 44, 110)),
+                ("ONE SEASON, ONE THROW", (24, 44, 110), (246, 238, 220)),
+                (f"{QB_YD} YARDS = 1 YARD DOWN THE FIELD", (246, 238, 220), (190, 36, 40)),
+                ("YARDS + TDS - INTS, 17 GAMES", (232, 186, 40), (28, 24, 22))]
 PANEL_W = 0.17                         # one panel, metres along x
 PANEL_PPM = 6000
 
@@ -317,6 +480,8 @@ if __name__ == "__main__":
     print("field_tile.png %dx%d" % field_tile())
     field_wear()
     print("ruler.png %dx%d" % ruler())
+    print("field_qb.png %dx%d" % field_qb())
+    print("ruler_qb.png %dx%d" % ruler_qb())
     print(f"stands.png: one repeat is {stands():.3f} m")
     for kind in PANELS:
         print(f"fascia_{kind}.png: one repeat is {fascia(kind):.3f} m")

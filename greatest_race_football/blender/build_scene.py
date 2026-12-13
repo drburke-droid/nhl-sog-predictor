@@ -383,11 +383,12 @@ def build_board(mats):
 
 # ------------------------------------------------------------------ figures
 
-def figure_mesh():
+def figure_mesh(name="silhouette.json"):
     """The plastic piece: the silhouette extruded FIG_T thick, its edges bevelled.
     The print is front on the left half of the sheet, back on the right; the sides
-    take the colour just inside the outline (EDGE_INSET), so the edge is painted too."""
-    sil = json.load(open(os.path.join(FIG_ASSETS, "silhouette.json")))
+    take the colour just inside the outline (EDGE_INSET), so the edge is painted too.
+    (name: another piece's outline, as the quarterback's throwing arm, arm_silhouette.json.)"""
+    sil = json.load(open(os.path.join(FIG_ASSETS, name)))
     pts = sil["points"]
     ppm, (px0, py0), (cw, ch) = sil["px_per_m"], sil["pivot_px"], sil["canvas"]
     bm = bmesh.new()
@@ -435,7 +436,7 @@ def figure_mesh():
     sides = [f for _, _, f in sides]
     bmesh.ops.recalc_face_normals(bm, faces=sides)
     bmesh.ops.triangulate(bm, faces=[f_front, f_back], quad_method="BEAUTY", ngon_method="EAR_CLIP")
-    me = bpy.data.meshes.new("FigureMesh")
+    me = bpy.data.meshes.new("FigureMesh" if name == "silhouette.json" else name.split(".")[0])
     bm.to_mesh(me)
     bm.free()
     return me, sil
@@ -1236,26 +1237,27 @@ def map_range(nt, value, a, b, c=0.0, d=1.0):
     return mr.outputs["Result"]
 
 
-def figure_material(key):
+def figure_material(key, piece="fig"):
     """The moulded man, painted: the print (figures.py, where the paint has rubbed off it shows
     the cream plastic) in a satin enamel, its sculpted forms from the relief map
-    (fig_relief.png, the same for every figure of the film)."""
-    m = bpy.data.materials.get(f"fig_{key}")
+    (fig_relief.png, the same for every figure of the film).  piece 'arm': the quarterback's
+    throwing arm (arm_<key>.png, arm_relief.png, arm_wear.png)."""
+    m = bpy.data.materials.get(f"{piece}_{key}")
     if m is not None:
         return m
-    m = material(f"fig_{key}", rough=0.42, coat=0.0)
+    m = material(f"{piece}_{key}", rough=0.42, coat=0.0)
     nt = m.node_tree
     paint = nt.nodes["Principled BSDF"]
     node_input(paint, ["Specular IOR Level", "Specular"], 0.45)
-    t = tex(nt, bpy.data.images.load(os.path.join(FIG_ASSETS, f"fig_{key}.png"), check_existing=True), "EXTEND")
+    t = tex(nt, bpy.data.images.load(os.path.join(FIG_ASSETS, f"{piece}_{key}.png"), check_existing=True), "EXTEND")
     ink = nt.nodes.new("ShaderNodeHueSaturation")
     ink.inputs["Saturation"].default_value = INK_SAT
     nt.links.new(t.outputs["Color"], ink.inputs["Color"])
     nt.links.new(ink.outputs["Color"], paint.inputs["Base Color"])
-    rel = tex(nt, data_image("fig_relief.png", FIG_ASSETS), "EXTEND")
+    rel = tex(nt, data_image(f"{piece}_relief.png", FIG_ASSETS), "EXTEND")
     n = bump(nt, rel.outputs["Color"], 0.7 if QUALITY == "final" else 0.55, 0.0012)
     nt.links.new(n, paint.inputs["Normal"])
-    wear = tex(nt, data_image("fig_wear.png", FIG_ASSETS), "EXTEND")
+    wear = tex(nt, data_image(f"{piece}_wear.png", FIG_ASSETS), "EXTEND")
     nt.links.new(map_range(nt, wear.outputs["Color"], 0.1, 0.6, 0.42, 0.3), paint.inputs["Roughness"])
     return m
 

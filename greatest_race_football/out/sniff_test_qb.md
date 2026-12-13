@@ -1,157 +1,157 @@
 # Sniff test: quarterbacks
 
-A season's score: (passing yards - sack yards + 20 x TD passes - 45 x interceptions + rushing yards + 20 x rushing TDs) a game, times sqrt(share of his team's games played, at most 1), against the average of the qualified passers ranked 3 to K+1 that season, x 100. Regular season only.
+A season's throw: passing yards + rushing yards + 20 x touchdowns (passing and rushing) - 45 x interceptions, regular season, times 17 / his team's games that season.  Not otherwise adjusted for the era.
 
-2026 is in progress (games through 2026-12-06).
+2026 is in progress (games through 2026-12-06): it counts on pace.
 
-## Best seasons since 1970
+## Longest throws since 1970
 
-| # | Player | Season | Score | Pass yds | Sack yds | TD | INT | Rush yds | Rush TD | Games |
+| # | Player | Season | Throw | Pass yds | Pass TD | Rush yds | Rush TD | INT | Games | Raw |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Dan Marino (MIA) | 1984 | 158.9 | 5084 | 120 | 48 | 17 | -7 | 0 | 16/16 |
-| 2 | Roman Gabriel (PHI) | 1973 | 150.0 | 3219 | 219 | 23 | 12 | 10 | 1 | 14/14 |
-| 3 | Warren Moon (HOU) | 1990 | 150.0 | 4689 | 252 | 33 | 13 | 215 | 2 | 15/16 |
-| 4 | Dan Fouts (SD) | 1982 | 147.6 | 2883 | 94 | 17 | 11 | 8 | 1 | 9/9 |
-| 5 | Tom Brady (NE) | 2007 | 147.4 | 4806 | 128 | 50 | 8 | 98 | 2 | 16/16 |
-| 6 | Ken Anderson (CIN) | 1975 | 147.1 | 3169 | 247 | 21 | 11 | 188 | 2 | 13/14 |
-| 7 | John Brodie (SF) | 1970 | 146.5 | 2941 | 67 | 24 | 10 | 29 | 2 | 14/14 |
-| 8 | Peyton Manning (DEN) | 2013 | 146.1 | 5477 | 120 | 55 | 10 | -31 | 1 | 16/16 |
-| 9 | Dan Fouts (SD) | 1981 | 144.8 | 4802 | 134 | 33 | 17 | 56 | 0 | 16/16 |
-| 10 | Steve Young (SF) | 1998 | 143.8 | 4170 | 234 | 36 | 12 | 454 | 6 | 15/16 |
-| 11 | Bert Jones (BAL) | 1976 | 142.1 | 3104 | 284 | 24 | 9 | 214 | 2 | 14/14 |
-| 12 | Roger Staubach (DAL) | 1977 | 141.8 | 2620 | 219 | 18 | 9 | 171 | 3 | 14/14 |
-| 13 | Dan Marino (MIA) | 1986 | 139.4 | 4746 | 119 | 44 | 23 | -3 | 0 | 16/16 |
-| 14 | Steve Young (SF) | 1993 | 138.3 | 4023 | 160 | 29 | 16 | 407 | 2 | 16/16 |
-| 15 | Steve Young (SF) | 1992 | 137.9 | 3465 | 152 | 25 | 7 | 537 | 4 | 16/16 |
-| 16 | Bert Jones (BAL) | 1977 | 136.8 | 2686 | 221 | 17 | 11 | 146 | 2 | 14/14 |
-| 17 | Daunte Culpepper (MIN) | 2004 | 136.6 | 4717 | 238 | 39 | 11 | 406 | 2 | 16/16 |
-| 18 | Ken Anderson (CIN) | 1974 | 134.8 | 2667 | 292 | 18 | 10 | 314 | 2 | 13/14 |
-| 19 | Joe Montana (SF) | 1982 | 134.7 | 2613 | 166 | 17 | 11 | 118 | 1 | 9/9 |
-| 20 | Peyton Manning (IND) | 2006 | 134.7 | 4397 | 86 | 31 | 9 | 36 | 4 | 16/16 |
-| 21 | Neil Lomax (STL) | 1984 | 133.3 | 4614 | 377 | 28 | 16 | 184 | 3 | 16/16 |
-| 22 | Dan Fouts (SD) | 1980 | 132.8 | 4715 | 210 | 30 | 24 | 15 | 2 | 16/16 |
-| 23 | Peyton Manning (IND) | 2004 | 131.7 | 4557 | 101 | 49 | 10 | 38 | 0 | 16/16 |
-| 24 | John Elway (DEN) | 1993 | 130.6 | 4030 | 293 | 25 | 10 | 153 | 0 | 16/16 |
-| 25 | Fran Tarkenton (MIN) | 1976 | 130.4 | 2961 | 221 | 17 | 8 | 45 | 1 | 13/14 |
-| 26 | Fran Tarkenton (NYG) | 1970 | 130.3 | 2777 | 249 | 19 | 12 | 236 | 2 | 14/14 |
-| 27 | Ken Anderson (CIN) | 1982 | 129.8 | 2495 | 154 | 12 | 9 | 85 | 4 | 9/9 |
-| 28 | Jeff Garcia (SF) | 2000 | 129.7 | 4278 | 155 | 31 | 10 | 414 | 4 | 16/16 |
-| 29 | Fran Tarkenton (MIN) | 1975 | 129.7 | 2994 | 245 | 25 | 13 | 108 | 2 | 14/14 |
-| 30 | Drew Brees (NO) | 2011 | 129.5 | 5476 | 158 | 46 | 14 | 86 | 1 | 16/16 |
-| 31 | Rich Gannon (OAK) | 2002 | 129.5 | 4689 | 214 | 26 | 10 | 156 | 3 | 16/16 |
-| 32 | Kurt Warner (STL) | 1999 | 129.3 | 4044 | 176 | 38 | 11 | 93 | 1 | 15/16 |
-| 33 | Brian Sipe (CLE) | 1980 | 128.9 | 4132 | 217 | 30 | 14 | 55 | 1 | 16/16 |
-| 34 | Steve Beuerlein (CAR) | 1999 | 128.7 | 4436 | 280 | 36 | 15 | 124 | 2 | 16/16 |
-| 35 | Drew Brees (NO) | 2013 | 128.4 | 5162 | 244 | 39 | 12 | 52 | 3 | 16/16 |
-| 36 | Warren Moon (HOU) | 1991 | 128.2 | 4690 | 174 | 23 | 21 | 68 | 2 | 16/16 |
-| 37 | Ken Anderson (CIN) | 1981 | 128.0 | 3754 | 140 | 29 | 10 | 320 | 1 | 16/16 |
-| 38 | Steve Young (SF) | 1994 | 127.8 | 3969 | 163 | 35 | 10 | 293 | 7 | 16/16 |
-| 39 | Lamar Jackson (BAL) | 2024 | 127.0 | 4172 | 149 | 41 | 4 | 915 | 4 | 17/17 |
-| 40 | Drew Brees (NO) | 2006 | 126.9 | 4424 | 105 | 26 | 11 | 32 | 0 | 16/16 |
+| 1 | Peyton Manning (DEN) | 2013 | 6498 | 5477 | 55 | -31 | 1 | 10 | 16/16 | 6116 |
+| 2 | Drew Brees (NO) | 2011 | 6239 | 5476 | 46 | 86 | 1 | 14 | 16/16 | 5872 |
+| 3 | Patrick Mahomes (KC) | 2018 | 6236 | 5097 | 50 | 272 | 2 | 12 | 16/16 | 5869 |
+| 4 | Deshaun Watson (HOU) | 2020 | 6026 | 4823 | 33 | 444 | 3 | 7 | 16/16 | 5672 |
+| 5 | Tom Brady (NE) | 2011 | 5997 | 5235 | 39 | 109 | 3 | 12 | 16/16 | 5644 |
+| 6 | Patrick Mahomes (KC) | 2022 | 5968 | 5250 | 41 | 358 | 4 | 12 | 17/17 | 5968 |
+| 7 | Tom Brady (NE) | 2007 | 5933 | 4806 | 50 | 98 | 2 | 8 | 16/16 | 5584 |
+| 8 | Aaron Rodgers (GB) | 2011 | 5932 | 4636 | 45 | 257 | 3 | 6 | 15/16 | 5583 |
+| 9 | Patrick Mahomes (KC) | 2020 | 5927 | 4740 | 38 | 308 | 2 | 6 | 15/16 | 5578 |
+| 10 | Drew Brees (NO) | 2013 | 5859 | 5162 | 39 | 52 | 3 | 12 | 16/16 | 5514 |
+| 11 | Matt Ryan (ATL) | 2016 | 5850 | 4944 | 38 | 117 | 0 | 7 | 16/16 | 5506 |
+| 12 | Matt Ryan (ATL) | 2018 | 5837 | 4924 | 35 | 125 | 3 | 7 | 16/16 | 5494 |
+| 13 | Lamar Jackson (BAL) | 2024 | 5807 | 4172 | 41 | 915 | 4 | 4 | 17/17 | 5807 |
+| 14 | Daunte Culpepper (MIN) | 2004 | 5788 | 4717 | 39 | 406 | 2 | 11 | 16/16 | 5448 |
+| 15 | Tom Brady (TB) | 2021 | 5757 | 5316 | 43 | 81 | 2 | 12 | 17/17 | 5757 |
+| 16 | Josh Allen (BUF) | 2020 | 5753 | 4544 | 37 | 421 | 8 | 10 | 16/16 | 5415 |
+| 17 | Joe Burrow (CIN) | 2026 | 5704 | 3542 | 30 | 119 | 4 | 7 | 12/12 | 4026 |
+| 18 | Aaron Rodgers (GB) | 2016 | 5697 | 4428 | 40 | 369 | 4 | 7 | 16/16 | 5362 |
+| 19 | Dak Prescott (DAL) | 2019 | 5678 | 4902 | 30 | 277 | 3 | 11 | 16/16 | 5344 |
+| 20 | Drew Brees (NO) | 2016 | 5666 | 5208 | 37 | 20 | 2 | 15 | 16/16 | 5333 |
+| 21 | Tom Brady (NE) | 2015 | 5618 | 4770 | 36 | 53 | 3 | 7 | 16/16 | 5288 |
+| 22 | Joe Burrow (CIN) | 2024 | 5614 | 4918 | 43 | 201 | 2 | 9 | 17/17 | 5614 |
+| 23 | Dan Marino (MIA) | 1984 | 5602 | 5084 | 48 | -7 | 0 | 17 | 16/16 | 5272 |
+| 24 | Matthew Stafford (DET) | 2011 | 5598 | 5091 | 41 | 78 | 0 | 16 | 16/16 | 5269 |
+| 25 | Tom Brady (NE) | 2012 | 5588 | 4827 | 34 | 32 | 4 | 8 | 16/16 | 5259 |
+| 26 | Josh Allen (BUF) | 2022 | 5583 | 4283 | 35 | 762 | 7 | 14 | 16/16 | 5255 |
+| 27 | Ben Roethlisberger (PIT) | 2018 | 5575 | 5129 | 34 | 98 | 3 | 16 | 16/16 | 5247 |
+| 28 | Aaron Rodgers (GB) | 2020 | 5571 | 4299 | 48 | 149 | 3 | 5 | 16/16 | 5243 |
+| 29 | Aaron Rodgers (GB) | 2014 | 5552 | 4381 | 38 | 269 | 2 | 5 | 16/16 | 5225 |
+| 30 | Ben Roethlisberger (PIT) | 2014 | 5540 | 4952 | 32 | 27 | 0 | 9 | 16/16 | 5214 |
+| 31 | Drew Brees (NO) | 2012 | 5532 | 5177 | 43 | 5 | 1 | 19 | 16/16 | 5207 |
+| 32 | Andrew Luck (IND) | 2014 | 5497 | 4761 | 40 | 273 | 3 | 16 | 16/16 | 5174 |
+| 33 | Aaron Rodgers (GB) | 2018 | 5484 | 4442 | 25 | 269 | 2 | 2 | 16/16 | 5161 |
+| 34 | Justin Herbert (LAC) | 2021 | 5461 | 5014 | 38 | 302 | 3 | 15 | 17/17 | 5461 |
+| 35 | Peyton Manning (IND) | 2004 | 5445 | 4557 | 49 | 38 | 0 | 10 | 16/16 | 5125 |
+| 36 | Aaron Rodgers (GB) | 2009 | 5443 | 4434 | 30 | 304 | 5 | 7 | 16/16 | 5123 |
+| 37 | Patrick Mahomes (KC) | 2021 | 5415 | 4839 | 37 | 381 | 2 | 13 | 17/17 | 5415 |
+| 38 | C.J. Stroud (HOU) | 2026 | 5403 | 3002 | 24 | 174 | 1 | 4 | 11/11 | 3496 |
+| 39 | Kirk Cousins (WAS) | 2016 | 5369 | 4917 | 25 | 96 | 4 | 12 | 16/16 | 5053 |
+| 40 | Drew Brees (NO) | 2015 | 5365 | 4870 | 32 | 14 | 1 | 11 | 15/16 | 5049 |
 
 ## Head to head
 
-Best season score, and seasons in the top ten.
+Longest throw, and seasons in the top ten.
 
-| Player | Best | Top tens | Contemporary | Best | Top tens |
+| Player | Longest | Top tens | Contemporary | Longest | Top tens |
 |---|---|---|---|---|---|
-| Dan Marino | 158.9 | 14 | Joe Montana | 134.7 | 10 |
-| Peyton Manning | 146.1 | 15 | Tom Brady | 147.4 | 18 |
-| Dan Fouts | 147.6 | 9 | Terry Bradshaw | 109.8 | 6 |
-| Steve Young | 143.8 | 8 | Brett Favre | 123.4 | 13 |
-| Patrick Mahomes | 126.0 | 8 | Josh Allen | 118.0 | 7 |
-| Drew Brees | 129.5 | 15 | Aaron Rodgers | 125.6 | 11 |
-| Roger Staubach | 141.8 | 8 | Fran Tarkenton | 130.4 | 8 |
-| Warren Moon | 150.0 | 11 | Jim Kelly | 114.4 | 6 |
+| Dan Marino | 5602 | 14 | Joe Montana | 4904 | 10 |
+| Peyton Manning | 6498 | 15 | Tom Brady | 5997 | 18 |
+| Dan Fouts | 5206 | 8 | Terry Bradshaw | 3402 | 5 |
+| Steve Young | 5232 | 8 | Brett Favre | 5131 | 14 |
+| Patrick Mahomes | 6236 | 7 | Josh Allen | 5753 | 7 |
+| Drew Brees | 6239 | 14 | Aaron Rodgers | 5932 | 12 |
+| Roger Staubach | 4041 | 8 | Fran Tarkenton | 3712 | 8 |
+| Warren Moon | 5333 | 9 | Jim Kelly | 4042 | 7 |
 
 ## Most seasons in the top ten
 
 | Player | Top tens | No. 1 | Span |
 |---|---|---|---|
 | Tom Brady | 18 | 6 | 2002-2022 |
-| Drew Brees | 15 | 2 | 2004-2018 |
 | Peyton Manning | 15 | 3 | 1999-2014 |
-| Dan Marino | 14 | 3 | 1983-1997 |
-| Brett Favre | 13 | 2 | 1992-2009 |
-| Aaron Rodgers | 11 | 2 | 2008-2021 |
-| Warren Moon | 11 | 2 | 1984-1997 |
-| John Elway | 11 | 1 | 1985-1997 |
-| Joe Montana | 10 | 3 | 1981-1994 |
-| Dan Fouts | 9 | 3 | 1976-1985 |
-| Matt Ryan | 9 | 1 | 2010-2020 |
+| Brett Favre | 14 | 1 | 1992-2009 |
+| Dan Marino | 14 | 2 | 1984-1998 |
+| Drew Brees | 14 | 2 | 2005-2018 |
+| Aaron Rodgers | 12 | 2 | 2008-2021 |
+| John Elway | 11 | 0 | 1985-1997 |
+| Matt Ryan | 10 | 1 | 2010-2020 |
+| Joe Montana | 10 | 1 | 1981-1994 |
+| Warren Moon | 9 | 2 | 1984-1997 |
+| Jared Goff | 8 | 0 | 2017-2026 |
+| Fran Tarkenton | 8 | 1 | 1970-1978 |
 | Matthew Stafford | 8 | 1 | 2011-2025 |
+| Roger Staubach | 8 | 2 | 1971-1979 |
 | Ken Anderson | 8 | 2 | 1972-1982 |
 | Philip Rivers | 8 | 1 | 2006-2017 |
 | Steve Young | 8 | 4 | 1991-1998 |
-| Fran Tarkenton | 8 | 1 | 1970-1978 |
-| Jared Goff | 8 | 0 | 2017-2026 |
-| Patrick Mahomes | 8 | 3 | 2018-2026 |
-| Roger Staubach | 8 | 3 | 1971-1979 |
-| Jim Hart | 7 | 0 | 1970-1978 |
-| Randall Cunningham | 7 | 0 | 1987-1998 |
+| Dan Fouts | 8 | 3 | 1976-1985 |
+| Ben Roethlisberger | 7 | 0 | 2007-2018 |
+| Patrick Mahomes | 7 | 2 | 2018-2026 |
+| Drew Bledsoe | 7 | 0 | 1994-2005 |
 | Josh Allen | 7 | 0 | 2020-2026 |
-| Tony Romo | 6 | 0 | 2007-2013 |
-| Kirk Cousins | 6 | 0 | 2015-2022 |
-| Donovan McNabb | 6 | 0 | 2000-2008 |
+| Jim Kelly | 7 | 0 | 1986-1993 |
+| Jim Hart | 7 | 0 | 1970-1978 |
+| Randall Cunningham | 7 | 1 | 1987-1998 |
 
 ## Season by season
 
 | Season | #1 | #2 | #3 | #10 |
 |---|---|---|---|---|
-| 1970 | **John Brodie (SF) 146** | Fran Tarkenton (NYG) 130 | Roman Gabriel (LARM) 114 | Norm Snead (PHI) 81 |
-| 1971 | **Greg Landry (DET) 119** | John Hadl (SD) 118 | Roger Staubach (DAL) 117 | Jim Plunkett (NE) 87 |
-| 1972 | **Fran Tarkenton (MIN) 122** | Archie Manning (NO) 114 | Joe Namath (NYJ) 114 | Daryle Lamonica (OAK) 87 |
-| 1973 | **Roman Gabriel (PHI) 150** | Roger Staubach (DAL) 115 | Ken Anderson (CIN) 111 | Ken Stabler (OAK) 85 |
-| 1974 | **Ken Anderson (CIN) 135** | Fran Tarkenton (MIN) 123 | Jim Hart (STL) 117 | Billy Kilmer (WAS) 83 |
-| 1975 | **Ken Anderson (CIN) 147** | Fran Tarkenton (MIN) 130 | Roger Staubach (DAL) 118 | Craig Morton (NYG) 74 |
-| 1976 | **Bert Jones (BAL) 142** | Fran Tarkenton (MIN) 130 | Jim Hart (STL) 117 | James Harris (LARM) 84 |
-| 1977 | **Roger Staubach (DAL) 142** | Bert Jones (BAL) 137 | Joe Ferguson (BUF) 110 | Pat Haden (LARM) 89 |
-| 1978 | **Roger Staubach (DAL) 120** | Archie Manning (NO) 117 | Jim Zorn (SEA) 111 | Fran Tarkenton (MIN) 90 |
-| 1979 | **Roger Staubach (DAL) 120** | Dan Fouts (SD) 113 | Jim Zorn (SEA) 113 | Tommy Kramer (MIN) 90 |
-| 1980 | **Dan Fouts (SD) 133** | Brian Sipe (CLE) 129 | Ron Jaworski (PHI) 112 | Vince Ferragamo (LARM) 91 |
-| 1981 | **Dan Fouts (SD) 145** | Ken Anderson (CIN) 128 | Doug Williams (TB) 109 | Brian Sipe (CLE) 93 |
-| 1982 | **Dan Fouts (SD) 148** | Joe Montana (SF) 135 | Ken Anderson (CIN) 130 | Ron Jaworski (PHI) 85 |
-| 1983 | **Joe Montana (SF) 124** | Bill Kenney (KC) 119 | Joe Theismann (WAS) 118 | Neil Lomax (STL) 85 |
-| 1984 | **Dan Marino (MIA) 159** | Neil Lomax (STL) 133 | Joe Montana (SF) 116 | Warren Moon (HOU) 87 |
-| 1985 | **Joe Montana (SF) 118** | Ken O'Brien (NYJ) 117 | Dan Marino (MIA) 115 | Neil Lomax (STL) 86 |
-| 1986 | **Dan Marino (MIA) 139** | Boomer Esiason (CIN) 114 | Bernie Kosar (CLE) 109 | Dave Krieg (SEA) 87 |
-| 1987 | **John Elway (DEN) 119** | Dan Marino (MIA) 113 | Neil Lomax (STL) 112 | Ken O'Brien (NYJ) 83 |
-| 1988 | **Dan Marino (MIA) 124** | Randall Cunningham (PHI) 122 | Jim Everett (LARM) 116 | Warren Moon (HOU) 91 |
-| 1989 | **Joe Montana (SF) 119** | Don Majkowski (GB) 118 | Jim Everett (LARM) 113 | Chris Miller (ATL) 89 |
-| 1990 | **Warren Moon (HOU) 150** | Randall Cunningham (PHI) 125 | Joe Montana (SF) 119 | Chris Miller (ATL) 84 |
-| 1991 | **Warren Moon (HOU) 128** | Dan Marino (MIA) 116 | Jim Kelly (BUF) 114 | Ken O'Brien (NYJ) 86 |
-| 1992 | **Steve Young (SF) 138** | Dan Marino (MIA) 126 | Troy Aikman (DAL) 110 | Stan Humphries (SD) 94 |
-| 1993 | **Steve Young (SF) 138** | John Elway (DEN) 131 | Troy Aikman (DAL) 110 | Bobby Hebert (ATL) 90 |
-| 1994 | **Steve Young (SF) 128** | Dan Marino (MIA) 119 | Brett Favre (GB) 113 | Randall Cunningham (PHI) 91 |
-| 1995 | **Brett Favre (GB) 122** | Scott Mitchell (DET) 118 | Warren Moon (MIN) 107 | Dan Marino (MIA) 94 |
-| 1996 | **Mark Brunell (JAC) 124** | Brett Favre (GB) 123 | Vinny Testaverde (BAL) 121 | Troy Aikman (DAL) 86 |
-| 1997 | **Brett Favre (GB) 115** | John Elway (DEN) 110 | Jeff George (OAK) 110 | Brad Johnson (MIN) 94 |
-| 1998 | **Steve Young (SF) 144** | Randall Cunningham (MIN) 121 | Vinny Testaverde (NYJ) 111 | Doug Flutie (BUF) 92 |
-| 1999 | **Kurt Warner (STL) 129** | Steve Beuerlein (CAR) 129 | Peyton Manning (IND) 117 | Jon Kitna (SEA) 90 |
-| 2000 | **Jeff Garcia (SF) 130** | Peyton Manning (IND) 119 | Daunte Culpepper (MIN) 117 | Brett Favre (GB) 91 |
-| 2001 | **Kurt Warner (STL) 124** | Rich Gannon (OAK) 115 | Jeff Garcia (SF) 109 | Jake Plummer (ARI) 94 |
-| 2002 | **Rich Gannon (OAK) 129** | Peyton Manning (IND) 107 | Drew Bledsoe (BUF) 106 | Steve McNair (TEN) 96 |
-| 2003 | **Peyton Manning (IND) 123** | Daunte Culpepper (MIN) 116 | Trent Green (KC) 113 | Marc Bulger (STL) 93 |
-| 2004 | **Daunte Culpepper (MIN) 137** | Peyton Manning (IND) 132 | Donovan McNabb (PHI) 114 | Drew Brees (SD) 92 |
-| 2005 | **Tom Brady (NE) 114** | Carson Palmer (CIN) 113 | Peyton Manning (IND) 111 | Steve McNair (TEN) 93 |
-| 2006 | **Peyton Manning (IND) 135** | Drew Brees (NO) 127 | Marc Bulger (STL) 119 | Mike Vick (ATL) 89 |
-| 2007 | **Tom Brady (NE) 147** | Drew Brees (NO) 112 | Tony Romo (DAL) 110 | Jay Cutler (DEN) 90 |
-| 2008 | **Drew Brees (NO) 126** | Jay Cutler (DEN) 113 | Kurt Warner (ARI) 113 | Tony Romo (DAL) 93 |
-| 2009 | **Aaron Rodgers (GB) 114** | Drew Brees (NO) 110 | Matt Schaub (HOU) 108 | Eli Manning (NYG) 89 |
-| 2010 | **Philip Rivers (SD) 112** | Peyton Manning (IND) 111 | Mike Vick (PHI) 108 | Matt Ryan (ATL) 94 |
-| 2011 | **Drew Brees (NO) 130** | Aaron Rodgers (GB) 126 | Tom Brady (NE) 124 | Mike Vick (PHI) 88 |
-| 2012 | **Tom Brady (NE) 115** | Drew Brees (NO) 114 | Peyton Manning (DEN) 108 | Andrew Luck (IND) 94 |
-| 2013 | **Peyton Manning (DEN) 146** | Drew Brees (NO) 128 | Philip Rivers (SD) 111 | Tony Romo (DAL) 95 |
-| 2014 | **Aaron Rodgers (GB) 114** | Ben Roethlisberger (PIT) 114 | Andrew Luck (IND) 113 | Ryan Tannehill (MIA) 91 |
-| 2015 | **Tom Brady (NE) 114** | Drew Brees (NO) 112 | Carson Palmer (ARI) 107 | Kirk Cousins (WAS) 95 |
-| 2016 | **Matt Ryan (ATL) 117** | Drew Brees (NO) 115 | Aaron Rodgers (GB) 114 | Dak Prescott (DAL) 94 |
-| 2017 | **Tom Brady (NE) 111** | Alex Smith (KC) 110 | Philip Rivers (LAC) 106 | Kirk Cousins (WAS) 94 |
-| 2018 | **Patrick Mahomes (KC) 124** | Matt Ryan (ATL) 113 | Ben Roethlisberger (PIT) 111 | Kirk Cousins (MIN) 94 |
-| 2019 | **Dak Prescott (DAL) 119** | Lamar Jackson (BAL) 114 | Patrick Mahomes (KC) 109 | Aaron Rodgers (GB) 98 |
-| 2020 | **Patrick Mahomes (KC) 119** | Deshaun Watson (HOU) 114 | Josh Allen (BUF) 111 | Ryan Tannehill (TEN) 93 |
-| 2021 | **Tom Brady (TB) 117** | Patrick Mahomes (KC) 110 | Justin Herbert (LAC) 110 | Derek Carr (LV) 94 |
-| 2022 | **Patrick Mahomes (KC) 126** | Josh Allen (BUF) 118 | Joe Burrow (CIN) 110 | Kirk Cousins (MIN) 94 |
-| 2023 | **Dak Prescott (DAL) 109** | Josh Allen (BUF) 107 | Lamar Jackson (BAL) 105 | Jalen Hurts (PHI) 97 |
-| 2024 | **Lamar Jackson (BAL) 127** | Joe Burrow (CIN) 120 | Josh Allen (BUF) 109 | Kyler Murray (ARI) 95 |
-| 2025 | **Matthew Stafford (LA) 118** | Drake Maye (NE) 115 | Dak Prescott (DAL) 108 | Justin Herbert (LAC) 93 |
-| 2026 | **Joe Burrow (CIN) 117** | Dak Prescott (DAL) 111 | C.J. Stroud (HOU) 111 | Trevor Lawrence (JAX) 91 |
+| 1970 | **John Brodie (SF) 3691** | Fran Tarkenton (NYG) 3513 | Roman Gabriel (LARM) 2982 | Norm Snead (PHI) 2208 |
+| 1971 | **Greg Landry (DET) 3111** | John Hadl (SD) 2993 | Roger Staubach (DAL) 2896 | Billy Kilmer (WAS) 2357 |
+| 1972 | **Fran Tarkenton (MIN) 3164** | Archie Manning (NO) 3141 | Greg Landry (DET) 2872 | Mike Phipps (CLE) 2295 |
+| 1973 | **Roman Gabriel (PHI) 3848** | Roger Staubach (DAL) 3064 | Jim Plunkett (NE) 2858 | Bob Lee (ATL) 2056 |
+| 1974 | **Ken Anderson (CIN) 3559** | Fran Tarkenton (MIN) 3106 | Jim Hart (STL) 3050 | James Harris (LARM) 2072 |
+| 1975 | **Ken Anderson (CIN) 4034** | Fran Tarkenton (MIN) 3712 | Bert Jones (BAL) 3478 | James Harris (LARM) 2208 |
+| 1976 | **Bert Jones (BAL) 4169** | Fran Tarkenton (MIN) 3650 | Roger Staubach (DAL) 3332 | Steve Grogan (NE) 2429 |
+| 1977 | **Roger Staubach (DAL) 3407** | Bert Jones (BAL) 3299 | Joe Ferguson (BUF) 2771 | Ron Jaworski (PHI) 2216 |
+| 1978 | **Archie Manning (NO) 3462** | Roger Staubach (DAL) 3370 | Jim Zorn (SEA) 3286 | Fran Tarkenton (MIN) 2701 |
+| 1979 | **Roger Staubach (DAL) 4041** | Dan Fouts (SD) 3794 | Jim Zorn (SEA) 3793 | Tommy Kramer (MIN) 3118 |
+| 1980 | **Dan Fouts (SD) 4558** | Brian Sipe (CLE) 4438 | Ron Jaworski (PHI) 3872 | Vince Ferragamo (LARM) 3185 |
+| 1981 | **Dan Fouts (SD) 5050** | Ken Anderson (CIN) 4488 | Doug Williams (TB) 3827 | Brian Sipe (CLE) 3468 |
+| 1982 | **Dan Fouts (SD) 5206** | Joe Montana (SF) 4904 | Ken Anderson (CIN) 4713 | Ron Jaworski (PHI) 3372 |
+| 1983 | **Joe Montana (SF) 4477** | Bill Kenney (KC) 4396 | Joe Theismann (WAS) 4306 | Richard Todd (NYJ) 2942 |
+| 1984 | **Dan Marino (MIA) 5602** | Neil Lomax (STL) 4992 | Joe Montana (SF) 4142 | Warren Moon (HOU) 3378 |
+| 1985 | **Ken O'Brien (NYJ) 4341** | Joe Montana (SF) 4060 | Dan Marino (MIA) 4004 | Ron Jaworski (PHI) 3150 |
+| 1986 | **Dan Marino (MIA) 4875** | Boomer Esiason (CIN) 4080 | Bernie Kosar (CLE) 3998 | Phil Simms (NYG) 3197 |
+| 1987 | **Neil Lomax (STL) 3892** | John Elway (DEN) 3878 | Randall Cunningham (PHI) 3707 | Warren Moon (HOU) 2933 |
+| 1988 | **Randall Cunningham (PHI) 4582** | Dan Marino (MIA) 4188 | Jim Everett (LARM) 4120 | Steve Pelluer (DAL) 3164 |
+| 1989 | **Don Majkowski (GB) 4692** | Jim Everett (LARM) 4437 | Joe Montana (SF) 4216 | Chris Miller (ATL) 3558 |
+| 1990 | **Warren Moon (HOU) 5333** | Randall Cunningham (PHI) 4806 | Joe Montana (SF) 4171 | Jay Schroeder (LARI) 3087 |
+| 1991 | **Warren Moon (HOU) 4583** | Dan Marino (MIA) 4183 | Jim Kelly (BUF) 4042 | Steve Young (SF) 3179 |
+| 1992 | **Steve Young (SF) 4534** | Dan Marino (MIA) 4188 | Troy Aikman (DAL) 3612 | Dave Krieg (KC) 3176 |
+| 1993 | **Steve Young (SF) 4601** | John Elway (DEN) 4498 | Boomer Esiason (NYJ) 3596 | Brett Favre (GB) 3016 |
+| 1994 | **Steve Young (SF) 4943** | Dan Marino (MIA) 4571 | Brett Favre (GB) 4414 | Joe Montana (KC) 3416 |
+| 1995 | **Brett Favre (GB) 5131** | Scott Mitchell (DET) 4911 | Warren Moon (MIN) 4611 | Steve Young (SF) 3628 |
+| 1996 | **Mark Brunell (JAC) 4572** | Brett Favre (GB) 4537 | Vinny Testaverde (BAL) 4473 | Dan Marino (MIA) 2897 |
+| 1997 | **Jeff George (OAK) 4394** | Brett Favre (GB) 4307 | John Elway (DEN) 4163 | Scott Mitchell (DET) 3546 |
+| 1998 | **Steve Young (SF) 5232** | Randall Cunningham (MIN) 4341 | Brett Favre (GB) 4197 | Chris Chandler (ATL) 3480 |
+| 1999 | **Steve Beuerlein (CAR) 4935** | Kurt Warner (STL) 4698 | Peyton Manning (IND) 4349 | Mark Brunell (JAX) 3361 |
+| 2000 | **Jeff Garcia (SF) 5251** | Peyton Manning (IND) 4817 | Daunte Culpepper (MIN) 4767 | Steve Beuerlein (CAR) 3640 |
+| 2001 | **Kurt Warner (STL) 4909** | Rich Gannon (OAK) 4499 | Jeff Garcia (SF) 4242 | Kordell Stewart (PIT) 3752 |
+| 2002 | **Rich Gannon (OAK) 5286** | Drew Bledsoe (BUF) 4538 | Peyton Manning (IND) 4328 | Jeff Garcia (SF) 3960 |
+| 2003 | **Peyton Manning (IND) 4703** | Trent Green (KC) 4358 | Daunte Culpepper (MIN) 4235 | Marc Bulger (STL) 3666 |
+| 2004 | **Daunte Culpepper (MIN) 5788** | Peyton Manning (IND) 5445 | Trent Green (KC) 4727 | Tom Brady (NE) 3876 |
+| 2005 | **Tom Brady (NE) 4366** | Carson Palmer (CIN) 4250 | Trent Green (KC) 4235 | Drew Bledsoe (DAL) 3638 |
+| 2006 | **Peyton Manning (IND) 5024** | Drew Brees (NO) 4761 | Marc Bulger (STL) 4744 | Chad Pennington (NYJ) 3276 |
+| 2007 | **Tom Brady (NE) 5933** | Drew Brees (NO) 4516 | Tony Romo (DAL) 4514 | Ben Roethlisberger (PIT) 3769 |
+| 2008 | **Drew Brees (NO) 5294** | Kurt Warner (ARI) 4834 | Jay Cutler (DEN) 4733 | David Garrard (JAX) 3928 |
+| 2009 | **Aaron Rodgers (GB) 5443** | Matt Schaub (HOU) 5032 | Tony Romo (DAL) 5018 | Eli Manning (NYG) 4246 |
+| 2010 | **Philip Rivers (SD) 5076** | Peyton Manning (IND) 4901 | Tom Brady (NE) 4771 | Joe Flacco (BAL) 4012 |
+| 2011 | **Drew Brees (NO) 6239** | Tom Brady (NE) 5997 | Aaron Rodgers (GB) 5932 | Ben Roethlisberger (PIT) 4183 |
+| 2012 | **Tom Brady (NE) 5588** | Drew Brees (NO) 5532 | Aaron Rodgers (GB) 5327 | Robert Griffin III (WAS) 4601 |
+| 2013 | **Peyton Manning (DEN) 6498** | Drew Brees (NO) 5859 | Philip Rivers (SD) 4988 | Tony Romo (DAL) 4288 |
+| 2014 | **Aaron Rodgers (GB) 5552** | Ben Roethlisberger (PIT) 5540 | Andrew Luck (IND) 5497 | Ryan Tannehill (MIA) 4650 |
+| 2015 | **Tom Brady (NE) 5618** | Drew Brees (NO) 5365 | Cam Newton (CAR) 5231 | Aaron Rodgers (GB) 4723 |
+| 2016 | **Matt Ryan (ATL) 5850** | Aaron Rodgers (GB) 5697 | Drew Brees (NO) 5666 | Derek Carr (OAK) 4566 |
+| 2017 | **Tom Brady (NE) 5190** | Russell Wilson (SEA) 5115 | Alex Smith (KC) 5006 | Matt Ryan (ATL) 4354 |
+| 2018 | **Patrick Mahomes (KC) 6236** | Matt Ryan (ATL) 5837 | Ben Roethlisberger (PIT) 5575 | Drew Brees (NO) 4791 |
+| 2019 | **Dak Prescott (DAL) 5678** | Lamar Jackson (BAL) 5231 | Russell Wilson (SEA) 5214 | Deshaun Watson (HOU) 4659 |
+| 2020 | **Deshaun Watson (HOU) 6026** | Patrick Mahomes (KC) 5927 | Josh Allen (BUF) 5753 | Ryan Tannehill (TEN) 4856 |
+| 2021 | **Tom Brady (TB) 5757** | Justin Herbert (LAC) 5461 | Patrick Mahomes (KC) 5415 | Kirk Cousins (MIN) 4701 |
+| 2022 | **Patrick Mahomes (KC) 5968** | Josh Allen (BUF) 5583 | Joe Burrow (CIN) 5304 | Kirk Cousins (MIN) 4634 |
+| 2023 | **Dak Prescott (DAL) 5113** | Josh Allen (BUF) 4900 | Lamar Jackson (BAL) 4764 | Patrick Mahomes (KC) 4482 |
+| 2024 | **Lamar Jackson (BAL) 5807** | Joe Burrow (CIN) 5614 | Baker Mayfield (TB) 5038 | Geno Smith (SEA) 4377 |
+| 2025 | **Matthew Stafford (LA) 5268** | Drake Maye (NE) 5184 | Jared Goff (DET) 4929 | Baker Mayfield (TB) 4120 |
+| 2026 | **Joe Burrow (CIN) 5704** | C.J. Stroud (HOU) 5403 | Dak Prescott (DAL) 5330 | Josh Allen (BUF) 4573 |

@@ -9,7 +9,12 @@ close to the body, the whole man leaning into his run:
   * rb, the running backs: a back in full stride, three-quarters on, arms pumping,
     the near leg driving off the ground behind him and the far knee coming through;
   * wr, the receivers: the same stride with both hands out in front of the chest,
-    where the ball is thrown to him (BALL_AT).
+    where the ball is thrown to him (BALL_AT);
+  * qb, the quarterbacks: planted side-on, the far arm pointing down the field, and
+    the throwing arm two little mouldings of its own, riveted together: the upper arm
+    pinned at the shoulder (QB_SHOULDER), the forearm at the elbow (QB_ELBOW), which
+    the toy's spring snaps over (throws.py, blender/build_throws.py), the ball held in
+    its fist (QB_HAND).
 
 The plate stands in a plastic base (built in Blender) by a tab along its bottom
 edge.  The paint is the toy's: flat team colours, softly shaded as if over a
@@ -28,9 +33,17 @@ until 1955, a single bar to 1962, a cage after; bare hands before 1975.
         fig_<id>_<look>.png    front | back, 2 x W x H
         fig_relief.png         the moulding's relief, front | back (shared)
         fig_wear.png           where the paint is worn to the plastic, front | back (shared)
-                           ->  out/assets/card_<id>_<look>.png   the name tags, CARD_PX
+                           ->  out/assets/card_<id>_<look>.png   the name tags, CARD_PX (the quarterbacks':
+                                                                  out/assets_qb/card_<id>_<look>.png)
     python greatest_race_football/figures.py --position wr --sample   ->  out/assets_wr/sample_figures.png
     python greatest_race_football/figures.py --position rb --only <id>,<id>   just those players
+    python greatest_race_football/figures.py --position qb   ->  out/assets_qb/ as above, and
+        upper_silhouette.json  the throwing arm's upper arm (metres, origin at the shoulder rivet,
+                               and where the elbow rivet is), and fore_silhouette.json, the
+                               forearm and fist (origin at the elbow rivet, and where the ball is)
+        upper_<id>_<look>.png, fore_<id>_<look>.png   front | back, each cropped to its piece
+        upper_relief.png, upper_wear.png, fore_relief.png, fore_wear.png
+        flag_<n>.png           the pennants of the flags (out/race_qb.json "flags")
 """
 import hashlib
 import json
@@ -124,10 +137,15 @@ def rrect(x0, y0, x1, y1, r, n=8):
 # Drawn like the moulded men of the old electric football games: compact, the shoulder pads
 # inside the line of the jersey, the stride short enough to stand on a base.
 
-BALL_R = {"rb": 0.0085, "wr": 0.0048}   # the ball's half-width, metres (race.py and Blender agree)
+BALL_R = {"rb": 0.0085, "wr": 0.0048, "qb": 0.0036}   # the ball's half-width, metres (race.py, throws.py
+                                                      # and Blender agree)
 BALL_LONG = 1.7                          # its half-length, in half-widths
 BALL_TILT = 20                           # degrees nose-up, held in his hands
 BALL_AT = (606, 262)                     # where the receiver holds it, print pixels
+QB_SHOULDER = (470, 238)                 # the quarterback's arm is pinned here (print pixels, the front)
+QB_ELBOW = (402, 222)                    # cocked: the elbow back at the height of the shoulder,
+QB_HAND = (408, 136)                     # the ball up by the back of his helmet
+QB_LEAN = -8                             # he stands tall, a touch back on his heels (pixels at the head)
 
 
 def tilt(pts, by=34, top=100, bottom=470):
@@ -139,8 +157,25 @@ def tilt(pts, by=34, top=100, bottom=470):
     return out
 
 
+RAW = {
+    "HELMET": [(430, 122), (440, 88), (466, 68), (498, 64), (526, 74), (544, 96), (550, 124),
+               (544, 152), (526, 172), (500, 182), (470, 180), (446, 166)],
+    "FACE": [(512, 124), (540, 118), (552, 134), (550, 160), (538, 178), (516, 180), (504, 164), (504, 140)],
+    "STRIPE": [(547, 104), (530, 78), (500, 66), (468, 70), (444, 88), (434, 110)],
+    "TORSO": [(426, 210), (452, 188), (492, 182), (526, 192), (548, 220), (552, 264), (536, 322),
+              (512, 384), (494, 440), (440, 450), (392, 440), (386, 382), (394, 302), (406, 240)],
+    "COLLAR": [(464, 190), (492, 182), (516, 190), (494, 202)],
+}
+
+
+def pose_raw(k):
+    """One of the head and body shapes, upright (catmull-smoothed except the helmet stripe)."""
+    return RAW[k] if k == "STRIPE" else catmull(RAW[k])
+
+
 def pose(kind: str = "rb") -> dict:
-    """The shapes of one pose: 'rb' pumps his arms; 'wr' holds his hands out for the ball."""
+    """The shapes of one pose: 'rb' pumps his arms; 'wr' holds his hands out for the ball;
+    'qb' stands to throw (his throwing arm is drawn on its own: arm_canvas)."""
     T = lambda pts: tilt(pts)
     p = {
         "HELMET": T(catmull([(430, 122), (440, 88), (466, 68), (498, 64), (526, 74), (544, 96), (550, 124),
@@ -169,6 +204,31 @@ def pose(kind: str = "rb") -> dict:
         "NAME_AT": T([(494, 254)])[0],
         "SLEEVE_BANDS": (0.62, 0.78),
     }
+    if kind == "qb":       # planted side-on to throw: weight on the back foot, the front foot out toward
+        # the target, the far arm pointing down the field; the near arm (the throwing arm, a piece of
+        # its own) cocked, the ball up by his ear
+        T = lambda pts: tilt(pts, by=QB_LEAN)
+        for k in ("HELMET", "FACE", "STRIPE", "TORSO", "COLLAR"):
+            p[k] = T(pose_raw(k))
+        p["EAR_HOLE"] = (*T([(486, 136)])[0], 9)
+        p["FACE_AT"] = T([(524, 148)])[0]
+        p["CHEST_NUM"], p["BACK_NUM"], p["NAME_AT"] = T([(446, 372)])[0], T([(484, 320)])[0], T([(494, 254)])[0]
+        sx, sy = QB_SHOULDER
+        ex, ey = QB_ELBOW
+        hx, hy = QB_HAND
+        p.update({
+            "LEG_NEAR": [(410, 492, 46), (372, 604, 33), (318, 706, 22)],
+            "FOOT_NEAR": catmull([(282, 700), (318, 694), (346, 716), (362, 742), (360, 760), (316, 760),
+                                  (288, 744), (276, 722)]),
+            "LEG_FAR": [(470, 490, 44), (540, 600, 32), (586, 706, 21)],
+            "FOOT_FAR": catmull([(572, 700), (604, 696), (626, 716), (652, 742), (650, 760), (604, 760),
+                                 (578, 742), (566, 720)]),
+            "ARM_NEAR": [(sx, sy, 33), (ex, ey, 26), (hx + 4, hy + 30, 21)],
+            "FIST_NEAR": (hx, hy + 14, 22),
+            "ARM_FAR": T([(446, 230, 29), (520, 250, 23)]) + [(588, 236, 20)],
+            "FIST_FAR": (600, 234, 20),
+        })
+        return p
     if kind == "wr":       # hands out in front of his chest, for the ball (BALL_AT is already leant)
         bx, by = BALL_AT
         p.update({
@@ -366,7 +426,9 @@ def kit_colours(lk: dict, year: int):
 
 def paint_side(lk: dict, number: str, name: str, year: int, league: str, back: bool, seed: int = 0,
                kind: str = "rb") -> Canvas:
-    P = pose(kind)
+    """One side of the piece.  kind 'qb' is the quarterback without his throwing arm; 'qb_upper'
+    and 'qb_fore' are that arm's two pieces on their own (ARM_PIECES)."""
+    P = pose("qb" if kind in ARM_PIECES else kind)
     c = Canvas(mirror=back, seed=seed)
     jersey, numc, trim, pants, helmet, stripe, socks, mask = kit_colours(lk, year)
     leather = bool(lk.get("leather"))
@@ -376,20 +438,22 @@ def paint_side(lk: dict, number: str, name: str, year: int, league: str, back: b
     socks_far = mixc(socks, (0, 0, 0), 0.14)
     paint = dict(roundness=0.8, gloss=0.10, amb=0.55)    # moulded and painted: firm, not puffed up
 
-    def arm(chain, fist, colour, near):
+    def arm(chain, fist, colour, near, upper=True, fore=True):
         segs = limb(chain)
-        um = c.part(segs[:1], colour, texture="mesh", shadow=0.3 if near else 0.2, **paint)
-        if near and trim != jersey and year >= 1940:      # stripes round the sleeve
-            (x0, y0, _), (x1, y1, _) = chain[0], chain[1]
-            for t in P["SLEEVE_BANDS"]:
-                cx, cy = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-                nx, ny = -(y1 - y0), (x1 - x0)
-                L = np.hypot(nx, ny)
-                nx, ny = nx / L * 40, ny / L * 40
-                c.line([(cx - nx, cy - ny), (cx + nx, cy + ny)], 8, trim, 0.95, clip=um)
-        c.part(segs[1:], colour, texture="mesh", shadow=0.25 if near else 0.15, **paint)
-        c.part([circle(*fist)], glove if near else mixc(glove, (0, 0, 0), 0.12), roundness=1.0, gloss=0.08,
-               amb=0.55, shadow=0.2)
+        if upper:
+            um = c.part(segs[:1], colour, texture="mesh", shadow=0.3 if near else 0.2, **paint)
+            if near and trim != jersey and year >= 1940:  # stripes round the sleeve
+                (x0, y0, _), (x1, y1, _) = chain[0], chain[1]
+                for t in P["SLEEVE_BANDS"]:
+                    cx, cy = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+                    nx, ny = -(y1 - y0), (x1 - x0)
+                    L = np.hypot(nx, ny)
+                    nx, ny = nx / L * 40, ny / L * 40
+                    c.line([(cx - nx, cy - ny), (cx + nx, cy + ny)], 8, trim, 0.95, clip=um)
+        if fore:
+            c.part(segs[1:], colour, texture="mesh", shadow=0.25 if near else 0.15, **paint)
+            c.part([circle(*fist)], glove if near else mixc(glove, (0, 0, 0), 0.12), roundness=1.0, gloss=0.08,
+                   amb=0.55, shadow=0.2)
 
     def leg(chain, foot, trunks, hose, near):
         segs = limb(chain)
@@ -413,6 +477,11 @@ def paint_side(lk: dict, number: str, name: str, year: int, league: str, back: b
     far_arm = lambda: arm(P["ARM_FAR"], P["FIST_FAR"], sleeve, False)
     near_leg = lambda: leg(P["LEG_NEAR"], P["FOOT_NEAR"], pants, socks, True)
     far_leg = lambda: leg(P["LEG_FAR"], P["FOOT_FAR"], pants_far, socks_far, False)
+    if kind in ARM_PIECES:             # one of the throwing arm's pieces: the upper arm, or the forearm and fist
+        arm(P["ARM_NEAR"], P["FIST_NEAR"], jersey, True, upper=kind == "qb_upper", fore=kind == "qb_fore")
+        return c
+    if kind == "qb":
+        near_arm = lambda: None        # a piece of its own, pinned on at the shoulder
 
     # the far side first (behind him from the front; on the back, it is the near side, so last)
     if not back:
@@ -503,6 +572,8 @@ def plate_mask(back: bool, kind: str) -> np.ndarray:
     grow = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(5 * k) | 1,) * 2)
     p = cv2.morphologyEx(a.person.astype(np.uint8), cv2.MORPH_CLOSE, close)
     p = cv2.dilate(p, grow) > 0
+    if kind in ARM_PIECES:                # no tab: it hangs on its rivet
+        return cv2.GaussianBlur(p.astype(np.float32), (0, 0), 1.2 * k) > 0.5
     plate = p | a.mask(rrect(*TAB, 6))
     plate = cv2.GaussianBlur(plate.astype(np.float32), (0, 0), 1.2 * k) > 0.5
     plate[int(TAB_BOT * k):] = False
@@ -539,8 +610,9 @@ def finish(c: Canvas, back: bool, kind: str) -> Image.Image:
     if rim.any():
         near = cv2.dilate(c.rgb, np.ones((5, 5), np.uint8))
         rgb[rim] = near[rim] * 0.7
-    tab = c.mask(rrect(*TAB, 6)) & ~c.person
-    rgb[tab] = np.array((52, 58, 50), np.float32) / 255     # the tab: a little painted turf
+    if kind not in ARM_PIECES:
+        tab = c.mask(rrect(*TAB, 6)) & ~c.person
+        rgb[tab] = np.array((52, 58, 50), np.float32) / 255     # the tab: a little painted turf
     dist = cv2.distanceTransform(plate.astype(np.uint8), cv2.DIST_L2, 5)
     edge = (np.exp(-dist / (1.6 * c.k)) * plate)[..., None]
     rgb = rgb * (1 - 0.45 * edge) + np.array(INK, np.float32) / 255 * 0.45 * edge
@@ -549,15 +621,43 @@ def finish(c: Canvas, back: bool, kind: str) -> Image.Image:
     g = cv2.resize(cv2.GaussianBlur(c.rng.normal(0, 1, (c.h // 8, c.w // 8)).astype(np.float32), (0, 0), 2), (c.w, c.h))
     rgb = np.clip(rgb * (1 + 0.03 * g[..., None]) + c.rng.normal(0, 0.008, (c.h, c.w, 1)).astype(np.float32), 0, 1)
     rgba = np.dstack([rgb * plate[..., None], plate.astype(np.float32)]) * 255
-    return Image.fromarray(rgba.astype(np.uint8), "RGBA").resize((W, H), Image.LANCZOS)
+    im = Image.fromarray(rgba.astype(np.uint8), "RGBA").resize((W, H), Image.LANCZOS)
+    if kind in ARM_PIECES:
+        x0, y0, x1, y1 = piece_box(kind)
+        im = im.crop((W - x1, y0, W - x0, y1) if back else (x0, y0, x1, y1))
+    return im
+
+
+# the throwing arm's pieces: (the file names' prefix, its rivet, the next joint or the ball along it)
+ARM_PIECES = {"qb_upper": ("upper", QB_SHOULDER, "elbow", QB_ELBOW), "qb_fore": ("fore", QB_ELBOW, "hand", QB_HAND)}
+
+
+@lru_cache(maxsize=2)
+def piece_box(kind):
+    """A piece of the throwing arm's print, cropped: (x0, y0, x1, y1) on the front, print pixels (the
+    back's crop is its mirror, so the back is still the front's mirror image)."""
+    m = plate_cached(False, kind)
+    m = cv2.resize(m.astype(np.uint8), (W, H), interpolation=cv2.INTER_NEAREST) > 0
+    ys, xs = np.nonzero(m)
+    return (int(max(0, xs.min() - 6)), int(max(0, ys.min() - 6)), int(min(W, xs.max() + 7)),
+            int(min(H, ys.max() + 7)))
 
 
 def silhouette(kind: str) -> dict:
-    """The piece's outline in metres: x along the base from its centre, z up from the board."""
+    """The piece's outline in metres: x along the base from its centre, z up from the board
+    (a piece of the throwing arm: from its rivet, its print cropped, and where the next rivet or the
+    ball is)."""
     a = cv2.resize(plate_cached(False, kind).astype(np.uint8) * 255, (W, H), interpolation=cv2.INTER_AREA) > 127
     cs, _ = cv2.findContours(a.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     c = max(cs, key=cv2.contourArea)
     c = cv2.approxPolyDP(c, 0.7, True)[:, 0, :].astype(float)
+    if kind in ARM_PIECES:
+        x0, y0, x1, y1 = piece_box(kind)
+        _, (sx, sy), nxt, at = ARM_PIECES[kind]
+        m = lambda x, y: [(x - sx) / PX_PER_M, (sy - y) / PX_PER_M]
+        pts = [tuple(m(x, y)) for x, y in c]
+        return {"kind": kind, "points": pts, "px_per_m": PX_PER_M, "pivot_px": [sx - x0, sy - y0],
+                "canvas": [x1 - x0, y1 - y0], nxt: m(*at), "ball_r": BALL_R["qb"], "ball_long": BALL_LONG}
     py0 = TAB_BOT + LIFT * PX_PER_M
     m = lambda x, y: [(x - PIVOT_X) / PX_PER_M, (py0 - y) / PX_PER_M]
     pts = [tuple(m(x, y)) for x, y in c]
@@ -566,7 +666,8 @@ def silhouette(kind: str) -> dict:
     return {"kind": kind, "points": pts, "px_per_m": PX_PER_M, "pivot_px": [PIVOT_X, py0], "canvas": [W, H],
             "extent_x": [min(xs), max(xs)], "height": max(p[1] for p in pts), "base_h": BASE_H,
             "face": m(*P["FACE_AT"]), "chest": m(*P["CHEST_NUM"]),
-            "ball_r": BALL_R[kind], "ball_long": BALL_LONG, "ball_at": m(*BALL_AT), "ball_tilt": BALL_TILT}
+            "ball_r": BALL_R[kind], "ball_long": BALL_LONG, "ball_at": m(*BALL_AT), "ball_tilt": BALL_TILT,
+            **({"shoulder": m(*QB_SHOULDER)} if kind == "qb" else {})}
 
 
 def shared_maps(kind: str):
@@ -575,13 +676,19 @@ def shared_maps(kind: str):
         c = paint_side(GREY, "00", "NAME", 1990, "nfl", back=back, kind=kind)
         plate = plate_cached(back, kind)
         r = cv2.GaussianBlur(c.relief * plate + plate * 0.12, (0, 0), 2.0 * c.k)
-        rel.append(cv2.resize(r, (W, H), interpolation=cv2.INTER_AREA))
-        wear.append(cv2.resize(wear_masks(back, kind), (W, H), interpolation=cv2.INTER_AREA))
+        r, w_ = (cv2.resize(v, (W, H), interpolation=cv2.INTER_AREA) for v in (r, wear_masks(back, kind)))
+        if kind in ARM_PIECES:
+            x0, y0, x1, y1 = piece_box(kind)
+            sl = np.s_[y0:y1, W - x1:W - x0] if back else np.s_[y0:y1, x0:x1]
+            r, w_ = r[sl], w_[sl]
+        rel.append(r)
+        wear.append(w_)
     rel = np.hstack(rel)
     rel = (rel - rel.min()) / (np.ptp(rel) + 1e-6)
-    d = assets(kind)
-    Image.fromarray((rel * 255).astype(np.uint8)).save(d / "fig_relief.png")
-    Image.fromarray((np.clip(np.hstack(wear), 0, 1) * 255).astype(np.uint8)).save(d / "fig_wear.png")
+    d = assets("qb" if kind in ARM_PIECES else kind)
+    name = ARM_PIECES[kind][0] if kind in ARM_PIECES else "fig"
+    Image.fromarray((rel * 255).astype(np.uint8)).save(d / f"{name}_relief.png")
+    Image.fromarray((np.clip(np.hstack(wear), 0, 1) * 255).astype(np.uint8)).save(d / f"{name}_wear.png")
 
 
 # ------------------------------------------------------------ the name tag
@@ -631,7 +738,16 @@ def paint_look(job):
         sheet.paste(finish(c, back, kind), (i * W, 0))
     safe = pid.replace(":", "_")
     sheet.save(assets(kind) / f"fig_{safe}_{lid}.png")
-    card(lk, card_name, number, lk.get("abbr", "")).save(ASSETS / f"card_{safe}_{lid}.png")
+    if kind == "qb":                      # and his throwing arm's two pieces
+        for j, (piece, (prefix, *_)) in enumerate(ARM_PIECES.items()):
+            x0, y0, x1, y1 = piece_box(piece)
+            arm = Image.new("RGBA", (2 * (x1 - x0), y1 - y0))
+            for i, back in enumerate((False, True)):
+                c = paint_side(lk, number, last, year, league, back=back, seed=seed + 7 + 2 * j + i, kind=piece)
+                arm.paste(finish(c, back, piece), (i * (x1 - x0), 0))
+            arm.save(assets(kind) / f"{prefix}_{safe}_{lid}.png")
+    # (the quarterbacks' name tags go with their prints: a name can be shortened differently in another film)
+    card(lk, card_name, number, lk.get("abbr", "")).save((assets(kind) if kind == "qb" else ASSETS) / f"card_{safe}_{lid}.png")
     return pid
 
 
@@ -650,6 +766,13 @@ def main(kind: str, only=None):
     (assets(kind) / "silhouette.json").write_text(json.dumps(sil))
     print(f"{kind}: piece {sil['extent_x'][0]:.4f}..{sil['extent_x'][1]:.4f} m along x, {sil['height']:.4f} m tall")
     shared_maps(kind)
+    if kind == "qb":
+        for piece, (prefix, *_) in ARM_PIECES.items():
+            (assets(kind) / f"{prefix}_silhouette.json").write_text(json.dumps(silhouette(piece)))
+            shared_maps(piece)
+        for i, fl in enumerate(race["flags"]):
+            pennant(fl).save(assets(kind) / f"flag_{i}.png")
+        print(f"{len(race['flags'])} pennants")
     jobs = []
     for pid, p in race["players"].items():
         if only and pid not in only:
@@ -667,12 +790,55 @@ def main(kind: str, only=None):
     print(f"{len(jobs)} figure prints in {assets(kind)}")
 
 
+# ------------------------------------------------------------ the quarterbacks' flags
+
+FLAG_PX = (880, 320)             # the pennant's print (blender/build_throws.py FLAG_W x FLAG_H)
+FLAG_INKS = {"gold": ((226, 176, 52), (30, 26, 22), (150, 38, 32)),    # (cloth, name, year and score)
+             "red": ((176, 40, 36), (246, 238, 218), (246, 214, 120))}
+
+
+def pennant(fl: dict) -> Image.Image:
+    """A flag's cloth (throws.py "flags"): his name as big as it will go, the season and the score
+    under it, a hem along the pole; enamelled tin, gold for the ten longest throws so far, red for
+    the season's longest."""
+    cw, ch = FLAG_PX
+    cloth, ink, sub = FLAG_INKS[fl["kind"]]
+    rng = np.random.default_rng(int(hashlib.md5(fl["label"].encode()).hexdigest()[:6], 16))
+    base = np.full((ch, cw, 3), cloth, np.float32)
+    base *= 1 + 0.04 * cv2.GaussianBlur(rng.normal(0, 1, (ch, cw)).astype(np.float32), (0, 0), 18)[..., None]
+    base += rng.normal(0, 2.0, base.shape)
+    im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+    hem = 44
+    d.rectangle([0, 0, hem, ch], fill=mixc(cloth, (0, 0, 0), 0.35))
+    for y in range(18, ch, 46):                    # the rings round the pole
+        d.ellipse([hem / 2 - 9, y - 9, hem / 2 + 9, y + 9], fill=(196, 196, 190), outline=(90, 90, 86), width=3)
+    size = 190
+    room = cw - hem - 60
+    while size > 40:
+        fn = ImageFont.truetype(str(FONTS / "Anton-Regular.ttf"), size)
+        bb = d.textbbox((0, 0), fl["name"], font=fn)
+        if bb[2] - bb[0] <= room and bb[3] - bb[1] <= ch * 0.52:
+            break
+        size -= 4
+    bb = d.textbbox((0, 0), fl["name"], font=fn)
+    cx = hem + 30 + room / 2
+    d.text((cx - (bb[0] + bb[2]) / 2, ch * 0.36 - (bb[1] + bb[3]) / 2), fl["name"], font=fn, fill=ink)
+    fs = ImageFont.truetype(str(FONTS / "Graduate-Regular.ttf"), 62)
+    d.text((cx, ch * 0.80), f"{fl['season']}  ·  {fl['score']:,}", font=fs, fill=sub, anchor="mm")
+    d.rectangle([0, 0, cw - 1, ch - 1], outline=mixc(cloth, (0, 0, 0), 0.5), width=6)
+    return im
+
+
 SAMPLES = {"rb": [("Buffalo Bills", 1973, "32", "SIMPSON"), ("Los Angeles Rams", 1984, "29", "DICKERSON"),
                   ("Chicago Bears", 1977, "34", "PAYTON"), ("Detroit Lions", 1997, "20", "SANDERS"),
                   ("Dallas Cowboys", 1995, "22", "SMITH"), ("Baltimore Ravens", 2024, "22", "HENRY")],
            "wr": [("Oakland Raiders", 1976, "21", "BRANCH"), ("Seattle Seahawks", 1985, "80", "LARGENT"),
                   ("Minnesota Vikings", 1998, "84", "MOSS"), ("San Francisco 49ers", 1989, "80", "RICE"),
-                  ("Detroit Lions", 2012, "81", "JOHNSON"), ("Seattle Seahawks", 2026, "11", "SMITH-NJIGBA")]}
+                  ("Detroit Lions", 2012, "81", "JOHNSON"), ("Seattle Seahawks", 2026, "11", "SMITH-NJIGBA")],
+           "qb": [("Miami Dolphins", 1984, "13", "MARINO"), ("San Francisco 49ers", 1970, "12", "BRODIE"),
+                  ("Houston Oilers", 1990, "1", "MOON"), ("New England Patriots", 2007, "12", "BRADY"),
+                  ("Denver Broncos", 2013, "18", "MANNING"), ("Kansas City Chiefs", 2022, "15", "MAHOMES")]}
 
 
 def sample(kind: str, out=None):
@@ -686,6 +852,9 @@ def sample(kind: str, out=None):
     sheet = Image.new("RGBA", (W * 6, H * 2), (78, 112, 70, 255))
     for i, t in enumerate(tiles):
         sheet.alpha_composite(t, ((i // 2) * W, (i % 2) * H))
+    if kind == "qb":                      # his arm, cocked, riveted on (front only: on the back it is behind him)
+        for i, (team, s, num, last) in enumerate(SAMPLES[kind]):
+            arm_pose(sheet, look(team, s), num, last, s, (i * W, 0), 0.0, 0.0)
     if kind == "wr":
         d = ImageDraw.Draw(sheet)
         rx, ry = BALL_LONG * BALL_R[kind] * PX_PER_M, BALL_R[kind] * PX_PER_M
@@ -696,13 +865,56 @@ def sample(kind: str, out=None):
             d.polygon([(cx + x * np.cos(t) + y * np.sin(t), cy - x * np.sin(t) + y * np.cos(t)) for x, y in pts],
                       fill=(110, 62, 34, 255))
     sheet.convert("RGB").resize((W * 3, H)).save(out or assets(kind) / "sample_figures.png")
+    if kind == "qb":                      # one of them through his throw (throws.py arm_curve)
+        import throws
+        team, s, num, last = SAMPLES[kind][0]
+        lk = look(team, s)
+        body = finish(paint_side(lk, num, last, s, "nfl", False, kind="qb"), False, "qb")
+        ts = [-0.30, -0.12, -0.05, -0.02, 0.0, 0.03, 0.09, 0.25, 0.45, 0.7]
+        strip = Image.new("RGBA", (W * len(ts), H), (78, 112, 70, 255))
+        for j, t in enumerate(ts):
+            a_s, a_e, _ = throws.arm_curve(t)
+            strip.alpha_composite(body, (j * W, 0))
+            arm_pose(strip, lk, num, last, s, (j * W, 0), a_s, a_e, ball=t < 0)
+            ImageDraw.Draw(strip).text((j * W + 30, 30), f"{t:+.2f}s", fill=(255, 255, 255, 255),
+                                       font=ImageFont.truetype(str(FONTS / "Anton-Regular.ttf"), 48))
+        path = Path(out or assets(kind) / "sample_figures.png")
+        strip.convert("RGB").resize((W * len(ts) // 2, H // 2)).save(path.with_name(path.stem + "_throw.png"))
     print("samples written")
+
+
+def arm_pose(sheet, lk, num, last, year, at, a_s, a_e, ball=True):
+    """The throwing arm's two pieces laid on a sheet, the upper arm turned a_s about the shoulder rivet,
+    the forearm a further a_e about the elbow rivet (radians, + forward over the top: clockwise from the
+    front), with the rivets' heads and the ball pencilled in; at: the figure's print's corner."""
+    import math
+    ox, oy = at
+    sx, sy = QB_SHOULDER
+    ex, ey = QB_ELBOW
+    rot = lambda a, x, y: (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a))   # image: y down
+    e2 = np.add((sx, sy), rot(a_s, ex - sx, ey - sy))
+    for piece, pin, ang in (("qb_upper", (sx, sy), a_s), ("qb_fore", tuple(e2), a_s + a_e)):
+        x0, y0, x1, y1 = piece_box(piece)
+        _, (px, py), *_ = ARM_PIECES[piece]
+        im = finish(paint_side(lk, num, last, year, "nfl", False, kind=piece), False, piece)
+        pad = Image.new("RGBA", (W, H))
+        pad.alpha_composite(im, (x0, y0))
+        pad = pad.rotate(-math.degrees(ang), center=(px, py), resample=Image.BICUBIC)
+        sheet.alpha_composite(pad, (int(round(ox + pin[0] - px)), int(round(oy + pin[1] - py))))
+    d = ImageDraw.Draw(sheet)
+    for x, y in ((sx, sy), tuple(e2)):
+        d.ellipse([ox + x - 9, oy + y - 9, ox + x + 9, oy + y + 9], fill=(196, 192, 180, 255), outline=(70, 66, 60, 255),
+                  width=2)
+    if ball:
+        hx, hy = np.add(e2, rot(a_s + a_e, QB_HAND[0] - ex, QB_HAND[1] - ey))
+        rx, ry = BALL_LONG * BALL_R["qb"] * PX_PER_M, BALL_R["qb"] * PX_PER_M
+        d.ellipse([ox + hx - rx, oy + hy - ry - 10, ox + hx + rx, oy + hy + ry - 10], fill=(110, 62, 34, 255))
 
 
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--position", choices=["rb", "wr"], default="rb")
+    ap.add_argument("--position", choices=["rb", "wr", "qb"], default="rb")
     ap.add_argument("--sample", nargs="?", const="", default=None, help="paint a sample sheet (to this path)")
     ap.add_argument("--only", help="comma-separated player ids")
     a = ap.parse_args()

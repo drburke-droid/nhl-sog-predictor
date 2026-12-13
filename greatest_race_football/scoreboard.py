@@ -89,9 +89,11 @@ def layout(tile):
             row = line_row(1 + i % 5)
             o = (i + 1) * step
             num = f"{e['number']:>2}" if e.get("number") is not None else "  "
+            val = f"{e['rating']:>3}"
+            nw = NAME_W + 3 - len(val)                     # a 4-digit value (a quarterback's yards) takes a letter
             items += [(col, row, num, RED, o, col, ENTRY_W, step, i == 0),
-                      (col + 3, row, e["name"][:NAME_W], WHITE, o, col, ENTRY_W, step, i == 0),
-                      (col + 3 + NAME_W + 1, row, f"{e['rating']:>3}", AMBER, o, col, ENTRY_W, step, i == 0)]
+                      (col + 3, row, e["name"][:nw], WHITE, o, col, ENTRY_W, step, i == 0),
+                      (col + 3 + nw + 1, row, val, AMBER, o, col, ENTRY_W, step, i == 0)]
         return items
     # a page: the title on the left of the header and the season on its right, then its lines
     lines = [ln for ln in tile["lines"]]
@@ -204,5 +206,5 @@ def main(position: str):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--position", choices=["rb", "wr"], default="rb", help="running backs or receivers")
+    ap.add_argument("--position", choices=["rb", "wr", "qb"], default="rb", help="running backs, receivers or quarterbacks")
     main(ap.parse_args().position)
