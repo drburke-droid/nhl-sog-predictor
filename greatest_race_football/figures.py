@@ -799,7 +799,7 @@ FLAG_INKS = {"gold": ((226, 176, 52), (30, 26, 22), (150, 38, 32)),    # (cloth,
 
 def pennant(fl: dict) -> Image.Image:
     """A flag's cloth (throws.py "flags"): his name as big as it will go, the season and how far it went
-    under it, a hem along the pole; enamelled tin, gold for the ten greatest seasons so far, red for
+    under it, a hem along the pole; enamelled tin, gold for the five greatest seasons so far, red for
     the year's best."""
     cw, ch = FLAG_PX
     cloth, ink, sub = FLAG_INKS[fl["kind"]]

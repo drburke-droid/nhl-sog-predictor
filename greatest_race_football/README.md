@@ -207,11 +207,12 @@ are the greatest seasons. 1970 to today, 57 seasons, 5:09 (9,258 frames).
 - **The ball** flies a slow-motion parabola, spiralling, nose along its path. It lands, bounces
   twice (off the front of the stands, if it gets that far), skids, lies there a couple of seconds
   and is gone. A ball in the stands hops once on its row and stays.
-- **The flags.** The ten greatest seasons so far each have a gold flag where the ball landed, a tin
-  pennant with the name, the year and how far it went (BREES, 2011 · 109.5 YARDS). When a season
-  beats the tenth, a new flag springs up and the shortest is pulled. The year's best season, if it
-  isn't a gold one, gets a red flag until the next year's best lands. At the end the gold flags are
-  the ten greatest seasons since 1970.
+- **The flags.** Only the five greatest seasons so far have a gold flag where the ball landed, a
+  tin pennant with the name, the year and how far it went (BREES, 2011 · 109.5 YARDS); 1970's five
+  best start them off. When a season beats the fifth, its flag springs up as the shortest tips over
+  and is gone, so five stand at any time. The year's best season, if it isn't a gold one, gets a red
+  flag until the next year's best lands. At the end the gold flags are the five greatest seasons
+  since 1970, and the scoreboard lists the ten.
 
 John Brodie's 1970 sets the first mark. The best season yet then goes to Roman Gabriel (1973), Ken
 Anderson (1975), Bert Jones (1976), and Dan Fouts three years running (1980-82; his 1982 is the
@@ -227,9 +228,10 @@ Burrow's 2026, on pace, scores by a hair.
 What the film says on screen:
 
 - **The scoreboard**, in the early years: HOW IT WORKS ("every season the top 10 quarterbacks throw
-  one ball; how far it goes is his whole season, not one pass"), HIS SEASON (the score), THE FIELD
+  one ball; how far it goes is his whole season, not one pass"; gold flags the 5 best seasons yet,
+  red the best of the year), HIS SEASON (the score), THE FIELD
   (57 to one), and the 1970 season's best, John Brodie's, worked through to 64.8 yards.
-- **The ticker** on the season box: TOP 10 SEASON, TOUCHDOWN!, BEST SEASON YET!, TOUCHDOWN! BEST
+- **The ticker** on the season box: TOP 5 SEASON, TOUCHDOWN!, BEST SEASON YET!, TOUCHDOWN! BEST
   SEASON YET! and INTO THE STANDS!, each with its year in front (2013: INTO THE STANDS!), as most
   are still up when the box moves on to the next season. The box folds away while the camera is in
   close, so a call made then waits for it to come back up (`TICKER_HOLD`, up to 5.5 s): the big
@@ -244,7 +246,7 @@ The camera comes in close on every new gold flag, closest on the best season yet
 
 The sound is the films' board and stadium. Each throw's spring twangs at its release, and the ball
 taps the tin at every bounce, as loud as it was falling fast. A flag springs up with a boing. The
-crowd cheers a top 10 season, roars a touchdown, and blows an air horn for the best season yet
+crowd cheers a top 5 season, roars a touchdown, and blows an air horn for the best season yet
 (twice for the stands). The tin sounds are synthesised in `sound.py`; the crowd is the films'
 ElevenLabs effects.
 

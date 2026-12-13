@@ -36,11 +36,11 @@ set by how long it hangs), nose along its path and spiralling; on the field it l
 bounces twice (off the stands' front, if it gets that far), skids and lies there a
 couple of seconds, then is gone; in the stands it hops once on its row and stays.
 
-Flags: the ten greatest seasons so far (the ten longest throws) each have a gold flag where
-the ball landed.  When a season beats the tenth, a gold flag pops up there and the shortest
-one is pulled.  The year's best season, if it is not a gold one, gets a red flag, pulled
-when the next year's best lands.  At the end the gold flags are the ten greatest seasons
-since 1970, and the scoreboard lists them in yards down the field.
+Flags: the five greatest seasons so far (the five longest throws) each have a gold flag where
+the ball landed (1970's five best to start).  When a season beats the fifth, a gold flag pops up
+there and the shortest one is pulled.  The year's best season, if it is not a gold one, gets a
+red flag, pulled when the next year's best lands.  At the end the gold flags are the five greatest
+seasons since 1970, and the scoreboard lists the ten greatest in yards down the field.
 A flag's pennant flies down the field from its pole, or back up it, or higher on the pole,
 whichever keeps its name clear of the flags already standing.
 
@@ -74,6 +74,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
 
 ON_LINE = 10                 # quarterbacks throwing each season
+GOLD = 5                     # gold flags standing: the five greatest seasons so far
 SCALE = QB_SCALE             # metres per yard of his season (field.py: QB_YD of them to a yard of field)
 GOAL_X, END_X = 100 * YARD, 110 * YARD   # the far goal line (a touchdown) and the back of its end zone
 GOALPOST = {"x": END_X, "y": 0.085, "w": 0.074, "bar": 0.040, "top": 0.16}   # on the end line (build_throws.py)
@@ -143,9 +144,9 @@ EXPLAIN = {"after": 0.6, "first": 1.4, "up": 2.8, "down": 2.8, "early": 1.0, "wi
 OUTRO_QB = {"hold": 1.4, "stop": 2.5, "over": 2.6, "look": 4.2, "in": 2.2, "linger": 1.6, "rise": 4.5,
             "page": 9.0, "first_row": 0.5, "row": 0.42, "tail": 3.0}
 # what the season box says when a ball lands (the higher wins): the throw stands for his season, so the
-# calls are about the season (a gold flag is a top 10 season since 1970, a record the best season yet)
+# calls are about the season (a gold flag is a top 5 season since 1970, a record the best season yet)
 TICKER = {"stands": (4, "INTO THE STANDS!"), "record": (3, "BEST SEASON YET!"),
-          "record_td": (3, "TOUCHDOWN! BEST SEASON YET!"), "touchdown": (2, "TOUCHDOWN!"), "gold": (1, "TOP 10 SEASON")}
+          "record_td": (3, "TOUCHDOWN! BEST SEASON YET!"), "touchdown": (2, "TOUCHDOWN!"), "gold": (1, "TOP 5 SEASON")}
 # a call made while the box is folded away (a close shot) waits for it to be up "read" seconds, up to "wait"
 # seconds (longer, as for the scoreboard's pages, and it goes uncalled); an equal call after it lets it show
 # "least" seconds first; a call cut shorter than "read" is not shown
@@ -411,7 +412,7 @@ def explainer_pages(ex) -> dict:
             [("EVERY SEASON THE TOP 10 QUARTERBACKS", W)],
             [("THROW ONE BALL. HOW FAR IT GOES IS", W)],
             [("HIS WHOLE SEASON, NOT ONE PASS.", W)],
-            [("GOLD FLAGS: THE 10 BEST SEASONS YET.", A)],
+            [("GOLD FLAGS: THE 5 BEST SEASONS YET.", A)],
             [("RED: THE BEST OF THE YEAR.", A)]])},
         "throw": {"title": "HIS SEASON", "lines": block([
             [("HIS PASSING AND RUSHING YARDS,", W)],
@@ -488,7 +489,7 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
              for row in top[top.season == s].itertuples()}
     team = {(row.player_id, k): row.team for k, s in enumerate(seasons) for row in top[top.season == s].itertuples()}
 
-    # ---- the flags: the ten greatest seasons so far (gold), and the year's best (red)
+    # ---- the flags: the five greatest seasons so far (gold), and the year's best (red)
     def land_frame(p, k):
         return rel[(p, k)] + sec(flight_time(score[(p, k)] * SCALE))
     throws = sorted(((land_frame(p, k), p, k) for (p, k) in rel), key=lambda v: v[0])
@@ -507,12 +508,13 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
     for p, (fn, ln) in names.items():
         lasts.setdefault(ln.upper(), set()).add(p)
     record = -1.0
+    first_five = sorted(lanes_by_k[0], key=lambda p: -score[(p, 0)])[:GOLD]
     for lf, p, k in throws:
         sc = score[(p, k)]
-        is_gold = len(gold) < ON_LINE or sc > min(v[0] for v in gold)
+        is_gold = p in first_five if k == 0 else sc > min(v[0] for v in gold)
         is_red = not is_gold and p == best_of[k]
         if p == best_of[k] and red_now is not None:       # the season's longest is down: last season's red goes
-            red_now["drop"] = lf + sec(0.25)
+            red_now["drop"] = int(lf + 1)
             red_now = None
         if not (is_gold or is_red):
             continue
@@ -532,10 +534,10 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
         flags.append(fl)
         if is_gold:
             gold.append((sc, fl))
-            if len(gold) > ON_LINE:
+            if len(gold) > GOLD:
                 out = min(gold, key=lambda v: v[0])
                 gold.remove(out)
-                out[1]["drop"] = int(lf + sec(0.5))
+                out[1]["drop"] = int(lf + 1)          # it tips over as the new one springs up: five stand
         else:
             red_now = fl
 
@@ -715,13 +717,14 @@ def build(sps: float, fps: int, first: int, last: int) -> dict:
     reveal += [[o_page, 0.0], [o_page + sec(E["wipe"] * lines_of(page)), 1.0],
                [o_ten - sec(E["clear"]), 1.0], [o_ten, 0.0]]
     final = sorted((fl for fl in flags if fl["kind"] == "gold" and fl["drop"] is None), key=lambda v: -v["score"])
+    best = sorted(score, key=lambda pk: -score[pk])[:ON_LINE]  # the board's ten: the greatest seasons since 1970
     in_ten = {}                                       # on the board, his last name if no one else in the ten has it
-    for fl in final:
-        in_ten.setdefault(names[fl["player"]][1].upper(), set()).add(fl["player"])
+    for p, _ in best:
+        in_ten.setdefault(names[p][1].upper(), set()).add(p)
     board_name = lambda p: plain(names[p][1] if len(in_ten[names[p][1].upper()]) == 1
                                  else f"{names[p][0][:1]}. {names[p][1]}").upper()
-    ten = [{"player": fl["player"], "number": f"{fl['season'] % 100:02d}", "name": board_name(fl["player"])[:9],
-            "rating": f"{fl['yards']:.1f}", "season": fl["season"]} for fl in final]      # how far it went, yards
+    ten = [{"player": p, "number": f"{int(seasons[k]) % 100:02d}", "name": board_name(p)[:9],
+            "rating": f"{score[(p, k)] / QB_YD:.1f}", "season": int(seasons[k])} for p, k in best]   # yards downfield
     title = f"GREATEST QB SEASONS SINCE {seasons[0]}"
     tile_keys.append([o_ten, tile({"title": title, "top_ten": ten})])
     step = (o_rows[-1] - o_rows[0]) / (len(o_rows) - 1)

@@ -17,7 +17,7 @@ rink organ (organ.py); this one has the board and the stadium.
 The quarterbacks' film (throws.py) has no lead changes: instead every throw's spring twangs at its
 release, and the ball taps the tin at every bounce, found in its own flight path (the first
 landing loudest, each bounce as loud as the ball is falling fast), panned down the field with
-it; a flag pops up on its spring, and the crowd answers the ticker: a cheer for a top 10 season,
+it; a flag pops up on its spring, and the crowd answers the ticker: a cheer for a top 5 season,
 more for a touchdown, an air horn for the best season yet, and the most for the throw into the
 stands.
 
