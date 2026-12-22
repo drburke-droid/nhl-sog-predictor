@@ -346,6 +346,7 @@ To check the titles over one frame: `python greatest_race_football/shorts.py sti
 | `previews/stills_qb/` | 1080p Blender frames of the quarterbacks' film, graded, named by season |
 | `previews/clip_qb_1994_the_line_throws.mp4` | frames 3535-3683 in Blender, small (960 x 540, 15 fps), low-sample and graded, with its stretch of the sound track: the camera comes down the goal line as the ten of 1994 throw, Elway and Marino nearest, each arm whipping over on its rivets |
 | `previews/clip_qb_2013_manning_into_the_stands.mp4` | frames 6290-6590, the same way: the ten of 2013 throw, the camera goes in close as Manning's ball lands in the end-zone stands (the crowd roars, the horn goes twice), and as it pulls back the season box, on 2014 by then, comes up with 2013: INTO THE STANDS! |
+| `thumbnails/rb_toy_A.jpg`, `rb_toy_B.jpg`, `rb_toy_C.jpg` | the running backs' film in the channel's black studio style (the youtube repo's `THUMBNAILS.md`): the film's own Sanders figure on a block of walnut, one spot, a 100 mm lens at f/2.8 so he reads as a 7 cm toy, the words in his jersey's blue. A "BARRY, NOT EMMITT." (NO. 1 SINCE 1970), B "160" (THE TOP RATING SINCE 1970), C no words; 1280 x 720. `rb_toy_check_168.png` shows the three at 168 px wide, the size they're judged at. Made by `blender/thumb_toy.py` (the still, 1920 x 1080, about 2 min on 4 CPU cores) and `thumbs_toy.py RENDER.png` (the words; the numbers come from `out/alltime_rb.csv`) |
 | `audio/soundtrack_rb.mp3`, `soundtrack_wr.mp3`, `soundtrack_qb.mp3` | each film's sound track, timed to its race |
 | `audio/sfx/` | the sound effects, made once by ElevenLabs |
 | `PC_TASKS.md` | the jobs for the PC with the GPU: the films, then the career shorts |
@@ -648,6 +649,6 @@ Quarterbacks (`build_throws.py`):
 
 Data: Pro Football Archives (profootballarchives.com) for 1932-1998, nflverse
 (github.com/nflverse) for 1999 on. Fonts: Anton, Graduate, Alfa Slab One, Inter and Shrikhand (the
-title), SIL Open Font License (`fonts/OFL-*.txt`). Sound effects: ElevenLabs. The scripts draw the
+title), Montserrat (the thumbnails), SIL Open Font License (`fonts/OFL-*.txt`). Sound effects: ElevenLabs. The scripts draw the
 figures, the field and the graphics. No logos or trademarks are used; the game is a generic
 vibrating-football board, not any maker's.
