@@ -1,15 +1,17 @@
 """
-A thumbnail still: one figure from the running backs' film (Barry Sanders by default), on his
-base with the felt ball at its nose, standing on a block of oiled wood in a black studio.
+A thumbnail still: one figure from a football film on his base, standing on a block of oiled
+wood in a black studio: Barry Sanders (the running backs) with the felt ball at his base's nose,
+as the No. 1 pushes it, or Jerry Rice (the receivers) with it in his hands.
 One spot from the upper left makes a pool of light on the wood that falls off to black, a cool
 rim light picks out his edge, and a 100 mm lens at f/2.8 from under half a metre keeps the
 depth of field to a few millimetres, so he reads as a 7 cm toy on a table.
 
-    blender -b -P greatest_race_football/blender/thumb_toy.py -- --out DIR [--res 1920x1080] [--samples 192]
+    blender -b -P greatest_race_football/blender/thumb_toy.py -- --player sanders|rice --out DIR
+            [--res 1920x1080] [--samples 192]
 
 Writes DIR/toy_<player>.png; thumbs_toy.py adds the words.  The figure, its paint, the base and
-the ball come from build_scene.py and the film's prints (out/assets_rb, out/assets), so the toy
-is the one in the film.
+the ball come from build_scene.py and the film's prints (out/assets_<position>, out/assets), so
+the toy is the one in the film.
 """
 import argparse
 import math
@@ -25,7 +27,11 @@ sys.path.insert(0, HERE)
 import build_scene as bs  # noqa: E402
 from build_scene import BASE_X, FIG_BEVEL, hex_linear  # noqa: E402
 
-PLAYER = ("pfa_sand01200", "Detroit_Lions_1950", "#0076b6")   # print key, uniform, base colour (race_rb.json)
+# each player's print and his base's colour (his uniform's jersey, race_<position>.json "looks")
+PLAYERS = {
+    "sanders": {"position": "rb", "key": "pfa_sand01200", "look": "Detroit_Lions_1950", "base": "#0076b6"},
+    "rice": {"position": "wr", "key": "pfa_rice01800", "look": "San_Francisco_49ers_1964", "base": "#aa0000"},
+}
 TARGET = Vector((0.010, 0.0, 0.036))      # what the camera looks at: his middle
 BLOCK = {"across": 0.15, "deep": 0.10, "thick": 0.038, "front": 0.042, "off": 0.012}   # its front edge "front" in
                                                   # front of him, its middle "off" to the right of him
@@ -35,6 +41,7 @@ FACE = Vector((0.0192, -bs.FIG_T / 2, 0.0646))   # focus here (silhouette.json "
 
 def args():
     p = argparse.ArgumentParser()
+    p.add_argument("--player", choices=sorted(PLAYERS), default="sanders")
     p.add_argument("--out", required=True)
     p.add_argument("--res", default="1920x1080")
     p.add_argument("--samples", type=int, default=192)
@@ -45,7 +52,8 @@ def args():
     p.add_argument("--fstop", type=float, default=2.8)
     p.add_argument("--shift", type=float, default=0.16, help="camera shift: he sits left of centre, words to the right")
     p.add_argument("--shift-y", type=float, default=-0.01)
-    p.add_argument("--ball", type=float, default=55.0, help="the ball's long axis, degrees round from across his run")
+    p.add_argument("--ball", type=float, default=55.0, help="running back: the ball's long axis, degrees round "
+                                                            "from across his run")
     p.add_argument("--no-ball", action="store_true")
     p.add_argument("--exposure", type=float, default=0.0)
     p.add_argument("--save", default="")
@@ -238,8 +246,14 @@ def ball_mesh(r):
     return me, lace.normalized()
 
 
-def figure(a):
-    key = f"{PLAYER[0]}_{PLAYER[1]}"
+def laces_to(lace, up_deg):
+    """The roll about the ball's long axis that turns its laces to up_deg from straight up toward
+    the near side (-y), before it is pitched and turned."""
+    return math.atan2(math.cos(math.radians(up_deg)), -math.sin(math.radians(up_deg))) - math.atan2(lace.z, lace.y)
+
+
+def figure(a, who):
+    key = f"{who['key']}_{who['look']}"
     me, sil = bs.figure_mesh()
     fm = bs.figure_material(key)
     me.materials.append(fm)
@@ -249,9 +263,8 @@ def figure(a):
     bev.width, bev.segments, bev.limit_method = FIG_BEVEL, 2, "ANGLE"
     bev.angle_limit = math.radians(50)
     base_me = bs.base_mesh(sil["base_h"])
-    base_me.materials.append(bs.base_material(PLAYER[2]))
+    base_me.materials.append(bs.base_material(who["base"]))
     bs.link(bpy.data.objects.new("Base", base_me))
-    # the felt ball on its side at the base's nose, as the No. 1 pushes it in the film
     r = sil["ball_r"]
     ball_m = bs.material("Ball", rough=0.85)
     nt = ball_m.node_tree
@@ -267,14 +280,19 @@ def figure(a):
     if a.no_ball:
         return sil
     ball = bs.link(bpy.data.objects.new("Ball", bme))
-    # on its side, its long axis turned toward the camera's view so it reads as a football, the laces
+    if who["position"] == "wr":
+        # in his hands in front of his chest (the print's ball_at), nose up ball_tilt as in the film,
+        # the laces turned most of the way toward the lens
+        bx, bz = sil["ball_at"]
+        ball.location = (bx, 0.0, bz)
+        ball.rotation_euler = (laces_to(lace, 60), -math.radians(sil["ball_tilt"]), 0)
+        return sil
+    # running back: on its side, its long axis turned toward the camera's view so it reads as a football, the laces
     # (the top of its print) rolled toward the lens; its side against the base's nose
     turn = math.radians(90 - a.ball)
     reach = r * math.hypot(bs.BALL_LONG * math.cos(turn), math.sin(turn))   # its half-extent along his run
     ball.location = (BASE_X[1] + reach + 0.0006, 0.0, r)
-    # roll it about its long axis until the laces point up and 40 degrees toward the near side
-    roll = math.atan2(math.cos(math.radians(40)), -math.sin(math.radians(40))) - math.atan2(lace.z, lace.y)
-    ball.rotation_euler = (roll, 0, turn)
+    ball.rotation_euler = (laces_to(lace, 40), 0, turn)
     return sil
 
 
@@ -334,16 +352,17 @@ def lights(loc, fwd):
 
 if __name__ == "__main__":
     a = args()
-    bs.QUALITY, bs.INK_SAT, bs.POSITION = "final", 1.0, "rb"
-    bs.FIG_ASSETS = os.path.join(bs.ROOT, "out", "assets_rb")
+    who = PLAYERS[a.player]
+    bs.QUALITY, bs.INK_SAT, bs.POSITION = "final", 1.0, who["position"]
+    bs.FIG_ASSETS = os.path.join(bs.ROOT, "out", f"assets_{who['position']}")
     sc = scene(a)
-    figure(a)
+    figure(a, who)
     wood_block(a.az, wood_material())
     loc, fwd = camera(a)
     lights(loc, fwd)
     os.makedirs(a.out, exist_ok=True)
     if a.save:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.save))
-    sc.render.filepath = os.path.join(a.out, f"toy_{PLAYER[0]}.png")
+    sc.render.filepath = os.path.join(a.out, f"toy_{a.player}.png")
     bpy.ops.render.render(write_still=True)
     print("wrote", sc.render.filepath)
